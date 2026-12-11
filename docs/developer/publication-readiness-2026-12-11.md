@@ -800,3 +800,106 @@ Files changed by this pass (none staged):
 .github/workflows/playwright.yml
 docs/developer/publication-readiness-2026-12-11.md
 ```
+
+## 13. A3 inventory micro-version mismatch and runtime pin (follow-up pass, 2026-12-11)
+
+### 13.1 Finding
+
+Two further CI runs on the fixed runner were inspected:
+
+- run `48712277376`
+- run `48712282740`
+
+Both runs **pass** every earlier stage that had previously failed or gated the
+lane:
+
+- `Pin recorded test runtime versions` — assertion loop and `python -m pip check`
+  (sections 10 and 11),
+- `Install Chromium` on `ubuntu-24.04` (section 11),
+- `Verify Playwright is headless at 1920x1080` (section 12),
+- `Source privacy gate`, `A3 registry check` and
+  `A3 user-facing string privacy gate`.
+
+Both runs then fail on a single assertion in the `A3 static tests` step:
+
+```
+tests/test_ui_page_inventory.py::test_committed_baseline_matches_regeneration
+```
+
+### 13.2 Exact one-field mismatch
+
+The committed baseline records the full interpreter micro version, because
+`script/generate_ui_page_inventory.py` writes
+`f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"`
+into `environment.python_version`:
+
+| Source | `environment.python_version` |
+|---|---|
+| Committed `docs/developer/ui-page-inventory.json` | `3.13.9` |
+| Regenerated inside the CI job | `3.13.18` |
+| `environment.streamlit_version` (both) | `1.51.0` (unchanged) |
+
+The workflow pinned `python-version: "3.13"` — a **minor** series, not a fixed
+release — so `actions/setup-python@v5` resolved it to the newest 3.13 patch
+available at run time (3.13.18), which differs from the 3.13.9 runtime the
+baseline was generated with. The difference is exactly one field; the payload,
+its `payload_sha256`, every recorded input hash and the Streamlit version are
+identical.
+
+### 13.3 Minimal fix (one workflow field)
+
+```diff
+     - name: Set up Python
+       uses: actions/setup-python@v5
+       with:
+-        python-version: "3.13"
++        python-version: "3.13.9"
+```
+
+Deliberately **not** changed:
+
+- the committed inventory (not regenerated) and its generator, the tests, or any
+  app/source file,
+- the Streamlit/pytest/pytest-playwright/Playwright pins and all requirements,
+- every other workflow line, step, ordering, path list and `if:` condition.
+
+### 13.4 Local validation (no installs, no Python added)
+
+Run with the locally validated CI-equivalent interpreter
+`/home/clivewong/anaconda3/bin/python3.13`:
+
+| Check | Result |
+|---|---|
+| Interpreter | `Python 3.13.9` |
+| Committed `environment.python_version` | `3.13.9` |
+| Committed `environment.streamlit_version` | `1.51.0` |
+| `python script/generate_ui_page_inventory.py --check` | `OK: canonical payload up to date` |
+| `pytest tests/test_ui_page_inventory.py::test_committed_baseline_matches_regeneration` | **1 passed** |
+| `yaml.safe_load` of the workflow | `jobs: [test]`, `runs-on: ubuntu-24.04`, 16 steps, `setup-python: {'python-version': '3.13.9'}` |
+
+The failure mechanism was also reproduced without touching any file, by
+rendering the committed payload with both micro versions and diffing:
+
+```
+python_version=3.13.9  -> NONE (byte-identical to committed baseline)
+python_version=3.13.18 -> -    "python_version": "3.13.9",
+                          +    "python_version": "3.13.18",
+```
+
+That confirms the reported mismatch is the micro-version field alone, and that
+pinning the setup to `3.13.9` reproduces the committed runtime.
+
+### 13.5 Status
+
+**CI is not claimed green.** Runs `48712277376` and `48712282740` failed A3, and
+no remote run has yet exercised the pinned `3.13.9` setup. A new remote run must
+pass the `A3 static tests` step (and everything after it) before this lane is
+described as passing. No install, upgrade, staging, commit, push or fetch was
+performed for this fix.
+
+Files changed by this pass (none staged, refs unchanged):
+
+```
+.github/workflows/playwright.yml
+docs/developer/publication-readiness-2026-12-11.md
+```
