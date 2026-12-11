@@ -20,7 +20,7 @@ def test_identity_queue_keeps_older_open_attempt(page: Page, ingest_dashboard_se
         job for job in list_jobs(project, limit=100) if job.get("status") == "review_ready"
     )
     update_job(older["_job_dir"], created_at="2026-02-01T00:00:00")
-    newer = create_job(project, "sub-001", "ses-01", "tester", "inbox")
+    newer = create_job(project, "sub-900", "ses-01", "tester", "inbox")
     update_job(newer, status="review_ready", created_at="2026-03-01T00:00:00")
     (newer / "series.json").write_text(
         json.dumps({"series": [], "mapping_summary": {"missing": {}, "extra": {}}}),

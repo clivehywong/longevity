@@ -1039,7 +1039,7 @@ def render() -> None:
             )
             migrate_to = st.text_input(
                 "New subject ID",
-                placeholder="e.g. sub-013",
+                placeholder="e.g. sub-913",
                 key=f"migrate_to_{selected}",
                 help=ui_help.resolve_tooltip("control.set_mapping"),
             )
@@ -1350,7 +1350,7 @@ def render() -> None:
             new_filename = st.text_input(
                 "Target filename (without .nii.gz)",
                 value=current_filename,
-                placeholder="sub-033_ses-01_run-01_T1w",
+                placeholder="sub-913_ses-01_run-01_T1w",
                 key=f"target_file_{selected}_{idx}",
                 help=ui_help.resolve_tooltip("control.set_mapping"),
 ).strip()

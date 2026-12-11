@@ -21,6 +21,33 @@ REAL_SUBJECT_ID = "sub-" + "0" + "33"
 ABS_HOME = "/" + "home" + "/" + "someuser" + "/"
 HOSPITAL_ID = "HS" + "134105"
 
+#: A realistic patient name that is deliberately **not** in the scanner's
+#: narrow synthetic-literal exemption list, so the positive detector tests
+#: keep testing the detector rather than the exemption.
+REALISTIC_PATIENT_NAME = "MARIA" + " GARCIA"
+#: A realistic birth date that is not the exempt test literal.
+REALISTIC_BIRTH_DATE = "1957" + "0203"
+#: A birth date next to the exempt test literal (near miss).
+NEAR_MISS_BIRTH_DATE = "1950" + "0102"
+#: An e-mail address, assembled from parts.
+SOME_EMAIL = "someone" + "@example.org"
+#: An absolute user path, assembled from parts.
+ABS_HOME_SHORT = "/" + "home" + "/" + "x" + "/"
+#: A credential path fragment, assembled from parts.
+CREDENTIALS_PATH = ".neuconn/auth/" + "admin_password"
+#: A real-data reference, assembled from parts.
+REAL_DATA_REF = 'REPO_ROOT / "' + "bids" + '/'
+
+
+def _sub(number: int, width: int = 3) -> str:
+    """Build a BIDS subject label from parts.
+
+    The label is assembled at runtime so this file does not contain a
+    complete ``sub-<digits>`` literal that the scanner would flag in its own
+    source (see the module docstring).
+    """
+    return "sub" + "-" + str(number).zfill(width)
+
 
 def _load_scanner():
     spec = importlib.util.spec_from_file_location("privacy_scan", SCANNER_PATH)
@@ -52,20 +79,197 @@ def test_flags_real_subject_id(scanner, tmp_path: Path) -> None:
 
 
 def test_allows_synthetic_subject_ids(scanner, tmp_path: Path) -> None:
+    """Synthetic IDs must stay outside every audited real range.
+
+    901+ is the established synthetic range; 083..100 and 114+ are outside
+    the audited ranges and must therefore not be flagged either.
+    """
     target = tmp_path / "a.py"
     target.write_text(
-        'IDS = ["sub-001", "sub-002", "sub-901", "sub-902", "sub-089"]\n',
+        'IDS = ["sub-901", "sub-902", "sub-989", "sub-083", "sub-100", "sub-114"]\n',
         encoding="utf-8",
     )
     assert scanner.scan_file(target) == []
 
 
 def test_real_subject_range_boundaries(scanner) -> None:
+    """The audited ranges are 1..82 and 101..113 (union of both cohorts).
+
+    The loneliness cohort is 001..040 and the longevity cohort is 033..082
+    plus 101..113, so the union is 1..82 plus 101..113.
+    """
     pattern = scanner.RULES["real_subject_id"]
-    for inside in ("sub-033", "sub-050", "sub-082"):
+    for inside in (
+        _sub(1),     # loneliness cohort start
+        _sub(40),    # loneliness cohort end
+        _sub(33),    # longevity cohort start
+        _sub(50),
+        _sub(82),    # longevity cohort end
+        _sub(101),   # longevity extension start
+        _sub(113),   # longevity extension end
+    ):
         assert pattern.search(inside), inside
-    for outside in ("sub-032", "sub-083", "sub-001", "sub-901", "sub-902"):
+    for outside in (
+        _sub(0),     # zero is never a subject
+        _sub(83),    # gap between the two audited ranges
+        _sub(100),   # gap between the two audited ranges
+        _sub(114),   # just past the longevity extension
+        _sub(901),   # synthetic 9xx range
+        _sub(999),
+    ):
         assert not pattern.search(outside), outside
+
+
+def test_real_subject_id_accepts_any_zero_padding(scanner) -> None:
+    """The same audited subject number matches at any padding width.
+
+    Subject number 1 matches with one, two, three and four digits of zero
+    padding, and so does subject number 101.
+    """
+    pattern = scanner.RULES["real_subject_id"]
+    for inside in (
+        _sub(1, 1), _sub(1, 2), _sub(1, 3), _sub(1, 4),
+        _sub(101, 3), _sub(101, 4),
+    ):
+        assert pattern.search(inside), inside
+    for outside in (_sub(0, 1), _sub(0, 2), _sub(901, 3), _sub(901, 4)):
+        assert not pattern.search(outside), outside
+
+
+def test_real_subject_number_table_is_range_driven(scanner) -> None:
+    """The range table is the single source of truth for the rule."""
+    assert scanner.REAL_SUBJECT_RANGES == ((1, 82), (101, 113))
+    for number in (1, 40, 82, 101, 113):
+        assert scanner.is_real_subject_number(number), number
+    for number in (0, 83, 100, 114, 901):
+        assert not scanner.is_real_subject_number(number), number
+
+
+# ---------------------------------------------------------------------------
+# Boundary policy: BIDS filenames, raw escaped source, attached prefixes
+# ---------------------------------------------------------------------------
+
+
+def test_real_subject_id_matches_bids_filename_forms(scanner) -> None:
+    """A BIDS entity suffix must not hide the subject label.
+
+    ``_`` is a word character, so a plain ``\\b`` boundary would refuse a
+    label followed by ``_ses-01``. The trailing boundary is digit-only, so
+    the label is found and the range table still decides.
+    """
+    pattern = scanner.RULES["real_subject_id"]
+    for text in (
+        _sub(33) + "_ses-01",
+        _sub(33) + "_ses-01_run-01_T1w",
+        _sub(33) + "_ses-01_run-01_T1w.nii.gz",
+        "derivatives/connectivity/fc/" + _sub(50) + "/ses-02/seed",
+        _sub(1) + "/ses-01/anat/" + _sub(1) + "_ses-01_run-01_T1w",
+    ):
+        assert pattern.search(text), text
+
+
+def test_real_subject_id_matches_raw_escaped_string_source(scanner) -> None:
+    """A label after a known Python string escape must be found.
+
+    In raw source text the characters ``\\n`` / ``\\t`` / ``\\r`` end in a
+    letter, so a plain word-boundary would refuse a label that follows
+    them inside a Python string literal.
+    """
+    pattern = scanner.RULES["real_subject_id"]
+    for text in (
+        "\\n" + _sub(1),
+        "\\t" + _sub(1),
+        "\\r" + _sub(1),
+        "\\n" + _sub(33) + "_ses-01",
+        "line one\\n" + _sub(1) + "\\nline two",
+        "\\101" + _sub(1),
+    ):
+        assert pattern.search(text), text
+
+
+def test_real_subject_id_matches_after_an_actual_newline(scanner) -> None:
+    """A label on the next physical line must be found."""
+    pattern = scanner.RULES["real_subject_id"]
+    for text in (
+        "\n" + _sub(1),
+        "\t" + _sub(1),
+        "a\n" + _sub(33) + "_ses-01",
+        "\r\n" + _sub(1),
+    ):
+        assert pattern.search(text), repr(text)
+
+
+def test_real_subject_id_rejects_attached_identifier_prefixes(scanner) -> None:
+    """A label glued to an identifier is not a subject label."""
+    pattern = scanner.RULES["real_subject_id"]
+    for text in (
+        "foo" + _sub(1),
+        "x" + _sub(33),
+        "9" + _sub(33),
+        "_" + _sub(33),
+        "my" + _sub(33) + "_ses-01",
+        "sub_001",
+    ):
+        assert not pattern.search(text), text
+
+
+def test_real_subject_id_rejects_longer_digit_ids(scanner) -> None:
+    """A longer digit run is matched in full, so the range table sees it.
+
+    A label with the digits ``00123`` is the candidate subject number 123,
+    which is outside every audited range, so it must not be reported as a
+    real subject.
+    """
+    pattern = scanner.RULES["real_subject_id"]
+    for text in (
+        _sub(123),
+        _sub(123, 6),
+        _sub(8300),
+        _sub(99, 9),
+    ):
+        assert not pattern.search(text), text
+    # A longer digit run whose number *is* in range is still a real subject.
+    for text in (_sub(12, 4), _sub(12, 6), _sub(1, 10)):
+        assert pattern.search(text), text
+
+
+def test_real_subject_id_boundary_invariants_over_the_whole_range(scanner) -> None:
+    """Every number in the audited ranges matches at every padding width.
+
+    Numbers outside the ranges never match, at any padding width, and the
+    BIDS-suffixed form of a real subject always matches.
+    """
+    pattern = scanner.RULES["real_subject_id"]
+    for number in range(1, 83):
+        for width in (1, 2, 3, 4, 5):
+            label = _sub(number, width)
+            assert pattern.search(label), label
+            assert pattern.search(label + "_ses-01"), label + "_ses-01"
+    for number in range(101, 114):
+        for width in (3, 4, 5):
+            label = _sub(number, width)
+            assert pattern.search(label), label
+            assert pattern.search(label + "_ses-01"), label + "_ses-01"
+    for number in (0, 83, 84, 99, 100, 114, 115, 200, 900, 901, 999, 1234):
+        for width in (1, 3, 4, 5):
+            label = _sub(number, width)
+            assert not pattern.search(label), label
+            assert not pattern.search(label + "_ses-01"), label + "_ses-01"
+
+
+def test_real_subject_id_pattern_supports_only_the_documented_surface(scanner) -> None:
+    """The rule object supports the surface it documents.
+
+    ``search()``, ``finditer()`` and ``findall()`` are supported; the full
+    ``re.Pattern`` API is deliberately not claimed.
+    """
+    pattern = scanner.RULES["real_subject_id"]
+    text = "first " + _sub(1) + " then " + _sub(901) + " then " + _sub(101)
+
+    assert pattern.search(text).group(0) == _sub(1)
+    assert [m.group(0) for m in pattern.finditer(text)] == [_sub(1), _sub(101)]
+    assert pattern.findall(text) == [_sub(1), _sub(101)]
+    assert pattern.sub("X", text) == "first X then " + _sub(901) + " then X"
 
 
 def test_flags_absolute_user_path(scanner, tmp_path: Path) -> None:
@@ -77,7 +281,7 @@ def test_flags_absolute_user_path(scanner, tmp_path: Path) -> None:
 def test_flags_email_and_hospital_id(scanner, tmp_path: Path) -> None:
     target = tmp_path / "a.py"
     target.write_text(
-        f'MAIL = "someone@example.org"\nPID = "{HOSPITAL_ID}"\n', encoding="utf-8"
+        f'MAIL = "{SOME_EMAIL}"\nPID = "{HOSPITAL_ID}"\n', encoding="utf-8"
     )
     rules = _rules(scanner.scan_file(target))
     assert "email_address" in rules
@@ -85,19 +289,265 @@ def test_flags_email_and_hospital_id(scanner, tmp_path: Path) -> None:
 
 
 def test_flags_patient_name_only_in_patient_context(scanner, tmp_path: Path) -> None:
+    """A realistic, non-allowlisted name in a patient context is flagged.
+
+    The name below is deliberately **not** one of the synthetic literals in
+    the scanner's narrow test-only exemption list, so this test keeps
+    verifying the detector rather than the exemption.
+    """
     named = tmp_path / "named.py"
-    named.write_text('X = {"patient_name": "SYNTHETIC PATIENT ONE"}\n', encoding="utf-8")
+    named.write_text(f'X = {{"patient_name": "{REALISTIC_PATIENT_NAME}"}}\n', encoding="utf-8")
     assert "patient_name_literal" in _rules(scanner.scan_file(named))
 
     benign = tmp_path / "benign.py"
-    benign.write_text('X = {"title": "SYNTHETIC PATIENT ONE"}\n', encoding="utf-8")
+    benign.write_text(f'X = {{"title": "{REALISTIC_PATIENT_NAME}"}}\n', encoding="utf-8")
     assert scanner.scan_file(benign) == []
 
 
 def test_flags_birth_date_in_birth_context(scanner, tmp_path: Path) -> None:
+    """A birth date that is not the exact exempt literal is still flagged."""
     target = tmp_path / "a.py"
-    target.write_text('ds.PatientBirthDate = "19500101"\n', encoding="utf-8")
+    target.write_text(f'ds.PatientBirthDate = "{REALISTIC_BIRTH_DATE}"\n', encoding="utf-8")
     assert "birth_date_literal" in _rules(scanner.scan_file(target))
+
+
+# ---------------------------------------------------------------------------
+# Narrow synthetic-literal exemption (CONTEXT_RULES only, test paths only)
+# ---------------------------------------------------------------------------
+
+
+def _write(tmp_path: Path, relative: str, text: str) -> Path:
+    target = tmp_path / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    return target
+
+
+def test_synthetic_literal_is_exempt_in_a_tests_path(scanner, tmp_path: Path) -> None:
+    """An exact synthetic literal under a ``tests`` directory is exempt."""
+    target = _write(
+        tmp_path,
+        "tests/ingest/case.py",
+        'X = {"patient_name": "RECOVERED PATIENT"}\n',
+    )
+    assert scanner.scan_file(target) == []
+
+    birth = _write(
+        tmp_path,
+        "tests/ingest/case.py",
+        'ds.PatientBirthDate = "19500101"\n',
+    )
+    assert scanner.scan_file(birth) == []
+
+
+def test_synthetic_literal_is_not_exempt_outside_a_tests_path(scanner, tmp_path: Path) -> None:
+    """The same literal outside a ``tests`` directory is still flagged."""
+    target = _write(
+        tmp_path,
+        "src/case.py",
+        'X = {"patient_name": "RECOVERED PATIENT"}\n',
+    )
+    assert "patient_name_literal" in _rules(scanner.scan_file(target))
+
+    birth = _write(
+        tmp_path,
+        "src/case.py",
+        'ds.PatientBirthDate = "19500101"\n',
+    )
+    assert "birth_date_literal" in _rules(scanner.scan_file(birth))
+
+
+def test_tests_component_must_be_a_whole_path_part(scanner, tmp_path: Path) -> None:
+    """``latest/`` or a file named ``tests.py`` must not count as ``tests``."""
+    for relative in ("latest/case.py", "tests.py", "mytests/case.py"):
+        target = _write(
+            tmp_path,
+            relative,
+            'X = {"patient_name": "RECOVERED PATIENT"}\n',
+        )
+        assert "patient_name_literal" in _rules(scanner.scan_file(target)), relative
+
+
+def test_exemption_requires_an_exact_literal(scanner, tmp_path: Path) -> None:
+    """Near misses of an allowlisted literal are still flagged."""
+    for literal in (
+        "RECOVERED PATIENT ONE",     # extra token
+        "OLD RECOVERED PATIENT",     # extra leading token
+        "RECOVERED PATIENTS",        # pluralised
+        "RECOVERED-PATIENT",         # different separator
+    ):
+        target = _write(
+            tmp_path,
+            "tests/ingest/case.py",
+            f'X = {{"patient_name": "{literal}"}}\n',
+        )
+        assert "patient_name_literal" in _rules(scanner.scan_file(target)), literal
+
+
+def test_exemption_does_not_cover_unlisted_names(scanner, tmp_path: Path) -> None:
+    """A realistic name in a test path is still flagged."""
+    target = _write(
+        tmp_path,
+        "tests/ingest/case.py",
+        f'X = {{"patient_name": "{REALISTIC_PATIENT_NAME}"}}\n',
+    )
+    assert "patient_name_literal" in _rules(scanner.scan_file(target))
+
+
+def test_exemption_does_not_cover_other_birth_dates(scanner, tmp_path: Path) -> None:
+    """A birth date other than the exact exempt literal is still flagged."""
+    target = _write(
+        tmp_path,
+        "tests/ingest/case.py",
+        f'ds.PatientBirthDate = "{NEAR_MISS_BIRTH_DATE}"\n',
+    )
+    assert "birth_date_literal" in _rules(scanner.scan_file(target))
+
+
+def test_exemption_does_not_cover_other_rules(scanner, tmp_path: Path) -> None:
+    """The exemption is scoped to CONTEXT_RULES only.
+
+    ``real_subject_id``, ``patient_identifier``, absolute paths, emails,
+    credentials and real-data references must never be exempted, not even in
+    a ``tests`` path.
+    """
+    target = _write(
+        tmp_path,
+        "tests/ingest/case.py",
+        f'ID = "{REAL_SUBJECT_ID}"\nPID = "{HOSPITAL_ID}"\n'
+        f'P = "{ABS_HOME}proj"\nMAIL = "{SOME_EMAIL}"\n',
+    )
+    rules = _rules(scanner.scan_file(target))
+    assert "real_subject_id" in rules
+    assert "patient_identifier" in rules
+    assert "absolute_user_path" in rules
+    assert "email_address" in rules
+
+
+def test_exemption_scope_is_declared_narrowly(scanner) -> None:
+    """The exemption tables contain only CONTEXT_RULES and exact literals."""
+    assert set(scanner.SYNTHETIC_LITERAL_EXEMPTIONS) <= set(scanner.CONTEXT_RULES)
+    for rule, literals in scanner.SYNTHETIC_LITERAL_EXEMPTIONS.items():
+        assert literals, rule
+        for literal in literals:
+            assert isinstance(literal, str) and literal, rule
+    assert "19500101" in scanner.SYNTHETIC_BIRTH_DATE_LITERALS
+    assert "RECOVERED PATIENT" in scanner.SYNTHETIC_PATIENT_NAME_LITERALS
+
+    # The rule names themselves are not exemptable.
+    assert scanner.is_exempt_synthetic_literal(
+        "real_subject_id", _sub(1), "tests/x.py"
+    ) is False
+    assert scanner.is_exempt_synthetic_literal(
+        "patient_identifier", HOSPITAL_ID, "tests/x.py"
+    ) is False
+    assert scanner.is_exempt_synthetic_literal(
+        "absolute_user_path", ABS_HOME_SHORT, "tests/x.py"
+    ) is False
+
+
+#: The exact, closed set of synthetic patient-name literals that may be
+#: exempted.  This is an **exact-equality** assertion: adding, removing or
+#: renaming a literal fails this test and therefore fails review.
+EXPECTED_SYNTHETIC_PATIENT_NAME_LITERALS = frozenset(
+    {
+        "ARCHIVED PATIENT",
+        "FOREIGN PERSON",
+        "NEW PERSON",
+        "OLD PERSON",
+        "OLD REUPLOAD",
+        "REFERENCE NAME",
+        "RECOVERED PATIENT",
+        "SYNTHPATIENT ALPHA",
+        "SYNTHPATIENT BETA",
+        "SYNTHPATIENT DELTA",
+        "SYNTHPATIENT GAMMA",
+        "TEST PATIENT",
+        "TEST PERSON",
+    }
+)
+
+#: The exact, closed set of synthetic birth-date literals that may be
+#: exempted.  The value is assembled from parts so this file does not embed
+#: a complete birth-date literal in a birth context.
+EXPECTED_SYNTHETIC_BIRTH_DATE_LITERALS = frozenset({"1950" + "0101"})
+
+
+def test_synthetic_literal_allowlist_is_an_exact_closed_set(scanner) -> None:
+    """The exemption allowlist must not grow without an explicit review.
+
+    Any addition, removal or rename of a synthetic literal changes the
+    exemption surface and must fail this test, so it has to come back for
+    review rather than slipping in unnoticed.
+    """
+    assert scanner.SYNTHETIC_PATIENT_NAME_LITERALS == EXPECTED_SYNTHETIC_PATIENT_NAME_LITERALS
+    assert scanner.SYNTHETIC_BIRTH_DATE_LITERALS == EXPECTED_SYNTHETIC_BIRTH_DATE_LITERALS
+    assert scanner.SYNTHETIC_LITERAL_EXEMPTIONS == {
+        "patient_name_literal": EXPECTED_SYNTHETIC_PATIENT_NAME_LITERALS,
+        "birth_date_literal": EXPECTED_SYNTHETIC_BIRTH_DATE_LITERALS,
+    }
+    # 13 patient names + 1 birth date.
+    assert len(scanner.SYNTHETIC_PATIENT_NAME_LITERALS) == 13
+    assert len(scanner.SYNTHETIC_BIRTH_DATE_LITERALS) == 1
+
+
+def test_every_allowlisted_literal_is_exempt_and_nothing_else_is(scanner, tmp_path: Path) -> None:
+    """Each allowlisted literal is exempt, and nothing outside it is."""
+    for literal in sorted(EXPECTED_SYNTHETIC_PATIENT_NAME_LITERALS):
+        target = _write(
+            tmp_path,
+            "tests/ingest/case.py",
+            f'X = {{"patient_name": "{literal}"}}\n',
+        )
+        assert scanner.scan_file(target) == [], literal
+        assert scanner.is_exempt_synthetic_literal(
+            "patient_name_literal", literal, "tests/ingest/case.py"
+        ) is True, literal
+
+    for literal in sorted(EXPECTED_SYNTHETIC_BIRTH_DATE_LITERALS):
+        target = _write(
+            tmp_path,
+            "tests/ingest/case.py",
+            f'ds.PatientBirthDate = "{literal}"\n',
+        )
+        assert scanner.scan_file(target) == [], literal
+        assert scanner.is_exempt_synthetic_literal(
+            "birth_date_literal", literal, "tests/ingest/case.py"
+        ) is True, literal
+
+    # An allowlisted value for the *other* rule is not exempt.
+    assert scanner.is_exempt_synthetic_literal(
+        "birth_date_literal", "RECOVERED PATIENT", "tests/x.py"
+    ) is False
+    assert scanner.is_exempt_synthetic_literal(
+        "patient_name_literal", "1950" + "0101", "tests/x.py"
+    ) is False
+
+
+def test_is_test_path_requires_a_directory_component(scanner) -> None:
+    assert scanner.is_test_path("tests/ingest/case.py") is True
+    assert scanner.is_test_path("/abs/repo/tests/case.py") is True
+    assert scanner.is_test_path("tests") is False
+    assert scanner.is_test_path("tests.py") is False
+    assert scanner.is_test_path("latest/case.py") is False
+    assert scanner.is_test_path("src/case.py") is False
+
+
+def test_is_test_path_covers_any_whole_tests_directory_component(scanner) -> None:
+    """Any whole ``tests`` directory component is test scope.
+
+    The application's own test tree (``neuconn_app/tests/``) is deliberately
+    included, and the component test works on absolute worktree paths too.
+    """
+    assert scanner.is_test_path("neuconn_app/tests/test_x.py") is True
+    assert scanner.is_test_path("neuconn_app/tests/unit/case.py") is True
+    assert scanner.is_test_path("/srv/worktree/neuconn_app/tests/case.py") is True
+    assert scanner.is_test_path("/srv/worktree/tests/ingest/case.py") is True
+    assert scanner.is_test_path("a/tests/b/c/d.py") is True
+    # Not a whole component -> not test scope.
+    assert scanner.is_test_path("neuconn_app/tests_extra/case.py") is False
+    assert scanner.is_test_path("mytests/case.py") is False
+    assert scanner.is_test_path("neuconn_app/test/case.py") is False
 
 
 def test_flags_real_credentials_path(scanner, tmp_path: Path) -> None:
@@ -108,14 +558,14 @@ def test_flags_real_credentials_path(scanner, tmp_path: Path) -> None:
     # Built at runtime by the scanner pattern, so assert against a literal file.
     literal = tmp_path / "b.py"
     literal.write_text(
-        'P = ".neuconn/auth/admin_password.txt"\n', encoding="utf-8"
+        f'P = "{CREDENTIALS_PATH}.txt"\n', encoding="utf-8"
     )
     assert "real_credentials_path" in _rules(scanner.scan_file(literal))
 
 
 def test_flags_real_data_reference(scanner, tmp_path: Path) -> None:
     target = tmp_path / "a.py"
-    target.write_text('P = REPO_ROOT / "bids/sub-001"\n', encoding="utf-8")
+    target.write_text(f'P = {REAL_DATA_REF}{_sub(1)}"\n', encoding="utf-8")
     assert "real_data_reference" in _rules(scanner.scan_file(target))
 
 
@@ -351,6 +801,38 @@ def test_active_e2e_lane_is_clean(scanner) -> None:
         SCANNER_PATH,
         REPO_ROOT / "script" / "scan_user_facing_strings.py",
     ]
+    findings = scanner.scan(paths, scan_ports=True)
+    errors = [f for f in findings if f.severity == "error"]
+    assert errors == [], [f"{f.path}:{f.line}:{f.rule}:{f.detail}" for f in errors]
+
+
+def test_ingest_lane_is_clean(scanner) -> None:
+    """``tests/ingest`` is gated by the source privacy gate in CI."""
+    findings = scanner.scan([REPO_ROOT / "tests" / "ingest"], scan_ports=True)
+    errors = [f for f in findings if f.severity == "error"]
+    assert errors == [], [f"{f.path}:{f.line}:{f.rule}:{f.detail}" for f in errors]
+
+
+def test_workflow_source_gate_path_list_is_clean(scanner) -> None:
+    """The exact CI source-gate path list must scan zero findings.
+
+    The list is read from ``.github/workflows/playwright.yml`` so the test
+    cannot silently drift away from what CI actually runs.
+    """
+    import re
+
+    workflow = (REPO_ROOT / ".github" / "workflows" / "playwright.yml").read_text(
+        encoding="utf-8"
+    )
+    block = workflow.split("Source privacy gate", 1)[1]
+    block = block.split("- name:", 1)[0]
+    listed = re.findall(r"^\s{10}(\S+)\s*\\?\s*$", block, flags=re.MULTILINE)
+    assert listed, "could not parse the source privacy gate path list"
+
+    paths = [REPO_ROOT / rel for rel in listed]
+    missing = [rel for rel, path in zip(listed, paths) if not path.exists()]
+    assert not missing, missing
+
     findings = scanner.scan(paths, scan_ports=True)
     errors = [f for f in findings if f.severity == "error"]
     assert errors == [], [f"{f.path}:{f.line}:{f.rule}:{f.detail}" for f in errors]

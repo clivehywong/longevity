@@ -206,7 +206,7 @@ def test_recovery_control_reached_with_guidance(
 
     project = get_project("longevity")
     (project.bids_dir / "participants.tsv").write_text(
-        "participant_id\nsub-001\nsub-902\n", encoding="utf-8"
+        "participant_id\nsub-908\nsub-902\n", encoding="utf-8"
     )
     anat = project.bids_dir / "sub-902" / "ses-01" / "anat"
     anat.mkdir(parents=True, exist_ok=True)

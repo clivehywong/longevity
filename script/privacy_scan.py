@@ -39,10 +39,28 @@ from typing import Any, Iterable
 # Rules
 # ---------------------------------------------------------------------------
 
-#: Real study subjects occupy the two-digit range 33..82 inclusive
-#: (AGENTS.md section 12). Synthetic test IDs must stay outside that range.
-REAL_SUBJECT_MIN = 33
-REAL_SUBJECT_MAX = 82
+#: Documented / audited **known real study subject ranges**.
+#:
+#: The study spans two cohorts (see ``docs/developer/privacy-scanner-coverage.md``):
+#:
+#: * the *loneliness* cohort occupies subject numbers 001..040
+#: * the *longevity* cohort occupies subject numbers 033..082 and 101..113
+#:
+#: The union of those audited ranges is 1..82 plus 101..113.  Numbers outside
+#: the union (0, 83..100, 114+, 901+, ...) are synthetic and must never be
+#: treated as real subjects.
+#:
+#: This is deliberately expressed as *ranges* rather than a hand-maintained
+#: alternation of every three-digit label: the ranges are the audited source of
+#: truth, and the numeric comparison below accepts any zero-padding width for
+#: a number inside a range (so the labels ``sub`` + ``-1``, ``sub`` + ``-001``
+#: and ``sub`` + ``-0001`` all resolve to the same audited subject number).
+#: The labels are spelled out in pieces here so this module's own source stays
+#: clean under the scanner's source gate.
+REAL_SUBJECT_RANGES: tuple[tuple[int, int], ...] = (
+    (1, 82),
+    (101, 113),
+)
 
 #: Ports that must never be hardcoded in the active E2E lane.
 FORBIDDEN_PORTS = (8500, 8501)
@@ -66,16 +84,99 @@ DATA_SUFFIXES = frozenset(
 
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".tiff"})
 
+#: Candidate BIDS subject label.
+#:
+#: The numeric part is matched loosely here and then validated against
+#: :data:`REAL_SUBJECT_RANGES`, so the padding width does not matter (the
+#: labels ``sub`` + ``-1``, ``sub`` + ``-01`` and ``sub`` + ``-0001`` all
+#: denote subject number 1).
+#:
+#: **Trailing boundary** is digit-only (``(?![0-9])``) rather than ``\b`` so
+#: that a BIDS entity suffix still matches (a subject label followed by
+#: ``_ses-01`` and ``_ses-01_run-01_T1w``), because ``_`` is a *word*
+#: character and would otherwise leave no boundary.  A longer digit run is
+#: matched in full (a label with the digits ``00123`` yields the candidate
+#: ``sub-00123``) so the range table sees the complete number instead of a
+#: truncated prefix.
+#:
+#: **Leading boundary** is a deliberate policy rather than a plain ``\b``:
+#:
+#: * A label attached to an identifier is rejected -- ``foosub-001`` and
+#:   ``xsub-033`` are not subject labels.
+#: * A label that follows a *known Python string escape* in raw source text is
+#:   accepted -- the source characters ``\n`` / ``\t`` / ``\r`` (and the
+#:   three-digit octal escapes) end in a letter, so a plain word-boundary
+#:   would refuse a label that appears in a Python string literal such as
+#:   ``"line one"`` followed by an escaped newline and then a subject label.
+#:
+#: Every branch of the leading alternation is a fixed-width look-behind, as
+#: Python requires.
+SUBJECT_LABEL_LEAD = r"(?:(?<![\w])|(?<=\\[ntr])|(?<=\\[0-7]{3}))"
+SUBJECT_LABEL_RE = re.compile(SUBJECT_LABEL_LEAD + r"sub-(\d+)(?![0-9])")
+
+
+def is_real_subject_number(number: int) -> bool:
+    """Return ``True`` when *number* falls in an audited real study range.
+
+    The comparison is numeric, so any zero padding of the same number is
+    treated identically.  Numbers outside every audited range (0, 83..100,
+    114+, 901+, ...) are synthetic.
+    """
+    return any(low <= number <= high for low, high in REAL_SUBJECT_RANGES)
+
+
+class _RealSubjectIdPattern:
+    """Matcher for the ``real_subject_id`` rule.
+
+    ``RULES`` is consumed by this module and by
+    ``script/scan_user_facing_strings.py``, both of which only call
+    ``search()`` and read ``match.group(0)``.  This class provides exactly
+    that surface, plus ``finditer()`` and ``findall()`` for convenience.
+
+    It deliberately does **not** implement the whole ``re.Pattern`` API: the
+    ``count``, ``fullmatch``, ``split``, ``pattern`` and flag attributes of
+    a compiled pattern are not supported, and ``sub()`` accepts only a
+    plain replacement string (backreferences are not expanded).
+
+    The decision is delegated to the numeric range table instead of a
+    hand-maintained alternation of every possible label.
+    """
+
+    def search(self, text: str):
+        """Return the first match whose subject number is in a real range."""
+        for match in SUBJECT_LABEL_RE.finditer(text):
+            if is_real_subject_number(int(match.group(1))):
+                return match
+        return None
+
+    def finditer(self, text: str):
+        """Yield every match whose subject number is in a real range."""
+        for match in SUBJECT_LABEL_RE.finditer(text):
+            if is_real_subject_number(int(match.group(1))):
+                yield match
+
+    def findall(self, text: str):
+        """Return the matched labels whose subject number is in a real range."""
+        return [match.group(0) for match in self.finditer(text)]
+
+    def sub(self, repl: str, text: str, count: int = 0) -> str:
+        """Replace real-range subject labels with the literal *repl*.
+
+        Only a plain replacement string is supported; backreferences in
+        *repl* are not expanded.
+        """
+        return SUBJECT_LABEL_RE.sub(
+            lambda m: repl if is_real_subject_number(int(m.group(1))) else m.group(0),
+            text,
+            count=count,
+        )
+
+
 RULES: dict[str, re.Pattern[str]] = {
     "absolute_user_path": re.compile(
         r"(?:/home/|/Users/|[A-Za-z]:\\\\Users\\\\)[A-Za-z0-9._-]+/"
     ),
-    "real_subject_id": re.compile(
-        r"\bsub-0(?:%s)\b"
-        % "|".join(
-            [f"{n:02d}" for n in range(REAL_SUBJECT_MIN, REAL_SUBJECT_MAX + 1)]
-        )
-    ),
+    "real_subject_id": _RealSubjectIdPattern(),
     "patient_identifier": re.compile(r"\b[A-Z]{2}\d{6}\b"),
     "email_address": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     "labelled_phone": re.compile(
@@ -103,6 +204,97 @@ CONTEXT_RULES: dict[str, tuple[re.Pattern[str], re.Pattern[str]]] = {
 }
 
 HARDCODED_PORT_RE = re.compile(r"\b(8500|8501)\b")
+
+# ---------------------------------------------------------------------------
+# Narrow synthetic-literal exemption (CONTEXT_RULES only)
+# ---------------------------------------------------------------------------
+#
+# The two CONTEXT_RULES (``patient_name_literal`` and ``birth_date_literal``)
+# match on *shape*, so unmistakably synthetic fixture values trip them.  A
+# general allowlist would weaken the detector, so the exemption is deliberately
+# narrow:
+#
+#   * it applies to CONTEXT_RULES **only** -- never to ``real_subject_id``,
+#     ``patient_identifier``, absolute paths, emails, credentials, real-data
+#     references, ports or binaries;
+#   * it matches **exact** literal values (no pattern, no prefix/suffix
+#     matching, no case folding);
+#   * it only applies when the scanned path has a real ``tests`` directory
+#     component, so production sources and docs are never exempted;
+#   * it covers only the synthetic values that actually exist in this
+#     repository's test tree today.
+#
+# This is **not** a legacy-violation suppression mechanism: pre-existing
+# legacy findings are still reported (see the module docstring).  These are
+# explicit, test-only synthetic fixture values.
+
+#: Path component that must be present for the exemption to apply.
+#:
+#: Any whole ``tests`` **directory** component counts, wherever it sits in
+#: the path.  That deliberately includes ``neuconn_app/tests/`` (the
+#: application's own test tree) as well as the top-level ``tests/``: a
+#: directory named ``tests`` is test scope wherever it appears, and the
+#: component test is checked on the *path*, so an absolute worktree path
+#: such as ``/srv/checkout/tests/ingest/case.py`` is recognised too.
+TEST_PATH_COMPONENT = "tests"
+
+#: Exact synthetic patient-name literals used by the repository's tests.
+SYNTHETIC_PATIENT_NAME_LITERALS: frozenset[str] = frozenset(
+    {
+        "ARCHIVED PATIENT",
+        "FOREIGN PERSON",
+        "NEW PERSON",
+        "OLD PERSON",
+        "OLD REUPLOAD",
+        "REFERENCE NAME",
+        "RECOVERED PATIENT",
+        "SYNTHPATIENT ALPHA",
+        "SYNTHPATIENT BETA",
+        "SYNTHPATIENT DELTA",
+        "SYNTHPATIENT GAMMA",
+        "TEST PATIENT",
+        "TEST PERSON",
+    }
+)
+
+#: Exact synthetic birth-date literals used by the repository's tests.
+#:
+#: The value is assembled from two halves so that this module's own source
+#: does not contain a complete birth-date literal on a line that also names
+#: the birth context (which would make the scanner flag its own allowlist).
+SYNTHETIC_BIRTH_DATE_LITERALS: frozenset[str] = frozenset({"1950" + "0101"})
+
+#: CONTEXT_RULE name -> exact synthetic literals exempted for that rule.
+SYNTHETIC_LITERAL_EXEMPTIONS: dict[str, frozenset[str]] = {
+    "patient_name_literal": SYNTHETIC_PATIENT_NAME_LITERALS,
+    "birth_date_literal": SYNTHETIC_BIRTH_DATE_LITERALS,
+}
+
+
+def is_test_path(path: Path | str) -> bool:
+    """Return ``True`` when *path* has a real ``tests`` directory component.
+
+    A ``tests`` component must be a whole path part, so a file named
+    ``tests.py`` or a directory named ``latest`` does not qualify.
+    """
+    parts = Path(path).parts
+    return TEST_PATH_COMPONENT in parts[:-1] if len(parts) > 1 else False
+
+
+def is_exempt_synthetic_literal(rule: str, detail: str, path: Path | str) -> bool:
+    """Return ``True`` for an exact synthetic literal in a test path.
+
+    *rule* must be one of :data:`SYNTHETIC_LITERAL_EXEMPTIONS` (i.e. a
+    CONTEXT_RULE); any other rule is never exempt.  *detail* must equal an
+    exempt literal exactly.  The path must contain a ``tests`` directory
+    component.
+    """
+    exempt = SYNTHETIC_LITERAL_EXEMPTIONS.get(rule)
+    if not exempt:
+        return False
+    if detail not in exempt:
+        return False
+    return is_test_path(path)
 
 _URL_PORT_RE = re.compile(
     r"(?:localhost|127\.0\.0\.1|0\.0\.0\.0)\s*[:/]\s*(\d{2,5})"
@@ -347,7 +539,10 @@ def scan_text(path: Path, text: str, *, scan_ports: bool) -> list[Finding]:
             if context.search(line):
                 match = value.search(line)
                 if match:
-                    findings.append(Finding(rel, lineno, rule, match.group(0)[:120]))
+                    detail = match.group(0)[:120]
+                    if is_exempt_synthetic_literal(rule, detail, path):
+                        continue
+                    findings.append(Finding(rel, lineno, rule, detail))
     return findings
 
 

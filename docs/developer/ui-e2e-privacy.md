@@ -146,7 +146,9 @@ Production Papaya behaviour is unchanged (A4).
 ## Privacy scanning
 
 `script/privacy_scan.py` rules: absolute user paths, real subject IDs
-(the reserved two-digit study range), hospital-style identifiers, email
+(the audited study ranges — loneliness 001–040 and longevity 033–082 plus
+101–113, i.e. the union 1–82 and 101–113, matched at any zero-padding
+width), hospital-style identifiers, email
 addresses, labelled
 phone numbers, real credential paths, real data references, patient names in
 patient context, birth dates in birth context, and forbidden ports.
@@ -162,14 +164,26 @@ patient context, birth dates in birth context, and forbidden ports.
 * The port rule is **AST-based and Python-only**, so docstrings, comments and
   vendored assets (e.g. `fixtures/papaya.js`) are not misflagged, while
   executable port constants and `localhost:<port>` URLs are.
+* The subject-label boundaries are deliberate: the trailing boundary is
+  digit-only so that BIDS filename forms are detected, and the leading
+  boundary accepts a label that follows a known Python string escape while
+  still rejecting a label glued to an identifier.
 * `tests/test_privacy_scan.py` and `tests/test_scan_user_facing_strings.py`
   embed detector-evading fixtures assembled from parts, so they do not trip the
   gate they test; both are still included in the A2 source gate path list.
+* The two context rules have a **narrow, test-only** exemption: exact
+  synthetic patient-name and birth-date literals, applied only when the
+  scanned path has a `tests` directory component (any whole `tests`
+  directory component, including the application's own `neuconn_app/tests/`
+  tree). It never covers
+  `real_subject_id`, identifiers, paths, e-mails, credentials, ports or
+  binaries. See `docs/developer/privacy-scanner-coverage.md`.
 
 ### Gates
 
-1. **Source gate** (before tests) — active E2E sources, A1 probe, both scripts.
-   Must be zero findings. Currently **0 findings / 13 files**.
+1. **Source gate** (before tests) — active E2E sources, A1 probe, both scripts
+   and `tests/ingest`. Must be zero findings. Currently **0 findings / 150
+   files**.
 2. **Artifact gate** (after tests) — scans
    `docs/test-results/python-e2e-2026-12-08` and must pass; upload is
    conditioned on `steps.artifact_scan.outcome == 'success'`.
