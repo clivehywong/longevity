@@ -717,3 +717,86 @@ Files changed by this pass (none staged):
 .github/workflows/playwright.yml
 docs/developer/publication-readiness-2026-12-11.md
 ```
+
+## 12. Fixture-probe failure after the runner fix (follow-up pass, 2026-12-11)
+
+### 12.1 Finding
+
+Two CI runs on the fixed runner (`ubuntu-24.04`, section 11) were inspected:
+
+- run `48710915691`
+- run `48710922115`
+
+Both runs now **pass** `Pin recorded test runtime versions` (the dependency pin
+from section 10) and **pass** `Install Chromium` on `ubuntu-24.04`, confirming
+the runner-image fix from section 11 works.
+
+Both runs then fail at the following step, `Verify Playwright is headless at
+1920x1080`.
+
+### 12.2 Exact fixture-probe error
+
+The step's inline Python called the pytest fixture object itself:
+
+```python
+args = browser_type_launch_args({"headless": False, "args": []})
+```
+
+pytest-wrapped fixture functions are not callable directly. `_pytest.fixtures`
+intercepts `FixtureFunctionDefinition.__call__` and raises:
+
+```
+Failed: Fixture "browser_type_launch_args" called directly. Fixtures are not
+meant to be called directly, but are created automatically when test functions
+request them as parameters.
+```
+
+The decorated fixture lives at `tests/e2e/conftest.py:490` and only forces
+`headless: True` plus `CHROMIUM_ARGS` over the supplied launch args. The failure
+is entirely in the inline workflow probe; it is not a test failure and not a
+problem with the fixture itself.
+
+### 12.3 Minimal fix
+
+Call the fixture's underlying (undecorated) body through `__wrapped__` so the
+probe still tests the real override without invoking a pytest fixture directly:
+
+```diff
+-        args = browser_type_launch_args({"headless": False, "args": []})
++        args = browser_type_launch_args.__wrapped__({"headless": False, "args": []})
+```
+
+The viewport assertion and the `headless is True` assertion are unchanged. No
+production or test fixture was modified; exactly one workflow line changed.
+
+### 12.4 Local probe evidence (no browser launch, no installs)
+
+Executed with the same interpreter as CI (Python 3.13) — the exact revised
+inline block:
+
+```
+headless=True viewport=1920x1080 confirmed
+args = {'headless': True, 'args': ['--disable-dev-shm-usage', '--disable-gpu']}
+```
+
+The old direct call was also reproduced locally, raising the same
+`Failed: Fixture "browser_type_launch_args" called directly` message, confirming
+the failure mechanism and that the `__wrapped__` change is the only delta.
+
+`yaml.safe_load` parses the workflow successfully (`jobs: [test]`,
+`runs-on: ubuntu-24.04`, 16 steps).
+
+### 12.5 Status
+
+**CI is not claimed green.** The local probe passes, but no remote run has yet
+passed `Verify Playwright is headless at 1920x1080` or any later step. A new
+remote run must reach and pass the full workflow before this lane is described
+as passing. No install, upgrade, staging, commit, push or fetch was performed
+for this fix.
+
+Files changed by this pass (none staged):
+
+```
+.github/workflows/playwright.yml
+docs/developer/publication-readiness-2026-12-11.md
+```

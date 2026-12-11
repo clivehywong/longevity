@@ -67,7 +67,7 @@ jobs:
         python - <<'PY'
         from tests.e2e.conftest import VIEWPORT, browser_type_launch_args
         assert VIEWPORT == {"width": 1920, "height": 1080}, VIEWPORT
-        args = browser_type_launch_args({"headless": False, "args": []})
+        args = browser_type_launch_args.__wrapped__({"headless": False, "args": []})
         assert args["headless"] is True, args
         print("headless=True viewport=1920x1080 confirmed")
         PY
