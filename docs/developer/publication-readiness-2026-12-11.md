@@ -656,3 +656,64 @@ Files changed by this pass (none staged):
 neuconn_app/requirements.txt
 docs/developer/publication-readiness-2026-12-11.md
 ```
+
+## 11. CI runner incompatibility after the dependency fix (follow-up pass, 2026-12-11)
+
+### 11.1 Finding
+
+Two further post-publication CI runs were inspected:
+
+- run `48710040522`
+- run `48710048482`
+
+Both runs now **pass** the step that previously failed, `Pin recorded test
+runtime versions` — including its assertion loop and `python -m pip check` — so
+the nilearn pin from section 10 is confirmed to resolve the `packaging`
+conflict in CI, not only in the local dry run.
+
+Both runs then fail at the next step, `Install Chromium`
+(`python -m playwright install --with-deps chromium`).
+
+### 11.2 Exact failure
+
+The runner selected by `runs-on: ubuntu-latest` now reports itself as
+`ubuntu-26.04-x64`. The pinned Playwright `1.58.0` (section 10.2 records that
+pin; it was **not** changed) does not recognise that host platform, so its
+`--with-deps` dependency installation cannot proceed: Playwright reports the
+platform as unsupported and cannot install the browser system dependencies.
+The failure is a runner-image/Playwright host-support mismatch, not a test
+failure and not a dependency-resolution failure.
+
+### 11.3 Minimal fix
+
+Change exactly one workflow token:
+
+```diff
+-    runs-on: ubuntu-latest
++    runs-on: ubuntu-24.04
+```
+
+Ubuntu 24.04 is a Playwright `1.58.0`-supported host and a fixed, versioned
+image label rather than the moving `ubuntu-latest` alias, which also keeps the
+CI environment reproducible for publication records.
+
+Deliberately **not** changed:
+
+- the Playwright pin `playwright==1.58.0` and the other recorded runtime pins,
+- every other workflow line, step, ordering, path list and `if:` condition,
+- `neuconn_app/requirements.txt` and all test/source content.
+
+### 11.4 Status
+
+**CI is not claimed green.** Both runs above failed, and no run has yet passed
+`Install Chromium` or any later step on the new runner. A new remote run must
+reach and pass the full workflow on `ubuntu-24.04` before the CI lane is
+described as passing. No install, upgrade, staging, commit, push or fetch was
+performed for this fix.
+
+Files changed by this pass (none staged):
+
+```
+.github/workflows/playwright.yml
+docs/developer/publication-readiness-2026-12-11.md
+```

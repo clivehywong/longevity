@@ -9,7 +9,7 @@ on:
 jobs:
   test:
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       # Headless Chromium at a fixed 1920x1080 viewport (enforced by
       # tests/e2e/conftest.py; these vars keep any stray run headless too).
