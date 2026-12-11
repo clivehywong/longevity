@@ -31,6 +31,7 @@ import importlib.abc
 import socket
 import sys
 from pathlib import Path
+from urllib.error import URLError
 
 import nibabel as nib
 import numpy as np
@@ -672,3 +673,67 @@ def test_group_results_summary_seed_preview_caller_degrades_gracefully(
 
     assert "Could not render seed ROI." in captions
     assert images == []
+
+
+# ---------------------------------------------------------------------------
+# (e) Template resolution/fetch failure is optional visualisation degradation
+# ---------------------------------------------------------------------------
+
+
+def _raise_template_fetch_error(*_args, **_kwargs):
+    """Model a template that nilearn would have to download and cannot reach."""
+    raise URLError("MNI152 template fetch failed: [Errno 101] Network is unreachable")
+
+
+def _raise_missing_template_file(*_args, **_kwargs):
+    """Model a template volume that is absent or unreadable on disk."""
+    raise FileNotFoundError("MNI152_T1_2mm.nii.gz: template volume not found")
+
+
+def test_seed_preview_returns_none_when_template_resolution_fails(monkeypatch) -> None:
+    """A failing MNI template load must return ``None``, never raise.
+
+    The helper imports ``load_mni152_template`` at call time, so patching the
+    real function on the real ``nilearn.datasets`` module is what the helper
+    actually resolves.  Both realistic shapes are exercised: a fetch/network
+    failure and a missing template volume.  ``forbid_network`` additionally
+    proves the test itself attempts no connection while doing so.
+    """
+    from nilearn import datasets as nilearn_datasets
+
+    from utils import seed_viz
+
+    for failure in (_raise_template_fetch_error, _raise_missing_template_file):
+        monkeypatch.setattr(
+            nilearn_datasets, "load_mni152_template", failure, raising=True
+        )
+        with forbid_network() as attempted:
+            result = seed_viz.make_seed_preview_png("sphere:0,0,0,r=6", str(REPO_ROOT))
+        assert result is None, failure.__name__
+        assert attempted == [], failure.__name__
+
+
+def test_group_results_summary_seed_roi_degrades_when_template_fails(
+    page04, monkeypatch, tmp_path
+) -> None:
+    """The 04 caller degrades to ``None`` under the same template failure.
+
+    ``_render_seed_roi_png`` is ``st.cache_data``-wrapped, so a success cached
+    by an earlier test in the same session could mask the degraded path; the
+    cache is cleared explicitly before the failing call.  The card's caption
+    fallback for a ``None`` return is covered by
+    ``test_group_results_summary_seed_preview_caller_degrades_gracefully``.
+    """
+    from nilearn import datasets as nilearn_datasets
+
+    page04._render_seed_roi_png.clear()
+    monkeypatch.setattr(
+        nilearn_datasets,
+        "load_mni152_template",
+        _raise_template_fetch_error,
+        raising=True,
+    )
+
+    with forbid_network() as attempted:
+        assert page04._render_seed_roi_png(SEED_DIR, str(tmp_path)) is None
+    assert attempted == []
