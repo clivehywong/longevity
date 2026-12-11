@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0.0",
+  "stage": "A4",
+  "purpose": "Provenance for the pinned Papaya viewer assets used by production and intercepted by the A4 tests.",
+  "pinned_commit": "c371318f9c1447abfc8a3f1a597b15e0dcd8e71a",
+  "build_num": "1455",
+  "js_url": "https://cdn.jsdelivr.net/gh/rii-mango/Papaya@c371318f9c1447abfc8a3f1a597b15e0dcd8e71a/release/current/standard/papaya.js",
+  "css_url": "https://cdn.jsdelivr.net/gh/rii-mango/Papaya@c371318f9c1447abfc8a3f1a597b15e0dcd8e71a/release/current/standard/papaya.css",
+  "js_sha256": "d675557ad9d9ce47d3d11a60c6e6f12cab2809c7be881d5b0fa1b549bc10b692",
+  "css_sha256": "71517f2cb9a3f55c2c7220b9b68aec6baf5255f15422b994bff0a569b6c2c704",
+  "js_bytes": 1840415,
+  "css_bytes": 5501,
+  "local_vendored_paths": {
+    "js": "tests/e2e/fixtures/papaya.js",
+    "css": "tests/e2e/fixtures/papaya.css"
+  },
+  "production_constants": {
+    "module": "neuconn_app/utils/papaya_wrapper.py",
+    "PAPAYA_PINNED_COMMIT": "c371318f9c1447abfc8a3f1a597b15e0dcd8e71a",
+    "PAPAYA_PINNED_BUILD_NUM": "1455",
+    "PAPAYA_JS_URL": "derived from PAPAYA_ASSET_BASE",
+    "PAPAYA_CSS_URL": "derived from PAPAYA_ASSET_BASE"
+  },
+  "download_commands": [
+    "mkdir -p /tmp/opencode/papaya-pinned-c371318",
+    "curl -fsSL -o /tmp/opencode/papaya-pinned-c371318/papaya.js 'https://cdn.jsdelivr.net/gh/rii-mango/Papaya@c371318f9c1447abfc8a3f1a597b15e0dcd8e71a/release/current/standard/papaya.js'",
+    "curl -fsSL -o /tmp/opencode/papaya-pinned-c371318/papaya.css 'https://cdn.jsdelivr.net/gh/rii-mango/Papaya@c371318f9c1447abfc8a3f1a597b15e0dcd8e71a/release/current/standard/papaya.css'"
+  ],
+  "verification_commands": [
+    "sha256sum /tmp/opencode/papaya-pinned-c371318/papaya.js",
+    "sha256sum /tmp/opencode/papaya-pinned-c371318/papaya.css",
+    "cmp /tmp/opencode/papaya-pinned-c371318/papaya.js tests/e2e/fixtures/papaya.js",
+    "cmp /tmp/opencode/papaya-pinned-c371318/papaya.css tests/e2e/fixtures/papaya.css",
+    "head -c 32 tests/e2e/fixtures/papaya.js"
+  ],
+  "verification": {
+    "confirmed_by": "orchestrator",
+    "method": "independent download of both pinned jsDelivr assets into /tmp/opencode/papaya-pinned-c371318",
+    "result": "papaya.js byte-identical to the local fixture (1840415 bytes); papaya.css byte-identical (5501 bytes)",
+    "js_sha256_confirmed": "d675557ad9d9ce47d3d11a60c6e6f12cab2809c7be881d5b0fa1b549bc10b692",
+    "css_sha256_confirmed": "71517f2cb9a3f55c2c7220b9b68aec6baf5255f15422b994bff0a569b6c2c704",
+    "build_num_confirmed": "1455"
+  },
+  "notes": [
+    "The @master ref was replaced by this immutable commit in A4; no mutable CDN ref remains in production or rendered HTML.",
+    "Browser tests intercept exactly these two URLs and fulfil them from the local vendored assets, so no live CDN request escapes.",
+    "tests/test_a4_static.py asserts the pinned constants, absence of @master, and the local asset hashes."
+  ]
+}

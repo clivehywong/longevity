@@ -40,8 +40,8 @@ def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
             user_config = yaml.safe_load(f) or {}
             config = merge_configs(config, user_config)
 
-    config = expand_config_vars(config)
     config = project_config.ensure_project_defaults(config)
+    config = expand_config_vars(config)
     validate_config(config)
     return config
 

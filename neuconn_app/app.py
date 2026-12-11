@@ -22,6 +22,7 @@ Configuration:
 
 import streamlit as st
 from pathlib import Path
+import os
 import sys
 
 # Add utils to path
@@ -29,6 +30,19 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from utils.config import load_config
 from utils.pipeline_state import load_pipeline_state
+from utils.projects import (
+    auth_settings,
+    available_projects,
+    ensure_project_bids_skeleton,
+    load_projects,
+)
+from utils.auth import (
+    can_access_project,
+    current_user,
+    is_admin,
+    render_logout_button,
+    require_login,
+)
 
 
 # Page configuration
@@ -40,59 +54,170 @@ st.set_page_config(
 )
 
 
-def main():
-    """Main application entry point with hierarchical navigation."""
+def _load_project_config(project):
+    """Load the registry's project config.
 
-    # Initialize session state
-    if 'config' not in st.session_state:
-        try:
-            # Try to load longevity project config
-            longevity_config = Path.home() / "neuconn_projects" / "longevity.yaml"
-            if longevity_config.exists():
-                st.session_state.config = load_config(str(longevity_config))
-            else:
-                st.session_state.config = load_config()
-        except Exception as e:
-            st.error(f"Error loading config: {e}")
-            st.session_state.config = {'paths': {}, 'project': {'name': 'Error'}}
+    The registry is the single source of truth. A stale per-user override must
+    not silently point a nested project at the longevity BIDS tree.
+    """
+    return load_config(str(project.config_path))
 
-    # Sidebar navigation
-    st.sidebar.title("🧠 NeuConn")
-    st.sidebar.markdown("Neuroimaging Connectivity Suite")
-    st.sidebar.markdown("---")
 
-    # Debug: Show config status
-    st.sidebar.caption(f"📁 Project: {st.session_state.config.get('project', {}).get('name', 'Unknown')}")
-    render_pipeline_gate_summary(st.session_state.config)
+def _activate_project(project, projects):
+    if st.session_state.get("active_project") != project.id:
+        keep = {"auth_user", "auth_settings", "auth_expires_at", "project_selector"}
+        for key in list(st.session_state.keys()):
+            if key not in keep:
+                del st.session_state[key]
+        st.session_state["active_project"] = project.id
+    st.session_state["active_project_obj"] = project
+    st.session_state["active_projects"] = projects
+    st.session_state["config"] = _load_project_config(project)
+    st.session_state["current_user"] = current_user()
+    project.ensure_layout()
+    if project.id == "loneliness":
+        ensure_project_bids_skeleton(project)
 
-    # Level 1: Main category
-    category = st.sidebar.radio(
-        "Select Category:",
-        ["🔍 Data QC", "🧠 fMRI Analysis", "🔗 dMRI Analysis",
-         "🔄 Comparison", "⚙️ Pipeline Builder", "⚙️ Settings"],
-        key="main_category"
+
+def _bootstrap():
+    projects = load_projects()
+    registry_auth = auth_settings()
+    user = require_login(
+        registry_auth,
+        {p.id: p.label for p in projects.values()},
     )
 
-    # Route based on category
-    if category == "🔍 Data QC":
-        render_data_qc()
+    sidebar = st.sidebar
+    sidebar.title("🧠 NeuConn")
+    sidebar.markdown("Neuroimaging Connectivity Suite")
+    sidebar.markdown("---")
 
+    allowed = available_projects(projects, user)
+    if not allowed:
+        st.error("Your account is not assigned to any project. Contact an administrator.")
+        st.stop()
+
+    env_project = os.environ.get("NEUCONN_ACTIVE_PROJECT")
+    active_id = st.session_state.get("active_project") or env_project
+    if active_id not in {p.id for p in allowed}:
+        active_id = allowed[0].id
+
+    if len(allowed) == 1:
+        project = allowed[0]
+        sidebar.caption(f"Project: **{project.label}**")
+    else:
+        project_by_label = {p.label: p for p in allowed}
+        labels = list(project_by_label)
+        default_index = next(
+            (i for i, label in enumerate(labels) if project_by_label[label].id == active_id),
+            0,
+        )
+        chosen = sidebar.selectbox(
+            "Project",
+            labels,
+            index=default_index,
+            key="project_selector",
+        )
+        project = project_by_label[chosen]
+
+    if not can_access_project(user, project.id):
+        st.error("You do not have access to this project.")
+        st.stop()
+
+    _activate_project(project, projects)
+    sidebar.caption(f"📁 {project.label}")
+    if project.id == "longevity":
+        render_pipeline_gate_summary(st.session_state.config)
+    render_logout_button(registry_auth)
+    return project, user
+
+
+def main():
+    """Main application entry point with hierarchical navigation."""
+    project, user = _bootstrap()
+
+    is_legacy_project = project.id == "longevity"
+    admin = is_admin(user)
+
+    if is_legacy_project:
+        categories = ["📥 Data Ingest", "🔍 Data QC", "🧠 fMRI Analysis",
+                      "🔗 dMRI Analysis", "🔄 Comparison", "⚙️ Pipeline Builder",
+                      "⚙️ Settings"]
+        if not admin:
+            categories = ["📥 Data Ingest", "🔍 Data QC"]
+    else:
+        categories = ["📥 Data Ingest", "🔍 Data QC"]
+        if admin:
+            categories.append("⚙️ Settings")
+
+    category = st.sidebar.radio(
+        "Select Category:",
+        categories,
+        key="main_category",
+    )
+
+    if category == "📥 Data Ingest":
+        render_data_ingest()
+    elif category == "🔍 Data QC":
+        render_data_qc()
     elif category == "🧠 fMRI Analysis":
         render_fmri_analysis()
-
     elif category == "🔗 dMRI Analysis":
         render_dmri_analysis()
-
     elif category == "🔄 Comparison":
         st.title("🔄 Comparison Tool")
         st.info("🚧 Implementation coming in Phase 9")
-
     elif category == "⚙️ Pipeline Builder":
         st.title("⚙️ Pipeline Builder")
         st.info("🚧 Implementation coming in Phase 10")
-
     elif category == "⚙️ Settings":
+        if not admin:
+            st.error("Administrator access required.")
+            return
         render_settings()
+
+
+def _sync_ingest_page_query() -> None:
+    st.query_params["ingest_page"] = st.session_state["ingest_page"]
+
+
+def render_data_ingest():
+    import importlib.util
+
+    options = [
+        "Dashboard", "Participants", "Upload DICOM", "Review & Commit",
+        "Verify Identity", "MRI Protocol", "Compare Series", "Jobs & History",
+    ]
+    requested_page = st.query_params.get("ingest_page", "")
+    if requested_page in options:
+        st.session_state["ingest_page"] = requested_page
+    if st.session_state.get("ingest_page") not in options:
+        st.session_state["ingest_page"] = "Dashboard"
+    page = st.sidebar.selectbox(
+        "Ingest:",
+        options,
+        key="ingest_page",
+        on_change=_sync_ingest_page_query,
+    )
+    modules = {
+        "Dashboard": ("ingest_dashboard", "00_ingest_dashboard.py"),
+        "Upload DICOM": ("ingest_upload", "01_upload.py"),
+        "Review & Commit": ("ingest_review", "02_review_commit.py"),
+        "Jobs & History": ("ingest_jobs_page", "03_jobs.py"),
+        "Participants": ("ingest_participants", "04_participants.py"),
+        "MRI Protocol": ("ingest_mri_protocol", "05_mri_protocol.py"),
+        "Verify Identity": ("ingest_verify_identity", "06_verify_identity.py"),
+        "Compare Series": ("ingest_compare_series", "07_compare_series.py"),
+    }
+    module_name, filename = modules[page]
+    spec = importlib.util.spec_from_file_location(
+        module_name,
+        Path(__file__).parent / "pages_ingest" / filename,
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    module.render()
 
 
 def render_data_qc():
@@ -314,17 +439,37 @@ def render_fmri_analysis():
         # Level 3: Analysis type
         analysis = st.sidebar.selectbox(
             "Analysis:",
-            ["Local Measures", "Seed Connectivity", "Effective Connectivity"]
+            [
+                "📊 Local Measures Viewer",
+                "🎯 Seed Connectivity Viewer",
+                "🕸️ Network Viewer",
+                "Effective Connectivity",
+                "📊 Local Measures Coverage",
+                "📤 Submit Seed Connectivity",
+                "📤 Submit Network Connectivity",
+            ]
         )
 
         import importlib.util
 
-        if analysis == "Local Measures":
-            page_path = Path(__file__).parent / "pages_fmri" / "subject_level" / "01_local_measures.py"
-            module_name = "fmri_subject_local_measures"
-        elif analysis == "Seed Connectivity":
-            page_path = Path(__file__).parent / "pages_fmri" / "subject_level" / "02_seed_connectivity.py"
-            module_name = "fmri_subject_seed_connectivity"
+        if analysis == "📊 Local Measures Viewer":
+            page_path = Path(__file__).parent / "pages_connectivity" / "01_fALFF_ReHo.py"
+            module_name = "conn_falff_reho_viewer"
+        elif analysis == "🎯 Seed Connectivity Viewer":
+            page_path = Path(__file__).parent / "pages_connectivity" / "02_Seed_Connectivity.py"
+            module_name = "conn_seed_connectivity_viewer"
+        elif analysis == "🕸️ Network Viewer":
+            page_path = Path(__file__).parent / "pages_connectivity" / "network_connectivity.py"
+            module_name = "network_connectivity"
+        elif analysis == "📊 Local Measures Coverage":
+            page_path = Path(__file__).parent / "pages_connectivity_submit" / "01_local_measures_coverage.py"
+            module_name = "conn_local_measures_coverage"
+        elif analysis == "📤 Submit Seed Connectivity":
+            page_path = Path(__file__).parent / "pages_connectivity_submit" / "02_submit_seed_connectivity.py"
+            module_name = "conn_submit_seed_connectivity"
+        elif analysis == "📤 Submit Network Connectivity":
+            page_path = Path(__file__).parent / "pages_connectivity_submit" / "03_submit_network_connectivity.py"
+            module_name = "conn_submit_network_connectivity"
         else:
             page_path = Path(__file__).parent / "pages_fmri" / "subject_level" / "03_effective_connectivity.py"
             module_name = "fmri_subject_effective_connectivity"
@@ -337,22 +482,45 @@ def render_fmri_analysis():
     elif stage == "👥 Group-Level":
         qc_approved = bool(state.get("approvals", {}).get("qc_gate", {}).get("approved"))
         subject_ready = state.get("steps", {}).get("subject_level", {}).get("status") == "completed"
-        if not qc_approved:
-            st.warning("Group-level analysis is locked until the Post-XCP-D QC gate is approved.")
-            return
-        if not subject_ready:
-            st.warning("Group-level analysis is locked until subject-level outputs are generated.")
-            return
 
-        # Level 3: Analysis type
+        # Level 3: Analysis type — submit page is always accessible; viewer pages are gate-locked
         analysis = st.sidebar.selectbox(
             "Analysis:",
-            ["Voxelwise", "ROI Analysis", "Graph Theory", "Visualization"]
+            ["📤 Submit Group Statistics", "🗺️ Group Results Viewer", "📊 Results Summary", "Voxelwise", "ROI Analysis", "Graph Theory", "Visualization"]
         )
 
-        # All group-level pages are stubs
-        st.title(f"👥 fMRI Group-Level - {analysis}")
-        st.info("🚧 Implementation coming in Phases 8-11")
+        import importlib.util
+
+        if analysis == "📤 Submit Group Statistics":
+            page_path = Path(__file__).parent / "pages_connectivity_submit" / "04_submit_group_stats.py"
+            module_name = "conn_submit_group_stats"
+            spec = importlib.util.spec_from_file_location(module_name, page_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            module.render()
+        elif analysis == "🗺️ Group Results Viewer":
+            page_path = Path(__file__).parent / "pages_connectivity" / "03_Group_Seed_Connectivity.py"
+            module_name = "conn_group_seed_viewer"
+            spec = importlib.util.spec_from_file_location(module_name, page_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            module.render()
+        elif analysis == "📊 Results Summary":
+            page_path = Path(__file__).parent / "pages_connectivity" / "04_Group_Results_Summary.py"
+            module_name = "conn_group_results_summary"
+            spec = importlib.util.spec_from_file_location(module_name, page_path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            module.render()
+        else:
+            if not qc_approved:
+                st.warning("Group-level analysis is locked until the Post-XCP-D QC gate is approved.")
+                return
+            if not subject_ready:
+                st.warning("Group-level analysis is locked until subject-level outputs are generated.")
+                return
+            st.title(f"👥 fMRI Group-Level - {analysis}")
+            st.info("🚧 Implementation coming in Phases 8-11")
 
 
 def render_dmri_analysis():
@@ -412,4 +580,23 @@ def render_pipeline_gate_summary(config):
 
 
 if __name__ == "__main__":
-    main()
+    # Entrypoint shell only (Track A, native-route-privacy).
+    #
+    # With neuconn_app/pages retired, Streamlit no longer runs in v1 multipage
+    # mode, which made browser Back a hard navigation. Registering a single
+    # authenticated default page via st.navigation restores CLIENT-SIDE routing
+    # for Back while keeping navigation hidden. Per the installed Streamlit
+    # 1.51.0 docs, st.navigation ignores the pages/ directory across all
+    # sessions, so the 8 retired native modules stay retired.
+    #
+    # What this does NOT do: a full page RELOAD still starts a new Streamlit
+    # session and therefore still requires re-authentication. After signing in
+    # again the ingest_page deep link is honoured. Back and reload are different
+    # behaviours; only Back is made client-side here.
+    #
+    # This is NOT a navigation-content redesign: main() and all custom sidebar
+    # logic are unchanged, and set_page_config stays at module level.
+    st.navigation(
+        [st.Page(main, title="NeuConn", icon="🧠", default=True)],
+        position="hidden",
+    ).run()

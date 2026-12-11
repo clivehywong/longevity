@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neuconn.local/schemas/ui-help/exception_registry.schema.json",
+  "title": "A3 committed exception registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "stage",
+    "owner",
+    "reviewer",
+    "ratchet_limits",
+    "counts",
+    "exceptions"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "stage": { "type": "string", "const": "A3" },
+    "owner": { "type": "string", "const": "builder-reviewer" },
+    "reviewer": { "type": "string", "const": "builder-reviewer" },
+    "ratchet_limits": { "$ref": "#/$defs/family_counts" },
+    "counts": { "$ref": "#/$defs/family_counts" },
+    "exceptions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/exception" }
+    }
+  },
+  "$defs": {
+    "family_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actionable_control_help",
+        "canonical_text",
+        "high_risk_documentation",
+        "page_documentation",
+        "privacy"
+      ],
+      "properties": {
+        "actionable_control_help": { "type": "integer", "minimum": 0 },
+        "canonical_text": { "type": "integer", "minimum": 0 },
+        "high_risk_documentation": { "type": "integer", "minimum": 0 },
+        "page_documentation": { "type": "integer", "minimum": 0 },
+        "privacy": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "family", "anchor", "reason", "reviewer"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "family": {
+          "type": "string",
+          "enum": [
+            "actionable_control_help",
+            "canonical_text",
+            "high_risk_documentation",
+            "page_documentation",
+            "privacy"
+          ]
+        },
+        "anchor": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": { "kind": { "type": "string", "minLength": 1 } },
+          "additionalProperties": true
+        },
+        "reason": { "type": "string", "minLength": 1 },
+        "reviewer": { "type": "string", "const": "builder-reviewer" }
+      }
+    }
+  }
+}

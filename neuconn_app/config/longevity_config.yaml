@@ -5,7 +5,6 @@ project:
   description: "Ageing cohort walking intervention with resting-state fMRI"
 
 paths:
-  project_root: "${project_root}"
   bids_dir: "${project_root}/bids"
   neuconn_app_dir: "${project_root}/neuconn_app"
   derivatives_dir: "${project_root}/derivatives"
@@ -37,30 +36,40 @@ paths:
 
 hpc:
   enabled: true
-  host: "hpclogin1.eduhk.hk"
+  host: "localhost"
+  port: 2222
   user: "clivewong"
   ssh_key: null
   remote_paths:
     base: "/home/clivewong/proj/long"
     bids: "${base}/bids"
-    fmriprep: "${base}/derivatives/func/preprocessing/fmriprep"
+    fmriprep: "${base}/derivatives/preprocessing/fmriprep"
     legacy_fmriprep: "${base}/fmriprep"
-    xcpd_fc: "${base}/derivatives/func/preprocessing/xcpd/fc"
-    xcpd_fc_gsr: "${base}/derivatives/func/preprocessing/xcpd/fc_gsr"
-    xcpd_ec: "${base}/derivatives/func/preprocessing/xcpd/ec"
+    xcpd_fc: "${base}/derivatives/preprocessing/xcpd/fc"
+    xcpd_fc_gsr: "${base}/derivatives/preprocessing/xcpd/fc_gsr"
+    xcpd_ec: "${base}/derivatives/preprocessing/xcpd/ec"
+    qsiprep: "${base}/derivatives/preprocessing/qsiprep"
+    qsirecon: "${base}/derivatives/preprocessing/qsirecon"
+    fastsurfer: "${base}/derivatives/preprocessing/fastsurfer"
     work: "${base}/work"
   singularity_images:
-    fmriprep: "/home/clivewong/software/fmriprep-25.1.4.simg"
+    fmriprep: "/home/clivewong/software/fmriprep-25.2.5.simg"
     xcp_d: "/home/clivewong/software/xcp-d-26.0.2.sif"
     fmripost_aroma: ""
-    qsiprep: ""
-    qsirecon: ""
+    qsiprep: "/home/clivewong/software/qsiprep-1.1.1.sif"
+    qsirecon: "/home/clivewong/software/qsirecon-1.2.0.sif"
+    fastsurfer: "/home/clivewong/software/fastsurfer-cu128-v2.5.4.sif"
     freesurfer_license: "/home/clivewong/freesurfer/license.txt"
   transfer:
-    modalities: ["anat", "fmap", "func"]
+    modalities: ["anat", "fmap", "func", "dwi"]
     cleanup_after_download: true
   slurm:
+    account: "ps_clivewong"
     partition: "shared_cpu"
+    partitions:
+      cpu: "shared_cpu"
+      gpu_l40: "shared_gpu_l40"
+      gpu_h20: "shared_gpu_h20"
     default_cpus: 8
     default_memory: "32GB"
     default_time: "24:00:00"
@@ -68,16 +77,29 @@ hpc:
     batch_size: 4
     poll_interval: 300
     xcpd_cpus: 8
-    xcpd_memory: "32GB"
-    xcpd_time: "12:00:00"
+    xcpd_memory: "56GB"
+    xcpd_time: "24:00:00"
+    qsiprep_cpus: 8
+    qsiprep_memory: "32GB"
+    qsiprep_time: "24:00:00"
+    qsirecon_cpus: 8
+    qsirecon_memory: "48GB"
+    qsirecon_time: "24:00:00"
+    fastsurfer_partition: "shared_gpu_l40"
+    fastsurfer_cpus: 8
+    fastsurfer_memory: "32GB"
+    fastsurfer_time: "04:00:00"
+    file_group: "ps_clivewong"
+    umask: "002"
 
 software:
   singularity_images:
-    fmriprep: "/home/clivewong/software/fmriprep-25.1.4.simg"
+    fmriprep: "/home/clivewong/software/fmriprep-25.2.5.simg"
     xcp_d: "/home/clivewong/software/xcp-d-26.0.2.sif"
     fmripost_aroma: ""
-    qsiprep: ""
-    qsirecon: ""
+    qsiprep: "/home/clivewong/software/qsiprep-1.1.1.sif"
+    qsirecon: "/home/clivewong/software/qsirecon-1.2.0.sif"
+    fastsurfer: "/home/clivewong/software/fastsurfer-cu128-v2.5.4.sif"
     freesurfer_license: "/home/clivewong/freesurfer/license.txt"
   singularity_bind_mounts:
     - "/home/clivewong/proj/longevity"
@@ -86,7 +108,7 @@ software:
     - "/home/clivewong/software"
 
 fmriprep:
-  version: "25.1.4"
+  version: "25.2.5"
   output_spaces:
     - "MNI152NLin2009cAsym:res-2"
     - "MNI152NLin6Asym:res-2"
@@ -163,7 +185,7 @@ xcpd:
     atlases: ["LongevitySchaefer200", "Tian"]
     input_type: "fmriprep"
     file_format: "nifti"
-    output_type: "interpolated"
+    output_type: "censored"   # linc mode rejects "interpolated" (XCP-D 26.x); old runs converged on censored
     output_layout: "bids"
     report_output_level: "session"
     output_run_wise_correlations: true
@@ -174,8 +196,38 @@ xcpd:
     min_coverage: 0.5
 
 subject_exclusion:
-  mean_fd_threshold: 0.5
+  mean_fd_threshold: 0.3
+  max_scrubbed_fraction: 0.2
   min_scan_time: 100
+
+qsiprep:
+  version: "1.1.1"
+  # dwi PE=j (AP) with matching b0PA run PE=j- (PA) -> PEPOLAR/TOPUP SDC
+  # single shell: b=2000 (30 dirs) + b0s
+  flags:
+    - "--output-resolution 2"
+    - "--b0-threshold 100"
+    - "--distortion-group-merge none"
+    - "--skip-bids-validation"
+  eddy_config: ""
+  hmc_model: "eddy"
+
+qsirecon:
+  version: "1.2.0"
+  # single-shell data -> SS3T; ACT 5TT from FastSurfer segmentation (hsvs)
+  recon_spec: "mrtrix_singleshell_ss3t_ACT-hsvs"
+  atlases: ["LongevitySchaefer400TianCer"]
+  nthreads: 8
+  input_type: "qsiprep"
+
+fastsurfer:
+  # longitudinal support to be verified for pulled image version (plan §4)
+  image: "/home/clivewong/software/fastsurfer-cu128-v2.5.4.sif"
+  docker_source: "docker://deepmi/fastsurfer:cu128-v2.5.4"
+  mode: "gpu"
+  longitudinal: "auto"   # auto = use -long if supported, else cross-sectional
+  fs_license: "/home/clivewong/freesurfer/license.txt"
+  seg_only_for_5tt: false
 
 ec_methods:
   pairwise_granger: true
@@ -191,6 +243,22 @@ external_tools:
   jgranger_toolbox_root: ""
   rdcm_package: "RegressionDynamicCausalModeling"
   sdcm_package: "SpectralDynamicCausalModeling"
+  dcm2niix: "/home/clivewong/fsl/bin/dcm2niix"
+  fsl_dir: "/home/clivewong/fsl"
+  deepbet_cli: "/home/clivewong/software/deepbet-1.0.2-venv/bin/deepbet-cli"
+  elastix_python: "/home/clivewong/software/elastix-0.25.4-venv/bin/python"
+
+ingest:
+  browser_upload_max_mb: 500
+  max_uncompressed_gb: 12
+  t1_identity:
+    registration_engine: "elastix"
+    pass_threshold: 1.12
+    warn_threshold: 1.08
+    timeout_seconds: 300
+    bins: 64
+    mask_percentile: 50
+    downsample_mm: 0.0  # Full-resolution Elastix; no FLIRT resampling stage
 
 roi_config:
   path: "${roi_config_path}"

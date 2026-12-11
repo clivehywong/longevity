@@ -13,9 +13,10 @@ Implementation: Phase 2 ✅
 import streamlit as st
 import sys
 from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
+from utils.auth import current_user, is_admin
 from utils.qc_database import load_qc_database
 from utils.bids import (move_to_excluded, restore_from_excluded,
                         load_exclusion_manifest, save_exclusion_manifest)
@@ -34,8 +35,8 @@ def _resolve_file_path(bids_dir: Path, scan: dict):
     and correctly-prefixed filename stem.
 
     QC key formats stored by visual check pages:
-      Anat:  sub-033_ses-01_run-01_T1w   → run field = "run-01"
-      fMRI:  sub-066_ses-02_rest_bold     → run field = "rest" (bare task name)
+      Anat:  sub-901_ses-01_run-01_T1w   → run field = "run-01"
+      fMRI:  sub-902_ses-02_rest_bold     → run field = "rest" (bare task name)
     """
     subject = scan['subject']
     session = scan['session']
@@ -67,6 +68,10 @@ def _resolve_file_path(bids_dir: Path, scan: dict):
 
 
 def render():
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.qc"))
+
+    admin = is_admin(current_user())
     st.header("🗑️ Exclusion Manager")
 
     # Get config
@@ -88,7 +93,7 @@ def render():
     failed_scans = []
     for scan_key, qc_entry in qc_db.items():
         if 'Fail' in qc_entry['status']:
-            # Parse key: sub-033_ses-01_run-01_T1w
+            # Parse key: sub-901_ses-01_run-01_T1w
             parts = scan_key.split('_')
             if len(parts) >= 4:
                 failed_scans.append({
@@ -144,7 +149,9 @@ def render():
                 selected = st.checkbox(
                     f"**{scan['subject']}** / {scan['session']} / {scan['run']} / {scan['modality']}",
                     key=f"exclude_{file_pattern}",
-                    value=True  # Pre-check failed scans
+                    # Pre-check failed scans
+                    value=True,
+                    help=ui_help.resolve_tooltip("control.toggle_display"),
                 )
 
                 st.caption(f"Reason: {scan['reason']}")
@@ -152,7 +159,7 @@ def render():
 
             with col2:
                 # Preview button
-                if st.button("👁️ Preview", key=f"preview_{file_pattern}"):
+                if st.button("👁️ Preview", key=f"preview_{file_pattern}", help=ui_help.resolve_tooltip("control.preview")):
                     st.session_state.preview_file = str(file_path)
 
             if selected:
@@ -172,7 +179,8 @@ def render():
                 st.info(f"**{len(selected_to_exclude)}** images selected")
 
             with col2:
-                if st.button("🗑️ Move Selected to Excluded", type="primary", width="stretch"):
+                st.caption(ui_help.inline_guidance("destructive.move_to_excluded"))
+                if st.button("🗑️ Move Selected to Excluded", type="primary", width="stretch", disabled=not admin, help=ui_help.resolve_tooltip("destructive.move_to_excluded")):
                     # Confirm
                     if 'confirm_exclude' not in st.session_state:
                         st.session_state.confirm_exclude = True
@@ -213,7 +221,7 @@ def render():
                     st.rerun()
 
             with col3:
-                if st.button("🔄 Refresh"):
+                if st.button("🔄 Refresh", help=ui_help.resolve_tooltip("control.refresh")):
                     st.rerun()
 
     with tab2:
@@ -236,7 +244,8 @@ def render():
                 st.caption(f"Excluded: {entry.get('timestamp', 'Unknown')[:19]}")
 
             with col2:
-                if st.button("↩️ Restore", key=f"restore_{entry['file']}"):
+                st.caption(ui_help.inline_guidance("side_effect.restore_to_bids"))
+                if st.button("↩️ Restore", key=f"restore_{entry['file']}", disabled=not admin, help=ui_help.resolve_tooltip("side_effect.restore_to_bids")):
                     result = restore_from_excluded(bids_dir, excluded_dir, file_path_excluded)
 
                     if result['status'] == 'success':

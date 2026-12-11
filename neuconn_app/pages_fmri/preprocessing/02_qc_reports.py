@@ -18,6 +18,8 @@ import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import ui_help
+
 _LOCAL_ASSET_ATTR_RE = re.compile(
     r'(?<![\w:-])(?P<attr>(?:src|href|data))=(?P<quote>["\'])(?P<url>.*?)(?P=quote)',
     flags=re.IGNORECASE,
@@ -38,7 +40,7 @@ def _find_fmriprep_reports(config: dict) -> dict[str, Path]:
         if not d.exists():
             continue
         for html_file in sorted(d.glob("sub-*.html")):
-            sub_id = html_file.stem  # e.g. "sub-033"
+            sub_id = html_file.stem  # e.g. "sub-901"
             if sub_id not in reports:
                 reports[sub_id] = html_file
     return reports
@@ -89,6 +91,9 @@ def _load_fmriprep_report_html(report_path: str, mtime_ns: int) -> str:
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.preprocessing"))
+
     st.header("📊 fMRIPrep Reports")
 
     config = st.session_state.get("config", {})
@@ -113,7 +118,7 @@ def render() -> None:
 
     nav_col1, nav_col2, nav_col3 = st.columns([1, 4, 1])
     with nav_col1:
-        if st.button("⬅ Prev", disabled=st.session_state["fmriprep_report_idx"] == 0):
+        if st.button("⬅ Prev", disabled=st.session_state["fmriprep_report_idx"] == 0, help=ui_help.resolve_tooltip("control.navigate_queue")):
             st.session_state["fmriprep_report_idx"] -= 1
             st.rerun()
     with nav_col2:
@@ -122,12 +127,13 @@ def render() -> None:
             options=subject_ids,
             index=st.session_state["fmriprep_report_idx"],
             label_visibility="collapsed",
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
         )
         if chosen != subject_ids[st.session_state["fmriprep_report_idx"]]:
             st.session_state["fmriprep_report_idx"] = subject_ids.index(chosen)
             st.rerun()
     with nav_col3:
-        if st.button("Next ➡", disabled=st.session_state["fmriprep_report_idx"] == len(subject_ids) - 1):
+        if st.button("Next ➡", disabled=st.session_state["fmriprep_report_idx"] == len(subject_ids) - 1, help=ui_help.resolve_tooltip("control.navigate_queue")):
             st.session_state["fmriprep_report_idx"] += 1
             st.rerun()
 

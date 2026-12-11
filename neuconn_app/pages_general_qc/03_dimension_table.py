@@ -10,9 +10,9 @@ import streamlit as st
 import sys
 from pathlib import Path
 import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
 from utils.dimensions import scan_all_dimensions
 
 
@@ -23,6 +23,9 @@ def cached_dimension_scan(bids_dir: str, modalities: list):
 
 
 def render():
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.qc"))
+
     st.header("📏 Dimension Consistency Table")
 
     # Get config
@@ -44,18 +47,20 @@ def render():
             "Modalities:",
             all_modalities,
             default=all_modalities,
-            key="dim_modalities"
-        )
+            key="dim_modalities",
+            help=ui_help.resolve_tooltip("control.filter_list"),
+)
 
         # Status filter
         status_filter = st.radio(
             "Show:",
             ["All Images", "Inconsistent Only", "Errors Only"],
-            key="dim_status_filter"
-        )
+            key="dim_status_filter",
+            help=ui_help.resolve_tooltip("control.filter_list"),
+)
 
         # Refresh button
-        if st.button("🔄 Refresh Scan", key="refresh_dims"):
+        if st.button("🔄 Refresh Scan", key="refresh_dims", help=ui_help.resolve_tooltip("control.refresh")):
             cached_dimension_scan.clear()
             st.rerun()
 
@@ -120,13 +125,15 @@ def render():
 
     with col1:
         csv = df.to_csv(index=False)
+        st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
         st.download_button(
             label="📥 Export CSV",
             data=csv,
             file_name="dimension_table.csv",
             mime="text/csv",
-            width="stretch"
-        )
+            width="stretch",
+            help=ui_help.resolve_tooltip("side_effect.download_to_local"),
+)
 
     with col2:
         if warn_count > 0:

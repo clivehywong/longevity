@@ -13,6 +13,8 @@ import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import ui_help
+
 from utils.pipeline_state import load_pipeline_state
 from utils.xcpd_qc import render_xcpd_qc_reports
 
@@ -71,7 +73,7 @@ def _render_report_viewer(pipeline_label: str, xcpd_dir: Path | None) -> None:
 
     nav_col1, nav_col2, nav_col3 = st.columns([1, 4, 1])
     with nav_col1:
-        if st.button("⬅ Prev", key=f"prev_{pipeline_label}", disabled=st.session_state[state_key] == 0):
+        if st.button("⬅ Prev", key=f"prev_{pipeline_label}", disabled=st.session_state[state_key] == 0, help=ui_help.resolve_tooltip("control.navigate_queue")):
             st.session_state[state_key] -= 1
             st.rerun()
     with nav_col2:
@@ -81,12 +83,13 @@ def _render_report_viewer(pipeline_label: str, xcpd_dir: Path | None) -> None:
             index=st.session_state[state_key],
             label_visibility="collapsed",
             key=f"sel_{pipeline_label}",
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
         )
         if chosen != labels[st.session_state[state_key]]:
             st.session_state[state_key] = labels.index(chosen)
             st.rerun()
     with nav_col3:
-        if st.button("Next ➡", key=f"next_{pipeline_label}", disabled=st.session_state[state_key] == len(labels) - 1):
+        if st.button("Next ➡", key=f"next_{pipeline_label}", disabled=st.session_state[state_key] == len(labels) - 1, help=ui_help.resolve_tooltip("control.navigate_queue")):
             st.session_state[state_key] += 1
             st.rerun()
 
@@ -101,6 +104,9 @@ def _render_report_viewer(pipeline_label: str, xcpd_dir: Path | None) -> None:
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.preprocessing"))
+
     config = st.session_state.get("config", {})
     if not config:
         st.error("Configuration not loaded.")

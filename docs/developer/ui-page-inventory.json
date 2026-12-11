@@ -1,0 +1,1238 @@
+{
+  "analysis_rules": {
+    "dispatch": "importlib.util.spec_from_file_location + module.render()",
+    "excluded": [
+      "argparse (ArgumentParser / add_argument / parse_args)",
+      "non-Streamlit calls",
+      "files under neuconn_app/utils/ (never treated as pages)"
+    ],
+    "navigation_selectors": "st.sidebar.radio|selectbox|multiselect only",
+    "shared_renderers": "explicitly reviewed list; neuconn_app/utils/ is not globbed"
+  },
+  "environment": {
+    "python_version": "3.13.9",
+    "streamlit_version": "1.51.0"
+  },
+  "generation": {
+    "check_command": "python script/generate_ui_page_inventory.py --check",
+    "command": "python script/generate_ui_page_inventory.py",
+    "method": "static AST analysis of neuconn_app/app.py (no page import/execution)",
+    "script": "script/generate_ui_page_inventory.py"
+  },
+  "inputs": [
+    {
+      "path": "docs/developer/ui-native-route-evidence.json",
+      "sha256": "b7dc7a086ddf174b11718fdb1a2866340c3e02769091997d66ede3c55b7c83d6"
+    },
+    {
+      "path": "neuconn_app/app.py",
+      "sha256": "c62976fd905b347f64361dd96887ce690e40218f0d283ecaff7aeb99345856f0"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity/01_fALFF_ReHo.py",
+      "sha256": "61d347af82c14323d8e316ad737912e2f2fdf8fa8f6bcee4e1f208a90bc00323"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py",
+      "sha256": "c64358c6c95e132ea9400e69b109f2fb0a1a6e338dc83234d42bf978a7a0f4b1"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
+      "sha256": "57aeccec74450725907d86f308459e9a837964dd15e43094a093c220ed639e2d"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+      "sha256": "40ca8f1edd7496b69931d1abe953f46286361dd343e664419d72133a1b3c4ded"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity/network_connectivity.py",
+      "sha256": "7ed4e3ca28aeaeaccaf7a7e20edf3e667017046125a20c327a5eab27f60ddd2b"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity_submit/01_local_measures_coverage.py",
+      "sha256": "4d7fac1c62ba812bcaa705adce0cbe4ce4f7f1e3b99cca1d7dc790eb879ec8e3"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity_submit/02_submit_seed_connectivity.py",
+      "sha256": "6ce86c930e6972ed305c21806849e6b4b530240035e815fa424fc39c4101292b"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
+      "sha256": "e4d3596ae1b7a02abe12a8d9ba854231f68e102c9029cb566fe124aa107a14f4"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+      "sha256": "920dcaf5ca5eba066dd0d0ee111d3f37c2f052462c942d08fa26e0561b8fbab5"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py",
+      "sha256": "8c8c8c73d1ef84eabd2f64ddbbb924344f32b20b24f954a7f1b44528a03279ed"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/preprocessing/01_hpc_submit.py",
+      "sha256": "854cc18ceb31acf4d07857dbe78f4d28099d028774ff195e31c3c40d32210c0d"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/preprocessing/02_qc_reports.py",
+      "sha256": "ab2257743c27ebadeb246356cb3e445ec614ef9bdab8e6c146b5e60525266734"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+      "sha256": "0fc605273a676aef3b2df9460824525d6aa024ef415e33a5b8245a2f481d9153"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py",
+      "sha256": "a051d4ca875460f77d1cca4a1f047a648dc2a2aeae07459ca617abd82e94564b"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py",
+      "sha256": "8ce29e4281944b4e571dd438e2c7f0357f4e21e85f4effdc1b49089af6f9b565"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/00_dataset_overview.py",
+      "sha256": "84b45130c2f8366690cd69dc5bb14940a60bdc51e39d80af4949aa41cccc0f54"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/01_anat_visual_check.py",
+      "sha256": "d107d8a44da24a827c4a61dd57544fac6ffc4c90bfc6194008c8739a262c3f47"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/03_dimension_table.py",
+      "sha256": "7beaedba2613f38345c4524ca7beed86db4c205c7871bafd9601742ecf6eacd2"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/04_exclusion_manager.py",
+      "sha256": "09ae94fa3e8a1fbd72fe7808698bcdc33ab5a035c2a33207cda00f5614dfd74f"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/05_func_visual_check.py",
+      "sha256": "842648e37ed231c479ed41c61f89187b9705ff0b1b21fb2c003b37cba79e3f83"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/06_dwi_visual_check.py",
+      "sha256": "b2ad9b575547b684c3748268496d565ad78338ff7ee5d3d050bf4401cc75e5d8"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/07_fmap_visual_check.py",
+      "sha256": "493b454a1f5bdffa9c9fc173e98759ff1329a640ab4ea1e86617fbde0d52a1f6"
+    },
+    {
+      "path": "neuconn_app/pages_general_qc/08_subject_data.py",
+      "sha256": "a2f13eec97e96ba9177d582e15a765a2eda8c4319135a879deec2d8e8a8cec29"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+      "sha256": "d7949a67180dbb593c63190806dcf97da4da642ceb40579f0b73d6f9437f6fba"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/01_upload.py",
+      "sha256": "e92beb6c17d915b189151edcdaf2372110bdfd11c08d9a9ec0d306b55b15c259"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/02_review_commit.py",
+      "sha256": "d5ffb18119d11ab91d44bdb7ae3b26645894b863e00561c83c927c5211f9178d"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/03_jobs.py",
+      "sha256": "fed9079255987839493cd758e29d70469387d23b6349c1f969793b9719c27c80"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/04_participants.py",
+      "sha256": "53907a47fb0dfd5e63dac0ba09a1a104dff8b92ae49a20cf90fe0324cff70fa4"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/05_mri_protocol.py",
+      "sha256": "ed5dfcea643561df423737c6487459feb88af79dc5839cc7d927688faa199722"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/06_verify_identity.py",
+      "sha256": "495e2de942bd4b84e2a5f26fb913c895dd547d390a4fdd4a32b6dfb92c9c01e9"
+    },
+    {
+      "path": "neuconn_app/pages_ingest/07_compare_series.py",
+      "sha256": "767e772a99bc6cfabfe1ced9e841d969c6999bd3db91125f1014a6d822243010"
+    },
+    {
+      "path": "neuconn_app/pages_settings/settings_page.py",
+      "sha256": "0e7a4327c1077b7fdbe347f6d1baa9fc828ade5575998af847962182069d0f79"
+    },
+    {
+      "path": "neuconn_app/utils/auth.py",
+      "sha256": "408e820b36a93187926234c788e86d2b8dd68f8caec108365ae93ebe27a90657"
+    },
+    {
+      "path": "script/generate_ui_page_inventory.py",
+      "sha256": "d248467ce3d0dfdc6afec9493d1998ba2cceaa353e4d58d364a0e0565b46d6f1"
+    }
+  ],
+  "inventory": {
+    "counts": {
+      "custom_routes": 34,
+      "custom_unique_source_files": 32,
+      "dispatch_sites": 21,
+      "native_routes": 0,
+      "placeholder_routes": 19,
+      "retired_native_page_modules": 8,
+      "shared_renderers": 2,
+      "unreferenced_page_modules": 19
+    },
+    "custom_routes": [
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/compare-series",
+        "kind": "custom",
+        "label": "Compare Series",
+        "labels": [
+          "📥 Data Ingest",
+          "Compare Series"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_compare_series",
+        "source_path": "neuconn_app/pages_ingest/07_compare_series.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/dashboard",
+        "kind": "custom",
+        "label": "Dashboard",
+        "labels": [
+          "📥 Data Ingest",
+          "Dashboard"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_dashboard",
+        "source_path": "neuconn_app/pages_ingest/00_ingest_dashboard.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/jobs-history",
+        "kind": "custom",
+        "label": "Jobs & History",
+        "labels": [
+          "📥 Data Ingest",
+          "Jobs & History"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_jobs_page",
+        "source_path": "neuconn_app/pages_ingest/03_jobs.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/mri-protocol",
+        "kind": "custom",
+        "label": "MRI Protocol",
+        "labels": [
+          "📥 Data Ingest",
+          "MRI Protocol"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_mri_protocol",
+        "source_path": "neuconn_app/pages_ingest/05_mri_protocol.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/participants",
+        "kind": "custom",
+        "label": "Participants",
+        "labels": [
+          "📥 Data Ingest",
+          "Participants"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_participants",
+        "source_path": "neuconn_app/pages_ingest/04_participants.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/review-commit",
+        "kind": "custom",
+        "label": "Review & Commit",
+        "labels": [
+          "📥 Data Ingest",
+          "Review & Commit"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_review",
+        "source_path": "neuconn_app/pages_ingest/02_review_commit.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/upload-dicom",
+        "kind": "custom",
+        "label": "Upload DICOM",
+        "labels": [
+          "📥 Data Ingest",
+          "Upload DICOM"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_upload",
+        "source_path": "neuconn_app/pages_ingest/01_upload.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/verify-identity",
+        "kind": "custom",
+        "label": "Verify Identity",
+        "labels": [
+          "📥 Data Ingest",
+          "Verify Identity"
+        ],
+        "load_site_line": 213,
+        "module_name": "ingest_verify_identity",
+        "source_path": "neuconn_app/pages_ingest/06_verify_identity.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/anatomical/dimension-table",
+        "kind": "custom",
+        "label": "Dimension Table",
+        "labels": [
+          "🔍 Data QC",
+          "🧠 Anatomical",
+          "Dimension Table"
+        ],
+        "load_site_line": 286,
+        "module_name": "dimension_table",
+        "source_path": "neuconn_app/pages_general_qc/03_dimension_table.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/anatomical/mark-exclude",
+        "kind": "custom",
+        "label": "Mark/Exclude",
+        "labels": [
+          "🔍 Data QC",
+          "🧠 Anatomical",
+          "Mark/Exclude"
+        ],
+        "load_site_line": 295,
+        "module_name": "exclusion_manager",
+        "source_path": "neuconn_app/pages_general_qc/04_exclusion_manager.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/anatomical/visual-check",
+        "kind": "custom",
+        "label": "Visual Check",
+        "labels": [
+          "🔍 Data QC",
+          "🧠 Anatomical",
+          "Visual Check"
+        ],
+        "load_site_line": 275,
+        "module_name": "anat_visual_check",
+        "source_path": "neuconn_app/pages_general_qc/01_anat_visual_check.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/dataset-overview",
+        "kind": "custom",
+        "label": "📊 Dataset Overview",
+        "labels": [
+          "🔍 Data QC",
+          "📊 Dataset Overview"
+        ],
+        "load_site_line": 237,
+        "module_name": "dataset_overview",
+        "source_path": "neuconn_app/pages_general_qc/00_dataset_overview.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/diffusion/visual-check",
+        "kind": "custom",
+        "label": "Visual Check",
+        "labels": [
+          "🔍 Data QC",
+          "🔗 Diffusion",
+          "Visual Check"
+        ],
+        "load_site_line": 335,
+        "module_name": "dwi_visual_check",
+        "source_path": "neuconn_app/pages_general_qc/06_dwi_visual_check.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/field-maps/visual-check",
+        "kind": "custom",
+        "label": "Visual Check",
+        "labels": [
+          "🔍 Data QC",
+          "🗺️ Field Maps",
+          "Visual Check"
+        ],
+        "load_site_line": 348,
+        "module_name": "fmap_visual_check",
+        "source_path": "neuconn_app/pages_general_qc/07_fmap_visual_check.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/functional/dimension-table",
+        "kind": "custom",
+        "label": "Dimension Table",
+        "labels": [
+          "🔍 Data QC",
+          "🎯 Functional",
+          "Dimension Table"
+        ],
+        "load_site_line": 315,
+        "module_name": "dimension_table",
+        "source_path": "neuconn_app/pages_general_qc/03_dimension_table.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/functional/mark-exclude",
+        "kind": "custom",
+        "label": "Mark/Exclude",
+        "labels": [
+          "🔍 Data QC",
+          "🎯 Functional",
+          "Mark/Exclude"
+        ],
+        "load_site_line": 322,
+        "module_name": "exclusion_manager",
+        "source_path": "neuconn_app/pages_general_qc/04_exclusion_manager.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/functional/visual-check",
+        "kind": "custom",
+        "label": "Visual Check",
+        "labels": [
+          "🔍 Data QC",
+          "🎯 Functional",
+          "Visual Check"
+        ],
+        "load_site_line": 308,
+        "module_name": "func_visual_check",
+        "source_path": "neuconn_app/pages_general_qc/05_func_visual_check.py"
+      },
+      {
+        "category": "🔍 Data QC",
+        "dispatch_function": "render_data_qc",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/data-qc/subject-data",
+        "kind": "custom",
+        "label": "📋 Subject Data",
+        "labels": [
+          "🔍 Data QC",
+          "📋 Subject Data"
+        ],
+        "load_site_line": 258,
+        "module_name": "subject_data",
+        "source_path": "neuconn_app/pages_general_qc/08_subject_data.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/group-level/group-results-viewer",
+        "kind": "custom",
+        "label": "🗺️ Group Results Viewer",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "🗺️ Group Results Viewer"
+        ],
+        "load_site_line": 504,
+        "module_name": "conn_group_seed_viewer",
+        "source_path": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/group-level/results-summary",
+        "kind": "custom",
+        "label": "📊 Results Summary",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "📊 Results Summary"
+        ],
+        "load_site_line": 511,
+        "module_name": "conn_group_results_summary",
+        "source_path": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/group-level/submit-group-statistics",
+        "kind": "custom",
+        "label": "📤 Submit Group Statistics",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "📤 Submit Group Statistics"
+        ],
+        "load_site_line": 497,
+        "module_name": "conn_submit_group_stats",
+        "source_path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/fmri-analysis/preprocessing/fmri-dashboard",
+        "kind": "custom",
+        "label": "📊 fMRI Dashboard",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "📊 fMRI Dashboard"
+        ],
+        "load_site_line": 387,
+        "module_name": "fmri_dashboard",
+        "source_path": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/fmri-analysis/preprocessing/fmriprep-qc-reports",
+        "kind": "custom",
+        "label": "fMRIPrep QC Reports",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "fMRIPrep QC Reports"
+        ],
+        "load_site_line": 405,
+        "module_name": "fmriprep_qc_reports",
+        "source_path": "neuconn_app/pages_fmri/preprocessing/02_qc_reports.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/fmri-analysis/preprocessing/fmriprep-submit",
+        "kind": "custom",
+        "label": "fMRIPrep Submit",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "fMRIPrep Submit"
+        ],
+        "load_site_line": 396,
+        "module_name": "hpc_submit",
+        "source_path": "neuconn_app/pages_fmri/preprocessing/01_hpc_submit.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/fmri-analysis/preprocessing/xcp-d-pipeline",
+        "kind": "custom",
+        "label": "XCP-D Pipeline",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "XCP-D Pipeline"
+        ],
+        "load_site_line": 414,
+        "module_name": "xcpd_pipeline",
+        "source_path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/fmri-analysis/preprocessing/xcp-d-qc-reports",
+        "kind": "custom",
+        "label": "XCP-D QC Reports",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "XCP-D QC Reports"
+        ],
+        "load_site_line": 423,
+        "module_name": "xcpd_qc_reports",
+        "source_path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/effective-connectivity",
+        "kind": "custom",
+        "label": "Effective Connectivity",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "Effective Connectivity"
+        ],
+        "load_site_line": 477,
+        "module_name": "fmri_subject_effective_connectivity",
+        "source_path": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/local-measures-coverage",
+        "kind": "custom",
+        "label": "📊 Local Measures Coverage",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "📊 Local Measures Coverage"
+        ],
+        "load_site_line": 477,
+        "module_name": "conn_local_measures_coverage",
+        "source_path": "neuconn_app/pages_connectivity_submit/01_local_measures_coverage.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/local-measures-viewer",
+        "kind": "custom",
+        "label": "📊 Local Measures Viewer",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "📊 Local Measures Viewer"
+        ],
+        "load_site_line": 477,
+        "module_name": "conn_falff_reho_viewer",
+        "source_path": "neuconn_app/pages_connectivity/01_fALFF_ReHo.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/network-viewer",
+        "kind": "custom",
+        "label": "🕸️ Network Viewer",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "🕸️ Network Viewer"
+        ],
+        "load_site_line": 477,
+        "module_name": "network_connectivity",
+        "source_path": "neuconn_app/pages_connectivity/network_connectivity.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/seed-connectivity-viewer",
+        "kind": "custom",
+        "label": "🎯 Seed Connectivity Viewer",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "🎯 Seed Connectivity Viewer"
+        ],
+        "load_site_line": 477,
+        "module_name": "conn_seed_connectivity_viewer",
+        "source_path": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/submit-network-connectivity",
+        "kind": "custom",
+        "label": "📤 Submit Network Connectivity",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "📤 Submit Network Connectivity"
+        ],
+        "load_site_line": 477,
+        "module_name": "conn_submit_network_connectivity",
+        "source_path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/submit-seed-connectivity",
+        "kind": "custom",
+        "label": "📤 Submit Seed Connectivity",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "📤 Submit Seed Connectivity"
+        ],
+        "load_site_line": 477,
+        "module_name": "conn_submit_seed_connectivity",
+        "source_path": "neuconn_app/pages_connectivity_submit/02_submit_seed_connectivity.py"
+      },
+      {
+        "category": "⚙️ Settings",
+        "dispatch_function": "render_settings",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/settings",
+        "kind": "custom",
+        "label": "⚙️ Settings",
+        "labels": [
+          "⚙️ Settings"
+        ],
+        "load_site_line": 543,
+        "module_name": "settings_page",
+        "source_path": "neuconn_app/pages_settings/settings_page.py"
+      }
+    ],
+    "deep_link_query_params": [
+      "ingest_page"
+    ],
+    "entrypoint": {
+      "navigation": "custom sidebar radio/selectbox hierarchy",
+      "route": "/",
+      "source_path": "neuconn_app/app.py"
+    },
+    "entrypoint_router": {
+      "idiom": "st.navigation([st.Page(main, default=True)], position='hidden').run()",
+      "is_additional_native_route": false,
+      "mpa_version": "v2",
+      "note": "Entrypoint shell only: restores client-side multipage routing with a single authenticated default page and hidden navigation. Per Streamlit 1.51.0 docs, st.navigation ignores the pages/ directory across all sessions, so the 8 retired native modules stay retired.",
+      "pages_directory_ignored": true,
+      "present": true
+    },
+    "load_sites": [
+      {
+        "expanded_routes": 8,
+        "function": "render_data_ingest",
+        "line": 213,
+        "pattern": "dict_dispatch"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 237,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 258,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 275,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 286,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 295,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 308,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 315,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 322,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 335,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 348,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 387,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 396,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 405,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 414,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 423,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 7,
+        "function": "render_fmri_analysis",
+        "line": 477,
+        "pattern": "branch_assignment"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 497,
+        "pattern": "branch_assignment"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 504,
+        "pattern": "branch_assignment"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_fmri_analysis",
+        "line": 511,
+        "pattern": "branch_assignment"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_settings",
+        "line": 543,
+        "pattern": "inline_constant"
+      }
+    ],
+    "native_routes": [],
+    "option_mismatches": [],
+    "placeholder_routes": [
+      {
+        "category": "🔄 Comparison",
+        "id": "custom/comparison",
+        "kind": "placeholder",
+        "label": "🔄 Comparison",
+        "labels": [
+          "🔄 Comparison"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/anatomical/papaya-viewer",
+        "kind": "placeholder",
+        "label": "Papaya Viewer",
+        "labels": [
+          "🔍 Data QC",
+          "🧠 Anatomical",
+          "Papaya Viewer"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/diffusion/dimension-table",
+        "kind": "placeholder",
+        "label": "Dimension Table",
+        "labels": [
+          "🔍 Data QC",
+          "🔗 Diffusion",
+          "Dimension Table"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/diffusion/mark-exclude",
+        "kind": "placeholder",
+        "label": "Mark/Exclude",
+        "labels": [
+          "🔍 Data QC",
+          "🔗 Diffusion",
+          "Mark/Exclude"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/diffusion/papaya-viewer",
+        "kind": "placeholder",
+        "label": "Papaya Viewer",
+        "labels": [
+          "🔍 Data QC",
+          "🔗 Diffusion",
+          "Papaya Viewer"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/field-maps/dimension-table",
+        "kind": "placeholder",
+        "label": "Dimension Table",
+        "labels": [
+          "🔍 Data QC",
+          "🗺️ Field Maps",
+          "Dimension Table"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/field-maps/papaya-viewer",
+        "kind": "placeholder",
+        "label": "Papaya Viewer",
+        "labels": [
+          "🔍 Data QC",
+          "🗺️ Field Maps",
+          "Papaya Viewer"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔍 Data QC",
+        "id": "custom/data-qc/functional/papaya-viewer",
+        "kind": "placeholder",
+        "label": "Papaya Viewer",
+        "labels": [
+          "🔍 Data QC",
+          "🎯 Functional",
+          "Papaya Viewer"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "id": "custom/dmri-analysis/group-level",
+        "kind": "placeholder",
+        "label": "👥 Group-Level",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "👥 Group-Level"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "id": "custom/dmri-analysis/preprocessing",
+        "kind": "placeholder",
+        "label": "🔧 Preprocessing",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "id": "custom/dmri-analysis/subject-level",
+        "kind": "placeholder",
+        "label": "👤 Subject-Level",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "👤 Subject-Level"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/group-level/graph-theory",
+        "kind": "placeholder",
+        "label": "Graph Theory",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "Graph Theory"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/group-level/roi-analysis",
+        "kind": "placeholder",
+        "label": "ROI Analysis",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "ROI Analysis"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/group-level/visualization",
+        "kind": "placeholder",
+        "label": "Visualization",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "Visualization"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/group-level/voxelwise",
+        "kind": "placeholder",
+        "label": "Voxelwise",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👥 Group-Level",
+          "Voxelwise"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/preprocessing/denoising-comparison",
+        "kind": "placeholder",
+        "label": "Denoising Comparison",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "Denoising Comparison"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/preprocessing/fmripost-aroma",
+        "kind": "placeholder",
+        "label": "fMRIPost-AROMA",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "fMRIPost-AROMA"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "id": "custom/fmri-analysis/preprocessing/fsl-fix",
+        "kind": "placeholder",
+        "label": "FSL FIX",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "FSL FIX"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      },
+      {
+        "category": "⚙️ Pipeline Builder",
+        "id": "custom/pipeline-builder",
+        "kind": "placeholder",
+        "label": "⚙️ Pipeline Builder",
+        "labels": [
+          "⚙️ Pipeline Builder"
+        ],
+        "reason": "declared sidebar navigation option with no app.py dispatch"
+      }
+    ],
+    "retired_native_page_modules": [
+      {
+        "active": false,
+        "former_route": "/General_QC",
+        "former_title": "General QC",
+        "former_url_path": "General_QC",
+        "icon": "⚙️",
+        "id": "retired-native:General_QC",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/1_⚙️_General_QC.py"
+      },
+      {
+        "active": false,
+        "former_route": "/fMRI",
+        "former_title": "fMRI",
+        "former_url_path": "fMRI",
+        "icon": "🧠",
+        "id": "retired-native:fMRI",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/2_🧠_fMRI.py"
+      },
+      {
+        "active": false,
+        "former_route": "/Connectivity",
+        "former_title": "Connectivity",
+        "former_url_path": "Connectivity",
+        "icon": "🔗",
+        "id": "retired-native:Connectivity",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/3_🔗_Connectivity.py"
+      },
+      {
+        "active": false,
+        "former_route": "/dMRI",
+        "former_title": "dMRI",
+        "former_url_path": "dMRI",
+        "icon": "🔗",
+        "id": "retired-native:dMRI",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/3_🔗_dMRI.py"
+      },
+      {
+        "active": false,
+        "former_route": "/Comparison",
+        "former_title": "Comparison",
+        "former_url_path": "Comparison",
+        "icon": "🔄",
+        "id": "retired-native:Comparison",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/4_🔄_Comparison.py"
+      },
+      {
+        "active": false,
+        "former_route": "/matrix_demo",
+        "former_title": "matrix demo",
+        "former_url_path": "matrix_demo",
+        "icon": "",
+        "id": "retired-native:matrix_demo",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/05_matrix_demo.py"
+      },
+      {
+        "active": false,
+        "former_route": "/Pipeline_Builder",
+        "former_title": "Pipeline Builder",
+        "former_url_path": "Pipeline_Builder",
+        "icon": "⚙️",
+        "id": "retired-native:Pipeline_Builder",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/5_⚙️_Pipeline_Builder.py"
+      },
+      {
+        "active": false,
+        "former_route": "/Group_Statistics",
+        "former_title": "Group Statistics",
+        "former_url_path": "Group_Statistics",
+        "icon": "📊",
+        "id": "retired-native:Group_Statistics",
+        "kind": "retired_native_tombstone",
+        "present": false,
+        "reason": "Native page module was retired for privacy (unauthenticated direct entry point) and its file was subsequently DELETED. It is not retained for redesign and must not be reintroduced.",
+        "source_path": "neuconn_app/legacy_pages/06_📊_Group_Statistics.py"
+      }
+    ],
+    "shared_renderers": [
+      {
+        "call_sites": [
+          131
+        ],
+        "defined_in": "neuconn_app/utils/auth.py",
+        "id": "shared:render_logout_button",
+        "import_line": 39,
+        "name": "render_logout_button",
+        "reachable_as_route": false,
+        "review": "Imported from utils.auth and called only from _bootstrap. Identified by reviewing app.py's import list and call sites; neuconn_app/utils/ is deliberately not globbed for renderers.",
+        "role": "sidebar-chrome"
+      },
+      {
+        "call_sites": [
+          130
+        ],
+        "defined_in": "neuconn_app/app.py",
+        "definition_line": 556,
+        "id": "shared:render_pipeline_gate_summary",
+        "name": "render_pipeline_gate_summary",
+        "reachable_as_route": false,
+        "review": "Defined in app.py and called only from _bootstrap to render fMRI/dMRI gate captions in the sidebar. It is never dispatched by a navigation branch, so it is not a route.",
+        "role": "sidebar-status-component"
+      }
+    ],
+    "unreferenced_page_modules": [
+      "neuconn_app/pages_dmri/group_level/01_tbss.py",
+      "neuconn_app/pages_dmri/group_level/02_network_analysis.py",
+      "neuconn_app/pages_dmri/group_level/03_multimodal.py",
+      "neuconn_app/pages_dmri/preprocessing/01_hpc_submit.py",
+      "neuconn_app/pages_dmri/preprocessing/02_qc_reports.py",
+      "neuconn_app/pages_dmri/subject_level/01_diffusion_metrics.py",
+      "neuconn_app/pages_dmri/subject_level/02_tractography.py",
+      "neuconn_app/pages_dmri/subject_level/03_structural_connectivity.py",
+      "neuconn_app/pages_fmri/connectivity/04_Export_Report.py",
+      "neuconn_app/pages_fmri/group_level/01_voxelwise_analysis.py",
+      "neuconn_app/pages_fmri/group_level/02_roi_analysis.py",
+      "neuconn_app/pages_fmri/group_level/03_graph_theory.py",
+      "neuconn_app/pages_fmri/group_level/04_visualization.py",
+      "neuconn_app/pages_fmri/preprocessing/03_fsl_fix.py",
+      "neuconn_app/pages_fmri/preprocessing/04_fmripost_aroma.py",
+      "neuconn_app/pages_fmri/preprocessing/05_denoising_comparison.py",
+      "neuconn_app/pages_fmri/subject_level/01_local_measures.py",
+      "neuconn_app/pages_fmri/subject_level/02_seed_connectivity.py",
+      "neuconn_app/pages_general_qc/02_anat_papaya_viewer.py"
+    ]
+  },
+  "native_route_evidence": {
+    "note": "Written by tests/ui_inventory/test_a1_native_route_probe.py. Baseline generation VALIDATES a prior real artifact; it never claims to have run the probe itself.",
+    "path": "docs/developer/ui-native-route-evidence.json",
+    "present": true,
+    "problems": [],
+    "valid": true
+  },
+  "payload_sha256": "13e39f4c996c85562a043238b55860f6bac10dead58649c2d2d16f41cf83e698",
+  "schema_version": "1.0.0",
+  "stage": "A1"
+}

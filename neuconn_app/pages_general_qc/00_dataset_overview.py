@@ -21,10 +21,10 @@ import streamlit as st
 import sys
 import time
 from pathlib import Path
-
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
 from utils.bids import scan_bids_directory, detect_acquisition_params
 from utils.image_cache import get_image_cache
 from utils.qa_image_generator import (
@@ -49,6 +49,9 @@ def cached_detect_params(bids_dir: str):
 
 
 def render():
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.qc"))
+
     st.header("📊 Dataset Overview")
 
     # Get config
@@ -58,7 +61,7 @@ def render():
 
     if not bids_dir or bids_dir == '/path/to/bids':
         st.warning("⚠️ BIDS directory not configured. Please go to Settings to set up paths.")
-        if st.button("→ Go to Settings"):
+        if st.button("→ Go to Settings", help=ui_help.resolve_tooltip("control.navigate_to_page")):
             st.session_state.main_category = "⚙️ Settings"
             st.rerun()
         return
@@ -74,7 +77,7 @@ def render():
     with col_header1:
         st.markdown(f"**BIDS Directory:** `{bids_dir}`")
     with col_header2:
-        if st.button("🔄 Refresh Data", key="refresh_bids"):
+        if st.button("🔄 Refresh Data", key="refresh_bids", help=ui_help.resolve_tooltip("control.refresh")):
             # Clear cache to force re-scan
             cached_scan_bids.clear()
             cached_detect_params.clear()
@@ -154,15 +157,15 @@ def render():
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        if st.button("Visual QC"):
+        if st.button("Visual QC", help=ui_help.resolve_tooltip("control.navigate_to_page")):
             st.info("Navigate to: Data QC -> Anatomical -> Visual Check")
 
     with col2:
-        if st.button("Dimension Check"):
+        if st.button("Dimension Check", help=ui_help.resolve_tooltip("control.navigate_to_page")):
             st.info("Navigate to: Data QC -> (Modality) -> Dimension Table")
 
     with col3:
-        if st.button("Start Preprocessing"):
+        if st.button("Start Preprocessing", help=ui_help.resolve_tooltip("control.navigate_to_page")):
             st.info("Navigate to: fMRI Analysis -> Preprocessing -> HPC Submit")
 
 
@@ -205,7 +208,7 @@ def render_cache_section(bids_dir: Path):
             if progress['current_file']:
                 st.caption(f"Current: {progress['current_file']}")
 
-            if st.button("Stop Generation", key="stop_gen"):
+            if st.button("Stop Generation", key="stop_gen", help=ui_help.resolve_tooltip("control.stop_operation")):
                 cache.stop_background_generation()
                 st.rerun()
 
@@ -222,17 +225,20 @@ def render_cache_section(bids_dir: Path):
             col1, col2, col3 = st.columns(3)
 
             with col1:
-                if st.button("Pre-Generate All", key="gen_all", width="stretch"):
+                st.caption(ui_help.inline_guidance("side_effect.generate_local_derivatives"))
+                if st.button("Pre-Generate All", key="gen_all", width="stretch", help=ui_help.resolve_tooltip("side_effect.generate_local_derivatives")):
                     start_background_generation(cache)
                     st.rerun()
 
             with col2:
-                if st.button("Generate Missing Only", key="gen_missing", width="stretch"):
+                st.caption(ui_help.inline_guidance("side_effect.generate_local_derivatives"))
+                if st.button("Generate Missing Only", key="gen_missing", width="stretch", help=ui_help.resolve_tooltip("side_effect.generate_local_derivatives")):
                     start_background_generation(cache, force=False)
                     st.rerun()
 
             with col3:
-                if st.button("Clear Cache", key="clear_cache", width="stretch"):
+                st.caption(ui_help.inline_guidance("destructive.clear_cache"))
+                if st.button("Clear Cache", key="clear_cache", width="stretch", help=ui_help.resolve_tooltip("destructive.clear_cache")):
                     cache.clear_cache()
                     st.success("Cache cleared!")
                     st.rerun()

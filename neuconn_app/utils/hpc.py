@@ -79,6 +79,8 @@ class HPCConfig:
     singularity_qsirecon: str = ""
     freesurfer_license: str = ""
     partition: str = "shared_cpu"
+    account: str = ""
+    umask: str = ""
     cpus: int = 8
     memory: str = "32GB"
     time_limit: str = "24:00:00"
@@ -87,6 +89,7 @@ class HPCConfig:
     xcpd_cpus: int = 0
     xcpd_memory: str = ""
     xcpd_time_limit: str = ""
+    conda_env: str = ""
 
     @classmethod
     def from_config(cls, config: Dict) -> 'HPCConfig':
@@ -129,6 +132,8 @@ class HPCConfig:
             singularity_qsirecon=singularity.get('qsirecon', ''),
             freesurfer_license=singularity.get('freesurfer_license', ''),
             partition=slurm.get('partition', 'shared_cpu'),
+            account=slurm.get('account', ''),
+            umask=slurm.get('umask', ''),
             cpus=slurm.get('default_cpus', 8),
             memory=slurm.get('default_memory', '32GB'),
             time_limit=slurm.get('default_time', '24:00:00'),
@@ -137,6 +142,7 @@ class HPCConfig:
             xcpd_cpus=slurm.get('xcpd_cpus', 0),
             xcpd_memory=slurm.get('xcpd_memory', ''),
             xcpd_time_limit=slurm.get('xcpd_time', ''),
+            conda_env=slurm.get('conda_env', ''),
         )
 
 
@@ -665,6 +671,8 @@ class HPCWorkflowManager:
             num_subjects=len(subjects),
             max_concurrent=max_concurrent,
             partition=self.config.partition,
+            account=self.config.account,
+            umask=self.config.umask,
             cpus=cpus,
             memory=memory,
             memory_mb=memory_mb,

@@ -227,6 +227,27 @@ external_tools:
   jgranger_toolbox_root: "/path/to/JGranger_ncvx"
   rdcm_package: "RegressionDynamicCausalModeling"
   sdcm_package: "SpectralDynamicCausalModeling"
+  dcm2niix: "dcm2niix"
+  fsl_dir: ""
+  deepbet_cli: ""
+  elastix_python: ""
+
+ingest:
+  browser_upload_max_mb: 500
+  max_uncompressed_gb: 12
+  t1_identity:
+    registration_engine: "flirt"
+    pass_threshold: 1.12
+    warn_threshold: 1.08
+    timeout_seconds: 300
+    bins: 64
+    mask_percentile: 50
+    downsample_mm: 2.0
+  within_session_identity:
+    enabled: true
+    timeout_seconds: 180
+    downsample_mm: 3.0
+    max_pairs: 12
 
 roi_config:
   path: "${roi_config_path}"

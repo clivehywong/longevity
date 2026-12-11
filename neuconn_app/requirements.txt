@@ -1,14 +1,17 @@
 # NeuConn Dependencies
 
 # Core
-streamlit>=1.30.0
+streamlit>=1.37.0
 pyyaml>=6.0.1
 jsonschema>=4.20.0
 
 # Neuroimaging
 nibabel>=5.3.0
-nilearn>=0.13.0
+# Pinned: nilearn 0.14.x requires packaging>=26, but the recorded test runtime
+# pins streamlit==1.51.0 (packaging<26); 0.13.0 resolves cleanly with packaging 25.
+nilearn==0.13.0
 pybids>=0.16.0
+pydicom>=2.4.0
 
 # Data handling
 pandas>=2.3.0
