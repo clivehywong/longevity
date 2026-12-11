@@ -578,3 +578,81 @@ none of which is imported by `neuconn_app/app.py` or any page module.
    being tested is that the two modules are *tracked*.
 4. The 758 whole-tree privacy findings and the accumulated E2E artifacts are
    unchanged by this pass and remain the subject of sections 6 and 7.
+
+## 10. Post-publication CI dependency conflict (follow-up pass, 2026-12-11)
+
+### 10.1 Finding
+
+Two post-publication CI runs failed at the **Pin recorded test runtime versions**
+step:
+
+- run `48704647875`
+- run `48704655430`
+
+Both stopped at `python -m pip check`. The workflow installs
+`neuconn_app/requirements.txt` first, then pins the recorded test runtime
+(`streamlit==1.51.0`, `pytest==8.4.2`, `pytest-playwright==0.7.2`,
+`playwright==1.58.0`).
+
+### 10.2 Root cause
+
+The requirement was `nilearn>=0.13.0`. The first install phase resolves it to the
+current latest, **nilearn 0.14.1**, whose metadata requires `packaging>=26`. The
+second phase installs `streamlit==1.51.0`, whose metadata requires
+`packaging<26,>=20`, so pip downgrades `packaging` to 25.0. That leaves the
+already-installed nilearn 0.14.1 with an unsatisfied `packaging>=26` requirement,
+and the explicit `pip check` fails.
+
+Verified from PyPI metadata (no environment change):
+
+| Distribution | `packaging` requirement |
+|---|---|
+| `nilearn 0.14.1` | `packaging>=26.0.0` |
+| `nilearn 0.13.0` | `packaging` (unbounded) |
+| `streamlit 1.51.0` | `packaging<26,>=20` |
+
+`pip install --dry-run -r neuconn_app/requirements.txt` (test pins not yet
+applied) selects `nilearn-0.14.1` and `packaging-26.4`, which is the state that
+collides with the later `streamlit==1.51.0` pin.
+
+### 10.3 Minimal fix
+
+Pin the requirement to the previously reviewed and locally validated version:
+
+```
+nilearn==0.13.0
+```
+
+No other requirement was changed, and nilearn was **not** upgraded to "fix"
+visualisation. The pin is compatible with the recorded Streamlit/packaging
+runtime.
+
+### 10.4 Dry-run evidence (no packages installed)
+
+`pip install --dry-run` (Python 3.13, same interpreter as CI) over the full
+requirements file plus the recorded runtime pins resolves the combination
+without conflict:
+
+```
+nilearn-0.13.0
+packaging-25.0
+streamlit-1.51.0
+```
+
+`packaging 25.0` satisfies both `streamlit 1.51.0` (`packaging<26,>=20`) and
+`nilearn 0.13.0` (unbounded), so the recorded-runtime `pip check` no longer has
+an unsatisfied requirement to report.
+
+### 10.5 Status
+
+This pass only records the pin and the dry-run evidence. **CI is not claimed
+green**: a new remote run must pass the "Pin recorded test runtime versions"
+step (including `pip check`) before the fix is confirmed. No staging, commit,
+push or fetch was performed for this fix.
+
+Files changed by this pass (none staged):
+
+```
+neuconn_app/requirements.txt
+docs/developer/publication-readiness-2026-12-11.md
+```
