@@ -3,6 +3,8 @@
 Provides:
   - cli_token_to_seed_dir_name  — canonical CLI token → filesystem dir name
   - make_seed_preview_png       — nilearn plot_roi PNG for a seed token
+                                  (``None`` when the optional visualisation
+                                  dependencies are unavailable)
 """
 
 from __future__ import annotations
@@ -69,14 +71,23 @@ def make_seed_preview_png(token: str, bids_root_str: str) -> bytes | None:
     Returns ``None`` if the ROI cannot be resolved (unsupported atlas, missing
     file, bad token) — callers should display a graceful warning instead of
     raising.
+
+    The optional visualisation dependencies (nibabel / numpy / matplotlib /
+    nilearn) are imported under an explicit guard: when any of them cannot be
+    imported this returns ``None`` rather than raising ``ImportError``, so a
+    caller such as the Group Results Summary degrades gracefully.  The
+    dependency-free ``cli_token_to_seed_dir_name`` above is unaffected.
     """
-    import nibabel as nib  # noqa: PLC0415
-    import numpy as np  # noqa: PLC0415
-    import matplotlib  # noqa: PLC0415
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt  # noqa: PLC0415
-    from nilearn import plotting  # noqa: PLC0415
-    from nilearn.datasets import load_mni152_template  # noqa: PLC0415
+    try:
+        import nibabel as nib  # noqa: PLC0415
+        import numpy as np  # noqa: PLC0415
+        import matplotlib  # noqa: PLC0415
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt  # noqa: PLC0415
+        from nilearn import plotting  # noqa: PLC0415
+        from nilearn.datasets import load_mni152_template  # noqa: PLC0415
+    except ImportError:
+        return None
 
     bg = load_mni152_template(resolution=2)
     roi_img = None

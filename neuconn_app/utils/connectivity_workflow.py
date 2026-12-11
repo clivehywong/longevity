@@ -537,6 +537,12 @@ class ConnectivityWorkflowManager:
             return str(options["output_dir"])
         paths = self.config.get("paths", {})
         if analysis_type == "group_stats":
+            # An explicit --out is the real destination of a group run; the
+            # configured group_level_dir is unrelated to it and must not
+            # override it.
+            out = options.get("out")
+            if out:
+                return str(out)
             return paths.get("group_level_dir")
         return paths.get("subject_level_dir") or paths.get("derivatives_dir")
 

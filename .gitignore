@@ -66,3 +66,10 @@ package-lock.json
 
 # HTML report output directory
 /html_report/
+# DICOM / PHI and project data roots (never commit imaging data)
+dicom/
+loneliness/
+*.dcm
+*.IMA
+*.dcm30
+*.rda

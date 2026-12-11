@@ -11,9 +11,9 @@ from pathlib import Path
 
 import streamlit as st
 import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from utils import ui_help
 from utils.config import load_config
 from utils.xcpd_outputs import XcpdDiscovery, KNOWN_PIPELINES
 
@@ -39,6 +39,9 @@ def _format_atlases(atlases: list) -> str:
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     st.title("📊 Local Measures Coverage")
     st.markdown(
         "> **ALFF & ReHo are produced by XCP-D — no separate submission required.**  \n"
@@ -64,7 +67,8 @@ def render() -> None:
             st.session_state.get(f"{STATE_PREFIX}pipeline", "fc")
         ),
         key=f"{STATE_PREFIX}pipeline_widget",
-    )
+        help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
     st.session_state[f"{STATE_PREFIX}pipeline"] = pipeline
 
     st.markdown("---")
@@ -109,12 +113,14 @@ def render() -> None:
 
     # Download button
     csv_bytes = display_df.to_csv(index=False).encode()
+    st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
     st.download_button(
         "⬇️ Download as CSV",
         data=csv_bytes,
         file_name=f"local_measures_coverage_{pipeline}.csv",
         mime="text/csv",
-    )
+        help=ui_help.resolve_tooltip("side_effect.download_to_local"),
+)
 
     st.markdown("---")
     st.info(

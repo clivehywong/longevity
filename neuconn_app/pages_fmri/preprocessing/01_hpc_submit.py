@@ -27,6 +27,8 @@ import json
 # Add parent to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import ui_help
+
 from utils.hpc import (
     HPCConfig, HPCConnection, HPCWorkflowManager,
     WorkflowState, JobStatus, SubjectJobStatus
@@ -258,7 +260,7 @@ def render_subject_selection(config: Dict) -> Optional[List[str]]:
             "Session Filter:",
             ["All subjects", "Both sessions (longitudinal)", "Session 1 only", "Session 2 only"],
             index=1,
-            help="Filter subjects based on available sessions"
+            help=ui_help.resolve_tooltip("control.filter_list")
         )
 
     # Map filter to session requirements
@@ -284,7 +286,7 @@ def render_subject_selection(config: Dict) -> Optional[List[str]]:
     exclude_processed = st.checkbox(
         "Exclude already processed subjects",
         value=True,
-        help="Uncheck to reprocess subjects"
+        help=ui_help.resolve_tooltip("control.filter_list")
     )
 
     if exclude_processed:
@@ -301,7 +303,7 @@ def render_subject_selection(config: Dict) -> Optional[List[str]]:
         "Selection method:",
         ["Select all", "Select incomplete", "Select specific subjects", "Select range"],
         horizontal=True,
-        help="'Select incomplete' picks all subjects that have not yet been processed by fMRIPrep.",
+        help=ui_help.resolve_tooltip("control.select_action_scope"),
     )
 
     if selection_method == "Select all":
@@ -326,15 +328,15 @@ def render_subject_selection(config: Dict) -> Optional[List[str]]:
             "Select subjects:",
             options=selectable,
             default=selectable[:4] if len(selectable) >= 4 else selectable,
-            help="Select subjects to process"
+            help=ui_help.resolve_tooltip("control.select_action_scope")
         )
 
     else:  # Select range
         col1, col2 = st.columns(2)
         with col1:
-            start_idx = st.number_input("Start index", min_value=0, max_value=len(selectable)-1, value=0)
+            start_idx = st.number_input("Start index", min_value=0, max_value=len(selectable)-1, value=0, help=ui_help.resolve_tooltip("control.enter_number"))
         with col2:
-            end_idx = st.number_input("End index", min_value=start_idx, max_value=len(selectable)-1, value=min(start_idx+3, len(selectable)-1))
+            end_idx = st.number_input("End index", min_value=start_idx, max_value=len(selectable)-1, value=min(start_idx+3, len(selectable)-1), help=ui_help.resolve_tooltip("control.enter_number"))
         selected = selectable[start_idx:end_idx+1]
         st.info(f"Selected subjects {start_idx}-{end_idx}: {', '.join(selected)}")
 
@@ -353,7 +355,7 @@ def render_subject_selection(config: Dict) -> Optional[List[str]]:
             min_value=1,
             max_value=min(len(selected), 16),
             value=min(len(selected), 8),
-            help="Number of subjects to process in each batch. Smaller batches reduce HPC storage usage."
+            help=ui_help.resolve_tooltip("control.enter_number")
         )
 
     # Store batch size in session state
@@ -437,11 +439,11 @@ def render_configuration(config: Dict) -> Optional[Dict]:
     with st.expander("Connection Settings", expanded=False):
         col1, col2 = st.columns(2)
         with col1:
-            st.text_input("Host", value=hpc.get('host', ''), disabled=True)
-            st.text_input("User", value=hpc.get('user', ''), disabled=True)
+            st.text_input("Host", value=hpc.get('host', ''), disabled=True, help=ui_help.resolve_tooltip("control.set_connection_option"))
+            st.text_input("User", value=hpc.get('user', ''), disabled=True, help=ui_help.resolve_tooltip("control.set_connection_option"))
         with col2:
-            st.text_input("Remote Base", value=hpc.get('remote_paths', {}).get('base', ''), disabled=True)
-            st.text_input("Singularity Image", value=hpc.get('singularity_images', {}).get('fmriprep', ''), disabled=True)
+            st.text_input("Remote Base", value=hpc.get('remote_paths', {}).get('base', ''), disabled=True, help=ui_help.resolve_tooltip("control.enter_path"))
+            st.text_input("Singularity Image", value=hpc.get('singularity_images', {}).get('fmriprep', ''), disabled=True, help=ui_help.resolve_tooltip("control.enter_path"))
 
     st.markdown("---")
 
@@ -457,7 +459,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
             max_value=32,
             value=st.session_state.hpc_cfg_cpus,
             key='hpc_cfg_cpus',
-            help="Number of CPU cores per subject"
+            help=ui_help.resolve_tooltip("control.enter_number")
         )
 
     with col2:
@@ -467,7 +469,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
             max_value=128,
             value=st.session_state.hpc_cfg_memory,
             key='hpc_cfg_memory',
-            help="Memory allocation per subject"
+            help=ui_help.resolve_tooltip("control.enter_number")
         )
         memory = f"{memory_gb}GB"
 
@@ -478,7 +480,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
             max_value=72,
             value=st.session_state.hpc_cfg_time_limit,
             key='hpc_cfg_time_limit',
-            help="Wall clock time limit per subject"
+            help=ui_help.resolve_tooltip("control.enter_number")
         )
         time_limit = f"{time_hours}:00:00"
 
@@ -488,7 +490,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
         max_value=16,
         value=st.session_state.hpc_cfg_max_concurrent,
         key='hpc_cfg_max_concurrent',
-        help="Maximum array tasks running simultaneously"
+        help=ui_help.resolve_tooltip("control.enter_number")
     )
 
     # Partition: dropdown populated from HPC if available, else config default
@@ -499,7 +501,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
     part_col, btn_col = st.columns([3, 1])
 
     with btn_col:
-        fetch_btn = st.button("Fetch Partitions", help="Query HPC via SSH to get available partitions")
+        fetch_btn = st.button("Fetch Partitions", help=ui_help.resolve_tooltip("side_effect.query_remote_partitions"))
 
     if fetch_btn:
         try:
@@ -551,7 +553,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
                 options=options,
                 index=partition_idx,
                 key='hpc_cfg_partition',
-                help="SLURM partition name"
+                help=ui_help.resolve_tooltip("control.set_job_option")
             )
             # Show node info caption if available
             info_lines = st.session_state.get('hpc_partition_info_lines', [])
@@ -564,7 +566,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
                 options=[config_partition],
                 index=0,
                 key='hpc_cfg_partition',
-                help="SLURM partition name. Click 'Fetch Partitions' to see all available partitions."
+                help=ui_help.resolve_tooltip("control.set_job_option")
             )
             st.caption("Click **Fetch Partitions** to query available partitions from the cluster.")
 
@@ -584,7 +586,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
         ],
         default=st.session_state.hpc_cfg_output_spaces,
         key='hpc_cfg_output_spaces',
-        help="Standard spaces for output registration"
+        help=ui_help.resolve_tooltip("control.set_job_option")
     )
 
     # Anatomical reference method (replaces --longitudinal in fMRIPrep 25+)
@@ -598,21 +600,21 @@ def render_configuration(config: Dict) -> Optional[Dict]:
         anat_ref_options,
         index=anat_ref_options.index(current_anat_ref),
         key='hpc_cfg_anat_ref',
-        help="unbiased = cross-session template (previously --longitudinal); first-lex = use first session; sessionwise = process each session independently"
+        help=ui_help.resolve_tooltip("control.set_job_option")
     )
 
     skip_validation = st.checkbox(
         "Skip BIDS validation",
         value=st.session_state.hpc_cfg_skip_validation,
         key='hpc_cfg_skip_validation',
-        help="Skip BIDS dataset validation"
+        help=ui_help.resolve_tooltip("control.set_job_option")
     )
 
     ignore_slicetiming = st.checkbox(
         "Ignore slice timing",
         value=st.session_state.hpc_cfg_ignore_slicetiming,
         key='hpc_cfg_ignore_slicetiming',
-        help="Skip slice timing correction"
+        help=ui_help.resolve_tooltip("control.set_job_option")
     )
 
     # Build flags list from UI selections
@@ -627,7 +629,7 @@ def render_configuration(config: Dict) -> Optional[Dict]:
         "Additional flags (optional)",
         value=st.session_state.hpc_cfg_extra_flags,
         key='hpc_cfg_extra_flags',
-        help="Space-separated additional fMRIPrep flags"
+        help=ui_help.resolve_tooltip("control.set_job_option")
     )
     if extra_flags_str.strip():
         flags.extend(extra_flags_str.strip().split())
@@ -743,7 +745,7 @@ def render_upload_submit(config: Dict, subjects: List[str], slurm_config: Dict):
         col_retry, col_proceed = st.columns(2)
 
         with col_retry:
-            if st.button(f"🔁 Retry {len(failed_list)} Failed Subject(s)"):
+            if st.button(f"🔁 Retry {len(failed_list)} Failed Subject(s)", help=ui_help.resolve_tooltip("control.retry")):
                 _retry_subjects = failed_list[:]
                 state.failed_subjects = []
                 state.errors = [e for e in state.errors
@@ -752,7 +754,8 @@ def render_upload_submit(config: Dict, subjects: List[str], slurm_config: Dict):
                 _save_state_to_disk(state, config)
 
         with col_proceed:
-            if st.button("➡️ Proceed with Successful Only"):
+            st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
+            if st.button("➡️ Proceed with Successful Only", help=ui_help.resolve_tooltip("side_effect.submit_hpc_job")):
                 state.failed_subjects = []
                 state.current_step = 'submit'
                 st.session_state.hpc_workflow_state = state
@@ -762,11 +765,12 @@ def render_upload_submit(config: Dict, subjects: List[str], slurm_config: Dict):
     col1, col2 = st.columns(2)
 
     with col1:
+        st.caption(ui_help.inline_guidance("side_effect.upload_to_hpc"))
         upload_btn = st.button(
             "Start Upload",
             type="primary",
             disabled=(state is not None and state.current_step not in ['upload', 'completed']),
-            help="Upload BIDS data to HPC"
+            help=ui_help.resolve_tooltip("side_effect.upload_to_hpc")
         )
 
     with col2:
@@ -858,11 +862,12 @@ def render_upload_submit(config: Dict, subjects: List[str], slurm_config: Dict):
 
     can_submit = state is not None and state.current_step == 'submit'
 
+    st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
     submit_btn = st.button(
         "Submit Job",
         type="primary" if can_submit else "secondary",
         disabled=not can_submit,
-        help="Submit fMRIPrep job to HPC queue"
+        help=ui_help.resolve_tooltip("side_effect.submit_hpc_job")
     )
 
     if submit_btn and can_submit:
@@ -920,7 +925,7 @@ def render_cluster_status(config: Dict):
     """Show cluster resource usage and queue status."""
     st.subheader("🖥️ Cluster Status")
 
-    if st.button("🔄 Refresh Cluster Status", key="refresh_cluster"):
+    if st.button("🔄 Refresh Cluster Status", key="refresh_cluster", help=ui_help.resolve_tooltip("side_effect.query_remote_status")):
         pass  # Just rerun below
 
     try:
@@ -1111,7 +1116,7 @@ def render_monitor(config: Dict):
                 if st.button(
                     "🔍 Scan Local Only",
                     key="reconcile_empty_local",
-                    help="Mark subjects with local HTML as COMPLETED",
+                    help=ui_help.resolve_tooltip("control.reconcile_status"),
                     disabled=not bool(local_found),
                 ):
                     state_new = _reconcile_subjects(config, local_found, [])
@@ -1124,10 +1129,11 @@ def render_monitor(config: Dict):
                     st.rerun()
 
             with col_b:
+                st.caption(ui_help.inline_guidance("side_effect.scan_hpc"))
                 if st.button(
                     "🌐 Scan Local + Remote HPC",
                     key="reconcile_empty_remote",
-                    help="Also SSH to HPC to find subjects ready for download",
+                    help=ui_help.resolve_tooltip("side_effect.scan_hpc"),
                 ):
                     with st.spinner("Connecting to HPC..."):
                         remote_found = get_remote_processed_subjects(config)
@@ -1164,22 +1170,27 @@ def render_monitor(config: Dict):
     col1, col2, col3 = st.columns([1, 1, 1])
 
     with col1:
+        if not is_real_job:
+            st.caption("Disabled for a reconciled or local-only state.")
         refresh_btn = st.button(
             "Refresh Status",
             type="primary",
             disabled=not is_real_job,
-            help="Check SLURM job status (disabled for reconciled/local-only state)" if not is_real_job else "",
+            help=ui_help.resolve_tooltip("side_effect.query_remote_status"),
         )
 
     with col2:
+        st.caption(ui_help.inline_guidance("destructive.cancel_job"))
         cancel_btn = st.button(
             "Cancel Job",
             type="secondary",
             disabled=not is_real_job,
+            help=ui_help.resolve_tooltip("destructive.cancel_job"),
         )
 
     with col3:
-        if st.button("🗑️ Clear Job State", key="clear_job_state"):
+        st.caption(ui_help.inline_guidance("destructive.clear_job_state"))
+        if st.button("🗑️ Clear Job State", key="clear_job_state", help=ui_help.resolve_tooltip("destructive.clear_job_state")):
             del st.session_state.hpc_workflow_state
             _clear_state_from_disk(config)
             st.success("Job state cleared")
@@ -1200,7 +1211,7 @@ def render_monitor(config: Dict):
             if st.button(
                 "🔍 Scan Local Only",
                 key="reconcile_always_local",
-                help="Mark subjects with local HTML as COMPLETED",
+                help=ui_help.resolve_tooltip("control.reconcile_status"),
             ):
                 state_new = _reconcile_subjects(config, local_found, [])
                 st.session_state.hpc_workflow_state = state_new
@@ -1209,10 +1220,11 @@ def render_monitor(config: Dict):
                 st.rerun()
 
         with col_b:
+            st.caption(ui_help.inline_guidance("side_effect.scan_hpc"))
             if st.button(
                 "🌐 Scan Local + Remote HPC",
                 key="reconcile_always_remote",
-                help="Also SSH to HPC to find subjects ready for download",
+                help=ui_help.resolve_tooltip("side_effect.scan_hpc"),
             ):
                 with st.spinner("Connecting to HPC..."):
                     remote_found = get_remote_processed_subjects(config)
@@ -1399,14 +1411,17 @@ def _render_kill_restart(state: WorkflowState, config: Dict):
                     f"sub-{s.subject_id} ({s.status.value})": s.subject_id
                     for s in killable
                 }
+                st.caption(ui_help.inline_guidance("gating.confirm_destructive_action"))
                 to_kill = st.multiselect(
                     "Select subjects to kill",
                     options=list(kill_options.keys()),
                     key="kill_subject_select",
+                    help=ui_help.resolve_tooltip("gating.confirm_destructive_action"),
                 )
                 kill_ids = [kill_options[label] for label in to_kill]
 
-                if st.button("Kill Selected", disabled=not to_kill, type="secondary", key="kill_btn"):
+                st.caption(ui_help.inline_guidance("destructive.kill_hpc_job"))
+                if st.button("Kill Selected", disabled=not to_kill, type="secondary", key="kill_btn", help=ui_help.resolve_tooltip("destructive.kill_hpc_job")):
                     try:
                         hpc_config = HPCConfig.from_config(config)
                         manager = HPCWorkflowManager(
@@ -1452,12 +1467,15 @@ def _render_kill_restart(state: WorkflowState, config: Dict):
                     options=restart_defaults,
                     default=restart_defaults,
                     key="restart_subject_select",
+                    help=ui_help.resolve_tooltip("control.select_action_scope"),
                 )
                 restart_ids = [restart_options[label] for label in to_restart]
 
+                st.caption(ui_help.inline_guidance("side_effect.restart_hpc_job"))
                 if st.button(
                     "Restart Selected", disabled=not to_restart,
-                    type="primary", key="restart_btn"
+                    type="primary", key="restart_btn",
+                    help=ui_help.resolve_tooltip("side_effect.restart_hpc_job"),
                 ):
                     original_script = _recover_original_script(state, config)
                     if original_script:
@@ -1547,7 +1565,8 @@ def render_download_cleanup(config: Dict):
         # Manual override button if job_id exists but step is wrong
         if state.job_id:
             st.warning(f"Job **{state.job_id}** exists but current step is '{state.current_step}'.")
-            if st.button("⚡ Force Enable Download", help="Override step and enable download tab"):
+            st.caption(ui_help.inline_guidance("gating.force_enable_persisted"))
+            if st.button("⚡ Force Enable Download", help=ui_help.resolve_tooltip("gating.force_enable_persisted")):
                 state.current_step = 'download'
                 st.session_state.hpc_workflow_state = state
                 _save_state_to_disk(state, config)
@@ -1574,11 +1593,12 @@ def render_download_cleanup(config: Dict):
     col1, col2 = st.columns(2)
 
     with col1:
+        st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
         download_btn = st.button(
             "Download Results",
             type="primary" if can_download else "secondary",
             disabled=not can_download or not successful_subjects,
-            help="Download fMRIPrep outputs from HPC"
+            help=ui_help.resolve_tooltip("side_effect.download_from_hpc")
         )
 
     with col2:
@@ -1631,17 +1651,21 @@ def render_download_cleanup(config: Dict):
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        cleanup_bids = st.checkbox("BIDS data", value=True, help="Remove uploaded BIDS data")
+        st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
+        cleanup_bids = st.checkbox("BIDS data", value=True, help=ui_help.resolve_tooltip("destructive.remove_remote_files"))
     with col2:
-        cleanup_deriv = st.checkbox("Derivatives", value=True, help="Remove fMRIPrep outputs")
+        st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
+        cleanup_deriv = st.checkbox("Derivatives", value=True, help=ui_help.resolve_tooltip("destructive.remove_remote_files"))
     with col3:
-        cleanup_work = st.checkbox("Work directories", value=True, help="Remove work directories")
+        st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
+        cleanup_work = st.checkbox("Work directories", value=True, help=ui_help.resolve_tooltip("destructive.remove_remote_files"))
 
+    st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
     cleanup_btn = st.button(
         "Cleanup Remote",
         type="secondary",
         disabled=not can_cleanup,
-        help="Remove files from HPC"
+        help=ui_help.resolve_tooltip("destructive.remove_remote_files")
     )
 
     if cleanup_btn and can_cleanup:
@@ -1673,7 +1697,8 @@ def render_download_cleanup(config: Dict):
 
     # Reset workflow button
     st.markdown("---")
-    if st.button("Reset Workflow", help="Clear current workflow state to start fresh"):
+    st.caption(ui_help.inline_guidance("destructive.clear_job_state"))
+    if st.button("Reset Workflow", help=ui_help.resolve_tooltip("destructive.clear_job_state")):
         st.session_state.hpc_workflow_state = None
         _clear_state_from_disk(config)
         st.success("Workflow reset.")
@@ -1681,6 +1706,9 @@ def render_download_cleanup(config: Dict):
 
 
 def render():
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.preprocessing"))
+
     """Main render function for HPC Submit page."""
     st.header("HPC Submit - fMRIPrep")
 
@@ -1723,7 +1751,7 @@ hpc:
   ssh_key: null  # Use ssh-agent
 
   remote_paths:
-    base: "/home/username/project"
+    base: "/remote/project"
     bids: "${base}/bids"
     fmriprep: "${base}/fmriprep"
     work: "${base}/work"
@@ -1743,7 +1771,7 @@ hpc:
 
     # Test connection button
     with st.expander("Test HPC Connection"):
-        if st.button("Test Connection"):
+        if st.button("Test Connection", help=ui_help.resolve_tooltip("side_effect.test_remote_connection")):
             try:
                 from utils.hpc import HPCConfig, HPCConnection
                 hpc_cfg = HPCConfig.from_config(config)

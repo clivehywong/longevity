@@ -19,9 +19,9 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import streamlit as st
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from utils import ui_help
 from utils.config import load_config
 from utils.connectivity_workflow import ConnectivityWorkflowManager
 from utils.xcpd_outputs import KNOWN_PIPELINES
@@ -29,6 +29,10 @@ from utils.seed_catalog import SeedCatalog, Seed
 from utils.seed_viz import make_seed_preview_png, cli_token_to_seed_dir_name
 from utils.group_stats_design import MixedDesignBuilder
 from utils.group_stats_validation import SubjectDataValidator
+from utils.group_matrix_results import (
+    SUPPORTED_CONTRASTS as _MATRIX_SUPPORTED_CONTRASTS,
+    canonical_run_relpath as _canonical_matrix_run_relpath,
+)
 
 STATE_PREFIX = "submit_group_"
 
@@ -337,7 +341,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 st.session_state.get(f"{STATE_PREFIX}mixed_pipeline", "fc")
             ),
             key=f"{STATE_PREFIX}mixed_pipeline_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
         st.session_state[f"{STATE_PREFIX}mixed_pipeline"] = pipeline
 
     # ── Map type selector ─────────────────────────────────────────────────
@@ -351,10 +356,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
         ),
         key=f"{STATE_PREFIX}mixed_map_type_widget",
         help=(
-            "**Seed FC** — seed-to-whole-brain Fisher-z connectivity maps  \n"
-            "**ALFF** — amplitude of low-frequency fluctuations (from XCP-D)  \n"
-            "**ReHo** — regional homogeneity (from XCP-D)"
-        ),
+            ui_help.resolve_tooltip("control.select_view")       ),
     )
     st.session_state[f"{STATE_PREFIX}mixed_map_type"] = map_type
 
@@ -369,7 +371,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 ],
                 index=0 if not st.session_state.get(f"{STATE_PREFIX}mixed_measure") else 0,
                 key=f"{STATE_PREFIX}mixed_measure_widget",
-            )
+                help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
             st.session_state[f"{STATE_PREFIX}mixed_measure"] = measure
         else:
             measure = map_type.lower()  # "alff" or "reho"
@@ -389,7 +392,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
             ["Catalog (from computed subject-level outputs)", "Manual entry"],
             horizontal=True,
             key=f"{STATE_PREFIX}mixed_seed_source",
-        )
+            help=ui_help.resolve_tooltip("control.select_view"),
+)
 
         # Backward-compat migration: mixed_seed (str) → mixed_seeds (list)
         _old_seed = st.session_state.pop(f"{STATE_PREFIX}mixed_seed", None)
@@ -412,7 +416,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                         default=valid_defaults,
                         key=f"{STATE_PREFIX}mixed_seeds_catalog_sel",
                         format_func=_seed_token_display,
-                    )
+                        help=ui_help.resolve_tooltip("control.filter_list"),
+)
                 else:
                     st.info("No subject-level seed outputs found. Showing full catalog.")
                     all_seeds = catalog.get_seeds(source="xcpd_atlas_parcel")[:100]
@@ -426,14 +431,15 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                         default=valid_defaults_full,
                         key=f"{STATE_PREFIX}mixed_seeds_catalog_full",
                         format_func=_seed_token_display,
-                    )
+                        help=ui_help.resolve_tooltip("control.filter_list"),
+)
         else:
             _manual_default = "\n".join(_default_seeds)
             manual_str = st.text_area(
                 "Seed tokens (one per line, CLI format: atlas-4S256Parcels:LABEL or sphere:x,y,z,r=6,name=...)",
                 value=_manual_default,
                 key=f"{STATE_PREFIX}mixed_seeds_manual",
-                help="E.g., 'atlas-4S256Parcels:RH_Cont_Par_1'",
+                help=ui_help.resolve_tooltip("control.enter_pattern"),
                 height=100,
             )
             seed_inputs = [s.strip() for s in manual_str.splitlines() if s.strip()]
@@ -481,14 +487,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
             horizontal=True,
             key=f"{STATE_PREFIX}mixed_correction_widget",
             help=(
-                "**Delta (Post−Pre)** — computes Post−Pre difference per subject, then Walking vs Control "
-                "two-sample t-test. Tests Group×Time interaction. Much faster than full mixed ANOVA. "
-                "Permutation test (TFCE) applied within randomise.  \n"
-                "**TFCE** — full mixed ANOVA + threshold-free cluster enhancement (slower, 72 images)  \n"
-                "**Cluster** — full mixed ANOVA + non-parametric cluster inference via `randomise -c 2.3`  \n"
-                "**FDR** — full mixed ANOVA + Benjamini-Hochberg FDR correction  \n"
-                "**Parametric** — fast voxelwise t-tests (change-score), GRF cluster correction; local only"
-            ),
+                ui_help.resolve_tooltip("control.select_view")           ),
         )
         st.session_state[f"{STATE_PREFIX}mixed_correction"] = correction
 
@@ -512,7 +511,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 value=st.session_state.get(f"{STATE_PREFIX}mixed_n_perm", 5000),
                 step=100,
                 key=f"{STATE_PREFIX}mixed_n_perm_widget",
-            )
+                help=ui_help.resolve_tooltip("control.enter_number"),
+)
             st.session_state[f"{STATE_PREFIX}mixed_n_perm"] = n_perm
 
     mask_input = st.text_input(
@@ -522,7 +522,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
             str(Path(bids_root) / "atlases" / "MNI152_T1_2mm_brain_mask_dil.nii.gz"),
         ),
         key=f"{STATE_PREFIX}mixed_mask_widget",
-        help="Dilated MNI brain mask (AGENTS.md §6). Defaults to project atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz",
+        help=ui_help.resolve_tooltip("control.enter_path")
     )
     st.session_state[f"{STATE_PREFIX}mixed_mask"] = mask_input
     if not mask_input:
@@ -548,7 +548,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
             ),
             horizontal=True,
             key=f"{STATE_PREFIX}mixed_execution_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_view"),
+)
         st.session_state[f"{STATE_PREFIX}mixed_execution"] = execution
     
     use_test_perms = False
@@ -558,7 +559,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 "Use reduced permutations for testing (100 instead of configured)",
                 value=st.session_state.get(f"{STATE_PREFIX}mixed_test_mode", False),
                 key=f"{STATE_PREFIX}mixed_test_mode_widget",
-            )
+                help=ui_help.resolve_tooltip("control.toggle_display"),
+)
             st.session_state[f"{STATE_PREFIX}mixed_test_mode"] = use_test_perms
         else:
             st.info("ℹ️ HPC: Will upload design files and submit SLURM job")
@@ -569,7 +571,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
     col_val, col_prev = st.columns([1, 1])
 
     with col_val:
-        if st.button("🔍 Validate Zmaps", key=f"{STATE_PREFIX}mixed_validate"):
+        if st.button("🔍 Validate Zmaps", key=f"{STATE_PREFIX}mixed_validate", help=ui_help.resolve_tooltip("control.validate_inputs")):
             canonical_csv = st.session_state.get(
                 f"{STATE_PREFIX}mixed_canonical_csv",
                 _default_participants_path(str(bids_root)),
@@ -658,7 +660,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                         st.session_state[f"{STATE_PREFIX}mixed_zmaps_valid"] = False
 
     with col_prev:
-        if st.button("📊 Preview Design", key=f"{STATE_PREFIX}mixed_preview"):
+        if st.button("📊 Preview Design", key=f"{STATE_PREFIX}mixed_preview", help=ui_help.resolve_tooltip("control.preview")):
             sel_df_cur: pd.DataFrame | None = st.session_state.get(f"{STATE_PREFIX}mixed_selection_df")
             if sel_df_cur is None:
                 st.warning("Run Validate Zmaps first.")
@@ -704,6 +706,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
 
     # ── FD cutoff widget ───────────────────────────────────────────────────
     val_df_exists = st.session_state.get(f"{STATE_PREFIX}mixed_validation_df") is not None
+    st.caption(ui_help.inline_guidance("gating.auto_exclude_threshold"))
     fd_cutoff = st.number_input(
         "Mean FD cutoff (mm) — subjects with max session FD above this are auto-excluded",
         min_value=0.1,
@@ -713,7 +716,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
         format="%.2f",
         key=f"{STATE_PREFIX}mixed_fd_cutoff_widget",
         disabled=not val_df_exists,
-        help="0.5 mm is a common lenient threshold; 0.2 mm is stricter. Applied when Validate Zmaps is run, or when this value changes.",
+        help=ui_help.resolve_tooltip("gating.auto_exclude_threshold"),
     )
     prev_cutoff = st.session_state.get(f"{STATE_PREFIX}mixed_fd_cutoff", 0.5)
     st.session_state[f"{STATE_PREFIX}mixed_fd_cutoff"] = fd_cutoff
@@ -755,6 +758,9 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
         if fd_excluded:
             label += f" _(⚠️ {fd_excluded} auto-excluded by FD cutoff)_"
         st.markdown(label)
+        # st.data_editor() rejects help= on Streamlit 1.51.0; canonical
+        # guidance is an always-visible inline caption instead.
+        st.caption(ui_help.inline_guidance("control.edit_table"))
         edited_sel = st.data_editor(
             sel_df_state,
             key=f"{STATE_PREFIX}mixed_selection_editor",
@@ -975,12 +981,14 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
     )
 
     with col_submit:
+        st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
         if st.button(
             "🚀 Submit",
             key=f"{STATE_PREFIX}mixed_submit",
             type="primary",
             disabled=not is_valid,
-        ):
+            help=ui_help.resolve_tooltip("side_effect.submit_hpc_job"),
+):
             if not is_valid:
                 st.error("Validate zmaps, select seeds (or map type), and ensure both groups have subjects")
             else:
@@ -1652,7 +1660,7 @@ def _render_monitor_tab(config: dict, bids_root: Any) -> None:
 
     col_refresh, col_filter = st.columns([1, 3])
     with col_refresh:
-        if st.button("🔄 Refresh All", key="monitor_group_refresh_all"):
+        if st.button("🔄 Refresh All", key="monitor_group_refresh_all", help=ui_help.resolve_tooltip("control.refresh")):
             for sub in all_subs:
                 if sub.status not in {"completed", "failed", "cancelled"}:
                     try:
@@ -1665,7 +1673,8 @@ def _render_monitor_tab(config: dict, bids_root: Any) -> None:
             "Filter by status",
             ["All", "Pending", "Running", "Completed", "Failed"],
             key="monitor_group_filter",
-        )
+            help=ui_help.resolve_tooltip("control.filter_list"),
+)
 
     if not all_subs:
         st.info("No group stats submissions yet. Submit a job in the ⚙️ Submit tab.")
@@ -1704,14 +1713,15 @@ def _render_monitor_tab(config: dict, bids_root: Any) -> None:
                     f"| Seeds: {seeds_str or '—'}"
                 )
             with col2:
-                if st.button("🔁 Refresh", key=f"refresh_{sub.submission_id}"):
+                if st.button("🔁 Refresh", key=f"refresh_{sub.submission_id}", help=ui_help.resolve_tooltip("control.refresh")):
                     try:
                         manager.refresh_status(sub.submission_id)
                     except Exception as exc:
                         st.error(f"Refresh failed: {exc}")
                     st.rerun()
                 if sub.status in {"submitted", "running"}:
-                    if st.button("🚫 Cancel", key=f"cancel_{sub.submission_id}"):
+                    st.caption(ui_help.inline_guidance("destructive.cancel_job"))
+                    if st.button("🚫 Cancel", key=f"cancel_{sub.submission_id}", help=ui_help.resolve_tooltip("destructive.cancel_job")):
                         try:
                             manager.cancel(sub.submission_id)
                         except Exception as exc:
@@ -1768,7 +1778,8 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
             except Exception as exc:
                 st.warning(f"Could not build command preview: {exc}")
 
-            if st.button("⬇️ Download Results", key=f"download_{sub.submission_id}"):
+            st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
+            if st.button("⬇️ Download Results", key=f"download_{sub.submission_id}", help=ui_help.resolve_tooltip("side_effect.download_from_hpc")):
                 if hpc_cfg is None:
                     try:
                         hpc_cfg = _HPCConfig.from_config(config)
@@ -1791,6 +1802,280 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
                         st.error("⚠️ Some seeds failed to download. Check progress above.")
                 except Exception as exc:
                     st.error(f"Download failed: {exc}")
+    
+    # --- HPC Rescan Section ---
+    st.markdown("---")
+    st.markdown("### 🔍 Scan HPC for Undownloaded Results")
+    st.caption("Find and download group stats results that exist on HPC but haven't been synced locally yet.")
+    
+    col1, col2 = st.columns([3, 1])
+    with col1:
+        pipeline = st.selectbox(
+            "Pipeline:",
+            ["fc", "fc_gsr", "ec"],
+            key="submit_group_scan_pipeline",
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
+    with col2:
+        st.caption(ui_help.inline_guidance("side_effect.scan_hpc"))
+        scan_btn = st.button("🔍 Scan HPC", key="group_scan_hpc_btn", use_container_width=True, help=ui_help.resolve_tooltip("side_effect.scan_hpc"))
+    
+    if scan_btn:
+        st.session_state["submit_group_scan_results"] = None
+        st_status = st.status("Scanning HPC…", expanded=True)
+        try:
+            with st_status:
+                st.write("Connecting to HPC and searching for group stats outputs…")
+                results = _scan_hpc_group_stats(config, pipeline, Path(bids_root))
+                st.session_state["submit_group_scan_results"] = results
+                
+                if not results:
+                    st.info("No group stats outputs found on HPC for this pipeline.")
+                else:
+                    missing = [s for s in results if results[s]["missing"]]
+                    st.success(f"✅ Found {len(results)} analysis outputs ({len(missing)} not synced locally).")
+        except Exception as exc:
+            st.error(f"Scan failed: {exc}")
+    
+    # Initialize download-in-progress flag
+    st.session_state.setdefault("submit_group_download_in_progress", False)
+    
+    # Display scan results
+    if st.session_state.get("submit_group_scan_results"):
+        results = st.session_state["submit_group_scan_results"]
+        for seed_id in sorted(results.keys()):
+            info = results[seed_id]
+            if info["missing"]:
+                with st.container(border=True):
+                    st.markdown(f"**{seed_id}** ⚠️ Not synced")
+                    cols = st.columns(len(info["remote"]))
+                    for i, remote_path in enumerate(info["remote"]):
+                        with cols[i]:
+                            st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
+                            if st.button(f"⬇️ Download\n`{Path(remote_path).name}`", 
+                                       key=f"group_dl_{seed_id}_{i}",
+                                       disabled=st.session_state.get("submit_group_download_in_progress", False),
+                                       use_container_width=True,
+                                       help=ui_help.resolve_tooltip("side_effect.download_from_hpc"),
+):
+                                st.session_state["submit_group_download_in_progress"] = True
+                                st_prog = st.progress(0.0, text="Downloading…")
+                                try:
+                                    def _prog(msg, val):
+                                        st_prog.progress(val, text=msg)
+                                    _download_group_scan_result(
+                                        config,
+                                        pipeline,
+                                        remote_path,
+                                        Path(bids_root),
+                                        _prog
+                                    )
+                                    st.success(f"✅ Downloaded {Path(remote_path).name}")
+                                except Exception as e:
+                                    st.error(f"Download failed: {e}")
+                                finally:
+                                    st.session_state["submit_group_download_in_progress"] = False
+                                    st.rerun()
+
+
+
+#: Marker files that identify a canonical **network matrix** run directory.
+#: For these the scan records the exact run directory (the file's parent), not
+#: the broad ``group/network`` directory, so several atlas / measure / contrast /
+#: method runs cannot collapse into one entry.
+_MATRIX_RUN_MARKERS = frozenset(
+    {"tstat.tsv", "significant_edges.tsv", "report.json"}
+)
+
+
+def _is_canonical_matrix_run_path(parts: tuple, group_idx: int) -> bool:
+    """True only for ``.../group/network/atlas-<a>/measure-<m>/<c>/<method>/<marker>``.
+
+    A marker file found anywhere else (for example a ``report.json`` under a
+    legacy seed or voxel directory) is **not** a canonical matrix run, so it
+    must not create a duplicate matrix result.
+    """
+    if len(parts) != group_idx + 7:
+        return False
+    atlas_part = parts[group_idx + 2]
+    measure_part = parts[group_idx + 3]
+    return (
+        parts[group_idx + 1] == "network"
+        and atlas_part.startswith("atlas-")
+        and len(atlas_part) > len("atlas-")
+        and measure_part.startswith("measure-")
+        and len(measure_part) > len("measure-")
+    )
+
+
+def _parse_hpc_group_stats_find(
+    stdout: str,
+    remote_base: str,
+    bids_root: Path,
+) -> dict:
+    """Parse ``find`` output into the download-tab scan result.
+
+    Pure: no SSH and no HPC.  Legacy voxel / mixed-design / HDF5 markers keep
+    their historical behaviour (analysis root up to the seed level, keyed by
+    the seed / measure name).  Matrix run markers resolve to the **exact run
+    directory** and use a unique relative run key, so multiple
+    atlas/measure/contrast/method runs stay distinct.  A matrix marker outside
+    the canonical ``group/network/atlas-*/measure-*/<contrast>/<method>``
+    structure is skipped entirely.
+    """
+    results: dict = {}
+    seen_remotes: set = set()
+
+    for line in (stdout or "").strip().splitlines():
+        line = line.strip()
+        if not line:
+            continue
+
+        try:
+            parts = Path(line).parts
+            group_idx = parts.index("group")
+        except (ValueError, IndexError):
+            continue
+
+        if len(parts) <= group_idx + 1:
+            continue
+
+        if parts[-1] in _MATRIX_RUN_MARKERS:
+            # Only a canonical network run directory counts as a current matrix
+            # run. A report.json / tstat.tsv / significant_edges.tsv under a
+            # legacy seed or voxel path is skipped entirely: it must neither
+            # create a duplicate matrix result nor a new legacy entry.
+            if not _is_canonical_matrix_run_path(parts, group_idx):
+                continue
+            # Exact run directory = the marker's parent.
+            analysis_root = str(Path(*parts[:-1]))
+            try:
+                run_key = Path(analysis_root).relative_to(remote_base).as_posix()
+            except ValueError:
+                run_key = str(Path(*parts[group_idx + 1:-1]))
+        elif len(parts) > group_idx + 2 and parts[group_idx + 1] == "seed":
+            # Legacy: seed context, output root up to the seed_id.
+            run_key = parts[group_idx + 2]
+            analysis_root = str(Path(*parts[:group_idx + 3]))
+        else:
+            # Legacy: alff / reho / other measure-type context.
+            run_key = parts[group_idx + 1]
+            analysis_root = str(Path(*parts[:group_idx + 2]))
+
+        if analysis_root in seen_remotes:
+            continue
+        seen_remotes.add(analysis_root)
+
+        if run_key not in results:
+            results[run_key] = {"local": [], "remote": [], "missing": False}
+
+        results[run_key]["remote"].append(analysis_root)
+
+        try:
+            relative = Path(analysis_root).relative_to(remote_base)
+            local_path = Path(bids_root) / relative
+            if not local_path.exists():
+                results[run_key]["missing"] = True
+            else:
+                results[run_key]["local"].append(str(local_path))
+        except ValueError:
+            results[run_key]["missing"] = True
+
+    return results
+
+
+def _scan_hpc_group_stats(
+    config: dict,
+    pipeline: str,
+    bids_root: Path,
+    connection: Any = None,
+) -> dict:
+    """SSH to HPC and find group stats output directories by scanning for result files.
+
+    Searches for marker files indicating completed analyses:
+    - Voxel stats: tstat*.nii.gz, zthresh*.nii.gz
+    - Matrix stats: *connectivity_matrix.h5, matrix_stats.csv, and the canonical
+      network-matrix run markers tstat.tsv, significant_edges.tsv, report.json
+    - Mixed-design: randomise_tstat*.nii.gz, lmm_output/*.nii.gz
+
+    ``connection`` may be supplied (tests pass a fake) so no SSH is opened.
+
+    Returns dict:
+    {
+      <run key>: {
+        "local": [...],  # paths to local output dirs
+        "remote": [...],  # paths to remote output dirs
+        "missing": bool,  # True if any remote outputs not synced locally
+      }
+    }
+    """
+    from utils.hpc import HPCConfig, HPCConnection  # noqa: PLC0415
+
+    hpc_cfg = HPCConfig.from_config(config)
+    created = connection is None
+    conn = HPCConnection(hpc_cfg) if created else connection
+    if created:
+        conn.connect()
+    try:
+        remote_dir = f"{hpc_cfg.remote_base}/derivatives/connectivity/{pipeline}/group"
+        # Find result files: voxel/matrix output markers in group directories
+        cmd = (
+            f"find {remote_dir} -type f \\( -name 'tstat*.nii.gz' "
+            "-o -name 'zthresh*.nii.gz' "
+            "-o -name '*connectivity_matrix.h5' "
+            "-o -name 'matrix_stats.csv' "
+            "-o -name 'randomise_tstat*.nii.gz' "
+            "-o -name 'tstat.tsv' "
+            "-o -name 'significant_edges.tsv' "
+            "-o -name 'report.json' "
+            "\\) 2>/dev/null"
+        )
+        stdout, stderr, exit_code = conn.execute(cmd, timeout=120)
+        if exit_code != 0:
+            raise RuntimeError(f"HPC find command failed for {remote_dir}: {stderr}")
+    finally:
+        if created:
+            conn.disconnect()
+
+    return _parse_hpc_group_stats_find(stdout, hpc_cfg.remote_base, Path(bids_root))
+
+
+def _download_group_scan_result(
+    config: dict,
+    pipeline: str,
+    remote_path: str,
+    bids_root: Path,
+    progress: Any,
+) -> None:
+    """rsync a specific group stats output dir from HPC to local."""
+    from utils.hpc import HPCConfig  # noqa: PLC0415
+    
+    hpc_cfg = HPCConfig.from_config(config)
+    remote_src = f"{hpc_cfg.user}@{hpc_cfg.host}:{remote_path}/"
+    ssh_opts = f"ssh -p {hpc_cfg.port} -o StrictHostKeyChecking=no -o BatchMode=yes"
+    
+    # Determine local destination based on remote path
+    remote_path_obj = Path(remote_path)
+    try:
+        relative = remote_path_obj.relative_to(hpc_cfg.remote_base)
+        local_dest = bids_root / relative
+    except ValueError:
+        raise RuntimeError(f"Cannot determine local path for {remote_path}")
+    
+    local_dest.mkdir(parents=True, exist_ok=True)
+    
+    cmd = [
+        "rsync", "-az", "--progress",
+        "-e", ssh_opts,
+        remote_src,
+        str(local_dest) + "/",
+    ]
+    
+    progress("Downloading…", 0.1)
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+    if result.returncode != 0:
+        raise RuntimeError(f"rsync failed: {result.stderr[:500]}")
+    progress("Done", 1.0)
 
 
 def _render_submit_tab(config: dict, bids_root: Any) -> None:
@@ -1850,7 +2135,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             1 if st.session_state.get(f"{STATE_PREFIX}template") == "Matrix" else 2
         ),
         key=f"{STATE_PREFIX}template_widget",
-    )
+        help=ui_help.resolve_tooltip("control.select_view"),
+)
     
     # Map template to kind
     if "Voxel" in template:
@@ -1879,21 +2165,24 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         KNOWN_PIPELINES,
         index=KNOWN_PIPELINES.index(st.session_state.get(f"{STATE_PREFIX}pipeline", "fc")),
         key=f"{STATE_PREFIX}pipeline_widget",
-    )
+        help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
     st.session_state[f"{STATE_PREFIX}pipeline"] = pipeline
 
     group_csv = st.text_input(
         "participants.tsv path",
         value=st.session_state.get(f"{STATE_PREFIX}group_csv", default_participants_path),
         key=f"{STATE_PREFIX}csv_widget",
-    )
+        help=ui_help.resolve_tooltip("control.enter_path"),
+)
     st.session_state[f"{STATE_PREFIX}group_csv"] = group_csv
 
     out_root = st.text_input(
         "Output root",
         value=st.session_state.get(f"{STATE_PREFIX}out_root", _DEFAULT_OUT_ROOT),
         key=f"{STATE_PREFIX}out_root_widget",
-    )
+        help=ui_help.resolve_tooltip("control.enter_path"),
+)
     st.session_state[f"{STATE_PREFIX}out_root"] = out_root
 
     contrast_opts = _build_contrast_options(group_csv)
@@ -1918,7 +2207,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             measure_opts,
             index=measure_opts.index(cur_measure),
             key=f"{STATE_PREFIX}measure_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
         st.session_state[f"{STATE_PREFIX}measure"] = measure
 
         contrast = st.selectbox(
@@ -1928,7 +2218,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 st.session_state.get(f"{STATE_PREFIX}contrast", contrast_opts[0])
             ) if st.session_state.get(f"{STATE_PREFIX}contrast") in contrast_opts else 0,
             key=f"{STATE_PREFIX}contrast_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
         st.session_state[f"{STATE_PREFIX}contrast"] = contrast
 
         method = st.selectbox(
@@ -1938,7 +2229,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 st.session_state.get(f"{STATE_PREFIX}method", "GRF")
             ),
             key=f"{STATE_PREFIX}method_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_view"),
+)
         st.session_state[f"{STATE_PREFIX}method"] = method
 
         if method == "TFCE":
@@ -1949,7 +2241,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 value=st.session_state.get(f"{STATE_PREFIX}n_perms", 5000),
                 step=100,
                 key=f"{STATE_PREFIX}nperms_widget",
-            )
+                help=ui_help.resolve_tooltip("control.enter_number"),
+)
             st.session_state[f"{STATE_PREFIX}n_perms"] = int(n_perms)
             if n_perms < 1000:
                 st.warning("⚠️ <1000 permutations gives unreliable p-values.")
@@ -1960,7 +2253,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             "Brain mask path",
             value=st.session_state.get(f"{STATE_PREFIX}mask", _dilated_mask_path),
             key=f"{STATE_PREFIX}mask_widget",
-            help="Dilated MNI brain mask (required per AGENTS.md §6). Defaults to project atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz",
+            help=ui_help.resolve_tooltip("control.enter_path")
         )
         st.session_state[f"{STATE_PREFIX}mask"] = mask
         if not mask:
@@ -1996,7 +2289,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 st.session_state.get(f"{STATE_PREFIX}matrix_kind", "network")
             ),
             key=f"{STATE_PREFIX}matkind_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
         st.session_state[f"{STATE_PREFIX}matrix_kind"] = matrix_kind
 
         from utils.xcpd_outputs import KNOWN_ATLASES
@@ -2007,7 +2301,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 list(KNOWN_ATLASES),
                 index=0,
                 key=f"{STATE_PREFIX}atlas_widget",
-            )
+                help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
             st.session_state[f"{STATE_PREFIX}atlas"] = atlas
             seed_id_val = None
         else:
@@ -2017,12 +2312,14 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                     "Seed ID",
                     seed_ids,
                     key=f"{STATE_PREFIX}seedid_widget",
-                )
+                    help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
             else:
                 seed_id_val = st.text_input(
                     "Seed ID (no outputs found on disk, enter manually)",
                     key=f"{STATE_PREFIX}seedid_manual",
-                )
+                    help=ui_help.resolve_tooltip("control.enter_pattern"),
+)
             st.session_state[f"{STATE_PREFIX}seed_id"] = seed_id_val
             atlas = None
 
@@ -2031,17 +2328,26 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             ["pearson", "spearman", "partial_correlation", "plv", "wpli",
              "coherence", "amplitude_envelope_correlation", "mutual_information"],
             key=f"{STATE_PREFIX}matmeasure_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
         st.session_state[f"{STATE_PREFIX}matrix_measure"] = matrix_measure
 
+        # The group_matrix_stats.py backend only implements the paired
+        # within-subject contrast for matrix inputs, so the matrix branch
+        # offers exactly that.  The voxel branch is unchanged.
+        matrix_contrast_opts = list(_MATRIX_SUPPORTED_CONTRASTS)
+        stored_mat_contrast = st.session_state.get(f"{STATE_PREFIX}mat_contrast")
         mat_contrast = st.selectbox(
             "Contrast",
-            contrast_opts,
-            index=contrast_opts.index(
-                st.session_state.get(f"{STATE_PREFIX}mat_contrast", contrast_opts[0])
-            ) if st.session_state.get(f"{STATE_PREFIX}mat_contrast") in contrast_opts else 0,
+            matrix_contrast_opts,
+            index=(
+                matrix_contrast_opts.index(stored_mat_contrast)
+                if stored_mat_contrast in matrix_contrast_opts
+                else 0
+            ),
             key=f"{STATE_PREFIX}mat_contrast_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
         st.session_state[f"{STATE_PREFIX}mat_contrast"] = mat_contrast
 
         mat_method = st.selectbox(
@@ -2051,7 +2357,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 st.session_state.get(f"{STATE_PREFIX}mat_method", "paired_t_fdr")
             ),
             key=f"{STATE_PREFIX}matmethod_widget",
-        )
+            help=ui_help.resolve_tooltip("control.select_view"),
+)
         st.session_state[f"{STATE_PREFIX}mat_method"] = mat_method
 
         threshold_val: float | None = None
@@ -2062,7 +2369,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 value=float(st.session_state.get(f"{STATE_PREFIX}threshold", 3.1)),
                 step=0.1,
                 key=f"{STATE_PREFIX}thresh_widget",
-            )
+                help=ui_help.resolve_tooltip("control.enter_number"),
+)
             st.session_state[f"{STATE_PREFIX}threshold"] = threshold_val
 
         mat_n_perms = st.number_input(
@@ -2072,7 +2380,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             value=st.session_state.get(f"{STATE_PREFIX}mat_n_perms", 5000),
             step=100,
             key=f"{STATE_PREFIX}matperms_widget",
-        )
+            help=ui_help.resolve_tooltip("control.enter_number"),
+)
         st.session_state[f"{STATE_PREFIX}mat_n_perms"] = int(mat_n_perms)
 
         alpha = st.number_input(
@@ -2082,7 +2391,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             min_value=0.001,
             max_value=0.2,
             key=f"{STATE_PREFIX}alpha_widget",
-        )
+            help=ui_help.resolve_tooltip("control.enter_number"),
+)
         st.session_state[f"{STATE_PREFIX}alpha"] = alpha
 
         group_opts = {
@@ -2104,6 +2414,32 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             group_opts["seed_id"] = seed_id_val
         if threshold_val is not None:
             group_opts["threshold"] = threshold_val
+
+        # Network matrix runs ALWAYS land in the canonical run directory beneath
+        # the project, regardless of the generic "Output root" value, so the
+        # Matrix Results viewer and the HPC scan can discover them.  The
+        # generic output root applies to voxel and seed matrix outputs only; it
+        # is never silently ignored — the caption below says so explicitly.
+        if matrix_kind == "network" and atlas:
+            try:
+                resolved_out = _canonical_matrix_run_relpath(
+                    pipeline,
+                    atlas,
+                    matrix_measure,
+                    mat_contrast,
+                    mat_method,
+                )
+            except ValueError as exc:
+                st.error(f"Cannot resolve the canonical matrix output directory: {exc}")
+            else:
+                group_opts["out"] = resolved_out
+                st.caption(
+                    "Network matrix outputs always use the canonical location "
+                    f"`{resolved_out}` beneath the project. The generic "
+                    "**Output root** above applies to voxel and seed matrix "
+                    "outputs only; it is not used for network matrix runs."
+                )
+                st.caption(ui_help.resolve_documentation("control.display_derived_path"))
 
     st.markdown("---")
 
@@ -2135,7 +2471,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             st.warning("⚠️ No matrix files found. Verify subject-level outputs exist.")
 
     # --- Command preview ---
-    if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn"):
+    if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn", help=ui_help.resolve_tooltip("control.preview")):
         try:
             cmd = manager.build_group_level_command(group_opts)
             st.session_state[f"{STATE_PREFIX}last_command"] = cmd
@@ -2148,7 +2484,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
     # --- Dry-run / Submit ---
     col_dry, col_sub = st.columns(2)
     with col_dry:
-        if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn"):
+        if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn", help=ui_help.resolve_tooltip("control.preview")):
             dry_opts = dict(group_opts, dry_run=True)
             try:
                 cmd = manager.build_group_level_command(dry_opts)
@@ -2159,18 +2495,22 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 st.error(f"Dry-run failed: {exc}")
 
     with col_sub:
-        if st.button("🚀 Submit", key=f"{STATE_PREFIX}submit_btn", type="primary"):
+        st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
+        if st.button("🚀 Submit", key=f"{STATE_PREFIX}submit_btn", type="primary", help=ui_help.resolve_tooltip("side_effect.submit_hpc_job")):
             try:
                 sub_obj = manager.submit("group_stats", group_opts, [], dry_run=False)
                 job_id = sub_obj.job_id if sub_obj else "unknown"
                 st.success(f"✅ Submitted! Job ID: **{job_id}**")
-                if st.button("📡 Track on HPC monitor", key=f"{STATE_PREFIX}track_btn"):
+                if st.button("📡 Track on HPC monitor", key=f"{STATE_PREFIX}track_btn", help=ui_help.resolve_tooltip("control.track_job")):
                     st.session_state["hpc_monitor_job_id"] = job_id
             except Exception as exc:
                 st.error(f"Submission failed: {exc}")
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     st.title("📤 Submit Group Statistics")
 
     config = _get_config()

@@ -20,6 +20,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import ui_help
+
 from utils.xcpd import find_first_xcpd_report_html
 
 
@@ -36,7 +38,7 @@ def _fmriprep_status(fmriprep_dir: Path, sub: str) -> str:
     fMRIPrep writes its subject-level HTML report as ``sub-XXX.html`` at the
     root of the output directory, not inside the per-subject folder.
     """
-    # Primary: root-level subject report, e.g. fmriprep/sub-033.html
+    # Primary: root-level subject report, e.g. fmriprep/sub-901.html
     if (fmriprep_dir / f"{sub}.html").exists():
         return "✅"
     if _has_fmriprep_confounds(fmriprep_dir, sub):
@@ -99,6 +101,9 @@ def _build_dashboard(config: Dict) -> pd.DataFrame:
 # ── render ────────────────────────────────────────────────────────────────────
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.preprocessing"))
+
     st.header("📊 fMRI Preprocessing Dashboard")
 
     config = st.session_state.get("config", {})
@@ -111,7 +116,7 @@ def render() -> None:
             "⚪ = not started · 🔄 = in progress / incomplete · ✅ = completed · ❌ = failed"
         )
     with col_btn:
-        if st.button("🔄 Rescan", help="Re-read all output directories from disk to reflect new subjects or completed runs"):
+        if st.button("🔄 Rescan", help=ui_help.resolve_tooltip("control.rescan")):
             if "fmri_dashboard_df" in st.session_state:
                 del st.session_state["fmri_dashboard_df"]
             st.rerun()
@@ -137,7 +142,7 @@ def render() -> None:
 
     # ── Filter ───────────────────────────────────────────────────────────────
     filter_opts = ["All", "fMRIPrep incomplete", "XCP-D FC incomplete", "Any incomplete"]
-    sel_filter = st.selectbox("Filter", filter_opts, index=0, label_visibility="collapsed")
+    sel_filter = st.selectbox("Filter", filter_opts, index=0, label_visibility="collapsed", help=ui_help.resolve_tooltip("control.filter_list"))
 
     view = df.copy()
     if sel_filter == "fMRIPrep incomplete":

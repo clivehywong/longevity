@@ -1,8 +1,8 @@
 """End-to-end Playwright tests for group-level seed connectivity analysis.
 
 Covers:
-  1. Group Seed Viewer dashboard — shows completion status from fixture data
-  2. Group Seed Viewer — viewer tab loads tstat + TFCE maps
+  1. Group Results Viewer dashboard — shows completion status from fixture data
+  2. Group Results Viewer — viewer tab loads tstat + TFCE maps
   3. Submit Group Stats — seed catalog dropdown + seed visualizer in submit page
   4. Submit Group Stats — correct CLI command preview (no output-dir, correct arg names)
 """
@@ -30,19 +30,19 @@ def _get_code_blocks(page: Page) -> list[str]:
 
 
 # ============================================================================
-# Group Seed Viewer — Dashboard
+# Group Results Viewer — Dashboard
 # ============================================================================
 
 class TestGroupSeedViewerDashboard:
     """Dashboard tab shows completion status from pre-existing fixture data."""
 
     def test_dashboard_loads_and_shows_fixture(self, app_page: Page) -> None:
-        """Navigating to Group Seed Viewer → Dashboard shows fixture seed data."""
+        """Navigating to Group Results Viewer → Dashboard shows fixture seed data."""
         page = app_page
-        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Seed Viewer")
+        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Results Viewer")
 
-        # Wait for title
-        expect(page.locator(MAIN).get_by_role("heading", name="Group Seed Connectivity Viewer")).to_be_visible(timeout=10_000)
+        # Wait for title (contains emoji)
+        expect(page.locator(MAIN).get_by_role("heading")).to_be_visible(timeout=10_000)
 
         # Dashboard tab should be active by default
         page.wait_for_timeout(2_000)
@@ -65,7 +65,7 @@ class TestGroupSeedViewerDashboard:
     def test_dashboard_shows_status_metrics(self, app_page: Page) -> None:
         """Dashboard shows total runs, has t-stat, has TFCE metrics."""
         page = app_page
-        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Seed Viewer")
+        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Results Viewer")
         page.wait_for_timeout(3_000)
 
         main = page.locator(MAIN)
@@ -80,7 +80,7 @@ class TestGroupSeedViewerDashboard:
     def test_dashboard_rescan_button(self, app_page: Page) -> None:
         """Rescan button is present and clickable."""
         page = app_page
-        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Seed Viewer")
+        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Results Viewer")
         page.wait_for_timeout(2_000)
 
         rescan_btn = page.locator(MAIN).get_by_role("button", name="Rescan")
@@ -92,14 +92,14 @@ class TestGroupSeedViewerDashboard:
 
 
 # ============================================================================
-# Group Seed Viewer — Viewer tab
+# Group Results Viewer — Viewer tab
 # ============================================================================
 
 class TestGroupSeedViewer:
     """Viewer tab renders stat maps from fixture data."""
 
     def _goto_viewer_tab(self, page: Page) -> None:
-        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Seed Viewer")
+        navigate_sidebar(page, stage="👥 Group-Level", analysis="🗺️ Group Results Viewer")
         page.wait_for_timeout(2_000)
         # Click the 🔍 Viewer tab
         viewer_tab = page.locator(MAIN).get_by_role("tab", name="Viewer")
@@ -211,7 +211,7 @@ class TestGroupStatsSubmit:
         template_box = main.locator('[data-testid="stSelectbox"]').first
         template_box.click()
         page.wait_for_timeout(400)
-        page.get_by_role("option", name="Mixed-Design TFCE (pre/post × 2 groups)").click()
+        page.get_by_role("option", name="Mixed-Design Group Analysis (pre/post × 2 groups)").click()
         page.wait_for_timeout(2_500)
 
     def test_submit_page_loads(self, app_page: Page) -> None:

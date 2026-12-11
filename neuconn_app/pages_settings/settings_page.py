@@ -21,8 +21,13 @@ import yaml
 import copy
 import os
 
+from utils import ui_help
+
 
 def render():
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.settings"))
+
     """Main settings page render function."""
     from utils.config import load_config, save_config, merge_configs
     from utils.roi_config import atlas_label_names, load_roi_config, save_roi_config
@@ -86,7 +91,8 @@ def render():
     col1, col2, col3 = st.columns([1, 1, 2])
 
     with col1:
-        if st.button("Save Configuration", type="primary", width="stretch"):
+        st.caption(ui_help.inline_guidance("admin.save_configuration_file"))
+        if st.button("Save Configuration", type="primary", width="stretch", help=ui_help.resolve_tooltip("admin.save_configuration_file")):
             try:
                 save_config(config, str(config_path))
                 # Update main session state config
@@ -96,7 +102,8 @@ def render():
                 st.error(f"Error saving configuration: {e}")
 
     with col2:
-        if st.button("Reset to Defaults", width="stretch"):
+        st.caption(ui_help.inline_guidance("admin.reset_configuration_to_defaults"))
+        if st.button("Reset to Defaults", width="stretch", help=ui_help.resolve_tooltip("admin.reset_configuration_to_defaults")):
             try:
                 with open(default_config_path, 'r') as f:
                     default_config = yaml.safe_load(f)
@@ -120,17 +127,18 @@ def render_project_settings(config: Dict) -> bool:
         new_name = st.text_input(
             "Project Name",
             value=config['project'].get('name', 'My BIDS Project'),
-            help="Name of your neuroimaging project"
+            help=ui_help.resolve_tooltip("control.set_config_option")
         )
 
         new_desc = st.text_area(
             "Description",
             value=config['project'].get('description', ''),
-            help="Brief description of the study",
+            help=ui_help.resolve_tooltip("control.set_config_option"),
             height=100
         )
 
-        if st.form_submit_button("Apply Project Settings"):
+        st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+        if st.form_submit_button("Apply Project Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
             if new_name != config['project'].get('name'):
                 config['project']['name'] = new_name
                 changes = True
@@ -179,7 +187,7 @@ def render_path_settings(config: Dict) -> bool:
         new_project_root = st.text_input(
             "Project Root",
             value=current_project_root,
-            help="Single source of truth for all NeuConn project paths"
+            help=ui_help.resolve_tooltip("control.enter_path")
         )
         st.caption("Derived directories are regenerated from Project Root by the config facade.")
 
@@ -209,9 +217,10 @@ def render_path_settings(config: Dict) -> bool:
         ]
 
         for key, label in derived_keys:
-            st.text_input(label, value=paths.get(key, ''), disabled=True)
+            st.text_input(label, value=paths.get(key, ''), disabled=True, help=ui_help.resolve_tooltip("control.display_derived_path"))
 
-        if st.form_submit_button("Apply Path Settings"):
+        st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+        if st.form_submit_button("Apply Path Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
             if new_project_root != current_project_root:
                 config['project_root'] = new_project_root
                 rehydrate_project_paths(config)
@@ -279,7 +288,7 @@ def render_hpc_settings(config: Dict) -> bool:
     hpc_enabled = st.checkbox(
         "Enable HPC Processing",
         value=hpc.get('enabled', False),
-        help="Enable remote processing on HPC cluster via SSH"
+        help=ui_help.resolve_tooltip("control.set_config_option")
     )
 
     if hpc_enabled != hpc.get('enabled'):
@@ -299,12 +308,12 @@ def render_hpc_settings(config: Dict) -> bool:
                 new_host = st.text_input(
                     "HPC Host",
                     value=hpc.get('host', ''),
-                    help="SSH hostname or IP (e.g., hpclogin1.eduhk.hk). Use **localhost** when connecting via an SSH tunnel."
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
                 new_user = st.text_input(
                     "Username",
                     value=hpc.get('user', ''),
-                    help="SSH username on HPC"
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
 
             with col2:
@@ -314,15 +323,16 @@ def render_hpc_settings(config: Dict) -> bool:
                     max_value=65535,
                     value=int(hpc.get('port', 22)),
                     step=1,
-                    help="SSH port (default 22). Use **2222** when tunnelling via `ssh -p 2222 localhost`."
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
                 new_ssh_key = st.text_input(
                     "SSH Key Path (optional)",
                     value=hpc.get('ssh_key') or '',
-                    help="Path to SSH private key (leave empty to use ssh-agent)"
+                    help=ui_help.resolve_tooltip("control.enter_path")
                 )
 
-            if st.form_submit_button("Apply Connection Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply Connection Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 if new_host != hpc.get('host'):
                     hpc['host'] = new_host
                     changes = True
@@ -340,7 +350,7 @@ def render_hpc_settings(config: Dict) -> bool:
                     st.success("Connection settings updated")
 
         # Test connection button
-        if st.button("Test Connection"):
+        if st.button("Test Connection", help=ui_help.resolve_tooltip("side_effect.test_remote_connection")):
             test_hpc_connection(hpc)
 
     # Remote paths
@@ -362,11 +372,12 @@ def render_hpc_settings(config: Dict) -> bool:
                 new_remote[key] = st.text_input(
                     label,
                     value=remote.get(key, ''),
-                    help=help_text,
+                    help=ui_help.resolve_tooltip("control.enter_path"),
                     key=f"remote_{key}"
                 )
 
-            if st.form_submit_button("Apply Remote Paths"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply Remote Paths", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 for key, _, _ in remote_fields:
                     if new_remote[key] != remote.get(key, ''):
                         remote[key] = new_remote[key]
@@ -389,43 +400,44 @@ def render_hpc_settings(config: Dict) -> bool:
                 new_partition = st.text_input(
                     "Partition",
                     value=slurm.get('partition', 'shared_cpu'),
-                    help="SLURM partition name"
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
                 new_cpus = st.number_input(
                     "CPUs per Job",
                     min_value=1,
                     max_value=64,
                     value=slurm.get('default_cpus', 8),
-                    help="Number of CPU cores per job"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
                 new_memory = st.text_input(
                     "Memory per Job",
                     value=slurm.get('default_memory', '32GB'),
-                    help="Memory allocation (e.g., 32GB)"
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
 
             with col2:
                 new_time = st.text_input(
                     "Time Limit",
                     value=slurm.get('default_time', '24:00:00'),
-                    help="Wall time limit (HH:MM:SS)"
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
                 new_max_jobs = st.number_input(
                     "Max Concurrent Jobs",
                     min_value=1,
                     max_value=20,
                     value=slurm.get('max_concurrent_jobs', 4),
-                    help="Maximum number of simultaneous jobs"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
                 new_batch_size = st.number_input(
                     "Batch Size",
                     min_value=1,
                     max_value=20,
                     value=slurm.get('batch_size', 4),
-                    help="Number of subjects per batch"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
 
-            if st.form_submit_button("Apply SLURM Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply SLURM Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 updates = {
                     'partition': new_partition,
                     'default_cpus': new_cpus,
@@ -450,21 +462,22 @@ def render_hpc_settings(config: Dict) -> bool:
                     min_value=0,
                     max_value=64,
                     value=int(slurm.get('xcpd_cpus', 0)),
-                    help="CPUs for XCP-D job (0 = use default)",
+                    help=ui_help.resolve_tooltip("control.enter_number"),
                 )
             with col2:
                 new_xcpd_mem = st.text_input(
                     "XCP-D Memory",
                     value=slurm.get('xcpd_memory', ''),
-                    help="Memory for XCP-D job (blank = use default, e.g. 64GB)",
+                    help=ui_help.resolve_tooltip("control.set_config_option"),
                 )
             with col3:
                 new_xcpd_time = st.text_input(
                     "XCP-D Time Limit",
                     value=slurm.get('xcpd_time', ''),
-                    help="Wall time for XCP-D job (blank = use default, e.g. 12:00:00)",
+                    help=ui_help.resolve_tooltip("control.set_config_option"),
                 )
-            if st.form_submit_button("Apply XCP-D Overrides"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply XCP-D Overrides", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 xcpd_updates = {
                     'xcpd_cpus': new_xcpd_cpus,
                     'xcpd_memory': new_xcpd_mem,
@@ -528,7 +541,7 @@ def render_software_settings(config: Dict) -> bool:
                     new_local[key] = st.text_input(
                         label,
                         value=simg.get(key, ''),
-                        help=help_text,
+                        help=ui_help.resolve_tooltip("control.enter_path"),
                         key=f"local_simg_{key}",
                     )
 
@@ -536,11 +549,12 @@ def render_software_settings(config: Dict) -> bool:
                     "Bind Mounts (one per line)",
                     value="\n".join(software.get('singularity_bind_mounts', [])),
                     height=80,
-                    help="Directories to bind-mount into the container",
+                    help=ui_help.resolve_tooltip("control.set_config_option"),
                     key="local_bind_mounts",
                 )
 
-                if st.form_submit_button("Apply Local Image Paths"):
+                st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+                if st.form_submit_button("Apply Local Image Paths", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                     for key, _, _ in tool_fields:
                         if new_local[key] != simg.get(key, ''):
                             simg[key] = new_local[key]
@@ -564,11 +578,12 @@ def render_software_settings(config: Dict) -> bool:
                     new_hpc[key] = st.text_input(
                         label,
                         value=hpc_simg.get(key, ''),
-                        help=help_text,
+                        help=ui_help.resolve_tooltip("control.enter_path"),
                         key=f"hpc_simg_{key}",
                     )
 
-                if st.form_submit_button("Apply HPC Image Paths"):
+                st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+                if st.form_submit_button("Apply HPC Image Paths", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                     for key, _, _ in tool_fields:
                         if new_hpc[key] != hpc_simg.get(key, ''):
                             hpc_simg[key] = new_hpc[key]
@@ -652,7 +667,7 @@ def render_analysis_settings(config: Dict) -> bool:
             new_version = st.text_input(
                 "fMRIPrep Version",
                 value=fmriprep.get('version', '25.2.5'),
-                help="Version of fMRIPrep to use"
+                help=ui_help.resolve_tooltip("control.set_config_option")
             )
 
             # Output spaces as multiselect
@@ -671,14 +686,14 @@ def render_analysis_settings(config: Dict) -> bool:
                 "Output Spaces",
                 options=available_spaces,
                 default=[s for s in current_spaces if s in available_spaces],
-                help="Select output space templates"
+                help=ui_help.resolve_tooltip("control.set_config_option")
             )
 
             # Custom spaces
             custom_spaces = st.text_input(
                 "Additional Custom Spaces (comma-separated)",
                 value=",".join([s for s in current_spaces if s not in available_spaces]),
-                help="Add spaces not in the list above"
+                help=ui_help.resolve_tooltip("control.set_config_option")
             )
 
             # Flags
@@ -686,11 +701,12 @@ def render_analysis_settings(config: Dict) -> bool:
             new_flags = st.text_area(
                 "fMRIPrep Flags (one per line)",
                 value="\n".join(current_flags),
-                help="Additional command-line flags for fMRIPrep",
+                help=ui_help.resolve_tooltip("control.set_config_option"),
                 height=100
             )
 
-            if st.form_submit_button("Apply fMRIPrep Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply fMRIPrep Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 if new_version != fmriprep.get('version'):
                     fmriprep['version'] = new_version
                     changes = True
@@ -761,11 +777,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     "Pipeline mode",
                     options=_mode_options,
                     index=_mode_index,
-                    help=(
-                        "**linc** = LINC/PennLINC standard QC + outputs (recommended for research). "
-                        "abcd/hbcd/nichart = study-specific presets. "
-                        "**none** = manual mode — requires many extra flags, advanced use only."
-                    ),
+                    help=ui_help.resolve_tooltip("control.set_config_option"),
                     key=f"xcpd_{pipeline_name}_mode",
                 )
                 if new_mode == "none":
@@ -786,15 +798,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         index=_nuisance_opts.index(
                             pipeline.get("nuisance_regressors", "36P" if pipeline_name == "fc_gsr" else "acompcor")
                         ),
-                        help=(
-                            "**No GSR**: 24P, acompcor, aroma, none  \n"
-                            "**Includes GSR**: 27P, 36P, acompcor_gsr, aroma_gsr, gsr_only  \n\n"
-                            "24P = 6 motion params + derivatives + squares (no global signal).  \n"
-                            "27P = 24P + WM + CSF + global signal.  \n"
-                            "36P = 27P + derivatives + squares of tissue/GS regressors.  \n"
-                            "acompcor = anatomical CompCor (WM/CSF) without global signal.  \n"
-                            "acompcor_gsr = aCompCor + global signal regression."
-                        ),
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                         key=f"xcpd_{pipeline_name}_nuisance",
                     )
                     new_fd = st.number_input(
@@ -803,12 +807,13 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=float(pipeline.get("fd_thresh", 0.3 if pipeline_name in ("fc", "fc_gsr") else 0.5)),
                         step=0.05,
                         key=f"xcpd_{pipeline_name}_fd",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_filter_type = st.selectbox(
                         "Motion filter type",
                         options=["notch", "lp", "none"],
                         index=["notch", "lp", "none"].index(pipeline.get("motion_filter_type", "notch") if pipeline.get("motion_filter_type", "notch") in ["notch", "lp", "none"] else "notch"),
-                        help="notch = band-stop (respiratory); lp = low-pass; none = disabled",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                         key=f"xcpd_{pipeline_name}_filter_type",
                     )
                     new_band_min = st.number_input(
@@ -817,6 +822,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=int(pipeline.get("band_stop_min", 12)),
                         step=1,
                         key=f"xcpd_{pipeline_name}_band_min",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_band_max = st.number_input(
                         "Band-stop max (BPM)",
@@ -824,6 +830,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=int(pipeline.get("band_stop_max", 18)),
                         step=1,
                         key=f"xcpd_{pipeline_name}_band_max",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
 
                 # --- Column 2: Denoising / signal ---
@@ -832,13 +839,14 @@ def render_analysis_settings(config: Dict) -> bool:
                     new_dummy = st.text_input(
                         "Dummy scans",
                         value=str(pipeline.get("dummy_scans", "auto")),
-                        help="Number of initial volumes to discard, or 'auto'",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                         key=f"xcpd_{pipeline_name}_dummy",
                     )
                     new_despike = st.checkbox(
                         "Despike",
                         value=bool(pipeline.get("despike", True)),
                         key=f"xcpd_{pipeline_name}_despike",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                     new_smoothing = st.number_input(
                         "Smoothing FWHM (mm)",
@@ -846,11 +854,13 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=float(pipeline.get("smoothing", 0.0 if pipeline_name == "ec" else 6.0)),
                         step=0.5,
                         key=f"xcpd_{pipeline_name}_smoothing",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_bpf = st.checkbox(
                         "Bandpass filter",
                         value=bool(pipeline.get("bandpass_filter", True)),
                         key=f"xcpd_{pipeline_name}_bpf",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                     new_high_pass = st.number_input(
                         "High-pass (Hz)",
@@ -858,6 +868,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=float(pipeline.get("high_pass", pipeline.get("lower_bpf", 0.01))),
                         step=0.005, format="%.3f",
                         key=f"xcpd_{pipeline_name}_high_pass",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_low_pass = st.number_input(
                         "Low-pass (Hz)",
@@ -865,6 +876,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=float(pipeline.get("low_pass", pipeline.get("upper_bpf", 0.1 if pipeline_name == "ec" else 0.08))),
                         step=0.005, format="%.3f",
                         key=f"xcpd_{pipeline_name}_low_pass",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
 
                 # --- Column 3: Quality / output ---
@@ -873,7 +885,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     new_head_radius = st.text_input(
                         "Head radius",
                         value=str(pipeline.get("head_radius", "auto")),
-                        help="Head radius in mm for FD computation, or 'auto'",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                         key=f"xcpd_{pipeline_name}_head_radius",
                     )
                     new_min_coverage = st.number_input(
@@ -882,6 +894,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=float(pipeline.get("min_coverage", 0.5)),
                         step=0.05, format="%.2f",
                         key=f"xcpd_{pipeline_name}_min_coverage",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_min_time = st.number_input(
                         "Minimum time (s)",
@@ -889,18 +902,21 @@ def render_analysis_settings(config: Dict) -> bool:
                         value=int(pipeline.get("min_time", 300 if pipeline_name == "ec" else 240)),
                         step=10,
                         key=f"xcpd_{pipeline_name}_min_time",
+                        help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_output_type = st.selectbox(
                         "Output type",
                         options=["censored", "interpolated", "auto"],
                         index=["censored", "interpolated", "auto"].index(pipeline.get("output_type", "censored")),
                         key=f"xcpd_{pipeline_name}_output_type",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                     new_file_format = st.selectbox(
                         "File format",
                         options=["cifti", "nifti"],
                         index=["cifti", "nifti"].index(pipeline.get("file_format", "cifti")),
                         key=f"xcpd_{pipeline_name}_file_format",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
 
                 current_atlases = normalize_xcpd_atlas_selection(pipeline.get('atlases', [])) or recommended_xcpd_atlases()
@@ -911,9 +927,11 @@ def render_analysis_settings(config: Dict) -> bool:
                     default=[atlas for atlas in current_atlases if atlas in atlas_options],
                     format_func=lambda atlas_id: format_xcpd_atlas_label(config, atlas_id),
                     key=f"xcpd_{pipeline_name}_atlases",
+                    help=ui_help.resolve_tooltip("control.set_config_option"),
                 )
 
-                if st.form_submit_button(f"Apply {label} XCP-D Settings"):
+                st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+                if st.form_submit_button(f"Apply {label} XCP-D Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                     new_dummy = _validate_auto_or_int(new_dummy, "Dummy scans")
                     new_head_radius = _validate_auto_or_int(new_head_radius, "Head radius")
                     updates = {
@@ -962,7 +980,7 @@ def render_analysis_settings(config: Dict) -> bool:
                 auto_tr = st.checkbox(
                     "Auto-detect TR from BIDS",
                     value=local.get('tr') is None,
-                    help="Automatically detect TR from sidecar JSON files"
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
 
                 if auto_tr:
@@ -975,7 +993,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         max_value=10.0,
                         value=float(local.get('tr', 2.0)) if local.get('tr') else 2.0,
                         step=0.1,
-                        help="Repetition time in seconds"
+                        help=ui_help.resolve_tooltip("control.enter_number")
                     )
 
                 new_smoothing = st.number_input(
@@ -984,7 +1002,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     max_value=20.0,
                     value=float(local.get('smoothing_fwhm', 6)),
                     step=0.5,
-                    help="Spatial smoothing full-width half-maximum"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
 
             with col2:
@@ -997,7 +1015,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     value=float(current_bp[0]) if current_bp else 0.01,
                     step=0.005,
                     format="%.3f",
-                    help="Lower cutoff frequency"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
                 new_bp_high = st.number_input(
                     "Bandpass High (Hz)",
@@ -1006,10 +1024,11 @@ def render_analysis_settings(config: Dict) -> bool:
                     value=float(current_bp[1]) if current_bp else 0.1,
                     step=0.01,
                     format="%.2f",
-                    help="Upper cutoff frequency"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
 
-            if st.form_submit_button("Apply Connectivity Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply Connectivity Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 if new_tr != local.get('tr'):
                     local['tr'] = new_tr
                     changes = True
@@ -1034,7 +1053,7 @@ def render_analysis_settings(config: Dict) -> bool:
             new_model = st.text_input(
                 "Statistical Model",
                 value=group.get('statistical_model', 'value ~ Group * Time + Age + Sex + MeanFD + (1|Subject)'),
-                help="R-style formula for linear mixed-effects model"
+                help=ui_help.resolve_tooltip("control.set_config_option")
             )
 
             col1, col2 = st.columns(2)
@@ -1046,7 +1065,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     "Correction Methods",
                     options=available_corrections,
                     default=current_corrections,
-                    help="Multiple comparison correction methods"
+                    help=ui_help.resolve_tooltip("control.set_config_option")
                 )
 
                 new_cluster_thresh = st.number_input(
@@ -1054,7 +1073,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     min_value=1,
                     max_value=500,
                     value=group.get('cluster_threshold', 50),
-                    help="Minimum cluster size in voxels"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
 
             with col2:
@@ -1064,10 +1083,11 @@ def render_analysis_settings(config: Dict) -> bool:
                     max_value=50000,
                     value=group.get('permutations', 5000),
                     step=100,
-                    help="Number of permutations for non-parametric testing"
+                    help=ui_help.resolve_tooltip("control.enter_number")
                 )
 
-            if st.form_submit_button("Apply Group Analysis Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply Group Analysis Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 if new_model != group.get('statistical_model'):
                     group['statistical_model'] = new_model
                     changes = True
@@ -1087,13 +1107,14 @@ def render_analysis_settings(config: Dict) -> bool:
     with st.expander("External Tools"):
         tools = config.setdefault('external_tools', {})
         with st.form("external_tools_form"):
-            julia_exec = st.text_input("Julia executable", value=tools.get('julia_executable', 'julia'))
-            matlab_exec = st.text_input("MATLAB executable", value=tools.get('matlab_executable', 'matlab'))
-            jgranger_root = st.text_input("JGranger_ncvx toolbox root", value=tools.get('jgranger_toolbox_root', ''))
-            rdcm_pkg = st.text_input("rDCM Julia package", value=tools.get('rdcm_package', 'RegressionDynamicCausalModeling'))
-            sdcm_pkg = st.text_input("Spectral DCM Julia package", value=tools.get('sdcm_package', 'SpectralDynamicCausalModeling'))
+            julia_exec = st.text_input("Julia executable", value=tools.get('julia_executable', 'julia'), help=ui_help.resolve_tooltip("control.enter_path"))
+            matlab_exec = st.text_input("MATLAB executable", value=tools.get('matlab_executable', 'matlab'), help=ui_help.resolve_tooltip("control.enter_path"))
+            jgranger_root = st.text_input("JGranger_ncvx toolbox root", value=tools.get('jgranger_toolbox_root', ''), help=ui_help.resolve_tooltip("control.enter_path"))
+            rdcm_pkg = st.text_input("rDCM Julia package", value=tools.get('rdcm_package', 'RegressionDynamicCausalModeling'), help=ui_help.resolve_tooltip("control.enter_path"))
+            sdcm_pkg = st.text_input("Spectral DCM Julia package", value=tools.get('sdcm_package', 'SpectralDynamicCausalModeling'), help=ui_help.resolve_tooltip("control.enter_path"))
 
-            if st.form_submit_button("Apply External Tool Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply External Tool Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 updates = {
                     'julia_executable': julia_exec,
                     'matlab_executable': matlab_exec,
@@ -1111,14 +1132,15 @@ def render_analysis_settings(config: Dict) -> bool:
     with st.expander("Effective Connectivity Methods"):
         ec_methods = config.setdefault('ec_methods', {})
         with st.form("ec_methods_form"):
-            pairwise = st.checkbox("Enable pairwise Granger", value=ec_methods.get('pairwise_granger', True))
-            joint = st.checkbox("Enable joint Granger (MATLAB)", value=ec_methods.get('joint_granger', True))
-            rdcm = st.checkbox("Enable rDCM (Julia)", value=ec_methods.get('rdcm', True))
-            sdcm = st.checkbox("Enable spectral DCM (Julia)", value=ec_methods.get('spectral_dcm', True))
-            full_matrix = st.checkbox("Enable full parcel-wise Granger matrix", value=ec_methods.get('full_granger_matrix', False))
-            lag_order = st.number_input("Granger lag order", min_value=1, max_value=10, value=int(ec_methods.get('granger_lag_order', 1)))
+            pairwise = st.checkbox("Enable pairwise Granger", value=ec_methods.get('pairwise_granger', True), help=ui_help.resolve_tooltip("control.set_config_option"))
+            joint = st.checkbox("Enable joint Granger (MATLAB)", value=ec_methods.get('joint_granger', True), help=ui_help.resolve_tooltip("control.set_config_option"))
+            rdcm = st.checkbox("Enable rDCM (Julia)", value=ec_methods.get('rdcm', True), help=ui_help.resolve_tooltip("control.set_config_option"))
+            sdcm = st.checkbox("Enable spectral DCM (Julia)", value=ec_methods.get('spectral_dcm', True), help=ui_help.resolve_tooltip("control.set_config_option"))
+            full_matrix = st.checkbox("Enable full parcel-wise Granger matrix", value=ec_methods.get('full_granger_matrix', False), help=ui_help.resolve_tooltip("control.set_config_option"))
+            lag_order = st.number_input("Granger lag order", min_value=1, max_value=10, value=int(ec_methods.get('granger_lag_order', 1)), help=ui_help.resolve_tooltip("control.enter_number"))
 
-            if st.form_submit_button("Apply EC Method Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply EC Method Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 updates = {
                     'pairwise_granger': pairwise,
                     'joint_granger': joint,
@@ -1137,16 +1159,18 @@ def render_analysis_settings(config: Dict) -> bool:
     with st.expander("Study Design"):
         study_design = config.setdefault('study_design', {})
         with st.form("study_design_form"):
-            group_var = st.text_input("Group variable", value=study_design.get('group_variable', 'Group'))
-            time_var = st.text_input("Time variable", value=study_design.get('time_variable', 'Time'))
-            session_pre = st.text_input("Pre session label", value=study_design.get('session_pre', 'ses-01'))
-            session_post = st.text_input("Post session label", value=study_design.get('session_post', 'ses-02'))
+            group_var = st.text_input("Group variable", value=study_design.get('group_variable', 'Group'), help=ui_help.resolve_tooltip("control.set_config_option"))
+            time_var = st.text_input("Time variable", value=study_design.get('time_variable', 'Time'), help=ui_help.resolve_tooltip("control.set_config_option"))
+            session_pre = st.text_input("Pre session label", value=study_design.get('session_pre', 'ses-01'), help=ui_help.resolve_tooltip("control.set_config_option"))
+            session_post = st.text_input("Post session label", value=study_design.get('session_post', 'ses-02'), help=ui_help.resolve_tooltip("control.set_config_option"))
             covariates = st.text_input(
                 "Covariates (comma-separated)",
-                value=", ".join(study_design.get('covariates', ['Age', 'Sex']))
+                value=", ".join(study_design.get('covariates', ['Age', 'Sex'])),
+                help=ui_help.resolve_tooltip("control.set_config_option"),
             )
 
-            if st.form_submit_button("Apply Study Design Settings"):
+            st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+            if st.form_submit_button("Apply Study Design Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                 updates = {
                     'group_variable': group_var,
                     'time_variable': time_var,
@@ -1200,14 +1224,15 @@ def render_roi_configuration(config: Dict) -> bool:
     for idx, roi in enumerate(rois):
         with st.expander(f"{roi.get('label', roi.get('id'))} ({roi.get('type')})"):
             with st.form(f"roi_edit_{idx}"):
-                roi["label"] = st.text_input("Label", value=roi.get("label", ""))
+                roi["label"] = st.text_input("Label", value=roi.get("label", ""), help=ui_help.resolve_tooltip("control.set_config_option"))
                 roi["type"] = st.selectbox(
                     "ROI Type",
                     options=["atlas_parcels", "mni_sphere", "nifti_mask"],
                     index=["atlas_parcels", "mni_sphere", "nifti_mask"].index(roi.get("type", "atlas_parcels")),
+                    help=ui_help.resolve_tooltip("control.set_config_option"),
                 )
-                roi["use_as_seed"] = st.checkbox("Use as seed", value=roi.get("use_as_seed", False))
-                roi["priority"] = st.selectbox("Priority", options=[1, 2, 3], index=[1, 2, 3].index(roi.get("priority", 3)))
+                roi["use_as_seed"] = st.checkbox("Use as seed", value=roi.get("use_as_seed", False), help=ui_help.resolve_tooltip("control.set_config_option"))
+                roi["priority"] = st.selectbox("Priority", options=[1, 2, 3], index=[1, 2, 3].index(roi.get("priority", 3)), help=ui_help.resolve_tooltip("control.set_config_option"))
 
                 if roi["type"] == "atlas_parcels":
                     existing = roi.get("parcel_labels", [])
@@ -1216,29 +1241,33 @@ def render_roi_configuration(config: Dict) -> bool:
                         options=labels,
                         default=[label for label in existing if label in labels],
                         key=f"parcel_labels_{idx}",
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
-                    roi["network_filter"] = st.text_input("Network filter", value=roi.get("network_filter", ""))
+                    roi["network_filter"] = st.text_input("Network filter", value=roi.get("network_filter", ""), help=ui_help.resolve_tooltip("control.set_config_option"))
                     roi["hemisphere"] = st.selectbox(
                         "Hemisphere",
                         options=["", "LH", "RH"],
                         index=["", "LH", "RH"].index(roi.get("hemisphere", "")) if roi.get("hemisphere", "") in ("", "LH", "RH") else 0,
+                        help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                 elif roi["type"] == "mni_sphere":
                     coords = roi.get("mni_coords", [-44, 36, 20])
                     roi["mni_coords"] = [
-                        st.number_input("X", value=int(coords[0]), key=f"x_{idx}"),
-                        st.number_input("Y", value=int(coords[1]), key=f"y_{idx}"),
-                        st.number_input("Z", value=int(coords[2]), key=f"z_{idx}"),
+                        st.number_input("X", value=int(coords[0]), key=f"x_{idx}", help=ui_help.resolve_tooltip("control.enter_number")),
+                        st.number_input("Y", value=int(coords[1]), key=f"y_{idx}", help=ui_help.resolve_tooltip("control.enter_number")),
+                        st.number_input("Z", value=int(coords[2]), key=f"z_{idx}", help=ui_help.resolve_tooltip("control.enter_number")),
                     ]
-                    roi["radius_mm"] = st.number_input("Radius (mm)", min_value=1, max_value=20, value=int(roi.get("radius_mm", 6)))
+                    roi["radius_mm"] = st.number_input("Radius (mm)", min_value=1, max_value=20, value=int(roi.get("radius_mm", 6)), help=ui_help.resolve_tooltip("control.enter_number"))
                 else:
-                    roi["mask_path"] = st.text_input("Mask path", value=roi.get("mask_path", ""))
+                    roi["mask_path"] = st.text_input("Mask path", value=roi.get("mask_path", ""), help=ui_help.resolve_tooltip("control.enter_path"))
 
                 col_save, col_delete = st.columns(2)
                 with col_save:
-                    save_clicked = st.form_submit_button("Save ROI")
+                    st.caption(ui_help.inline_guidance("admin.save_roi_definition"))
+                    save_clicked = st.form_submit_button("Save ROI", help=ui_help.resolve_tooltip("admin.save_roi_definition"))
                 with col_delete:
-                    delete_clicked = st.form_submit_button("Delete ROI")
+                    st.caption(ui_help.inline_guidance("admin.delete_roi_definition"))
+                    delete_clicked = st.form_submit_button("Delete ROI", help=ui_help.resolve_tooltip("admin.delete_roi_definition"))
 
                 if save_clicked:
                     save_roi_config(roi_config, roi_config_path)
@@ -1253,11 +1282,11 @@ def render_roi_configuration(config: Dict) -> bool:
     st.markdown("---")
     with st.form("add_roi_form"):
         st.markdown("**Add New ROI**")
-        new_id = st.text_input("ROI ID")
-        new_label = st.text_input("Display label")
-        new_type = st.selectbox("Definition type", options=["atlas_parcels", "mni_sphere", "nifti_mask"])
-        use_as_seed = st.checkbox("Use as seed", value=True)
-        priority = st.selectbox("Priority", options=[1, 2, 3], index=0)
+        new_id = st.text_input("ROI ID", help=ui_help.resolve_tooltip("control.set_config_option"))
+        new_label = st.text_input("Display label", help=ui_help.resolve_tooltip("control.set_config_option"))
+        new_type = st.selectbox("Definition type", options=["atlas_parcels", "mni_sphere", "nifti_mask"], help=ui_help.resolve_tooltip("control.set_config_option"))
+        use_as_seed = st.checkbox("Use as seed", value=True, help=ui_help.resolve_tooltip("control.set_config_option"))
+        priority = st.selectbox("Priority", options=[1, 2, 3], index=0, help=ui_help.resolve_tooltip("control.set_config_option"))
 
         new_roi = {
             "id": new_id,
@@ -1267,20 +1296,21 @@ def render_roi_configuration(config: Dict) -> bool:
             "priority": priority,
         }
         if new_type == "atlas_parcels":
-            new_roi["parcel_labels"] = st.multiselect("Parcel labels", options=labels, key="new_roi_labels")
-            new_roi["network_filter"] = st.text_input("Network filter", key="new_roi_network")
-            new_roi["hemisphere"] = st.selectbox("Hemisphere", options=["", "LH", "RH"], key="new_roi_hemi")
+            new_roi["parcel_labels"] = st.multiselect("Parcel labels", options=labels, key="new_roi_labels", help=ui_help.resolve_tooltip("control.set_config_option"))
+            new_roi["network_filter"] = st.text_input("Network filter", key="new_roi_network", help=ui_help.resolve_tooltip("control.set_config_option"))
+            new_roi["hemisphere"] = st.selectbox("Hemisphere", options=["", "LH", "RH"], key="new_roi_hemi", help=ui_help.resolve_tooltip("control.set_config_option"))
         elif new_type == "mni_sphere":
             new_roi["mni_coords"] = [
-                st.number_input("X", value=-44, key="new_roi_x"),
-                st.number_input("Y", value=36, key="new_roi_y"),
-                st.number_input("Z", value=20, key="new_roi_z"),
+                st.number_input("X", value=-44, key="new_roi_x", help=ui_help.resolve_tooltip("control.enter_number")),
+                st.number_input("Y", value=36, key="new_roi_y", help=ui_help.resolve_tooltip("control.enter_number")),
+                st.number_input("Z", value=20, key="new_roi_z", help=ui_help.resolve_tooltip("control.enter_number")),
             ]
-            new_roi["radius_mm"] = st.number_input("Radius", min_value=1, max_value=20, value=6, key="new_roi_radius")
+            new_roi["radius_mm"] = st.number_input("Radius", min_value=1, max_value=20, value=6, key="new_roi_radius", help=ui_help.resolve_tooltip("control.enter_number"))
         else:
-            new_roi["mask_path"] = st.text_input("Mask path", key="new_roi_mask")
+            new_roi["mask_path"] = st.text_input("Mask path", key="new_roi_mask", help=ui_help.resolve_tooltip("control.enter_path"))
 
-        if st.form_submit_button("Add ROI"):
+        st.caption(ui_help.inline_guidance("admin.add_roi_definition"))
+        if st.form_submit_button("Add ROI", help=ui_help.resolve_tooltip("admin.add_roi_definition")):
             if not new_id:
                 st.error("ROI ID is required")
             elif any(roi.get("id") == new_id for roi in rois):
@@ -1293,15 +1323,17 @@ def render_roi_configuration(config: Dict) -> bool:
                 st.rerun()
 
     export_json = json.dumps(roi_config, indent=2)
+    st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
     st.download_button(
         "Export roi_config.json",
         data=export_json,
         file_name="roi_config.json",
         mime="application/json",
         width="stretch",
+        help=ui_help.resolve_tooltip("side_effect.download_to_local"),
     )
 
-    imported = st.file_uploader("Import ROI config", type=["json"], accept_multiple_files=False)
+    imported = st.file_uploader("Import ROI config", type=["json"], accept_multiple_files=False, help=ui_help.resolve_tooltip("control.select_input_files"))
     if imported is not None:
         imported_config = json.loads(imported.getvalue().decode("utf-8"))
         save_roi_config(imported_config, roi_config_path)
@@ -1381,12 +1413,14 @@ def render_qc_profiles(config: Dict) -> bool:
                         new_name = st.text_input(
                             "Profile Name",
                             value=profile.get('name', profile_key),
-                            key=f"profile_name_{profile_key}"
+                            key=f"profile_name_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.set_config_option"),
                         )
                         new_desc = st.text_input(
                             "Description",
                             value=profile.get('description', ''),
-                            key=f"profile_desc_{profile_key}"
+                            key=f"profile_desc_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.set_config_option"),
                         )
                         new_fd_thresh = st.number_input(
                             "FD Threshold (mm)",
@@ -1394,13 +1428,15 @@ def render_qc_profiles(config: Dict) -> bool:
                             max_value=2.0,
                             value=float(profile.get('fd_threshold', 0.5)),
                             step=0.1,
-                            key=f"profile_fd_{profile_key}"
+                            key=f"profile_fd_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.enter_number"),
                         )
                         new_fd_metric = st.selectbox(
                             "FD Metric",
                             options=["mean", "median", "max"],
                             index=["mean", "median", "max"].index(profile.get('fd_metric', 'mean')),
-                            key=f"profile_fd_metric_{profile_key}"
+                            key=f"profile_fd_metric_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.set_config_option"),
                         )
 
                     with col2:
@@ -1409,7 +1445,8 @@ def render_qc_profiles(config: Dict) -> bool:
                             min_value=100,
                             max_value=1000,
                             value=profile.get('min_volumes', 350),
-                            key=f"profile_vol_{profile_key}"
+                            key=f"profile_vol_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.enter_number"),
                         )
                         new_tsnr = st.number_input(
                             "tSNR Threshold",
@@ -1417,18 +1454,21 @@ def render_qc_profiles(config: Dict) -> bool:
                             max_value=100.0,
                             value=float(profile.get('tsnr_threshold', 30)),
                             step=5.0,
-                            key=f"profile_tsnr_{profile_key}"
+                            key=f"profile_tsnr_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.enter_number"),
                         )
                         new_exclude = st.checkbox(
                             "Exclude if Missing Data",
                             value=profile.get('exclude_if_missing', False),
-                            key=f"profile_exclude_{profile_key}"
+                            key=f"profile_exclude_{profile_key}",
+                            help=ui_help.resolve_tooltip("control.set_config_option"),
                         )
 
                     col_save, col_delete = st.columns(2)
 
                     with col_save:
-                        if st.form_submit_button("Update Profile"):
+                        st.caption(ui_help.inline_guidance("admin.update_qc_profile"))
+                        if st.form_submit_button("Update Profile", help=ui_help.resolve_tooltip("admin.update_qc_profile")):
                             profile['name'] = new_name
                             profile['description'] = new_desc
                             profile['fd_threshold'] = new_fd_thresh
@@ -1440,7 +1480,8 @@ def render_qc_profiles(config: Dict) -> bool:
                             st.success(f"Profile '{new_name}' updated")
 
                     with col_delete:
-                        if st.form_submit_button("Delete Profile", type="secondary"):
+                        st.caption(ui_help.inline_guidance("admin.delete_qc_profile"))
+                        if st.form_submit_button("Delete Profile", type="secondary", help=ui_help.resolve_tooltip("admin.delete_qc_profile")):
                             del profiles[profile_key]
                             changes = True
                             st.rerun()
@@ -1456,15 +1497,17 @@ def render_qc_profiles(config: Dict) -> bool:
             new_key = st.text_input(
                 "Profile Key (lowercase, no spaces)",
                 value="",
-                help="Internal identifier for the profile"
+                help=ui_help.resolve_tooltip("control.set_config_option")
             )
             new_name = st.text_input(
                 "Display Name",
-                value=""
+                value="",
+                help=ui_help.resolve_tooltip("control.set_config_option"),
             )
             new_desc = st.text_input(
                 "Description",
-                value=""
+                value="",
+                help=ui_help.resolve_tooltip("control.set_config_option"),
             )
 
         with col2:
@@ -1473,22 +1516,26 @@ def render_qc_profiles(config: Dict) -> bool:
                 min_value=0.1,
                 max_value=2.0,
                 value=0.5,
-                step=0.1
+                step=0.1,
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             new_tsnr = st.number_input(
                 "tSNR Threshold",
                 min_value=10.0,
                 max_value=100.0,
-                value=30.0
+                value=30.0,
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             new_min_vol = st.number_input(
                 "Min Volumes",
                 min_value=100,
                 max_value=1000,
-                value=350
+                value=350,
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
 
-        if st.form_submit_button("Add Profile"):
+        st.caption(ui_help.inline_guidance("admin.add_qc_profile"))
+        if st.form_submit_button("Add Profile", help=ui_help.resolve_tooltip("admin.add_qc_profile")):
             if new_key and new_key not in profiles:
                 profiles[new_key] = {
                     'name': new_name or new_key,
@@ -1522,12 +1569,14 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
         # Generate YAML content
         yaml_content = yaml.dump(config, default_flow_style=False, sort_keys=False)
 
+        st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
         st.download_button(
             label="Download YAML",
             data=yaml_content,
             file_name=f"{config.get('project', {}).get('name', 'config').replace(' ', '_').lower()}_config.yaml",
             mime="text/yaml",
-            width="stretch"
+            width="stretch",
+            help=ui_help.resolve_tooltip("side_effect.download_to_local"),
         )
 
         # Show current config preview
@@ -1540,7 +1589,7 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
         uploaded_file = st.file_uploader(
             "Upload YAML Configuration",
             type=['yaml', 'yml'],
-            help="Upload a previously exported configuration file"
+            help=ui_help.resolve_tooltip("control.select_input_files")
         )
 
         if uploaded_file is not None:
@@ -1552,7 +1601,8 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
                 with st.expander("Preview Uploaded Configuration"):
                     st.code(yaml.dump(uploaded_config, default_flow_style=False), language="yaml")
 
-                if st.button("Apply Uploaded Configuration", type="primary"):
+                st.caption(ui_help.inline_guidance("admin.apply_uploaded_configuration"))
+                if st.button("Apply Uploaded Configuration", type="primary", help=ui_help.resolve_tooltip("admin.apply_uploaded_configuration")):
                     st.session_state.settings_config = uploaded_config
                     st.rerun()
 

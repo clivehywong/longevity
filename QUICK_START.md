@@ -125,3 +125,24 @@ Then read:
 - The primary docs are now organized by **audience** and **task**.
 - Time-bound notes and old run-status material are no longer the main entrypoints.
 - Script-folder markdown files are treated as legacy sources, not the main way to navigate the repo.
+
+### 5. Upload DICOM data
+
+The app now requires login and supports two projects (longevity and loneliness).
+Choose a project on the login page.
+
+```bash
+# First-time admin account (writes a one-time password)
+python script/neuconn_users.py init --username admin --password-file .neuconn/auth/admin_password.txt
+
+# Add an RA and optionally give them more than one project
+python script/neuconn_users.py add-user --username ra1 --role ra --projects loneliness
+python script/neuconn_users.py set-projects --username ra1 --projects longevity,loneliness
+
+cd neuconn_app
+streamlit run app.py
+```
+
+Then open **📥 Data Ingest → Upload DICOM**. Full sessions should be dropped
+into the project's `dicom/` inbox; browser uploads are capped at 500 MB.
+See [`docs/user/workflows/dicom-ingest.md`](docs/user/workflows/dicom-ingest.md).

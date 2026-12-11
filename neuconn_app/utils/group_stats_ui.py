@@ -23,6 +23,8 @@ from datetime import datetime
 import plotly.graph_objects as go
 from io import BytesIO
 
+from utils import ui_help
+
 
 # ==============================================================================
 # Caching & Data Loading
@@ -215,6 +217,9 @@ def format_anatomical_region(region_str: Optional[str]) -> str:
 # ==============================================================================
 
 def render_method_selector() -> Tuple[str, Dict[str, float], str]:
+    with st.expander("About this helper", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.shared_helper"))
+
     """
     Render method selection panel with threshold controls.
     
@@ -229,7 +234,8 @@ def render_method_selector() -> Tuple[str, Dict[str, float], str]:
             "Select correction:",
             options=['GRF', 'TFCE', 'FDR'],
             horizontal=True,
-            key='correction_method'
+            key='correction_method',
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
     
     with col2:
@@ -238,7 +244,8 @@ def render_method_selector() -> Tuple[str, Dict[str, float], str]:
             "Effect direction:",
             options=['Both', 'Positive', 'Negative'],
             horizontal=True,
-            key='effect_direction'
+            key='effect_direction',
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
         direction_map = {'Both': 'both', 'Positive': 'positive', 'Negative': 'negative'}
         direction = direction_map[direction]
@@ -254,7 +261,8 @@ def render_method_selector() -> Tuple[str, Dict[str, float], str]:
                 max_value=5.0,
                 value=2.5,
                 step=0.1,
-                key='grf_voxel_tstat'
+                key='grf_voxel_tstat',
+                help=ui_help.resolve_tooltip("control.set_display_option"),
             )
             thresholds['cluster_size'] = st.slider(
                 "Cluster size (voxels):",
@@ -262,7 +270,8 @@ def render_method_selector() -> Tuple[str, Dict[str, float], str]:
                 max_value=500,
                 value=50,
                 step=10,
-                key='grf_cluster_size'
+                key='grf_cluster_size',
+                help=ui_help.resolve_tooltip("control.set_display_option"),
             )
         
         elif method == 'TFCE':
@@ -273,7 +282,8 @@ def render_method_selector() -> Tuple[str, Dict[str, float], str]:
                 value=0.05,
                 step=0.001,
                 format="%.4f",
-                key='tfce_p_value'
+                key='tfce_p_value',
+                help=ui_help.resolve_tooltip("control.set_display_option"),
             )
         
         elif method == 'FDR':
@@ -284,7 +294,8 @@ def render_method_selector() -> Tuple[str, Dict[str, float], str]:
                 value=0.05,
                 step=0.01,
                 format="%.3f",
-                key='fdr_q_value'
+                key='fdr_q_value',
+                help=ui_help.resolve_tooltip("control.set_display_option"),
             )
     
     return method, thresholds, direction
@@ -386,7 +397,8 @@ def render_cluster_table(
         sort_by = st.selectbox(
             "Sort by:",
             options=sort_options if sort_options else ['cluster_id'],
-            key='sort_by_select'
+            key='sort_by_select',
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
     with col2:
         st.write("")  # Spacer
@@ -554,18 +566,20 @@ def render_export_panel(
         col1, col2, col3 = st.columns(3)
         
         with col1:
-            if st.button("Download Cluster Table (CSV)", key='export_csv'):
+            st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
+            if st.button("Download Cluster Table (CSV)", key='export_csv', help=ui_help.resolve_tooltip("side_effect.download_to_local")):
                 csv_data = export_cluster_table_csv(df)
                 st.download_button(
                     label="CSV File",
                     data=csv_data,
                     file_name=f"clusters_{method}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
                     mime="text/csv",
-                    key='download_csv'
+                    key='download_csv',
+                    help=ui_help.resolve_tooltip("side_effect.download_to_local"),
                 )
         
         with col2:
-            if st.button("Generate Report (TXT)", key='export_report'):
+            if st.button("Generate Report (TXT)", key='export_report', help=ui_help.resolve_tooltip("side_effect.run_local_analysis")):
                 report = export_summary_report(
                     summary, method, thresholds, direction, analysis_type, seed_name
                 )
@@ -574,7 +588,8 @@ def render_export_panel(
                     data=report.encode(),
                     file_name=f"report_{method}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt",
                     mime="text/plain",
-                    key='download_report'
+                    key='download_report',
+                    help=ui_help.resolve_tooltip("side_effect.download_to_local"),
                 )
         
         with col3:

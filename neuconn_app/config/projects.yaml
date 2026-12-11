@@ -1,0 +1,38 @@
+# NeuConn project registry.
+#
+# All project-specific paths live here. Application code never hardcodes them.
+# Set NEUCONN_PROJECTS_CONFIG to override this file (used by tests).
+
+projects:
+  longevity:
+    label: "Longevity Study"
+    description: "Ageing cohort walking intervention with resting-state fMRI"
+    root: "/home/clivewong/proj/longevity"
+    config: "neuconn_app/config/longevity_config.yaml"
+    bids_dir: "${root}/bids"
+    dicom_dir: "${root}/dicom"
+    ingest_dir: "${root}/.neuconn/ingest"
+    archive_dir: "${root}/.neuconn/dicom_archive"
+    rules: "neuconn_app/config/ingest_rules_longevity.yaml"
+    roles: ["admin", "ra_longevity"]
+    expected_sessions: ["ses-01", "ses-02"]
+
+  loneliness:
+    label: "Loneliness Study"
+    description: "Loneliness cohort neuroimaging study"
+    root: "/home/clivewong/proj/longevity/loneliness"
+    config: "neuconn_app/config/loneliness_config.yaml"
+    bids_dir: "${root}/bids"
+    dicom_dir: "${root}/dicom"
+    ingest_dir: "${root}/.neuconn/ingest"
+    archive_dir: "${root}/.neuconn/dicom_archive"
+    rules: "neuconn_app/config/ingest_rules_loneliness.yaml"
+    roles: ["admin", "ra_loneliness"]
+    expected_sessions: ["ses-01", "ses-02"]
+
+auth:
+  users_file: "/home/clivewong/proj/longevity/.neuconn/auth/users.yaml"
+  session_hours: 8
+  max_failed_attempts: 5
+  lockout_minutes: 15
+  min_password_length: 10

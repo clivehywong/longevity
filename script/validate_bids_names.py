@@ -82,8 +82,13 @@ def get_directory_type(filepath):
             return part
     return None
 
-def validate_bids(bids_dir, output_json=False):
-    """Validate BIDS naming conventions."""
+def validate_bids(bids_dir, output_json=False, allowed_runs=None):
+    """Validate BIDS naming conventions.
+
+    ``allowed_runs`` permits legacy non-numeric run labels such as ``run-b0PA``
+    used by this dataset. Without it, those labels are reported as errors.
+    """
+    allowed_runs = set(allowed_runs or [])
 
     if not output_json:
         print("=" * 70)
@@ -152,13 +157,13 @@ def validate_bids(bids_dir, output_json=False):
                 if 'run' in entities:
                     run_num = entities['run']
                     # Validate run format (should be numeric, zero-padded)
-                    if not run_num.isdigit():
+                    if not run_num.isdigit() and run_num not in allowed_runs:
                         errors.append({
                             'type': 'run_format_error',
                             'file': relpath,
                             'message': f"Invalid run format: 'run-{run_num}' should be numeric"
                         })
-                    else:
+                    elif run_num.isdigit():
                         # Track run numbers for sequence validation
                         key = (dir_subject, dir_session, entities.get('modality', ''))
                         run_numbers[key].add(int(run_num))
@@ -293,6 +298,8 @@ if __name__ == '__main__':
                         help='Path to BIDS directory')
     parser.add_argument('--json', action='store_true',
                         help='Output results as JSON')
+    parser.add_argument('--allow-run', action='append', default=[],
+                        help='Allow a legacy non-numeric run label, e.g. b0PA')
 
     args = parser.parse_args()
 
@@ -303,5 +310,5 @@ if __name__ == '__main__':
             print(f"Error: Directory not found: {args.bids_dir}")
         sys.exit(1)
 
-    errors, warnings = validate_bids(args.bids_dir, output_json=args.json)
+    errors, warnings = validate_bids(args.bids_dir, output_json=args.json, allowed_runs=args.allow_run)
     sys.exit(1 if errors else 0)

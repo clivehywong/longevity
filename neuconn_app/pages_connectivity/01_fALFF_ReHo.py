@@ -18,6 +18,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
+
 from utils.papaya_wrapper import render_papaya_viewer_streamlit
 from utils.xcpd_outputs import XcpdDiscovery
 from utils.connectivity_viewer import pipeline_picker
@@ -129,6 +131,7 @@ def _render_parcellated_view(
             "Atlas",
             options=atlases,
             key=f"parcel_atlas_{pipeline}_{subject}_{session}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
     with col_n:
         top_n = st.number_input(
@@ -137,6 +140,7 @@ def _render_parcellated_view(
             max_value=100,
             value=30,
             key=f"parcel_topn_{pipeline}_{subject}_{session}",
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
     parcel_dict = outputs.alff_parcel if measure == "ALFF" else outputs.reho_parcel
@@ -171,6 +175,7 @@ def _render_parcellated_view(
             "Network",
             options=net_options,
             key=f"parcel_net_{pipeline}_{subject}_{session}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
 
     if selected_net != "(all)" and _HAS_SEED_CATALOG:
@@ -215,6 +220,9 @@ def _render_parcellated_view(
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     """Main page render function."""
     st.header("📊 Local Measures: fALFF & ReHo")
 
@@ -238,6 +246,7 @@ def render() -> None:
             "Measure",
             options=["ALFF", "ReHo"],
             key=f"measure_{PAGE_KEY}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
 
     subjects = disc.list_subjects(pipeline)
@@ -266,17 +275,18 @@ def render() -> None:
         c_prev, c_sub, c_next, c_ses = st.columns([1, 3, 1, 2])
         with c_prev:
             st.button("◀", on_click=_prev, disabled=(current_idx == 0),
-                      key=f"prev_{PAGE_KEY}", help="Previous subject")
+                      key=f"prev_{PAGE_KEY}", help=ui_help.resolve_tooltip("control.navigate_queue"))
         with c_sub:
             subject = st.selectbox(
                 "Subject",
                 options=subjects,
                 format_func=lambda x: x.replace("sub-", "Sub "),
                 key=subj_key,
+                help=ui_help.resolve_tooltip("control.select_analysis_item"),
             )
         with c_next:
             st.button("▶", on_click=_next, disabled=(current_idx == len(subjects) - 1),
-                      key=f"next_{PAGE_KEY}", help="Next subject")
+                      key=f"next_{PAGE_KEY}", help=ui_help.resolve_tooltip("control.navigate_queue"))
         with c_ses:
             sessions = disc.list_sessions(subject, pipeline)
             if not sessions:
@@ -290,6 +300,7 @@ def render() -> None:
                 options=sessions,
                 format_func=lambda x: x.replace("ses-", "Ses "),
                 key=ses_key,
+                help=ui_help.resolve_tooltip("control.select_analysis_item"),
             )
 
     st.caption(

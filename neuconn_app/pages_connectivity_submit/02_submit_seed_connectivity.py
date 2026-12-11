@@ -22,9 +22,9 @@ from pathlib import Path
 from typing import Any, Literal, NamedTuple
 
 import streamlit as st
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from utils import ui_help
 from utils.config import load_config
 from utils.connectivity_workflow import ConnectivityWorkflowManager
 from utils.local_connectivity_runner import LocalConnectivityRunner
@@ -431,7 +431,7 @@ def _render_preflight_section(
         st.session_state[f"{STATE_PREFIX}hpc_missing_xcpd"] = missing_xcpd
         return result
 
-    if st.button("Run pre-flight checks", key=f"{STATE_PREFIX}preflight_btn"):
+    if st.button("Run pre-flight checks", key=f"{STATE_PREFIX}preflight_btn", help=ui_help.resolve_tooltip("control.validate_inputs")):
         with st.spinner("Running checks…"):
             cached = _run_and_store()
 
@@ -474,11 +474,13 @@ def _render_preflight_section(
                 icon = "✅" if local_path.exists() else "❌"
                 st.caption(f"{icon} `{local_rel}`")
 
+            st.caption(ui_help.inline_guidance("side_effect.upload_to_hpc"))
             if st.button(
                 "Upload static files to HPC",
                 key=f"{STATE_PREFIX}upload_static_btn",
                 type="primary" if has_static_failures else "secondary",
-            ):
+                help=ui_help.resolve_tooltip("side_effect.upload_to_hpc"),
+):
                 with st.spinner("Uploading static files to HPC…"):
                     upload_results = _upload_static_files_to_hpc(bids_root, config)
                 n_ok = sum(1 for r in upload_results if r.status == "ok")
@@ -530,11 +532,13 @@ def _render_preflight_section(
                         "Run XCP-D locally first, then return here."
                     )
                 else:
+                    st.caption(ui_help.inline_guidance("side_effect.upload_to_hpc"))
                     if st.button(
                         f"📤 Upload {len(uploadable)} subject(s) to HPC",
                         key=f"{STATE_PREFIX}upload_xcpd_btn",
                         type="primary",
-                    ):
+                        help=ui_help.resolve_tooltip("side_effect.upload_to_hpc"),
+):
                         progress = st.progress(0.0, text="Starting upload…")
                         upload_results = []
                         for i, sub in enumerate(uploadable):
@@ -610,7 +614,8 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
         ["Atlas parcel", "Custom NIfTI ROI", "Sphere from coordinates"],
         horizontal=True,
         key=f"{STATE_PREFIX}source",
-    )
+        help=ui_help.resolve_tooltip("control.select_view"),
+)
 
     new_seed: Seed | None = None
 
@@ -624,10 +629,10 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
             else:
                 col_a, col_b = st.columns(2)
                 with col_a:
-                    atlas = st.selectbox("Atlas", atlases, key=f"{STATE_PREFIX}atlas_sel")
+                    atlas = st.selectbox("Atlas", atlases, key=f"{STATE_PREFIX}atlas_sel", help=ui_help.resolve_tooltip("control.select_subject_session"))
                 with col_b:
                     networks = ["(all)"] + catalog.list_networks(atlas)
-                    net_sel = st.selectbox("Network filter", networks, key=f"{STATE_PREFIX}net_sel")
+                    net_sel = st.selectbox("Network filter", networks, key=f"{STATE_PREFIX}net_sel", help=ui_help.resolve_tooltip("control.filter_list"))
                 kw: dict[str, Any] = {"atlas": atlas}
                 if net_sel != "(all)":
                     kw["network"] = net_sel
@@ -636,9 +641,10 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
                 seed_map = {f"{s.parcel_label} ({s.id})": s for s in parcel_seeds}
                 chosen = st.multiselect(
                     "Parcels (searchable)", parcel_opts,
-                    key=f"{STATE_PREFIX}parcel_multi"
-                )
-                if chosen and st.button("➕ Add selected parcels", key=f"{STATE_PREFIX}add_parcel"):
+                    key=f"{STATE_PREFIX}parcel_multi",
+                    help=ui_help.resolve_tooltip("control.filter_list"),
+)
+                if chosen and st.button("➕ Add selected parcels", key=f"{STATE_PREFIX}add_parcel", help=ui_help.resolve_tooltip("control.add_selection")):
                     for label in chosen:
                         s = seed_map[label]
                         token = _seed_to_cli_token(s)
@@ -650,10 +656,11 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
     elif source == "Custom NIfTI ROI":
         nifti_path = st.text_input(
             "NIfTI ROI path", placeholder="/path/to/roi.nii.gz",
-            key=f"{STATE_PREFIX}nifti_path"
-        )
-        roi_name = st.text_input("Name", key=f"{STATE_PREFIX}nifti_name")
-        if st.button("➕ Add NIfTI ROI", key=f"{STATE_PREFIX}add_nifti"):
+            key=f"{STATE_PREFIX}nifti_path",
+            help=ui_help.resolve_tooltip("control.enter_path"),
+)
+        roi_name = st.text_input("Name", key=f"{STATE_PREFIX}nifti_name", help=ui_help.resolve_tooltip("control.enter_pattern"))
+        if st.button("➕ Add NIfTI ROI", key=f"{STATE_PREFIX}add_nifti", help=ui_help.resolve_tooltip("control.add_selection")):
             if nifti_path:
                 token = nifti_path
                 name = roi_name or Path(nifti_path).stem
@@ -666,12 +673,12 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
 
     else:  # Sphere
         c1, c2, c3, c4 = st.columns(4)
-        x = c1.number_input("x (mm)", value=0.0, step=1.0, key=f"{STATE_PREFIX}sph_x")
-        y = c2.number_input("y (mm)", value=0.0, step=1.0, key=f"{STATE_PREFIX}sph_y")
-        z = c3.number_input("z (mm)", value=0.0, step=1.0, key=f"{STATE_PREFIX}sph_z")
-        r = c4.number_input("radius (mm)", value=6.0, step=1.0, min_value=1.0, key=f"{STATE_PREFIX}sph_r")
-        sph_name = st.text_input("Sphere name", key=f"{STATE_PREFIX}sph_name")
-        if st.button("➕ Add sphere", key=f"{STATE_PREFIX}add_sphere"):
+        x = c1.number_input("x (mm)", value=0.0, step=1.0, key=f"{STATE_PREFIX}sph_x", help=ui_help.resolve_tooltip("control.enter_number"))
+        y = c2.number_input("y (mm)", value=0.0, step=1.0, key=f"{STATE_PREFIX}sph_y", help=ui_help.resolve_tooltip("control.enter_number"))
+        z = c3.number_input("z (mm)", value=0.0, step=1.0, key=f"{STATE_PREFIX}sph_z", help=ui_help.resolve_tooltip("control.enter_number"))
+        r = c4.number_input("radius (mm)", value=6.0, step=1.0, min_value=1.0, key=f"{STATE_PREFIX}sph_r", help=ui_help.resolve_tooltip("control.enter_number"))
+        sph_name = st.text_input("Sphere name", key=f"{STATE_PREFIX}sph_name", help=ui_help.resolve_tooltip("control.enter_pattern"))
+        if st.button("➕ Add sphere", key=f"{STATE_PREFIX}add_sphere", help=ui_help.resolve_tooltip("control.add_selection")):
             if sph_name:
                 s = Seed.sphere(sph_name, x, y, z, r)
                 token = _seed_to_cli_token(s)
@@ -688,7 +695,7 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
         for i, sd in enumerate(seeds):
             col_l, col_r = st.columns([5, 1])
             col_l.markdown(f"- `{sd['name']}` — `{sd['token']}`")
-            if col_r.button("✖", key=f"{STATE_PREFIX}rm_{i}"):
+            if col_r.button("✖", key=f"{STATE_PREFIX}rm_{i}", help=ui_help.resolve_tooltip("control.remove_item")):
                 seeds.pop(i)
                 st.session_state[f"{STATE_PREFIX}seeds"] = seeds
                 st.rerun()
@@ -700,7 +707,8 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
                 "Seed to preview",
                 seed_names,
                 key=f"{STATE_PREFIX}preview_sel",
-            )
+                help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
             token = next(sd["token"] for sd in seeds if sd["name"] == sel_name)
             with st.spinner("Rendering…"):
                 png = _make_seed_preview_png(token, str(bids_root))
@@ -748,7 +756,7 @@ def _render_monitor_tab(config: dict, bids_root: Any) -> None:
 
     col_refresh, col_filter = st.columns([1, 3])
     with col_refresh:
-        if st.button("🔄 Refresh All", key="monitor_seed_refresh_all"):
+        if st.button("🔄 Refresh All", key="monitor_seed_refresh_all", help=ui_help.resolve_tooltip("control.refresh")):
             for sub in all_subs:
                 if sub.status not in {"completed", "failed", "cancelled"}:
                     try:
@@ -761,7 +769,8 @@ def _render_monitor_tab(config: dict, bids_root: Any) -> None:
             "Filter by status",
             ["All", "Pending", "Running", "Completed", "Failed"],
             key="monitor_seed_filter",
-        )
+            help=ui_help.resolve_tooltip("control.filter_list"),
+)
 
     if not all_subs:
         st.info("No seed connectivity submissions yet. Submit a job in the ⚙️ Submit tab.")
@@ -798,14 +807,15 @@ def _render_monitor_tab(config: dict, bids_root: Any) -> None:
                     f"| Subjects: {len(sub.subjects)}"
                 )
             with col2:
-                if st.button("🔁 Refresh", key=f"refresh_{sub.submission_id}"):
+                if st.button("🔁 Refresh", key=f"refresh_{sub.submission_id}", help=ui_help.resolve_tooltip("control.refresh")):
                     try:
                         manager.refresh_status(sub.submission_id)
                     except Exception as exc:
                         st.error(f"Refresh failed: {exc}")
                     st.rerun()
                 if sub.status in {"submitted", "running"}:
-                    if st.button("🚫 Cancel", key=f"cancel_{sub.submission_id}"):
+                    st.caption(ui_help.inline_guidance("destructive.cancel_job"))
+                    if st.button("🚫 Cancel", key=f"cancel_{sub.submission_id}", help=ui_help.resolve_tooltip("destructive.cancel_job")):
                         try:
                             manager.cancel(sub.submission_id)
                         except Exception as exc:
@@ -1037,7 +1047,8 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
             except Exception as exc:
                 st.warning(f"Could not build command preview: {exc}")
 
-            if st.button("⬇️ Download Results", key=f"download_{sub.submission_id}"):
+            st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
+            if st.button("⬇️ Download Results", key=f"download_{sub.submission_id}", help=ui_help.resolve_tooltip("side_effect.download_from_hpc")):
                 if hpc_cfg is None:
                     try:
                         hpc_cfg = _HPCConfig.from_config(config)
@@ -1079,8 +1090,10 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
         pipeline_scan = st.selectbox(
             "Pipeline to scan", ["fc", "fc_gsr", "ec"],
             key="submit_seed_scan_hpc_pipeline",
-        )
-        if st.button("🔍 Scan HPC", key="submit_seed_scan_hpc_btn"):
+            help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
+        st.caption(ui_help.inline_guidance("side_effect.scan_hpc"))
+        if st.button("🔍 Scan HPC", key="submit_seed_scan_hpc_btn", help=ui_help.resolve_tooltip("side_effect.scan_hpc")):
             with st.spinner("Connecting to HPC and scanning…"):
                 try:
                     scan_results = _scan_hpc_connectivity(
@@ -1114,9 +1127,11 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
             bulk_col_dl, bulk_col_clean, bulk_col_spacer = st.columns([2, 2, 4])
             with bulk_col_dl:
                 dl_label = f"⬇️ Download All ({len(seeds_need_download)} seeds)"
+                st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
                 if seeds_need_download and st.button(
-                    dl_label, key="submit_seed_scan_dl_all", type="primary"
-                ):
+                    dl_label, key="submit_seed_scan_dl_all", type="primary",
+                    help=ui_help.resolve_tooltip("side_effect.download_from_hpc"),
+):
                     prog = st.progress(0.0, text="Starting bulk download…")
                     try:
                         _download_all_hpc_seeds(
@@ -1131,13 +1146,17 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
             with bulk_col_clean:
                 clean_label = f"🗑️ Clean All ({len(seeds_fully_downloaded)} seeds)"
                 if seeds_fully_downloaded:
+                    st.caption(ui_help.inline_guidance("gating.confirm_destructive_action"))
                     confirm_clean_all = st.checkbox(
                         "Confirm remove from HPC",
                         key="submit_seed_scan_confirm_clean_all",
-                    )
+                        help=ui_help.resolve_tooltip("gating.confirm_destructive_action"),
+)
+                    st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
                     if confirm_clean_all and st.button(
-                        clean_label, key="submit_seed_scan_clean_all"
-                    ):
+                        clean_label, key="submit_seed_scan_clean_all",
+                        help=ui_help.resolve_tooltip("destructive.remove_remote_files"),
+):
                         try:
                             n = _cleanup_all_hpc_seeds(
                                 config, scan_pipeline, seeds_fully_downloaded
@@ -1161,9 +1180,11 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
                         st.caption(f"{n_remote} result(s) on HPC")
 
                     with col_dl:
+                        st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
                         if n_missing > 0 and st.button(
-                            "⬇️ Download", key=f"submit_seed_scan_dl_{seed_dir}"
-                        ):
+                            "⬇️ Download", key=f"submit_seed_scan_dl_{seed_dir}",
+                            help=ui_help.resolve_tooltip("side_effect.download_from_hpc"),
+):
                             prog = st.progress(0.0, text="Downloading…")
                             try:
                                 _download_seed_scan_results(
@@ -1177,9 +1198,10 @@ def _render_download_tab(config: dict, bids_root: Any) -> None:
                                 st.error(f"Download failed: {exc}")
 
                     with col_clean:
+                        st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
                         if n_missing == 0 and st.button(
                             "🗑️ Clean HPC", key=f"submit_seed_scan_clean_{seed_dir}",
-                            help="Remove from HPC after confirming all results are local",
+                            help=ui_help.resolve_tooltip("destructive.remove_remote_files"),
                         ):
                             try:
                                 _cleanup_hpc_seed(config, scan_pipeline, seed_dir)
@@ -1207,7 +1229,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         KNOWN_PIPELINES,
         index=KNOWN_PIPELINES.index(st.session_state.get(f"{STATE_PREFIX}pipeline", "fc")),
         key=f"{STATE_PREFIX}pipeline_widget",
-    )
+        help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
     st.session_state[f"{STATE_PREFIX}pipeline"] = pipeline
 
     # --- Subject / Session scope ---
@@ -1223,7 +1246,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         options=all_subjects,
         default=_valid_default_subjects,
         key=f"{STATE_PREFIX}subj_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}subjects"] = sel_subjects
 
     _stored_sessions = st.session_state.get(f"{STATE_PREFIX}sessions") or all_sessions
@@ -1233,7 +1257,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         options=all_sessions,
         default=_valid_default_sessions,
         key=f"{STATE_PREFIX}ses_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}sessions"] = sel_sessions
 
     st.markdown("---")
@@ -1254,7 +1279,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         options=ALL_MEASURES,
         default=st.session_state.get(f"{STATE_PREFIX}measures") or ALL_MEASURES,
         key=f"{STATE_PREFIX}measures_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}measures"] = sel_measures
 
     # --- BOLD variant ---
@@ -1263,7 +1289,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         ["denoisedSmoothed", "denoised"],
         index=0 if st.session_state.get(f"{STATE_PREFIX}bold_variant", "denoisedSmoothed") == "denoisedSmoothed" else 1,
         key=f"{STATE_PREFIX}bold_widget",
-    )
+        help=ui_help.resolve_tooltip("control.select_view"),
+)
     st.session_state[f"{STATE_PREFIX}bold_variant"] = bold_variant
 
     # --- Output root ---
@@ -1271,7 +1298,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         "Output root",
         value=st.session_state.get(f"{STATE_PREFIX}out_root", "derivatives/connectivity"),
         key=f"{STATE_PREFIX}out_root_widget",
-    )
+        help=ui_help.resolve_tooltip("control.enter_path"),
+)
     st.session_state[f"{STATE_PREFIX}out_root"] = out_root
 
     st.markdown("---")
@@ -1284,9 +1312,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         horizontal=True,
         key=f"{STATE_PREFIX}run_target_widget",
         help=(
-            "Local runs the connectivity script serially as a subprocess on this "
-            "machine — no parallelism, suitable for testing or small jobs.  HPC "
-            "submits a SLURM array job via the configured cluster."
+            ui_help.resolve_tooltip("control.select_view")
         ),
     )
     is_local = run_target.startswith("Local")
@@ -1295,15 +1321,13 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
     # HPC-only: re-upload cleaned XCP-D inputs
     reupload_inputs = False
     if not is_local:
+        st.caption(ui_help.inline_guidance("side_effect.upload_to_hpc"))
         reupload_inputs = st.checkbox(
             "🔄 Re-upload cleaned XCP-D inputs to HPC before submitting",
             value=False,
             key=f"{STATE_PREFIX}reupload_widget",
             help=(
-                "Sync local derivatives/preprocessing/xcpd/<pipeline>/<sub>/ for the "
-                "selected subjects to the HPC.  Use this if you have re-run XCP-D "
-                "locally and need the cluster to pick up the latest denoised BOLD "
-                "and atlas TSVs."
+                ui_help.resolve_tooltip("side_effect.upload_to_hpc")
             ),
         )
 
@@ -1325,7 +1349,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 
     def _build_cmd(dry_run: bool = False) -> str:
         subjects_for_cmd = sel_subjects or all_subjects
-        preview_subs = subjects_for_cmd[:1] if subjects_for_cmd else ["sub-033"]
+        preview_subs = subjects_for_cmd[:1] if subjects_for_cmd else ["sub-901"]
         opts = {
             "pipeline": pipeline,
             "measures": ",".join(sel_measures) if sel_measures else ",".join(ALL_MEASURES),
@@ -1343,7 +1367,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             "seed_connectivity", opts, preview_subs
         )
 
-    if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn"):
+    if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn", help=ui_help.resolve_tooltip("control.preview")):
         try:
             cmd = _build_cmd(dry_run=True)
             # Add note that this will be wrapped in sbatch on HPC
@@ -1407,7 +1431,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
     # --- Dry-run / Submit ---
     col_dry, col_sub = st.columns(2)
     with col_dry:
-        if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn"):
+        if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn", help=ui_help.resolve_tooltip("control.preview")):
             if not seeds:
                 st.error("Add at least one seed before submitting.")
             else:
@@ -1421,7 +1445,8 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 
     with col_sub:
         submit_label = "🖥️ Run locally (serial)" if is_local else "🚀 Submit to HPC"
-        if st.button(submit_label, key=f"{STATE_PREFIX}submit_btn", type="primary"):
+        st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
+        if st.button(submit_label, key=f"{STATE_PREFIX}submit_btn", type="primary", help=ui_help.resolve_tooltip("side_effect.submit_hpc_job")):
             if not seeds:
                 st.error("Add at least one seed before submitting.")
             elif not is_local and not _preflight_ok:
@@ -1543,6 +1568,9 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     st.title("📤 Submit Seed Connectivity")
 
     config = _get_config()

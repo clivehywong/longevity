@@ -153,8 +153,13 @@ def derive_project_paths(project_root: Path) -> Dict[str, str]:
     group_level = derivatives / "group_level"
     qc = derivatives / "qc"
     pipeline_runs = derivatives / "pipeline_runs"
-    app_root = project_root / "neuconn_app"
+    # Shared application resources live in the app install, not under every
+    # project root. This keeps a nested project (e.g. loneliness) valid.
+    app_root = APP_DIR
     atlas_resources = app_root / "resources"
+    shared_atlases = project_root / "atlases"
+    if not shared_atlases.exists():
+        shared_atlases = DEFAULT_PROJECT_ROOT / "atlases"
 
     return {
         "project_root": str(project_root),
@@ -187,7 +192,7 @@ def derive_project_paths(project_root: Path) -> Dict[str, str]:
         "xcpd_fc_gsr_runs_dir": str(pipeline_runs / "xcpd_fc_gsr"),
         "xcpd_ec_runs_dir": str(pipeline_runs / "xcpd_ec"),
         "excluded_dir": str(project_root / "bids_excluded"),
-        "atlases_dir": str(project_root / "atlases"),
+        "atlases_dir": str(shared_atlases),
         "atlas_resources_dir": str(atlas_resources),
         "roi_config_path": str(app_root / "roi_config.json"),
         "atlas_label_file": str(atlas_resources / ATLAS_LABEL_FILENAME),
@@ -198,11 +203,14 @@ def derive_project_paths(project_root: Path) -> Dict[str, str]:
 
 def default_bind_mounts(project_root: Path) -> List[str]:
     """Default bind mounts for Singularity/Apptainer execution."""
+    atlases = project_root / "atlases"
+    if not atlases.exists():
+        atlases = DEFAULT_PROJECT_ROOT / "atlases"
     return [
         str(project_root),
         str(project_root / "bids"),
         str(project_root / "derivatives"),
-        str(project_root / "atlases"),
+        str(atlases),
         str(Path.home() / "software"),
     ]
 
@@ -277,8 +285,11 @@ def ensure_project_defaults(config: Dict[str, Any]) -> Dict[str, Any]:
     derived_paths = derive_project_paths(project_root)
     # Use setdefault so user-provided paths (from longevity.yaml) take
     # precedence over derived defaults. Only fill in keys the user hasn't set.
+    # Always override template strings (unresolved ${...}) so they don't block expansion.
     for key, value in derived_paths.items():
-        paths.setdefault(key, value)
+        existing = paths.get(key, "")
+        if key not in paths or (isinstance(existing, str) and "${" in existing):
+            paths[key] = value
 
     hydrated.setdefault("roi_config", {})
     hydrated["roi_config"].setdefault("path", derived_paths["roi_config_path"])

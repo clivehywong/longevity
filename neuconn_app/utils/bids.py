@@ -145,6 +145,23 @@ def detect_acquisition_params(bids_dir: Path) -> Dict:
     return params
 
 
+def _auxiliary_paths(file_path: Path) -> list[Path]:
+    """Return sidecar paths belonging to an imaging file.
+
+    ``Path.with_suffix`` is wrong for ``.nii.gz``: it produces ``.nii.json``.
+    BIDS sidecars are ``.json``, ``.bval`` and ``.bvec`` next to the NIfTI.
+    """
+    file_path = Path(file_path)
+    name = file_path.name
+    if name.endswith(".nii.gz"):
+        stem = file_path.parent / name[: -len(".nii.gz")]
+    elif name.endswith(".nii"):
+        stem = file_path.parent / name[: -len(".nii")]
+    else:
+        stem = file_path.with_suffix("")
+    return [stem.with_suffix(ext) for ext in (".json", ".bval", ".bvec")]
+
+
 def move_to_excluded(bids_dir: Path, excluded_dir: Path,
                      subject: str, session: str, file_path: Path,
                      reason: str, dry_run: bool = False) -> Dict:
@@ -185,11 +202,12 @@ def move_to_excluded(bids_dir: Path, excluded_dir: Path,
         # Move NIfTI file
         shutil.move(str(file_path), str(dest_path))
 
-        # Move JSON sidecar if exists
-        json_path = file_path.with_suffix('.json')
-        if json_path.exists():
-            dest_json = dest_path.with_suffix('.json')
-            shutil.move(str(json_path), str(dest_json))
+        # Move all BIDS sidecars (.json, .bval, .bvec) if present
+        for aux in _auxiliary_paths(file_path):
+            if aux.exists():
+                dest_aux = dest_path.parent / aux.name
+                dest_aux.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(aux), str(dest_aux))
 
         # Update exclusion manifest
         manifest = load_exclusion_manifest(excluded_dir)
@@ -239,11 +257,12 @@ def restore_from_excluded(bids_dir: Path, excluded_dir: Path,
     # Move NIfTI back
     shutil.move(str(file_path), str(dest_path))
 
-    # Move JSON sidecar if exists
-    json_path = file_path.with_suffix('.json')
-    if json_path.exists():
-        dest_json = dest_path.with_suffix('.json')
-        shutil.move(str(json_path), str(dest_json))
+    # Move all BIDS sidecars (.json, .bval, .bvec) if present
+    for aux in _auxiliary_paths(file_path):
+        if aux.exists():
+            dest_aux = dest_path.parent / aux.name
+            dest_aux.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(aux), str(dest_aux))
 
     # Update manifest
     manifest = load_exclusion_manifest(excluded_dir)

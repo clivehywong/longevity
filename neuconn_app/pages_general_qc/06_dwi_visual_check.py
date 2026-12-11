@@ -8,15 +8,18 @@ Implementation: Phase 2 ✅
 import streamlit as st
 import sys
 from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
 from utils.visualization import plot_dwi_montage
 from utils.qc_database import (load_qc_database, save_qc_database,
                                 get_qc_status, set_qc_status, get_qc_summary)
 
 
 def render():
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.qc"))
+
     st.header("🔗 Diffusion Visual Check - All Images")
 
     config = st.session_state.get('config', {})
@@ -39,19 +42,21 @@ def render():
 
         col1, col2 = st.columns(2)
         with col1:
-            if st.button("◀ Previous", key="prev_dwi", width="stretch"):
+            if st.button("◀ Previous", key="prev_dwi", width="stretch", help=ui_help.resolve_tooltip("control.navigate_queue")):
                 if st.session_state.dwi_subject_idx > 0:
                     st.session_state.dwi_subject_idx -= 1
                     st.rerun()
         with col2:
-            if st.button("Next ▶", key="next_dwi", width="stretch"):
+            if st.button("Next ▶", key="next_dwi", width="stretch", help=ui_help.resolve_tooltip("control.navigate_queue")):
                 if st.session_state.dwi_subject_idx < len(subjects) - 1:
                     st.session_state.dwi_subject_idx += 1
                     st.rerun()
 
         subject = subjects[st.selectbox("Subject:", range(len(subjects)),
                                         format_func=lambda i: subjects[i],
-                                        index=st.session_state.dwi_subject_idx)]
+                                        index=st.session_state.dwi_subject_idx,
+                                        help=ui_help.resolve_tooltip("control.select_subject_session"),
+)]
         st.session_state.dwi_subject_idx = subjects.index(subject)
 
     st.subheader(f"Subject: {subject}")

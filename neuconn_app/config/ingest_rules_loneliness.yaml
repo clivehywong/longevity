@@ -1,0 +1,116 @@
+version: 1
+default_task: rest
+phase_encoding_policy: warn
+strict_expected: false
+expected:
+  T1w: 2
+  T2w: 1
+  task-rest_bold: 1
+  task-task_bold: 1
+  dir-PA_epi: 1
+protocol:
+  project_notes:
+  - Each session includes both resting-state and task fMRI.
+  - Resting-state and task BOLD runs each use 750 volumes.
+  - No DWI sequence is currently configured for this project.
+  sequences:
+    T1w:
+      description: T1-weighted anatomy
+      notes: 0.9 mm isotropic MPRAGE; two runs.
+    T2w:
+      description: T2-weighted anatomy
+      notes: One T2 SPACE acquisition.
+    task-rest_bold:
+      description: Resting-state fMRI
+      volumes: 750
+      severity: fail
+      notes: 750 volumes.
+    task-task_bold:
+      description: Task fMRI
+      volumes: 750
+      severity: fail
+      notes: 750 volumes per task run.
+    dir-PA_epi:
+      description: PA distortion map
+      notes: PA phase-encoding field map.
+  dwi:
+    require_gradients: true
+rules:
+- id: t1w
+  match:
+    series_description: (?i)^t1_mprage
+  target:
+    modality_dir: anat
+    suffix: T1w
+    run: auto
+  run_group: t1w
+- id: t2w
+  match:
+    series_description: (?i)^t2_space
+  target:
+    modality_dir: anat
+    suffix: T2w
+- id: bold_rest
+  match:
+    series_description: (?i)ep2d_bold.*Rest
+  target:
+    modality_dir: func
+    suffix: bold
+    task: rest
+- id: bold_task
+  match:
+    series_description: (?i)ep2d_bold.*Task
+  target:
+    modality_dir: func
+    suffix: bold
+    task: task
+    run: auto
+  run_group: bold_task
+- id: fmap_ap
+  match:
+    series_description: (?i)^DistortionMap_AP$
+  target:
+    modality_dir: fmap
+    suffix: epi
+    dir: AP
+- id: fmap_pa
+  match:
+    series_description: (?i)^DistortionMap_PA$
+  target:
+    modality_dir: fmap
+    suffix: epi
+    dir: PA
+- id: dwi_shell
+  match:
+    series_description: (?i)ep2d_diff_acc6_(?P<shell>[1-4])sh.*_PA$
+  target:
+    modality_dir: dwi
+    suffix: dwi
+    run: shell
+- id: dwi_b0pa
+  match:
+    series_description: (?i)ep2d_diff_acc6_6b0.*_AP$
+  target:
+    modality_dir: dwi
+    suffix: dwi
+    run: b0PA
+- id: scanner_non_image
+  match:
+    series_description: (?i)PhoenixZIPReport|AAHead_Scout
+  action: exclude
+  reason: Scanner report or scout; not a BIDS imaging series
+- id: localizer
+  match:
+    series_description: (?i)TRUFISP|localizer
+  action: exclude
+  reason: Localizer / scout image
+- id: mrs
+  match:
+    image_type_contains: SPECTROSCOPY
+  action: unsupported
+  reason: MRS is not converted to NIfTI by dcm2niix
+- id: custom_i_ep2d_diff_tensor_b0
+  match:
+    series_description: (?i)ep2d_diff.*_(TENSOR|B0)$
+  action: exclude
+  reason: Scanner-derived Tensor/B0 image; raw diffusion series are used instead

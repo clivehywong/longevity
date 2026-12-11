@@ -814,6 +814,8 @@ def generate_xcpd_slurm_script(
         job_name=f"xcpd_{pipeline_name}",
         pipeline=pipeline_name,
         partition=_partition,
+        account=slurm_cfg.get("account", ""),
+        umask=slurm_cfg.get("umask", ""),
         cpus=cpus,
         memory=memory,
         time_limit=time_limit,

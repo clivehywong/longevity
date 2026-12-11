@@ -1,0 +1,40 @@
+# Loneliness project configuration.
+# The registry supplies the project root and BIDS/DICOM paths; this file
+# supplies the config facade with valid shared resource locations.
+
+project_root: "/home/clivewong/proj/longevity/loneliness"
+
+project:
+  name: "Loneliness Study"
+  description: "Loneliness cohort neuroimaging study"
+
+paths:
+  bids_dir: "${project_root}/bids"
+  derivatives_dir: "${project_root}/derivatives"
+  neuconn_app_dir: "/home/clivewong/proj/longevity/neuconn_app"
+  qc_dir: "${derivatives_dir}/qc"
+  excluded_dir: "${project_root}/bids_excluded"
+  atlases_dir: "/home/clivewong/proj/longevity/atlases"
+  atlas_resources_dir: "/home/clivewong/proj/longevity/neuconn_app/resources"
+  roi_config_path: "/home/clivewong/proj/longevity/neuconn_app/roi_config.json"
+  atlas_label_file: "/home/clivewong/proj/longevity/neuconn_app/resources/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt"
+  temp_dir: "/tmp/neuconn"
+  cache_dir: "~/.cache/neuconn"
+
+external_tools:
+  dcm2niix: "/home/clivewong/fsl/bin/dcm2niix"
+  fsl_dir: "/home/clivewong/fsl"
+  deepbet_cli: "/home/clivewong/software/deepbet-1.0.2-venv/bin/deepbet-cli"
+  elastix_python: "/home/clivewong/software/elastix-0.25.4-venv/bin/python"
+
+ingest:
+  browser_upload_max_mb: 500
+  max_uncompressed_gb: 12
+  t1_identity:
+    registration_engine: "elastix"
+    pass_threshold: 1.12
+    warn_threshold: 1.08
+    timeout_seconds: 300
+    bins: 64
+    mask_percentile: 50
+    downsample_mm: 0.0  # Full-resolution Elastix; no FLIRT resampling stage

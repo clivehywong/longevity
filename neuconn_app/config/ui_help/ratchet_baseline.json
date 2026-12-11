@@ -1,0 +1,254 @@
+{
+  "attribution_note": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+  "current": {
+    "actionable_control_help": 16,
+    "canonical_text": 1,
+    "high_risk_documentation": 0,
+    "page_documentation": 0,
+    "privacy": 0
+  },
+  "exception_id_digest": "8221b55772a62c1165bdb61b55c3e99ff679c810ee9d54bf91106648a1f2ebf8",
+  "history": [
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 609,
+        "canonical_text": 116,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 4
+      },
+      "exception_id_digest": "b53d47a5e0a977b13334fe6e8810816175e529c3a6419e569fb0494847b23d2e",
+      "reason": "A3 revision: audited canonical mappings, curated page metadata, added ratchet baseline",
+      "reviewer": "builder-reviewer",
+      "revision": 1
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 680,
+        "canonical_text": 120,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 4
+      },
+      "exception_id_digest": "cce1057d886a0ab43fc600518a9ad560d40c68c166773461124bd52c82753ad7",
+      "reason": "A3 review repair: follow st.columns/container receivers, add data_editor and link_button, include five reviewed page-internal helper modules, and add the reviewer-identified high-risk controls (Cleanup Remote, Reset Workflow, XCP-D start/stop, Upload fMRIPrep derivatives, Regenerate all, confirm-delete)",
+      "reviewer": "builder-reviewer",
+      "revision": 2
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 670,
+        "canonical_text": 120,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 4
+      },
+      "exception_id_digest": "e732ba12ba7e2abf37af4dc216f2af1c7730b44c1a102819c9a1601271d3e6cf",
+      "reason": "Native-route-privacy retirement: 8 native page modules relocated to neuconn_app/legacy_pages and removed from Streamlit v1 auto-discovery, so their actionable controls and any native-page exceptions are removed as exact consequences of retirement. No privacy exceptions added.",
+      "reviewer": "builder-reviewer",
+      "revision": 3
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 670,
+        "canonical_text": 114,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 1
+      },
+      "exception_id_digest": "7df72224b3dc56973bab62ce8f2ca86499c0ce8aedf5b9920d7e74c5d7d4595a",
+      "reason": "Track B stage B1: canonical help + unconditional inline guidance attached to all 55 ingest high-risk controls; 6 ingest noncanonical help strings replaced; 3 ingest privacy findings resolved by synthetic example IDs. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 4
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 610,
+        "canonical_text": 114,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 1
+      },
+      "exception_id_digest": "1f6729456f7fc047ef30b74498ce746bb2e787df7d725026d5c7e8e5cd4955bd",
+      "reason": "Track B stage B1 follow-up: controls with an attached help=ui_help.resolve_tooltip('<key>') call no longer require an actionable_control_help coverage exception. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 5
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 508,
+        "canonical_text": 114,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 1
+      },
+      "exception_id_digest": "ab5e207a539b5131c2fa5c06a96c966e77e7a2f0d284cfd43125ea69ba13d3af",
+      "reason": "Track B stage B2: ordinary-control rollout for Data Ingest. Canonical help attached via help=ui_help.resolve_tooltip('<key>') to every remaining ingest actionable control, with label/action-specific canonical entries added. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 6
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 507,
+        "canonical_text": 114,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 1
+      },
+      "exception_id_digest": "0d4cd6bfae8db8d11adebcda35bf275618d6d7fd30f73efb8a39f5b967f1448e",
+      "reason": "Track B stage B2 follow-up: the final ingest session-selector control now carries canonical help; its disabled-state explanation moved to an always-visible inline caption. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 7
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 472,
+        "canonical_text": 103,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 1
+      },
+      "exception_id_digest": "a15109f6b40acd1ad05498713252b79dc8b1a2685526598c94e2e73ad954feb4",
+      "reason": "Track B connectivity-submission + General QC stage B1: canonical help and unconditional inline guidance attached to all 27 in-scope high-risk controls; 11 noncanonical help strings replaced; About documentation captions added to all 12 sources; real-range example IDs replaced with synthetic sub-901/sub-902. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 8
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 360,
+        "canonical_text": 103,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 1
+      },
+      "exception_id_digest": "13e26726c574c1f24d207cc6980ccf8da99476799af506b81118ea7cbe2e294e",
+      "reason": "Track B connectivity-submission + General QC stage B2: all remaining in-scope ordinary controls given label/action-specific canonical help; 7 new canonical entries added (add_selection, remove_item, enter_number, mark_qc_decision, stop_operation, validate_inputs, track_job); help-incapable data_editor covered by an inline caption. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 9
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 294,
+        "canonical_text": 53,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "d66024cd7419437c83f771187365da85eb030d498e689ac4a0d4560222b73c4b",
+      "reason": "Track B fMRI/HPC preprocessing stage B1: canonical help and unconditional inline guidance attached to all 29 in-scope high-risk controls; all 50 noncanonical inline help strings replaced with canonical keys; About documentation captions added to all 5 sources; the flagged absolute-user-path example replaced with a non-sensitive placeholder. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 10
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 268,
+        "canonical_text": 53,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "9c60166bdfa98da9eba29bc457973461fd8ed74bf7a465a842fab94732b23049",
+      "reason": "Track B fMRI/HPC preprocessing stage B2: canonical help attached to all 26 remaining in-scope ordinary controls (5 new accurate canonical entries added: generate_local_report, query_remote_status, test_remote_connection, fetch_remote_log, set_connection_option), leaving zero in-scope exceptions. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 11
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 204,
+        "canonical_text": 15,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "3dc3c196b8ed34d96d99aca79538731f90f026589ba830c76e7e01917a0679d3",
+      "reason": "Track B Settings stage B1: canonical help and unconditional inline guidance attached to all 26 in-scope high-risk controls; the 17 heterogeneous admin.apply_settings mappings refined into accurate section-specific keys (in-memory section applies vs on-disk configuration/ROI writes vs in-memory QC profiles); all 38 noncanonical inline help strings replaced; hardcoded HPC host/port examples removed. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 12
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 132,
+        "canonical_text": 15,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "6e5ce424743c2b45c0c7111cc18c43cb199b6256427b3dab7338d2d454425828",
+      "reason": "Track B Settings stage B2: accurate canonical help attached to all 72 remaining in-scope ordinary controls (one new key control.display_derived_path for the read-only derived-path field), leaving zero Settings exceptions in every family. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 13
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 100,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "e703d8aafd5ec8c14a7b63ab1361cdac60f5b5dff095e5f1132bc231879948e9",
+      "reason": "Track B connectivity visualization and reviewed shared helpers stage B1: canonical help and unconditional inline guidance attached to all 22 in-scope high-risk controls; two reviewed context annotations preserve the classification evidence for the Generate missing and Regenerate all autorun controls; the Regenerate all key refined to side_effect.regenerate_analysis_results; all 14 noncanonical inline help strings replaced; About documentation captions added to all 5 pages and 4 helpers. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 14
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 22,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "8d8bf7a5376154f7e8169110ecad392ec292973cac5c5bf85ecc3483304b48c5",
+      "reason": "Track B connectivity visualization and reviewed shared helpers stage B2: accurate canonical help attached to all 78 remaining in-scope ordinary controls (two new keys: set_analysis_option, set_all_selection; the help-incapable data_editor covered by a narrow inline-guidance caption), leaving zero in-scope exceptions. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 15
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 18,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "81b141acbca80f8ae50ea8ec23342db823d6169ca3ec11a73ad1766dc59ece76",
+      "reason": "Track B focused Papaya help rollout: accurate canonical help attached to the four Streamlit viewer controls (overlay threshold min, overlay threshold max, overlay opacity, background colormap) via four new specific canonical keys, plus a canonical page.shared_helper documentation expander that distinguishes Streamlit widgets from iframe-local live controls and states the rerun limitation. Counts decrease only; no exception added.",
+      "reviewer": "builder-reviewer",
+      "revision": 16
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "8221b55772a62c1165bdb61b55c3e99ff679c810ee9d54bf91106648a1f2ebf8",
+      "reason": "Track C: attach existing admin sign-in and sign-out help with inline guidance, and update the remaining navigation exception rationale.",
+      "reviewer": "builder-reviewer",
+      "revision": 17
+    }
+  ],
+  "owner": "builder-reviewer",
+  "schema_version": "1.0.0",
+  "stage": "A3"
+}

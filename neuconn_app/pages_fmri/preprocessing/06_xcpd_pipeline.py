@@ -16,6 +16,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
+from utils import ui_help
+
 from utils.config import save_config
 from utils.fd_inspection import build_fd_summary, generate_fd_plots, highlight_fd_rows
 from utils.hpc import HPCConfig, HPCConnection
@@ -56,6 +58,9 @@ from utils.xcpd_qc import render_xcpd_qc_reports, get_xcpd_subject_status
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.preprocessing"))
+
     st.header("🧪 XCP-D Pipeline")
 
     config = st.session_state.get("config", {})
@@ -129,7 +134,7 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
 
     col1, col2 = st.columns([1, 2])
     with col1:
-        if st.button("Generate / Refresh FD Summary", width="stretch"):
+        if st.button("Generate / Refresh FD Summary", width="stretch", help=ui_help.resolve_tooltip("side_effect.generate_local_report")):
             configured_tr = float(config.get("connectivity", {}).get("local_measures", {}).get("tr") or 0.8)
             summary = build_fd_summary(
                 fmriprep_dir=fmriprep_dir,
@@ -189,6 +194,7 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
                 max_value=2.0,
                 value=current_fc_fd,
                 step=0.05,
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
         with col2:
             new_ec_exclusion = st.number_input(
@@ -197,6 +203,7 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
                 max_value=2.0,
                 value=current_ec_exclusion,
                 step=0.05,
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
         with col3:
             new_min_time = st.number_input(
@@ -205,6 +212,7 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
                 max_value=2000,
                 value=current_min_time,
                 step=10,
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
 
         preview = build_threshold_preview(
@@ -243,7 +251,8 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
             if plot_path.exists():
                 st.image(str(plot_path), caption=plot_name)
 
-        approved = st.form_submit_button("Approve Thresholds and Proceed", type="primary")
+        st.caption(ui_help.inline_guidance("gating.approve_threshold"))
+        approved = st.form_submit_button("Approve Thresholds and Proceed", type="primary", help=ui_help.resolve_tooltip("gating.approve_threshold"))
         if approved:
             config["xcpd"]["fc"]["fd_thresh"] = new_fc_fd
             config["subject_exclusion"]["mean_fd_threshold"] = new_ec_exclusion
@@ -350,33 +359,44 @@ def _has_sufficient_low_motion_data(
     return not found_any
 
 
+def _is_xcpd_ready(config: Dict, subject: str, fd_threshold: float = 0.5, min_seconds: float = 240.0) -> tuple[bool, str]:
+    """Check if a subject is ready for XCP-D submission (has complete fMRIPrep + sufficient motion).
+    
+    Returns (ready: bool, reason: str) where reason explains why not ready (if False).
+    """
+    fmriprep_dir = Path(config["paths"].get("fmriprep_dir", ""))
+    
+    # Check HTML report
+    if not (fmriprep_dir / f"{subject}.html").exists():
+        return False, f"No fMRIPrep HTML report"
+    
+    # Check MNI brain mask
+    if not _has_complete_fmriprep(fmriprep_dir, subject):
+        return False, f"Missing MNI152NLin6Asym brain mask (incomplete fMRIPrep)"
+    
+    # Check sufficient low-motion data
+    if not _has_sufficient_low_motion_data(fmriprep_dir, subject, fd_threshold, min_seconds):
+        return False, f"Insufficient low-motion volumes (< {min_seconds}s)"
+    
+    return True, "Ready"
+
+
 def _get_incomplete_xcpd_subjects(config: Dict, pipeline: str) -> List[str]:
-    """Return subjects that have fMRIPrep output but have not completed the given XCP-D pipeline."""
+    """Return subjects that have not completed the given XCP-D pipeline.
+    
+    Does NOT filter by fMRIPrep status — just checks XCP-D completion.
+    Use _is_xcpd_ready() separately to check if a subject is ready to submit.
+    """
     dir_key = f"xcpd_{pipeline}_dir"
     out_dir = Path(config["paths"].get(dir_key, ""))
-    # Only consider subjects that have a complete fMRIPrep output (HTML report +
-    # required MNI152NLin6Asym anat mask for XCP-D NIfTI mode).
-    fmriprep_dir = Path(config["paths"].get("fmriprep_dir", ""))
     all_bids = available_subjects(Path(config["paths"]["bids_dir"]))
-
-    # Determine FD threshold and min_time for this pipeline
-    pipeline_cfg = config.get("xcpd", {}).get(pipeline, {})
-    fd_threshold = float(pipeline_cfg.get("fd_thresh", 0.5))
-    min_seconds = float(pipeline_cfg.get("min_time", 240.0))
-
-    if fmriprep_dir.exists():
-        fmriprep_subjects = {p.stem for p in fmriprep_dir.glob("sub-*.html")}
-        subjects = [
-            s for s in all_bids
-            if s in fmriprep_subjects
-            and _has_complete_fmriprep(fmriprep_dir, s)
-            and _has_sufficient_low_motion_data(fmriprep_dir, s, fd_threshold, min_seconds)
-        ]
-    else:
-        subjects = all_bids
+    
     if not out_dir.exists():
-        return subjects
-    df = get_xcpd_subject_status(out_dir, subjects)
+        # No output directory yet — all subjects are incomplete
+        return all_bids
+    
+    # Get status for all subjects (no fMRIPrep filtering)
+    df = get_xcpd_subject_status(out_dir, all_bids)
     return df[~df["status"].str.startswith("✅")]["subject"].tolist()
 
 
@@ -395,19 +415,19 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
     # Auto-select buttons — each sets session_state then reruns so the multiselect updates
     auto_cols = st.columns(4)
     with auto_cols[0]:
-        if st.button("🎯 FC incomplete", help="Select subjects that have complete fMRIPrep outputs (preproc BOLD in MNI space) but have not yet completed the FC (no-GSR) XCP-D pipeline"):
+        if st.button("🎯 FC incomplete", help=ui_help.resolve_tooltip("control.select_action_scope")):
             st.session_state["xcpd_selected_subjects"] = _get_incomplete_xcpd_subjects(config, "fc")
             st.rerun()
     with auto_cols[1]:
-        if st.button("🎯 FC+GSR incomplete", help="Select subjects that have complete fMRIPrep outputs but have not yet completed the FC+GSR pipeline"):
+        if st.button("🎯 FC+GSR incomplete", help=ui_help.resolve_tooltip("control.select_action_scope")):
             st.session_state["xcpd_selected_subjects"] = _get_incomplete_xcpd_subjects(config, "fc_gsr")
             st.rerun()
     with auto_cols[2]:
-        if st.button("🎯 EC incomplete", help="Select subjects that have complete fMRIPrep outputs but have not yet completed the EC pipeline"):
+        if st.button("🎯 EC incomplete", help=ui_help.resolve_tooltip("control.select_action_scope")):
             st.session_state["xcpd_selected_subjects"] = _get_incomplete_xcpd_subjects(config, "ec")
             st.rerun()
     with auto_cols[3]:
-        if st.button("↩ Reset", help="Reset subject selection to the first 8 subjects"):
+        if st.button("↩ Reset", help=ui_help.resolve_tooltip("control.reset_selection")):
             st.session_state["xcpd_selected_subjects"] = subjects[: min(8, len(subjects))]
             st.rerun()
 
@@ -415,23 +435,18 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
         "Participant labels",
         options=subjects,
         key="xcpd_selected_subjects",
-        help=(
-            "Subjects to include in this XCP-D run, sourced from the local BIDS directory. "
-            "Leave empty to run all available subjects. "
-            "New subjects appear here automatically after adding them to the BIDS folder. "
-            "Use the 🎯 buttons above to auto-select subjects that are incomplete for a given pipeline."
-        ),
+        help=ui_help.resolve_tooltip("control.select_action_scope"),
     )
     sessions = st.multiselect(
         "Sessions",
         options=["ses-01", "ses-02"],
         default=["ses-01", "ses-02"],
-        help="Select which sessions to process. Both sessions are selected by default.",
+        help=ui_help.resolve_tooltip("control.select_action_scope"),
     )
     run_on_hpc = st.checkbox(
         "Run on HPC",
         value=bool(config.get("hpc", {}).get("enabled", False)),
-        help="Submit the XCP-D job to the configured HPC cluster via SSH instead of running locally.",
+        help=ui_help.resolve_tooltip("control.select_execution_target"),
     )
 
     submit_notice = st.session_state.pop("xcpd_parallel_submit_notice", None)
@@ -460,21 +475,14 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                 "nprocs",
                 min_value=1, max_value=xcpd_max_cpus,
                 value=int(config.get("xcpd", {}).get("fc", {}).get("nprocs", 8)),
-                help=(
-                    "Number of parallel Nipype processes per XCP-D job. "
-                    "Higher values speed up the workflow but consume more CPU on the compute node."
-                ),
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
         with res_col2:
             omp_nthreads = st.slider(
                 "omp_nthreads",
                 min_value=1, max_value=4,
                 value=int(config.get("xcpd", {}).get("fc", {}).get("omp_nthreads", 1)),
-                help=(
-                    "OpenMP threads per process. "
-                    "Total CPUs = nprocs × omp_nthreads. "
-                    "Leave at 1 unless your compute node has many cores."
-                ),
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
         total_cpus = nprocs * omp_nthreads
         st.caption(f"Total CPUs requested per SLURM job: **{total_cpus}**")
@@ -492,11 +500,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
             max_value=16,
             value=int(hpc_cfg_dict.get("max_concurrent_jobs", 4)),
             key="xcpd_max_concurrent",
-            help=(
-                "Maximum number of SLURM array tasks running simultaneously "
-                "(generates #SBATCH --array=1-N%K). "
-                "Reduce this if the cluster has tight QOS limits."
-            ),
+            help=ui_help.resolve_tooltip("control.enter_number"),
         )
 
         st.markdown("**Partition**")
@@ -504,7 +508,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
         _config_partition = config.get("hpc", {}).get("slurm", {}).get("partition", "shared_cpu")
         part_col, btn_col = st.columns([3, 1])
         with btn_col:
-            if st.button("Fetch", key="xcpd_fetch_partitions", help="Query HPC via SSH to get available partitions"):
+            if st.button("Fetch", key="xcpd_fetch_partitions", help=ui_help.resolve_tooltip("side_effect.query_remote_partitions")):
                 try:
                     with st.spinner("Connecting to HPC…"):
                         _hpc_cfg_obj = HPCConfig.from_config(config)
@@ -531,14 +535,14 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                     options=_opts,
                     index=_opts.index(_config_partition) if _config_partition in _opts else 0,
                     key="xcpd_partition",
-                    help="SLURM partition name for the XCP-D array jobs.",
+                    help=ui_help.resolve_tooltip("control.set_job_option"),
                 )
             else:
                 partition = st.selectbox(
                     "Partition",
                     options=[_config_partition],
                     key="xcpd_partition",
-                    help="SLURM partition name. Click 'Fetch' to load available partitions from HPC.",
+                    help=ui_help.resolve_tooltip("control.set_job_option"),
                 )
 
     if run_on_hpc:
@@ -547,7 +551,8 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                 "If fMRIPrep derivatives have been removed from the HPC, "
                 "upload them from your local machine before starting XCP-D."
             )
-            if st.button("Upload fMRIPrep derivatives", key="upload_fmriprep_global", width="stretch"):
+            st.caption(ui_help.inline_guidance("side_effect.upload_to_hpc"))
+            if st.button("Upload fMRIPrep derivatives", key="upload_fmriprep_global", width="stretch", help=ui_help.resolve_tooltip("side_effect.upload_to_hpc")):
                 try:
                     with st.spinner("Uploading fMRIPrep derivatives to HPC…"):
                         remote_dir = sync_fmriprep_to_hpc(
@@ -577,11 +582,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
             default=[a for a in fc_defaults if a in atlas_options],
             format_func=lambda atlas_id: format_xcpd_atlas_label(config, atlas_id),
             key="xcpd_fc_run_atlases",
-            help=(
-                "Atlases for the FC (no-GSR) pipeline. "
-                "Built-in 4S atlases combine Schaefer cortical + subcortical parcels. "
-                "E.g. 4S256Parcels = Schaefer 200 cortical + 56 subcortical."
-            ),
+            help=ui_help.resolve_tooltip("control.select_action_scope"),
         )
     with atlas_col2:
         selected_fc_gsr_atlases = st.multiselect(
@@ -590,10 +591,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
             default=[a for a in fc_gsr_defaults if a in atlas_options],
             format_func=lambda atlas_id: format_xcpd_atlas_label(config, atlas_id),
             key="xcpd_fc_gsr_run_atlases",
-            help=(
-                "Atlases for the FC + GSR comparison pipeline. "
-                "Typically the same set as FC for direct comparison."
-            ),
+            help=ui_help.resolve_tooltip("control.select_action_scope"),
         )
     with atlas_col3:
         selected_ec_atlases = st.multiselect(
@@ -602,10 +600,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
             default=[a for a in ec_defaults if a in atlas_options],
             format_func=lambda atlas_id: format_xcpd_atlas_label(config, atlas_id),
             key="xcpd_ec_run_atlases",
-            help=(
-                "Atlases for the effective connectivity pipeline. "
-                "Typically the same set as FC."
-            ),
+            help=ui_help.resolve_tooltip("control.select_action_scope"),
         )
 
     all_selected_atlases = list(selected_fc_atlases) + list(selected_fc_gsr_atlases) + list(selected_ec_atlases)
@@ -639,17 +634,15 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
             info.get("status") in ("running", "queued")
             for info in (fc_info, fc_gsr_info, ec_info)
         )
-        submit_help = (
-            "Submit FC, FC+GSR, and EC as independent SLURM jobs for subjects that are "
-            "incomplete in *any* of the three pipelines. These variants do not depend on "
-            "each other, so they can run in parallel."
-            if not any_active
-            else "Cannot submit — one or more pipelines are currently running or queued."
-        )
+        if any_active:
+            st.caption(
+                "Cannot submit — one or more pipelines are currently running or queued."
+            )
+        st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
         if st.button(
             "🚀 Submit all incomplete (FC, FC+GSR, EC in parallel)",
             disabled=any_active,
-            help=submit_help,
+            help=ui_help.resolve_tooltip("side_effect.submit_hpc_job"),
             key="submit_xcpd_parallel_btn",
         ):
             # Union of subjects incomplete in any pipeline
@@ -660,12 +653,38 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                 st.info("All subjects are complete across all pipelines — nothing to submit.")
             else:
                 labels = sorted(incomplete)
-                st.info(f"Submitting parallel XCP-D jobs for {len(labels)} subjects: {', '.join(labels)}")
+                # Validate readiness - compute thresholds once
+                pipeline_cfg = config.get("xcpd", {})
+                fd_threshold = min([float(pipeline_cfg.get(p, {}).get("fd_thresh", 0.5)) for p in ("fc", "fc_gsr", "ec")])
+                min_seconds = max([float(pipeline_cfg.get(p, {}).get("min_time", 240.0)) for p in ("fc", "fc_gsr", "ec")])
+                
+                ready_labels = []
+                unready_map = {}  # subject -> reason
+                for label in labels:
+                    ready, reason = _is_xcpd_ready(config, label, fd_threshold, min_seconds)
+                    if ready:
+                        ready_labels.append(label)
+                    else:
+                        unready_map[label] = reason
+
+                if ready_labels:
+                    st.info(f"Submitting {len(ready_labels)} ready subjects: {', '.join(ready_labels)}")
+                    if unready_map:
+                        with st.expander(f"⚠️ Skipping {len(unready_map)} unready subjects (fMRIPrep issues)"):
+                            for sub, reason in unready_map.items():
+                                st.caption(f"- {sub}: {reason}")
+                else:
+                    st.warning(f"No subjects ready for submission. All {len(labels)} have fMRIPrep issues:")
+                    for sub, reason in unready_map.items():
+                        st.caption(f"- {sub}: {reason}")
+                    st.stop()
+
+
                 try:
                     with st.spinner("Submitting SLURM jobs (FC, FC+GSR, EC in parallel)…"):
                         parallel_result = start_xcpd_parallel(
                             config,
-                            participant_labels=labels,
+                            participant_labels=ready_labels,
                             session_ids=sessions or None,
                             nprocs=nprocs,
                             omp_nthreads=omp_nthreads,
@@ -711,19 +730,22 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
         confirm_key = "confirm_remove_xcpd_outputs"
         st.session_state.setdefault(confirm_key, False)
         if not st.session_state[confirm_key]:
-            if st.button("🗑️ Remove all XCP-D outputs", key="remove_xcpd_btn", type="secondary"):
+            st.caption(ui_help.inline_guidance("destructive.remove_pipeline_outputs"))
+            if st.button("🗑️ Remove all XCP-D outputs", key="remove_xcpd_btn", type="secondary", help=ui_help.resolve_tooltip("destructive.remove_pipeline_outputs")):
                 st.session_state[confirm_key] = True
                 st.rerun()
         else:
             st.warning("Are you sure? This will delete all local XCP-D outputs.")
+            st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
             also_hpc = st.checkbox(
                 "Also remove HPC files (work dirs, SLURM scripts, logs)",
                 value=False, key="remove_xcpd_also_hpc",
-                help="Connects to HPC and removes remote work directories and scripts for all 3 pipelines.",
+                help=ui_help.resolve_tooltip("destructive.remove_remote_files"),
             )
             yes_col, no_col = st.columns(2)
             with yes_col:
-                if st.button("✅ Yes, delete", key="confirm_remove_xcpd_yes", type="primary"):
+                st.caption(ui_help.inline_guidance("destructive.remove_pipeline_outputs"))
+                if st.button("✅ Yes, delete", key="confirm_remove_xcpd_yes", type="primary", help=ui_help.resolve_tooltip("destructive.remove_pipeline_outputs")):
                     import shutil
                     # HPC cleanup first (needs run_info still in state)
                     hpc_errors = []
@@ -758,7 +780,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                     st.success(msg)
                     st.rerun()
             with no_col:
-                if st.button("❌ Cancel", key="confirm_remove_xcpd_no"):
+                if st.button("❌ Cancel", key="confirm_remove_xcpd_no", help=ui_help.resolve_tooltip("control.cancel")):
                     st.session_state[confirm_key] = False
                     st.rerun()
 
@@ -798,7 +820,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
         )
         refresh_col, _ = st.columns([1, 3])
         with refresh_col:
-            rescan = st.button("🔄 Rescan", key="rescan_subject_status", help="Re-read the output directories from disk")
+            rescan = st.button("🔄 Rescan", key="rescan_subject_status", help=ui_help.resolve_tooltip("control.rescan"))
 
         bids_subjects = available_subjects(Path(config["paths"]["bids_dir"]))
         tab_fc_s, tab_gsr_s, tab_ec_s = st.tabs(["FC", "FC+GSR", "EC"])
@@ -864,7 +886,8 @@ def _render_pipeline_panel(
         slurm_reason = run_info.get("slurm_reason", "")
         reason_note = f" — {slurm_reason}" if slurm_reason and slurm_reason.upper() not in ("NONE", "") else ""
         st.info(f"⏳ Queued — SLURM job {run_info.get('job_id')}{reason_note}")
-        if st.button(f"🚫 Cancel queued job", key=f"cancel_{pipeline_name}", width="stretch"):
+        st.caption(ui_help.inline_guidance("destructive.cancel_job"))
+        if st.button(f"🚫 Cancel queued job", key=f"cancel_{pipeline_name}", width="stretch", help=ui_help.resolve_tooltip("destructive.cancel_job")):
             state = stop_xcpd_run(config, pipeline_name, state)
             st.rerun()
 
@@ -883,13 +906,9 @@ def _render_pipeline_panel(
 
         confirm_key = f"confirm_rerun_{pipeline_name}"
         btn_label = f"↺ Re-run {label} XCP-D" if already_completed else f"▶ Start {label} XCP-D"
-        btn_help = (
-            f"Re-run the {label} pipeline from scratch, overwriting existing outputs."
-            if already_completed
-            else f"Launch the {label} XCP-D denoising pipeline for the selected subjects and sessions."
-        )
         btn_type = "secondary" if already_completed else "primary"
-        if st.button(btn_label, key=f"start_{pipeline_name}", width="stretch", type=btn_type, help=btn_help):
+        st.caption(ui_help.inline_guidance("side_effect.start_pipeline_run"))
+        if st.button(btn_label, key=f"start_{pipeline_name}", width="stretch", type=btn_type, help=ui_help.resolve_tooltip("side_effect.start_pipeline_run")):
             missing = missing_xcpd_atlas_resources(config, selected_atlases)
             if missing:
                 st.error("Missing atlas resources: " + ", ".join(str(p) for p in missing))
@@ -930,6 +949,7 @@ def _render_pipeline_panel(
                             f"📤 Upload fMRIPrep to HPC",
                             key=f"upload_fmriprep_{pipeline_name}",
                             width="stretch",
+                            help=ui_help.resolve_tooltip("side_effect.upload_to_hpc"),
                         ):
                             try:
                                 with st.spinner("Uploading fMRIPrep derivatives to HPC…"):
@@ -948,7 +968,8 @@ def _render_pipeline_panel(
                     st.error(f"Failed to start {label} XCP-D: {e}")
 
     if current_status == "running":
-        if st.button(f"Stop {label} XCP-D", key=f"stop_{pipeline_name}", width="stretch"):
+        st.caption(ui_help.inline_guidance("destructive.stop_pipeline_run"))
+        if st.button(f"Stop {label} XCP-D", key=f"stop_{pipeline_name}", width="stretch", help=ui_help.resolve_tooltip("destructive.stop_pipeline_run")):
             stop_xcpd_run(config, pipeline_name, state)
             st.rerun()
 
@@ -977,7 +998,7 @@ def _render_pipeline_panel(
                 st.info("ℹ️ HPC log is stored remotely — click **Fetch HPC log** to see latest progress.")
             fetch_col, refresh_col = st.columns(2)
             with fetch_col:
-                if st.button("📥 Fetch HPC log", key=f"fetch_log_{pipeline_name}"):
+                if st.button("📥 Fetch HPC log", key=f"fetch_log_{pipeline_name}", help=ui_help.resolve_tooltip("side_effect.fetch_remote_log")):
                     with st.spinner("Fetching remote log…"):
                         fetched = fetch_hpc_xcpd_log(config, run_info)
                     if fetched:
@@ -986,13 +1007,13 @@ def _render_pipeline_panel(
                         st.warning("Could not fetch remote log.")
                     st.rerun()
             with refresh_col:
-                if st.button("🔄 Refresh status", key=f"refresh_{pipeline_name}"):
+                if st.button("🔄 Refresh status", key=f"refresh_{pipeline_name}", help=ui_help.resolve_tooltip("side_effect.query_remote_status")):
                     # Auto-fetch log then refresh for HPC runs
                     if is_hpc and run_info.get("remote_log_out"):
                         fetch_hpc_xcpd_log(config, run_info)
                     st.rerun()
         else:
-            if st.button("🔄 Refresh status", key=f"refresh_{pipeline_name}"):
+            if st.button("🔄 Refresh status", key=f"refresh_{pipeline_name}", help=ui_help.resolve_tooltip("control.refresh")):
                 st.rerun()
 
         if progress["nodes_total"]:
@@ -1033,9 +1054,11 @@ def _render_pipeline_panel(
                 dl_subjects = run_info.get("participant_labels") or []
                 dl_col, cleanup_col = st.columns(2)
                 with dl_col:
+                    st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
                     if st.button(
                         f"⬇️ Download {label} outputs",
                         key=f"download_{pipeline_name}",
+                        help=ui_help.resolve_tooltip("side_effect.download_from_hpc"),
                     ):
                         with st.spinner("Downloading XCP-D outputs from HPC (this may take a while)…"):
                             try:
@@ -1047,10 +1070,11 @@ def _render_pipeline_panel(
                                 st.error("Download failed")
                                 st.code(str(dl_err), language="text")
                 with cleanup_col:
+                    st.caption(ui_help.inline_guidance("destructive.remove_remote_files"))
                     if st.button(
                         "🗑️ Clean up HPC files",
                         key=f"cleanup_hpc_{pipeline_name}",
-                        help="Remove the XCP-D work directory and SLURM logs from the HPC after a successful download.",
+                        help=ui_help.resolve_tooltip("destructive.remove_remote_files"),
                     ):
                         with st.spinner("Removing HPC files…"):
                             try:

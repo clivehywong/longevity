@@ -15,6 +15,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
+from utils import ui_help
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -253,6 +255,9 @@ def list_available_measures_seed(
 
 
 def pipeline_picker(page_name: str) -> str:
+    with st.expander("About this helper", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.shared_helper"))
+
     """Render pipeline selector; return selected pipeline name.
 
     State is persisted under session_state key ``viewer_pipeline_<page_name>``.
@@ -265,7 +270,7 @@ def pipeline_picker(page_name: str) -> str:
         options=KNOWN_PIPELINES,
         index=KNOWN_PIPELINES.index(st.session_state[key]),
         key=key,
-        help="fc = no global signal regression | fc_gsr = with GSR | ec = effective connectivity",
+        help=ui_help.resolve_tooltip("control.select_analysis_item"),
     )
     return pipeline
 
@@ -296,6 +301,7 @@ def subject_session_pickers(
             options=subjects,
             format_func=lambda x: x.replace("sub-", ""),
             key=f"subject_{page_key}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
 
     with col2:
@@ -308,6 +314,7 @@ def subject_session_pickers(
             options=sessions,
             format_func=lambda x: x.replace("ses-", ""),
             key=f"session_{page_key}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
 
     return subject, session

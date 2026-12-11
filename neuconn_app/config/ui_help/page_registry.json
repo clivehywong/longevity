@@ -1,0 +1,972 @@
+{
+  "counts": {
+    "pages": 34,
+    "reviewed_exclusions": 5,
+    "shared_helpers": 5,
+    "shared_renderers": 2
+  },
+  "owner": "builder-reviewer",
+  "pages": [
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/compare-series",
+      "inputs": [
+        "two selected series"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Compare Series"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "verification record"
+      ],
+      "purpose": "Compare two series and record a verification outcome.",
+      "side_effects": [
+        "runs a local comparison",
+        "writes a verification record"
+      ],
+      "source_path": "neuconn_app/pages_ingest/07_compare_series.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/dashboard",
+      "inputs": [
+        "ingest job records",
+        "protocol/identity issue state"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Dashboard"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "issue list",
+        "job action controls",
+        "CSV issue export"
+      ],
+      "purpose": "Per-subject ingest status, open issues and job actions.",
+      "side_effects": [
+        "uncommits committed jobs",
+        "removes uploads to allow re-upload",
+        "records not-expected decisions and restores expected sessions",
+        "accepts documented protocol deviations",
+        "retries and cancels ingest jobs"
+      ],
+      "source_path": "neuconn_app/pages_ingest/00_ingest_dashboard.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/jobs-history",
+      "inputs": [
+        "ingest job records"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Jobs & History"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "job list",
+        "job navigation"
+      ],
+      "purpose": "List ingest jobs with retry and cancel actions.",
+      "side_effects": [
+        "retries the conversion worker",
+        "cancels a job"
+      ],
+      "source_path": "neuconn_app/pages_ingest/03_jobs.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/mri-protocol",
+      "inputs": [
+        "protocol rules",
+        "pending ingest jobs"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "MRI Protocol"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "exclusion rules",
+        "protocol CSV download"
+      ],
+      "purpose": "Define protocol exclusion rules and apply them to jobs.",
+      "side_effects": [
+        "stores rules",
+        "applies exclusions to pending jobs"
+      ],
+      "source_path": "neuconn_app/pages_ingest/05_mri_protocol.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/participants",
+      "inputs": [
+        "participants.tsv",
+        "DICOM patient names"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Participants"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "updated participants.tsv",
+        "participants.tsv download"
+      ],
+      "purpose": "Review and edit the participants table.",
+      "side_effects": [
+        "rewrites participants.tsv"
+      ],
+      "source_path": "neuconn_app/pages_ingest/04_participants.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/review-commit",
+      "inputs": [
+        "converted series",
+        "mapping decisions",
+        "identity results"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Review & Commit"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "committed BIDS files",
+        "saved mapping decisions"
+      ],
+      "purpose": "Review converted series, fix mapping, and commit to BIDS.",
+      "side_effects": [
+        "writes into the BIDS tree",
+        "applies recovery, migration and subject swap",
+        "reassigns jobs"
+      ],
+      "source_path": "neuconn_app/pages_ingest/02_review_commit.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/upload-dicom",
+      "inputs": [
+        "DICOM files or a session archive"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Upload DICOM"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "upload record",
+        "started ingest job"
+      ],
+      "purpose": "Upload DICOM series and start the ingest worker.",
+      "side_effects": [
+        "writes uploaded files",
+        "starts a local ingest worker"
+      ],
+      "source_path": "neuconn_app/pages_ingest/01_upload.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/verify-identity",
+      "inputs": [
+        "identity case queue",
+        "T1w volumes"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Verify Identity"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "verification records",
+        "identity decisions"
+      ],
+      "purpose": "Resolve cross-session and within-session identity cases.",
+      "side_effects": [
+        "writes verification records",
+        "runs local comparison and brain-overlay preparation"
+      ],
+      "source_path": "neuconn_app/pages_ingest/06_verify_identity.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/anatomical/dimension-table",
+      "inputs": [
+        "anatomical NIfTI headers"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🧠 Anatomical",
+        "Dimension Table"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "dimension table",
+        "table download"
+      ],
+      "purpose": "Check X/Y/Z/T dimension consistency for anatomical scans.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/03_dimension_table.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/anatomical/mark-exclude",
+      "inputs": [
+        "anatomical scans",
+        "exclusion records"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🧠 Anatomical",
+        "Mark/Exclude"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "exclusion state"
+      ],
+      "purpose": "Move anatomical scans to the excluded directory or restore them.",
+      "side_effects": [
+        "moves scans out of the BIDS tree",
+        "restores previously excluded scans"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/04_exclusion_manager.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/anatomical/visual-check",
+      "inputs": [
+        "anatomical NIfTI"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🧠 Anatomical",
+        "Visual Check"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "montage view",
+        "saved QC decision"
+      ],
+      "purpose": "Visual QC of anatomical images with saved decisions.",
+      "side_effects": [
+        "writes a QC decision"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/01_anat_visual_check.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/dataset-overview",
+      "inputs": [
+        "BIDS tree"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "📊 Dataset Overview"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "dataset summary",
+        "derived QC images"
+      ],
+      "purpose": "Summarise the BIDS dataset and manage the QC image cache.",
+      "side_effects": [
+        "generates derived images",
+        "clears the QC image cache"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/00_dataset_overview.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/diffusion/visual-check",
+      "inputs": [
+        "diffusion NIfTI"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🔗 Diffusion",
+        "Visual Check"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "montage view"
+      ],
+      "purpose": "Visual QC of diffusion images.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/06_dwi_visual_check.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/field-maps/visual-check",
+      "inputs": [
+        "field-map NIfTI"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🗺️ Field Maps",
+        "Visual Check"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "montage view",
+        "saved QC decision"
+      ],
+      "purpose": "Visual QC of field-map images with saved decisions.",
+      "side_effects": [
+        "writes a QC decision to the QC database"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/07_fmap_visual_check.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/functional/dimension-table",
+      "inputs": [
+        "functional NIfTI headers"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🎯 Functional",
+        "Dimension Table"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "dimension table",
+        "table download"
+      ],
+      "purpose": "Check X/Y/Z/T dimension consistency for functional scans.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/03_dimension_table.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/functional/mark-exclude",
+      "inputs": [
+        "functional scans",
+        "exclusion records"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🎯 Functional",
+        "Mark/Exclude"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "exclusion state"
+      ],
+      "purpose": "Move functional scans to the excluded directory or restore them.",
+      "side_effects": [
+        "moves scans out of the BIDS tree",
+        "restores previously excluded scans"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/04_exclusion_manager.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/functional/visual-check",
+      "inputs": [
+        "functional NIfTI"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "🎯 Functional",
+        "Visual Check"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "montage view",
+        "saved QC decision"
+      ],
+      "purpose": "Visual QC of functional images with saved decisions.",
+      "side_effects": [
+        "writes a QC decision"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/05_func_visual_check.py"
+    },
+    {
+      "documentation_key": "page.qc",
+      "family": "data-qc",
+      "id": "custom/data-qc/subject-data",
+      "inputs": [
+        "BIDS tree",
+        "participants.tsv"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔍 Data QC",
+        "📋 Subject Data"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "subject detail view",
+        "updated participants.tsv"
+      ],
+      "purpose": "Inspect and edit per-subject metadata.",
+      "side_effects": [
+        "rewrites participants.tsv",
+        "adds unlabelled subjects"
+      ],
+      "source_path": "neuconn_app/pages_general_qc/08_subject_data.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/group-level/group-results-viewer",
+      "inputs": [
+        "group statistics outputs",
+        "atlas labels"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👥 Group-Level",
+        "🗺️ Group Results Viewer"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "map view",
+        "cluster tables"
+      ],
+      "purpose": "View group statistical maps and run cluster analysis.",
+      "side_effects": [
+        "runs a local cluster analysis"
+      ],
+      "source_path": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/group-level/results-summary",
+      "inputs": [
+        "group statistics outputs"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👥 Group-Level",
+        "📊 Results Summary"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "summary view",
+        "HTML report"
+      ],
+      "purpose": "Summarise group results, regenerate missing outputs and export reports.",
+      "side_effects": [
+        "deletes analysis results",
+        "runs local cluster analysis",
+        "generates and downloads an HTML report"
+      ],
+      "source_path": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/group-level/submit-group-statistics",
+      "inputs": [
+        "subject-level outputs",
+        "design matrices",
+        "HPC configuration"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👥 Group-Level",
+        "📤 Submit Group Statistics"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "command preview",
+        "scheduler jobs",
+        "downloaded results"
+      ],
+      "purpose": "Build, validate, submit and retrieve group statistics.",
+      "side_effects": [
+        "submits scheduler jobs",
+        "removes remote files",
+        "downloads results",
+        "auto-excludes subjects above the FD threshold"
+      ],
+      "source_path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py"
+    },
+    {
+      "documentation_key": "page.preprocessing",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/preprocessing/fmri-dashboard",
+      "inputs": [
+        "preprocessing output directories"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "🔧 Preprocessing",
+        "📊 fMRI Dashboard"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "completion table"
+      ],
+      "purpose": "Per-subject preprocessing completion status.",
+      "side_effects": [
+        "none; rescans only"
+      ],
+      "source_path": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py"
+    },
+    {
+      "documentation_key": "page.preprocessing",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/preprocessing/fmriprep-qc-reports",
+      "inputs": [
+        "fMRIPrep QC outputs"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "🔧 Preprocessing",
+        "fMRIPrep QC Reports"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "report view"
+      ],
+      "purpose": "Browse fMRIPrep QC reports.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_fmri/preprocessing/02_qc_reports.py"
+    },
+    {
+      "documentation_key": "page.preprocessing",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/preprocessing/fmriprep-submit",
+      "inputs": [
+        "BIDS tree",
+        "HPC configuration"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "🔧 Preprocessing",
+        "fMRIPrep Submit"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "SLURM jobs",
+        "job state",
+        "downloaded fMRIPrep results"
+      ],
+      "purpose": "Upload inputs, submit fMRIPrep jobs, retrieve results and manage remote state.",
+      "side_effects": [
+        "uploads to the cluster",
+        "submits, kills and restarts scheduler jobs",
+        "downloads fMRIPrep results from the cluster to local storage",
+        "removes remote working files",
+        "clears recorded job state"
+      ],
+      "source_path": "neuconn_app/pages_fmri/preprocessing/01_hpc_submit.py"
+    },
+    {
+      "documentation_key": "page.preprocessing",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/preprocessing/xcp-d-pipeline",
+      "inputs": [
+        "fMRIPrep derivatives",
+        "XCP-D configuration"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "🔧 Preprocessing",
+        "XCP-D Pipeline"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "XCP-D jobs",
+        "FD summary",
+        "gate approval state",
+        "downloaded XCP-D outputs"
+      ],
+      "purpose": "Run XCP-D, manage its gate, retrieve outputs and clean up.",
+      "side_effects": [
+        "uploads to the cluster",
+        "submits, stops and cancels pipeline jobs",
+        "removes local XCP-D outputs and remote files",
+        "approves the thresholds gate",
+        "downloads XCP-D outputs and QC reports"
+      ],
+      "source_path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py"
+    },
+    {
+      "documentation_key": "page.preprocessing",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/preprocessing/xcp-d-qc-reports",
+      "inputs": [
+        "XCP-D QC outputs",
+        "XCP-D pipeline state"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "🔧 Preprocessing",
+        "XCP-D QC Reports"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "report view",
+        "gate approval state",
+        "downloaded outputs"
+      ],
+      "purpose": "Review XCP-D QC, approve the gate and retrieve outputs.",
+      "side_effects": [
+        "approves the post-XCP-D QC gate",
+        "downloads XCP-D outputs from the cluster",
+        "downloads QC report HTML to the browser"
+      ],
+      "source_path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/effective-connectivity",
+      "inputs": [
+        "none; not implemented"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "Effective Connectivity"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "placeholder message"
+      ],
+      "purpose": "Effective connectivity analysis placeholder page.",
+      "side_effects": [
+        "none; not implemented"
+      ],
+      "source_path": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/local-measures-coverage",
+      "inputs": [
+        "XCP-D outputs"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "📊 Local Measures Coverage"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "coverage table",
+        "CSV download"
+      ],
+      "purpose": "Show which subjects have local-measure outputs, with CSV export.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_connectivity_submit/01_local_measures_coverage.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/local-measures-viewer",
+      "inputs": [
+        "local-measure derivatives"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "📊 Local Measures Viewer"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "map view"
+      ],
+      "purpose": "Browse subject-level local measures (fALFF/ReHo).",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_connectivity/01_fALFF_ReHo.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/network-viewer",
+      "inputs": [
+        "network connectivity derivatives"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "🕸️ Network Viewer"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "matrix view"
+      ],
+      "purpose": "Browse subject-level network connectivity matrices.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_connectivity/network_connectivity.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/seed-connectivity-viewer",
+      "inputs": [
+        "seed connectivity derivatives"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "🎯 Seed Connectivity Viewer"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "map view"
+      ],
+      "purpose": "Browse subject-level seed connectivity maps.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/submit-network-connectivity",
+      "inputs": [
+        "XCP-D outputs",
+        "atlas selection",
+        "HPC configuration"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "📤 Submit Network Connectivity"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "command preview",
+        "scheduler jobs"
+      ],
+      "purpose": "Build, preview and submit network connectivity jobs.",
+      "side_effects": [
+        "submits scheduler jobs"
+      ],
+      "source_path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/submit-seed-connectivity",
+      "inputs": [
+        "XCP-D outputs",
+        "seed catalogue",
+        "HPC configuration"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "📤 Submit Seed Connectivity"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "command preview",
+        "scheduler jobs",
+        "downloaded results"
+      ],
+      "purpose": "Build, preview, submit and retrieve seed connectivity jobs.",
+      "side_effects": [
+        "uploads to the cluster",
+        "submits scheduler jobs",
+        "removes remote files",
+        "downloads results"
+      ],
+      "source_path": "neuconn_app/pages_connectivity_submit/02_submit_seed_connectivity.py"
+    },
+    {
+      "documentation_key": "page.settings",
+      "family": "settings",
+      "id": "custom/settings",
+      "inputs": [
+        "configuration files",
+        "user edits"
+      ],
+      "kind": "custom",
+      "labels": [
+        "⚙️ Settings"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "updated configuration files",
+        "configuration exports"
+      ],
+      "purpose": "Edit project, path, tool, ROI and profile configuration.",
+      "side_effects": [
+        "rewrites configuration files",
+        "resets sections to defaults",
+        "adds, updates and deletes ROI and profile definitions"
+      ],
+      "source_path": "neuconn_app/pages_settings/settings_page.py"
+    }
+  ],
+  "reviewed_exclusions": [
+    {
+      "actionable_widget_calls": 45,
+      "evidence": "No importer and no importlib dispatch site references it; the live route custom/fmri-analysis/group-level/submit-group-statistics resolves to the pages_connectivity_submit copy.",
+      "optional_local_file": true,
+      "reason": "Legacy untracked duplicate of neuconn_app/pages_connectivity_submit/04_submit_group_stats.py. A1 documents it as a duplicate that is never imported and never dynamically loaded (tests/test_ui_page_inventory.py asserts this).",
+      "source_path": "neuconn_app/utils/04_submit_group_stats.py"
+    },
+    {
+      "actionable_widget_calls": 31,
+      "evidence": "docs/developer/ui-page-inventory.json inventory.unreferenced_page_modules",
+      "reason": "A1 unreferenced page module: declared sidebar option with no app.py dispatch.",
+      "source_path": "neuconn_app/pages_fmri/connectivity/04_Export_Report.py"
+    },
+    {
+      "actionable_widget_calls": 1,
+      "evidence": "docs/developer/ui-page-inventory.json inventory.unreferenced_page_modules",
+      "reason": "A1 unreferenced page module: declared sidebar option with no app.py dispatch.",
+      "source_path": "neuconn_app/pages_fmri/subject_level/01_local_measures.py"
+    },
+    {
+      "actionable_widget_calls": 4,
+      "evidence": "docs/developer/ui-page-inventory.json inventory.unreferenced_page_modules",
+      "reason": "A1 unreferenced page module: declared sidebar option with no app.py dispatch.",
+      "source_path": "neuconn_app/pages_fmri/subject_level/02_seed_connectivity.py"
+    },
+    {
+      "actionable_widget_calls": 4,
+      "evidence": "docs/developer/ui-page-inventory.json inventory.unreferenced_page_modules",
+      "reason": "A1 unreferenced page module: declared sidebar option with no app.py dispatch.",
+      "source_path": "neuconn_app/pages_general_qc/02_anat_papaya_viewer.py"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "shared_helpers": [
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:connectivity_viewer",
+      "imported_by": [
+        "neuconn_app/pages_connectivity/01_fALFF_ReHo.py",
+        "neuconn_app/pages_connectivity/02_Seed_Connectivity.py",
+        "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
+        "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "neuconn_app/pages_connectivity/network_connectivity.py"
+      ],
+      "review": "Renders the shared pipeline / subject / session pickers used by every connectivity viewer page. Reviewed: navigation selectors only; no side effect.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/connectivity_viewer.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:group_stats_ui",
+      "imported_by": [],
+      "review": "Renders the native group-statistics explorer: correction method, effect direction, voxel / cluster / p / q thresholds, sort order and two browser export buttons. Reviewed: the exports are browser downloads; nothing is written to disk or to the cluster.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/group_stats_ui.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:matrix_renderer",
+      "imported_by": [],
+      "review": "Renders the correlation-matrix heatmap / network-graph controls (threshold, colormap, sorting, layout, labels, auto-scale, export format) plus a browser download button. Reviewed: the only side effect is a browser download; nothing is written to disk or to the cluster.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/matrix_renderer.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:papaya_wrapper",
+      "imported_by": [
+        "neuconn_app/pages_connectivity/01_fALFF_ReHo.py",
+        "neuconn_app/pages_ingest/02_review_commit.py",
+        "neuconn_app/pages_ingest/06_verify_identity.py"
+      ],
+      "review": "Renders the Papaya viewer overlay controls (threshold min/max, opacity, colormap). Reviewed: display-only; the module reads NIfTI files and writes nothing.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/papaya_wrapper.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:xcpd_qc",
+      "imported_by": [
+        "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py"
+      ],
+      "review": "Renders the post-XCP-D QC panel: three cluster-to-local download buttons (dl_fc_hpc / dl_fc_gsr_hpc / dl_ec_hpc), the QC gate approval submit and a browser download of the QC HTML report. Reviewed: this is why the XCP-D QC reports page is not read-only.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/xcpd_qc.py"
+    }
+  ],
+  "shared_renderers": [
+    {
+      "documentation_key": "page.shared_renderer",
+      "id": "shared:render_logout_button",
+      "role": "sidebar-chrome",
+      "source_path": "neuconn_app/utils/auth.py"
+    },
+    {
+      "documentation_key": "page.shared_renderer",
+      "id": "shared:render_pipeline_gate_summary",
+      "role": "sidebar-status-component",
+      "source_path": "neuconn_app/app.py"
+    }
+  ],
+  "source_of_truth": "docs/developer/ui-page-inventory.json",
+  "stage": "A3"
+}

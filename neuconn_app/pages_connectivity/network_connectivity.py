@@ -17,6 +17,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
+
 from utils.connectivity_viewer import (
     KNOWN_MEASURES,
     CORRELATION_TYPE,
@@ -60,12 +62,21 @@ def _list_measures(
 
 
 def _infer_network_labels(atlas: str, labels: list[str]) -> list[Optional[str]]:
-    """Return per-parcel network names using SeedCatalog logic, or None."""
-    try:
-        from neuconn_app.utils.seed_catalog import _infer_network
-        return [_infer_network(atlas, lbl) for lbl in labels]
-    except Exception:
-        return [None] * len(labels)
+    """Return per-parcel network names using SeedCatalog logic, or None.
+
+    The import deliberately does **not** swallow failures. A missing or broken
+    ``utils.seed_catalog`` must surface as an error, not as "this atlas has no
+    network labels" — the page would otherwise report a legitimate-looking
+    message for what is really a broken dependency, and the aggregation
+    expander would silently disappear.
+
+    ``_infer_network`` itself returns ``None`` per label for atlases whose
+    labels carry no network (for example Glasser); that genuine result is
+    handled by the caller, which reports it explicitly.
+    """
+    from utils.seed_catalog import _infer_network
+
+    return [_infer_network(atlas, lbl) for lbl in labels]
 
 
 def _aggregate_to_networks(
@@ -167,12 +178,185 @@ def _render_top_edges(
     st.dataframe(df.reset_index(drop=True), use_container_width=True)
 
 
+def _render_graph_presentation(
+    mat: np.ndarray,
+    labels: list[str],
+    net_labels: list[Optional[str]],
+    atlas: str,
+    measure: str,
+    pipeline: str,
+    subject: str,
+    session: str,
+) -> None:
+    """Optional graph presentation of the already-loaded matrix.
+
+    Uses the page's own atlas-aware aggregation (``_aggregate_to_networks``);
+    it deliberately does not call ``utils.matrix_renderer.aggregate_to_networks``,
+    whose substring-based Yeo guess would mislabel this atlas.
+
+    Rendering is ``st.plotly_chart`` only: no iframe and no external request.
+    """
+    from utils.matrix_renderer import plot_network_graph
+
+    is_corr = measure in CORRELATION_TYPE
+    value_label = measure if is_corr else _measure_value_label(measure)
+
+    col_level, col_thr, col_cap, col_layout = st.columns([2, 2, 2, 2])
+
+    with col_level:
+        level = st.selectbox(
+            "Graph level",
+            options=["Parcel", "Network"],
+            key=f"net_graph_level_{PAGE_KEY}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.select_graph_presentation"),
+        )
+
+    # The plotted matrix depends on the level, so it is resolved before the
+    # remaining controls: the threshold slider's maximum comes from the same
+    # measure-aware colour range the graph is drawn with.
+    if level == "Network":
+        if all(n is None for n in net_labels):
+            st.info(
+                f"Atlas **{atlas}** has no network labels — cannot draw a "
+                "network-level graph."
+            )
+            return
+        graph_mat, graph_labels = _aggregate_to_networks(mat, labels, net_labels)
+        graph_title = f"Network graph ({atlas} — {measure})"
+    else:
+        graph_mat, graph_labels = mat, labels
+        graph_title = f"Parcel graph ({atlas} — {measure})"
+
+    color_range, abs_max = _graph_color_range(graph_mat, measure)
+
+    # Floor the slider maximum at the preserved default so the control stays
+    # valid when the observed range is narrower than 0.3.
+    thr_max = max(abs_max, 0.3)
+
+    # Clamp any previously stored threshold into the current range. Switching
+    # from a wide measure range to a narrower one would otherwise leave an
+    # out-of-range value in session state, which Streamlit rejects when the
+    # slider is created. The 0.3 default is preserved when nothing is stored.
+    thr_key = f"net_graph_thr_{PAGE_KEY}_{pipeline}"
+    stored = st.session_state.get(thr_key, 0.3)
+    try:
+        stored_value = float(stored)
+    except (TypeError, ValueError):
+        stored_value = 0.3
+    if not np.isfinite(stored_value):
+        stored_value = 0.3
+    clamped = min(max(stored_value, 0.0), float(thr_max))
+    if clamped != stored_value:
+        st.session_state[thr_key] = clamped
+
+    with col_thr:
+        threshold = st.slider(
+            "Graph edge threshold",
+            min_value=0.0,
+            max_value=float(thr_max),
+            value=clamped,
+            step=0.05,
+            key=thr_key,
+            help=ui_help.resolve_tooltip("control.set_graph_edge_threshold"),
+        )
+    with col_cap:
+        max_edges = st.number_input(
+            "Graph edge cap",
+            min_value=1,
+            max_value=5000,
+            value=200,
+            step=10,
+            key=f"net_graph_cap_{PAGE_KEY}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.set_graph_edge_cap"),
+        )
+    with col_layout:
+        layout_type = st.selectbox(
+            "Graph layout",
+            options=["spring", "circular", "kamada_kawai"],
+            key=f"net_graph_layout_{PAGE_KEY}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.select_graph_layout"),
+        )
+
+    try:
+        fig, report = plot_network_graph(
+            graph_mat,
+            roi_labels=graph_labels,
+            title=graph_title,
+            threshold=float(threshold),
+            layout_type=layout_type,
+            show_labels=len(graph_labels) <= 60,
+            value_label=value_label,
+            diverging=is_corr,
+            color_range=color_range,
+            max_edges=int(max_edges),
+            return_report=True,
+        )
+    except ValueError as exc:
+        st.warning(f"Graph unavailable: {exc}")
+        return
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    disclosure = (
+        f"{report['drawn']} edge(s) drawn of {report['above_threshold']} above "
+        f"threshold"
+    )
+    if report["omitted_by_cap"]:
+        disclosure += f"; **{report['omitted_by_cap']} omitted by the edge cap**"
+    if report["nan_masked"]:
+        disclosure += f"; {report['nan_masked']} non-finite value(s) masked"
+    disclosure += f"; {report['self_edges_excluded']} self-edge(s) excluded"
+    st.caption(disclosure)
+
+
+def _graph_color_range(
+    mat: np.ndarray, measure: str
+) -> tuple[tuple[float, float], float]:
+    """Measure-aware colour range for the graph, matching the heatmap.
+
+    Signed correlation measures get a symmetric ``(-abs_max, +abs_max)`` range;
+    unsigned / non-correlation measures get ``(0, abs_max)``. ``abs_max`` is the
+    99th percentile of the finite absolute values, exactly as the heatmap uses,
+    so a matrix whose values exceed 1 is not squeezed into a ``[-1, 1]`` scale
+    where everything above 1 would collapse to one colour.
+
+    A degenerate range (no finite value, or a non-positive maximum) falls back to
+    a safe positive 1.0 rather than producing an invalid colour scale.
+
+    Returns:
+        ``((vmin, vmax), abs_max)``
+    """
+    finite = np.abs(mat[np.isfinite(mat)])
+    abs_max = float(np.percentile(finite, 99)) if finite.size else 0.0
+    if not np.isfinite(abs_max) or abs_max <= 0.0:
+        abs_max = 1.0
+
+    if measure in CORRELATION_TYPE:
+        return (-abs_max, abs_max), abs_max
+    return (0.0, abs_max), abs_max
+
+
+def _measure_value_label(measure: str) -> str:
+    """Human label for a non-correlation measure, never a raw-r claim."""
+    return {
+        "partial_correlation": "partial r",
+        "plv": "PLV",
+        "wpli": "wPLI",
+        "coherence": "coherence",
+        "amplitude_envelope_correlation": "AEC",
+        "mutual_information": "mutual information",
+    }.get(measure, measure)
+
+
 # ============================================================================
 # Main render
 # ============================================================================
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     """Main page render function."""
     st.header("🧩 Network Connectivity")
 
@@ -203,6 +387,7 @@ def render() -> None:
             "Atlas",
             options=atlases,
             key=f"net_atlas_{PAGE_KEY}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
     measures = _list_measures(str(bids_root), pipeline, subject, session, atlas)
     if not measures:
@@ -212,6 +397,7 @@ def render() -> None:
             "Measure",
             options=measures,
             key=f"net_measure_{PAGE_KEY}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
     with col_topn:
         top_n = st.number_input(
@@ -220,6 +406,7 @@ def render() -> None:
             max_value=500,
             value=30,
             key=f"net_topn_{PAGE_KEY}_{pipeline}",
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
     # ── Load matrix ──────────────────────────────────────────────────────
@@ -252,6 +439,12 @@ def render() -> None:
                 agg_mat, net_names,
                 f"Network × Network ({atlas} — {measure})", measure
             )
+
+    # ── Optional graph presentation ──────────────────────────────────────
+    with st.expander("🕸️ Graph presentation"):
+        _render_graph_presentation(
+            mat, labels, net_labels, atlas, measure, pipeline, subject, session
+        )
 
     # ── Top edges ─────────────────────────────────────────────────────────
     with st.expander(f"📋 Top {top_n} edges by |value|"):

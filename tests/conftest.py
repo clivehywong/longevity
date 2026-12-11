@@ -483,54 +483,54 @@ def synthetic_seed_timeseries(synthetic_bold_timeseries) -> np.ndarray:
 
 
 @pytest.fixture
-def synthetic_seed_maps(
-    synthetic_bold_timeseries,
-    tmp_path
-) -> Tuple[List[Path], Dict]:
+def synthetic_seed_maps(tmp_path) -> Tuple[List[Path], Dict]:
+    """Generate calibrated Fisher-z maps for map-container tests.
+
+    Under the null, atanh(r) has approximate SD 1/sqrt(T-3). Drawing
+    from that distribution avoids constructing eighty full 4D BOLD scans
+    when these tests only validate map values, shapes, and NIfTI files.
     """
-    Generate seed connectivity maps by computing correlation with seed.
-    
-    Returns list of 80 z-map files and metadata.
-    """
-    bold_data, bold_metadata = synthetic_bold_timeseries
-    seed_ts = bold_metadata['seed_timeseries']
-    
-    # Generate 80 scans (40 subjects × 2 sessions)
     n_scans = N_SUBJECTS * N_SESSIONS
+    n_timepoints = N_VOLUMES
+    null_sd = 1 / np.sqrt(n_timepoints - 3)
+    seed_coords = (45, 45, 45)
+    implanted_correlation = 0.7
+    target_coords = [
+        (seed_coords[0] + dx, seed_coords[1] + dy, seed_coords[2] + dz)
+        for dx in [-1, 0, 1]
+        for dy in [-1, 0, 1]
+        for dz in [-1, 0, 1]
+        if (dx, dy, dz) != (0, 0, 0)
+    ]
     affine = generate_synthetic_affine_matrix(BOLD_SHAPE)
-    
+
     filepaths = []
     for scan_idx in range(n_scans):
-        # Add slight variation to each scan
         np.random.seed(42 + scan_idx)
-        scan_bold = bold_data + 0.1 * np.random.normal(0, 1, bold_data.shape)
-        
-        # Compute correlation with seed
-        seed_ts_norm = (seed_ts - seed_ts.mean()) / seed_ts.std()
-        z_map = np.zeros(BOLD_SHAPE, dtype=np.float32)
-        
-        for x in range(BOLD_SHAPE[0]):
-            for y in range(BOLD_SHAPE[1]):
-                for z in range(BOLD_SHAPE[2]):
-                    voxel_ts = scan_bold[x, y, z, :]
-                    voxel_ts_norm = (voxel_ts - voxel_ts.mean()) / (voxel_ts.std() + 1e-10)
-                    r = np.corrcoef(seed_ts_norm, voxel_ts_norm)[0, 1]
-                    # Fisher z-transform: z = 0.5 * ln((1+r)/(1-r))
-                    if not np.isnan(r) and not np.isinf(r):
-                        r = np.clip(r, -0.9999, 0.9999)
-                        z_map[x, y, z] = 0.5 * np.log((1 + r) / (1 - r + 1e-10))
-        
+        z_map = np.random.normal(0, null_sd, size=BOLD_SHAPE).astype(np.float32)
+
+        # Positive control: targets carry the implanted correlation.
+        for target in target_coords:
+            z_map[target] = np.random.normal(
+                np.arctanh(implanted_correlation), null_sd
+            )
+        # Match the fixture's historical clipped self-correlation convention.
+        z_map[seed_coords] = np.arctanh(0.9999)
+
         img = nib.Nifti1Image(z_map, affine=affine)
         filepath = tmp_path / f"seed_map_{scan_idx:03d}.nii.gz"
         nib.save(img, str(filepath))
         filepaths.append(filepath)
-    
+
     metadata = {
         'n_scans': n_scans,
-        'seed_coords': bold_metadata['seed_coords'],
-        'implanted_correlation': bold_metadata['implanted_correlation'],
+        'seed_coords': seed_coords,
+        'target_coords': target_coords,
+        'implanted_correlation': implanted_correlation,
+        'n_timepoints': n_timepoints,
+        'null_sd': null_sd,
     }
-    
+
     return filepaths, metadata
 
 

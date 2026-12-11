@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neuconn.local/schemas/ui-help/high_risk_actions.schema.json",
+  "title": "A3 high-risk action registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "stage",
+    "owner",
+    "classification_rules",
+    "non_high_risk_rules",
+    "high_risk_overrides",
+    "widget_key_overrides",
+    "widget_evidence",
+    "with_label_factories",
+    "key_rules",
+    "context_annotations",
+    "counts",
+    "actions"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "stage": {
+      "type": "string",
+      "const": "A3"
+    },
+    "owner": {
+      "type": "string",
+      "const": "builder-reviewer"
+    },
+    "classification_rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "non_high_risk_rules": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "key_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pattern",
+          "canonical_help_key"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "canonical_help_key": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "high_risk_actions"
+      ],
+      "properties": {
+        "high_risk_actions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    },
+    "high_risk_overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pattern",
+          "risk_family"
+        ],
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "minLength": 1
+          },
+          "risk_family": {
+            "type": "string",
+            "enum": [
+              "destructive",
+              "gating",
+              "admin",
+              "external_side_effect"
+            ]
+          }
+        }
+      }
+    },
+    "widget_key_overrides": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "widget_evidence": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "with_label_factories": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "context_annotations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "function",
+          "label",
+          "note",
+          "reason"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "function": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "line",
+        "widget",
+        "label",
+        "key",
+        "occurrence"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "widget": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "occurrence": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "control_id",
+        "anchor",
+        "risk_families",
+        "canonical_help_key",
+        "required_consequence_key",
+        "required_recovery_key",
+        "required_documentation_key"
+      ],
+      "properties": {
+        "control_id": {
+          "type": "string",
+          "pattern": "^ctl_[0-9a-f]{16}$"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "risk_families": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "enum": [
+              "destructive",
+              "gating",
+              "admin",
+              "external_side_effect"
+            ]
+          }
+        },
+        "canonical_help_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_consequence_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_recovery_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_documentation_key": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

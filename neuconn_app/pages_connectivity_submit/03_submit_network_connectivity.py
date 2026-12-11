@@ -10,9 +10,9 @@ import sys
 from pathlib import Path
 
 import streamlit as st
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from utils import ui_help
 from utils.config import load_config
 from utils.connectivity_workflow import ConnectivityWorkflowManager
 from utils.xcpd_outputs import XcpdDiscovery, KNOWN_PIPELINES, KNOWN_ATLASES
@@ -62,6 +62,9 @@ def _get_config() -> dict:
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     st.title("📤 Submit Network Connectivity")
 
     # --- Session state defaults ---
@@ -87,7 +90,8 @@ def render() -> None:
         KNOWN_PIPELINES,
         index=KNOWN_PIPELINES.index(st.session_state.get(f"{STATE_PREFIX}pipeline", "fc")),
         key=f"{STATE_PREFIX}pipeline_widget",
-    )
+        help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
     st.session_state[f"{STATE_PREFIX}pipeline"] = pipeline
 
     # --- Subject / Session scope ---
@@ -101,7 +105,8 @@ def render() -> None:
         options=all_subjects,
         default=st.session_state.get(f"{STATE_PREFIX}subjects") or all_subjects,
         key=f"{STATE_PREFIX}subj_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}subjects"] = sel_subjects
 
     sel_sessions = st.multiselect(
@@ -109,7 +114,8 @@ def render() -> None:
         options=all_sessions,
         default=st.session_state.get(f"{STATE_PREFIX}sessions") or all_sessions,
         key=f"{STATE_PREFIX}ses_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}sessions"] = sel_sessions
 
     st.markdown("---")
@@ -123,7 +129,8 @@ def render() -> None:
         options=available_atlases,
         default=st.session_state.get(f"{STATE_PREFIX}atlases") or available_atlases,
         key=f"{STATE_PREFIX}atlas_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}atlases"] = sel_atlases
 
     # --- Measures ---
@@ -132,7 +139,8 @@ def render() -> None:
         options=ALL_MEASURES,
         default=st.session_state.get(f"{STATE_PREFIX}measures") or ALL_MEASURES,
         key=f"{STATE_PREFIX}measures_widget",
-    )
+        help=ui_help.resolve_tooltip("control.filter_list"),
+)
     st.session_state[f"{STATE_PREFIX}measures"] = sel_measures
 
     # --- Output root ---
@@ -140,7 +148,8 @@ def render() -> None:
         "Output root",
         value=st.session_state.get(f"{STATE_PREFIX}out_root", "derivatives/connectivity"),
         key=f"{STATE_PREFIX}out_root_widget",
-    )
+        help=ui_help.resolve_tooltip("control.enter_path"),
+)
     st.session_state[f"{STATE_PREFIX}out_root"] = out_root
 
     st.markdown("---")
@@ -149,7 +158,7 @@ def render() -> None:
 
     def _build_cmd(dry_run: bool = False) -> str:
         subjects_for_cmd = sel_subjects or all_subjects
-        preview_subs = subjects_for_cmd[:1] if subjects_for_cmd else ["sub-033"]
+        preview_subs = subjects_for_cmd[:1] if subjects_for_cmd else ["sub-901"]
         opts = {
             "pipeline": pipeline,
             "measures": ",".join(sel_measures or ALL_MEASURES),
@@ -162,7 +171,7 @@ def render() -> None:
             "network_connectivity", opts, preview_subs
         )
 
-    if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn"):
+    if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn", help=ui_help.resolve_tooltip("control.preview")):
         try:
             cmd = _build_cmd(dry_run=True)
             st.session_state[f"{STATE_PREFIX}last_command"] = cmd
@@ -189,7 +198,7 @@ def render() -> None:
     # --- Dry-run / Submit ---
     col_dry, col_sub = st.columns(2)
     with col_dry:
-        if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn"):
+        if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn", help=ui_help.resolve_tooltip("control.preview")):
             if not (sel_atlases or available_atlases):
                 st.error("No atlases selected.")
             else:
@@ -202,7 +211,8 @@ def render() -> None:
                     st.error(f"Dry-run failed: {exc}")
 
     with col_sub:
-        if st.button("🚀 Submit", key=f"{STATE_PREFIX}submit_btn", type="primary"):
+        st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
+        if st.button("🚀 Submit", key=f"{STATE_PREFIX}submit_btn", type="primary", help=ui_help.resolve_tooltip("side_effect.submit_hpc_job")):
             try:
                 subjects_for_submit = sel_subjects or all_subjects
                 opts = {
@@ -217,7 +227,7 @@ def render() -> None:
                 )
                 job_id = sub_obj.job_id if sub_obj else "unknown"
                 st.success(f"✅ Submitted! Job ID: **{job_id}**")
-                if st.button("📡 Track on HPC monitor", key=f"{STATE_PREFIX}track_btn"):
+                if st.button("📡 Track on HPC monitor", key=f"{STATE_PREFIX}track_btn", help=ui_help.resolve_tooltip("control.track_job")):
                     st.session_state["hpc_monitor_job_id"] = job_id
             except Exception as exc:
                 st.error(f"Submission failed: {exc}")

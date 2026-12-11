@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neuconn.local/schemas/ui-help/page_registry.schema.json",
+  "title": "A3 page registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "stage",
+    "owner",
+    "source_of_truth",
+    "counts",
+    "pages",
+    "shared_renderers",
+    "shared_helpers",
+    "reviewed_exclusions"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "stage": {
+      "type": "string",
+      "const": "A3"
+    },
+    "owner": {
+      "type": "string",
+      "const": "builder-reviewer"
+    },
+    "source_of_truth": {
+      "type": "string"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pages",
+        "shared_renderers",
+        "shared_helpers",
+        "reviewed_exclusions"
+      ],
+      "properties": {
+        "pages": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shared_renderers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "shared_helpers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewed_exclusions": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      }
+    },
+    "shared_renderers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shared_renderer"
+      }
+    },
+    "shared_helpers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shared_helper"
+      }
+    },
+    "reviewed_exclusions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reviewed_exclusion"
+      }
+    }
+  },
+  "$defs": {
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "source_path",
+        "family",
+        "labels",
+        "purpose",
+        "inputs",
+        "outputs",
+        "side_effects",
+        "metadata_scope",
+        "documentation_key"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "custom",
+            "native"
+          ]
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "type": "string",
+          "enum": [
+            "data-ingest",
+            "data-qc",
+            "fmri-preprocessing",
+            "fmri-analysis",
+            "settings",
+            "native"
+          ]
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "side_effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "metadata_scope": {
+          "type": "string",
+          "enum": [
+            "family_default",
+            "page_specific"
+          ]
+        },
+        "documentation_key": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "shared_renderer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_path",
+        "role",
+        "documentation_key"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^shared:"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "documentation_key": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "shared_helper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source_path",
+        "role",
+        "documentation_key",
+        "imported_by",
+        "review"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^shared-helper:"
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "documentation_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "imported_by": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "review": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "reviewed_exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_path",
+        "actionable_widget_calls",
+        "reason",
+        "evidence"
+      ],
+      "properties": {
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actionable_widget_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "optional_local_file": {
+          "description": "The exclusion names an untracked, local-only legacy file that is deliberately never committed, so it is legitimately absent from a fresh clone. Scoped by the allOf below to the single reviewed legacy duplicate; it must never be set on an ordinary exclusion.",
+          "type": "boolean",
+          "const": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["optional_local_file"],
+            "properties": {
+              "optional_local_file": { "const": true }
+            }
+          },
+          "then": {
+            "properties": {
+              "source_path": {
+                "const": "neuconn_app/utils/04_submit_group_stats.py"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -3,10 +3,11 @@ tests/e2e/test_papaya_browser.py
 =================================
 Playwright end-to-end tests for the Papaya brain viewer component.
 
-Tests verified:
-1. Main NeuConn app loads at http://localhost:8500.
-2. Minimal Papaya test page loads at http://localhost:8501.
-3. The Papaya iframe component is present in the Streamlit DOM.
+Tests verified (all against an isolated synthetic Streamlit server on a
+dynamically allocated port; the fixed-port main-app health tests that targeted
+port 8500 were removed in Track A stage A2):
+1. The dedicated Papaya test page serves correctly.
+2. The Papaya iframe component is present in the Streamlit DOM.
 4. Inside the iframe, Papaya JS globals (papaya, papayaContainers) exist.
 5. papayaContainers has at least one entry (viewer was initialised).
 6. papaya.viewer.Viewer.prototype is defined (library loaded completely).
@@ -16,25 +17,23 @@ The test suite uses a dedicated test Streamlit page (papaya_test_page.py) that
 bundles papaya.js locally for offline/CI reliability.
 
 Pre-requisites (handled automatically by the conftest streamlit_test_server
-fixture):
+fixture, which starts an isolated synthetic server on a dynamic port):
   - tests/e2e/fixtures/test_brain.nii      — synthetic NIfTI test fixture
   - tests/e2e/fixtures/papaya.js           — Papaya viewer library
   - tests/e2e/fixtures/papaya.css          — Papaya viewer styles
-  - Main app running on port 8500 (started externally before the test run)
+
+Production Papaya behaviour is unchanged here; that work belongs to A4.
 """
 from __future__ import annotations
 
 from typing import Any
 
-import pytest
 from playwright.sync_api import Page
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 
-MAIN_APP_URL = "http://localhost:8500"
-MAIN_APP_TITLE = "NeuConn - Neuroimaging Connectivity Suite"
 PAPAYA_TIMEOUT_MS = 30_000  # 30 s — Papaya NIfTI load can take a few seconds
 
 
@@ -79,43 +78,7 @@ def _eval_in_papaya_frame(page: Page, js: str) -> Any:
 
 
 # ---------------------------------------------------------------------------
-# Test 1 — Main app health
-# ---------------------------------------------------------------------------
-
-class TestMainAppLoads:
-    """Verify the NeuConn Streamlit app is reachable and renders its title."""
-
-    def test_main_app_health_endpoint(self):
-        """/_stcore/health should return 200 (verified without a browser)."""
-        import urllib.request
-        with urllib.request.urlopen(f"{MAIN_APP_URL}/_stcore/health", timeout=5) as resp:
-            assert resp.status == 200, (
-                f"Expected HTTP 200 from {MAIN_APP_URL}/_stcore/health, got {resp.status}"
-            )
-
-    def test_main_app_page_title(self, page: Page):
-        """Main app title must match 'NeuConn - Neuroimaging Connectivity Suite'."""
-        page.goto(MAIN_APP_URL, wait_until="domcontentloaded", timeout=30_000)
-        page.wait_for_selector('[data-testid="stApp"]', timeout=20_000)
-        # Streamlit updates the tab title via JS after the Python code runs.
-        # Wait up to 10 s for it to change from the generic "Streamlit" default.
-        page.wait_for_function(
-            f"document.title.includes('{MAIN_APP_TITLE}')",
-            timeout=10_000,
-        )
-        title = page.title()
-        assert MAIN_APP_TITLE in title, (
-            f"Expected page title to contain '{MAIN_APP_TITLE}', got: '{title}'"
-        )
-
-    def test_main_app_sidebar_present(self, page: Page):
-        """The Streamlit sidebar must be present (confirms full app loaded)."""
-        page.goto(MAIN_APP_URL, wait_until="domcontentloaded", timeout=30_000)
-        page.wait_for_selector('[data-testid="stSidebar"]', timeout=20_000)
-
-
-# ---------------------------------------------------------------------------
-# Test 2 — Papaya test page health
+# Test 1 — Papaya test page health
 # ---------------------------------------------------------------------------
 
 class TestPapayaTestPageLoads:

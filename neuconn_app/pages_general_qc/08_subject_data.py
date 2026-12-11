@@ -13,6 +13,8 @@ from typing import Optional
 
 import pandas as pd
 import streamlit as st
+from utils import ui_help
+from utils.auth import current_user, is_admin
 
 _PRIMARY_COLUMNS = ["participant_id", "Age", "Gender", "group"]
 _REQUIRED_COLUMNS = ["participant_id", "group"]
@@ -104,7 +106,13 @@ def _bids_subjects(config: dict) -> list[str]:
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.qc"))
+
+    admin = is_admin(current_user())
     st.header("📋 Subject Data")
+    if not admin:
+        st.info("Read-only: only administrators can edit participant metadata.")
     st.caption(
         "Manage participant metadata for all subjects. "
         "The table is loaded from `bids/participants.tsv`, with fallback to legacy `group.csv`. "
@@ -124,7 +132,7 @@ def render() -> None:
 
     if "subject_data_df" not in st.session_state or st.button(
         "🔄 Reload from disk",
-        help="Re-read participants metadata from disk, discarding unsaved changes",
+        help=ui_help.resolve_tooltip("control.refresh"),
     ):
         df, loaded_from = _load_subject_data(participants_path, legacy_csv_path)
         st.session_state.subject_data_df = df
@@ -157,7 +165,8 @@ def render() -> None:
             st.write(", ".join(missing_from_table))
             if st.button(
                 "➕ Add unlabelled subjects",
-                help="Appends rows with group='' for all missing subjects",
+                help=ui_help.resolve_tooltip("control.edit_table"),
+                disabled=not admin,
             ):
                 new_rows = pd.DataFrame(
                     {"participant_id": missing_from_table, "group": [""] * len(missing_from_table)}
@@ -178,20 +187,20 @@ def render() -> None:
     col_config: dict = {
         "participant_id": st.column_config.TextColumn(
             "Participant ID",
-            help="BIDS participant identifier, e.g. sub-033",
+            help=ui_help.resolve_tooltip("control.edit_table"),
         ),
         "Age": st.column_config.NumberColumn("Age", min_value=0, max_value=120, step=1),
         "Gender": st.column_config.TextColumn("Gender"),
         "group": st.column_config.SelectboxColumn(
             "Group",
             options=groups_seen or ["Control", "Walking"],
-            help="Intervention group for this participant",
+            help=ui_help.resolve_tooltip("control.edit_table"),
         ),
     }
     for col in df.columns:
         if col not in col_config:
             col_config[col] = st.column_config.TextColumn(col)
-
+    st.caption(ui_help.inline_guidance("control.edit_table"))
     edited = st.data_editor(
         df,
         column_config=col_config,
@@ -199,7 +208,9 @@ def render() -> None:
         width="stretch",
         hide_index=True,
         key="subject_data_editor",
+        disabled=not admin,
     )
+    # help= is omitted: st.data_editor() rejects it on Streamlit 1.51.0.
     edited = _standardize_metadata_columns(edited)
     st.session_state.subject_data_df = edited
 
@@ -220,7 +231,8 @@ def render() -> None:
             type=["csv", "tsv"],
             key="participants_metadata_upload",
             label_visibility="collapsed",
-        )
+            help=ui_help.resolve_tooltip("control.select_input_files"),
+)
         if uploaded is not None:
             try:
                 new_df = _standardize_metadata_columns(
@@ -228,7 +240,7 @@ def render() -> None:
                 )
                 st.success(f"Loaded {len(new_df)} rows from `{uploaded.name}`")
                 st.dataframe(new_df.head(10), width="stretch", hide_index=True)
-                if st.button("✅ Apply uploaded metadata", type="primary"):
+                if st.button("✅ Apply uploaded metadata", type="primary", disabled=not admin, help=ui_help.resolve_tooltip("control.edit_table")):
                     st.session_state.subject_data_df = new_df
                     st.rerun()
             except Exception as e:
@@ -237,7 +249,8 @@ def render() -> None:
     st.markdown("---")
     save_col, _ = st.columns([1, 3])
     with save_col:
-        if st.button("💾 Save to participants.tsv", type="primary", width="stretch"):
+        st.caption(ui_help.inline_guidance("side_effect.update_participants_metadata"))
+        if st.button("💾 Save to participants.tsv", type="primary", width="stretch", disabled=not admin, help=ui_help.resolve_tooltip("side_effect.update_participants_metadata")):
             final = _standardize_metadata_columns(st.session_state.subject_data_df)
             participant_ids = final["participant_id"].dropna().astype(str)
             dup_ids = participant_ids.duplicated()

@@ -22,6 +22,8 @@ from pathlib import Path
 from datetime import datetime
 from typing import Dict, Optional
 
+from .paths import atomic_write_text, file_lock
+
 
 _QC_STATUS_MAP = {
     'pass': '✅ Pass',
@@ -72,12 +74,20 @@ def load_qc_database(bids_dir: Path) -> Dict:
 
 
 def save_qc_database(bids_dir: Path, qc_db: Dict) -> None:
-    """Save QC database to the preferred derivatives location."""
+    """Save QC database atomically to the preferred derivatives location.
+
+    A process-safe lock prevents two concurrent reviewers from silently
+    overwriting each other's changes.
+    """
     db_path = get_qc_database_path(bids_dir)
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
-    with open(db_path, 'w', encoding='utf-8') as f:
-        json.dump(qc_db, f, indent=2, sort_keys=True)
+    with file_lock(db_path.with_suffix(".lock")):
+        atomic_write_text(
+            db_path,
+            json.dumps(qc_db, indent=2, sort_keys=True) + "\n",
+            mode=0o664,
+        )
 
 
 def get_qc_status(qc_db: Dict, subject: str, session: str, run: str, modality: str) -> Optional[Dict]:
@@ -87,7 +97,7 @@ def get_qc_status(qc_db: Dict, subject: str, session: str, run: str, modality: s
 
 
 def set_qc_status(qc_db: Dict, subject: str, session: str, run: str, modality: str,
-                  status: str, notes: str = "") -> Dict:
+                  status: str, notes: str = "", reviewer: str = "user") -> Dict:
     """Set QC status for a specific scan."""
     key = f"{subject}_{session}_{run}_{modality}"
 
@@ -95,10 +105,34 @@ def set_qc_status(qc_db: Dict, subject: str, session: str, run: str, modality: s
         'status': status,
         'notes': notes,
         'timestamp': datetime.now().isoformat(),
-        'reviewer': 'user'
+        'reviewer': reviewer or "user"
     }
 
     return qc_db
+
+
+def update_qc_status(bids_dir: Path, subject: str, session: str, run: str,
+                     modality: str, status: str, notes: str = "",
+                     reviewer: str = "user") -> Dict:
+    """Atomically load, update, and save one QC entry.
+
+    Unlike the legacy load/save pair, this holds the lock across the full
+    read-modify-write cycle, so concurrent ingest/QC writes cannot lose data.
+    """
+    db_path = get_qc_database_path(bids_dir)
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(db_path.with_suffix(".lock")):
+        qc_db = load_qc_database(bids_dir)
+        updated = set_qc_status(
+            qc_db, subject, session, run, modality, status, notes,
+            reviewer=reviewer,
+        )
+        atomic_write_text(
+            db_path,
+            json.dumps(updated, indent=2, sort_keys=True) + "\n",
+            mode=0o664,
+        )
+        return updated
 
 
 def get_qc_summary(qc_db: Dict) -> Dict:

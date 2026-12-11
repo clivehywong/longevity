@@ -1,0 +1,96 @@
+{
+  "errors": [],
+  "generated_by": "tests/ui_inventory/test_a1_native_route_probe.py",
+  "main_route_reachable": true,
+  "native_auto_discovery": false,
+  "policy": "zero_native",
+  "retired_files_present": false,
+  "retired_slugs": [
+    "Comparison",
+    "Connectivity",
+    "General_QC",
+    "Group_Statistics",
+    "Pipeline_Builder",
+    "dMRI",
+    "fMRI",
+    "matrix_demo"
+  ],
+  "routes": [
+    {
+      "forbidden_marker": null,
+      "negative_control": false,
+      "reachable": true,
+      "retired": false,
+      "route": "/"
+    },
+    {
+      "forbidden_marker": null,
+      "negative_control": true,
+      "reachable": false,
+      "retired": false,
+      "route": "/A1NoSuchRouteExists"
+    },
+    {
+      "forbidden_marker": "Analysis Comparison Tool",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/Comparison"
+    },
+    {
+      "forbidden_marker": "fMRI Connectivity Analysis",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/Connectivity"
+    },
+    {
+      "forbidden_marker": "General Quality Control",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/General_QC"
+    },
+    {
+      "forbidden_marker": "Group-Level Statistics Explorer",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/Group_Statistics"
+    },
+    {
+      "forbidden_marker": "Pipeline Builder",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/Pipeline_Builder"
+    },
+    {
+      "forbidden_marker": "dMRI Analysis Pipeline",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/dMRI"
+    },
+    {
+      "forbidden_marker": "fMRI Analysis Pipeline",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/fMRI"
+    },
+    {
+      "forbidden_marker": "Correlation Matrix Visualization Demo",
+      "negative_control": false,
+      "reachable": false,
+      "retired": true,
+      "route": "/matrix_demo"
+    }
+  ],
+  "schema_version": "1.0.0",
+  "screenshots": [],
+  "sidebar_nav_link_count": null,
+  "stage": "A1",
+  "status": "passed",
+  "streamlit_version": "1.51.0"
+}

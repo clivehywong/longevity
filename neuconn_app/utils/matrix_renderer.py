@@ -16,7 +16,7 @@ Key Features:
 
 import numpy as np
 import pandas as pd
-from typing import Optional, Tuple, List, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 from pathlib import Path
 import warnings
 
@@ -26,6 +26,8 @@ from plotly.subplots import make_subplots
 import networkx as nx
 from scipy.cluster.hierarchy import dendrogram, linkage
 from scipy.spatial.distance import pdist, squareform
+
+from utils import ui_help
 
 
 def validate_correlation_matrix(
@@ -112,6 +114,56 @@ def get_hierarchical_clustering_order(
     return dendro["leaves"]
 
 
+def _resolve_color_range(
+    matrix_display: np.ndarray,
+    auto_scale: bool,
+    color_range: Optional[Tuple[float, float]] = None,
+) -> Tuple[float, float]:
+    """Resolve the (vmin, vmax) pair for a matrix colour scale.
+
+    An explicit ``color_range`` always wins. Otherwise ``auto_scale`` uses the
+    observed finite data range, and the historical ``[-1, 1]`` default applies.
+    An all-NaN or empty matrix falls back to ``(-1, 1)`` rather than raising, so
+    a degenerate matrix still renders an axis.
+    """
+    if color_range is not None:
+        low, high = float(color_range[0]), float(color_range[1])
+        if not np.isfinite(low) or not np.isfinite(high) or low >= high:
+            raise ValueError(
+                f"color_range must be two finite values with min < max, got {color_range!r}"
+            )
+        return low, high
+
+    if not auto_scale:
+        return -1.0, 1.0
+
+    finite = matrix_display[np.isfinite(matrix_display)]
+    if finite.size == 0:
+        return -1.0, 1.0
+    vmin, vmax = float(np.min(finite)), float(np.max(finite))
+    if vmin == vmax:
+        # A constant matrix cannot define a range; widen symmetrically.
+        return vmin - 1.0, vmax + 1.0
+    return vmin, vmax
+
+
+def _format_value(value: float, value_label: str) -> str:
+    """Render one matrix value for hover text without assuming it is a raw r."""
+    if value_label == "r":
+        return f"r = {value:.3f}"
+    return f"{value_label} = {value:.3f}"
+
+
+def _report_nan(matrix: np.ndarray, label: str) -> int:
+    """Warn about non-finite entries and return how many were masked."""
+    masked = int(np.count_nonzero(~np.isfinite(matrix)))
+    if masked:
+        warnings.warn(
+            f"{label}: {masked} non-finite value(s) masked and excluded from display"
+        )
+    return masked
+
+
 def plot_correlation_heatmap(
     corr_matrix: np.ndarray,
     roi_labels: Optional[List[str]] = None,
@@ -120,20 +172,29 @@ def plot_correlation_heatmap(
     threshold: float = 0.0,
     sort_method: Optional[str] = None,
     figsize: Tuple[int, int] = (800, 800),
-    auto_scale: bool = False
+    auto_scale: bool = False,
+    value_label: str = "r",
+    diverging: bool = True,
+    color_range: Optional[Tuple[float, float]] = None,
 ) -> go.Figure:
     """
     Create interactive correlation heatmap with plotly.
 
     Args:
-        corr_matrix: (N, N) correlation matrix
+        corr_matrix: (N, N) matrix of values to display
         roi_labels: List of N ROI labels (auto-generated if None)
         title: Figure title
         colormap: 'RdBu', 'coolwarm', 'viridis', 'icefire', 'Spectral'
-        threshold: Hide correlations with |r| < threshold (set to gray)
+        threshold: Hide values with |value| < threshold (set to NaN)
         sort_method: None, 'hierarchical', 'by_mean_connectivity'
         figsize: (width, height) in pixels
         auto_scale: If True, scale to actual data range; else use [-1, 1]
+        value_label: Name used in hover text and the colour bar. Defaults to
+            ``"r"`` for backward compatibility; Fisher-z or group t-statistic
+            matrices must pass their own label so the figure never claims a raw
+            correlation.
+        diverging: If True, anchor the colour scale at zero (``zmid=0``).
+        color_range: Explicit ``(vmin, vmax)``; overrides ``auto_scale``.
 
     Returns:
         plotly Figure object
@@ -147,15 +208,17 @@ def plot_correlation_heatmap(
     if roi_labels is None:
         roi_labels = [f"ROI-{i+1}" for i in range(n)]
 
-    matrix_display = corr_matrix.copy()
+    matrix_display = np.array(corr_matrix, dtype=float, copy=True)
+    _report_nan(matrix_display, "Heatmap")
 
     if sort_method == "hierarchical":
         order = get_hierarchical_clustering_order(corr_matrix)
         matrix_display = matrix_display[np.ix_(order, order)]
         roi_labels = [roi_labels[i] for i in order]
     elif sort_method == "by_mean_connectivity":
-        mean_conn = np.abs(corr_matrix).mean(axis=1)
-        order = np.argsort(-mean_conn)
+        mean_conn = np.nanmean(np.abs(matrix_display), axis=1)
+        mean_conn = np.nan_to_num(mean_conn, nan=0.0)
+        order = np.argsort(-mean_conn, kind="stable")
         matrix_display = matrix_display[np.ix_(order, order)]
         roi_labels = [roi_labels[i] for i in order]
 
@@ -171,19 +234,22 @@ def plot_correlation_heatmap(
         "Spectral": "Spectral"
     }.get(colormap, "RdBu")
 
-    if auto_scale:
-        vmin, vmax = np.nanmin(matrix_display_masked), np.nanmax(matrix_display_masked)
-    else:
-        vmin, vmax = -1, 1
+    vmin, vmax = _resolve_color_range(matrix_display_masked, auto_scale, color_range)
 
     hovertext = []
     for i, label_i in enumerate(roi_labels):
         row = []
         for j, label_j in enumerate(roi_labels):
             val = matrix_display[i, j]
-            is_below_threshold = np.abs(val) < threshold
-            status = "(below threshold)" if is_below_threshold else ""
-            row.append(f"{label_i} → {label_j}<br>r = {val:.3f} {status}")
+            if not np.isfinite(val):
+                status = "(not finite)"
+            elif np.abs(val) < threshold:
+                status = "(below threshold)"
+            else:
+                status = ""
+            row.append(
+                f"{label_i} → {label_j}<br>{_format_value(val, value_label)} {status}"
+            )
         hovertext.append(row)
 
     fig = go.Figure(data=go.Heatmap(
@@ -191,12 +257,12 @@ def plot_correlation_heatmap(
         x=roi_labels,
         y=roi_labels,
         colorscale=colorscale,
-        zmid=0,
+        zmid=0 if diverging else None,
         zmin=vmin,
         zmax=vmax,
         hovertext=hovertext,
         hoverinfo="text",
-        colorbar=dict(title="Correlation"),
+        colorbar=dict(title=value_label),
         showscale=True
     ))
 
@@ -214,6 +280,96 @@ def plot_correlation_heatmap(
     return fig
 
 
+def select_graph_edges(
+    corr_matrix: np.ndarray,
+    threshold: float = 0.3,
+    edge_mask: Optional[np.ndarray] = None,
+    max_edges: Optional[int] = None,
+) -> Tuple[List[Tuple[int, int, float]], Dict[str, int]]:
+    """Select the edges a graph display should draw.
+
+    Rules, in order:
+
+    * the matrix must be square and **symmetric** — an asymmetric matrix has no
+      undirected graph reading and is rejected;
+    * the diagonal (self-edges) is always excluded;
+    * non-finite values are masked and counted, never drawn;
+    * only ``|value| > threshold`` survives;
+    * an optional ``edge_mask`` (same shape) further restricts candidates;
+    * ``max_edges`` keeps the strongest ``|value|`` edges, with a deterministic
+      tie-break on ``(i, j)`` so the same matrix always yields the same set.
+
+    Returns:
+        ``(edges, report)`` where ``edges`` is a list of ``(i, j, value)`` with
+        ``i < j``, and ``report`` carries the counts a caller must disclose:
+        ``nan_masked``, ``self_edges_excluded``, ``above_threshold``,
+        ``omitted_by_cap`` and ``drawn``.
+    """
+    if not isinstance(corr_matrix, np.ndarray):
+        raise ValueError("Input must be numpy array")
+    if corr_matrix.ndim != 2 or corr_matrix.shape[0] != corr_matrix.shape[1]:
+        raise ValueError(f"Matrix must be square, got {corr_matrix.shape}")
+
+    n = corr_matrix.shape[0]
+
+    if not np.allclose(corr_matrix, corr_matrix.T, atol=1e-8, equal_nan=True):
+        raise ValueError(
+            "Asymmetric matrix cannot be displayed as an undirected graph; "
+            "pass a symmetric matrix or use the heatmap presentation."
+        )
+
+    if edge_mask is not None:
+        if edge_mask.shape != corr_matrix.shape:
+            raise ValueError(
+                f"edge_mask shape {edge_mask.shape} != matrix shape {corr_matrix.shape}"
+            )
+        mask_bool = np.asarray(edge_mask, dtype=bool)
+        if not np.array_equal(mask_bool, mask_bool.T):
+            raise ValueError(
+                "edge_mask must be symmetric: an asymmetric mask would select "
+                "only one direction of an undirected edge, so the graph would "
+                "silently depend on which half of the pair happened to be "
+                "visited first."
+            )
+
+    nan_masked = int(np.count_nonzero(~np.isfinite(corr_matrix)))
+    self_edges_excluded = n
+
+    candidates: List[Tuple[int, int, float]] = []
+    for i in range(n):
+        for j in range(i + 1, n):
+            value = float(corr_matrix[i, j])
+            if not np.isfinite(value):
+                continue
+            if edge_mask is not None and not bool(edge_mask[i, j]):
+                continue
+            if abs(value) > threshold:
+                candidates.append((i, j, value))
+
+    above_threshold = len(candidates)
+
+    omitted_by_cap = 0
+    if max_edges is not None:
+        if max_edges < 0:
+            raise ValueError(f"max_edges must be >= 0, got {max_edges}")
+        if len(candidates) > max_edges:
+            # Strongest absolute value first; deterministic tie-break on (i, j).
+            ranked = sorted(candidates, key=lambda e: (-abs(e[2]), e[0], e[1]))
+            kept = ranked[:max_edges]
+            omitted_by_cap = len(candidates) - len(kept)
+            # Restore the canonical (i, j) ordering for stable drawing.
+            candidates = sorted(kept, key=lambda e: (e[0], e[1]))
+
+    report = {
+        "nan_masked": nan_masked,
+        "self_edges_excluded": self_edges_excluded,
+        "above_threshold": above_threshold,
+        "omitted_by_cap": omitted_by_cap,
+        "drawn": len(candidates),
+    }
+    return candidates, report
+
+
 def plot_network_graph(
     corr_matrix: np.ndarray,
     roi_labels: Optional[List[str]] = None,
@@ -223,24 +379,42 @@ def plot_network_graph(
     layout_type: str = "spring",
     figsize: Tuple[int, int] = (800, 800),
     show_labels: bool = True,
-    edge_width_scale: float = 5.0
-) -> go.Figure:
+    edge_width_scale: float = 5.0,
+    value_label: str = "r",
+    diverging: bool = True,
+    color_range: Optional[Tuple[float, float]] = None,
+    edge_mask: Optional[np.ndarray] = None,
+    max_edges: Optional[int] = None,
+    return_report: bool = False,
+):
     """
     Create network graph visualization with networkx + plotly.
 
     Args:
-        corr_matrix: (N, N) correlation matrix
+        corr_matrix: (N, N) symmetric matrix. An asymmetric matrix is rejected.
         roi_labels: List of N ROI labels (auto-generated if None)
         title: Figure title
-        threshold: Only show edges with |r| > threshold
+        threshold: Only draw edges with |value| > threshold
         node_size: Node size in pixels
         layout_type: 'spring', 'circular', 'kamada_kawai'
         figsize: (width, height) in pixels
         show_labels: If True, show node labels
-        edge_width_scale: Scale factor for edge width (width = |r| * scale)
+        edge_width_scale: Scale factor for edge width (width = |value| * scale)
+        value_label: Name used in edge hover text. Defaults to ``"r"`` for
+            backward compatibility; pass e.g. ``"Fisher z"`` or ``"t"`` so the
+            figure never claims a raw correlation it does not hold.
+        diverging: If True, centre the edge colour scale at zero.
+        color_range: Explicit ``(vmin, vmax)`` for the edge colour scale.
+        edge_mask: Optional boolean mask of the same shape; only ``True`` cells
+            are eligible to become edges.
+        max_edges: Keep at most this many edges, strongest ``|value|`` first.
+        return_report: If True, return ``(figure, report)`` instead of just the
+            figure. The report carries ``nan_masked``, ``self_edges_excluded``,
+            ``above_threshold``, ``omitted_by_cap`` and ``drawn`` so a caller can
+            disclose what was left out.
 
     Returns:
-        plotly Figure object
+        plotly Figure object, or ``(figure, report)`` when ``return_report``.
     """
     is_valid, error_msg = validate_correlation_matrix(corr_matrix, roi_labels)
     if not is_valid:
@@ -251,19 +425,32 @@ def plot_network_graph(
     if roi_labels is None:
         roi_labels = [f"ROI-{i+1}" for i in range(n)]
 
+    edges, report = select_graph_edges(
+        corr_matrix,
+        threshold=threshold,
+        edge_mask=edge_mask,
+        max_edges=max_edges,
+    )
+
+    if report["nan_masked"]:
+        warnings.warn(
+            f"Network graph: {report['nan_masked']} non-finite value(s) masked "
+            "and excluded from the graph"
+        )
+
     G = nx.Graph()
     for i in range(n):
         G.add_node(i, label=roi_labels[i])
+    for i, j, value in edges:
+        G.add_edge(i, j, weight=value, abs_weight=abs(value))
 
-    for i in range(n):
-        for j in range(i + 1, n):
-            r = corr_matrix[i, j]
-            if np.abs(r) > threshold:
-                G.add_edge(i, j, weight=r, abs_weight=np.abs(r))
+    if not edges:
+        warnings.warn(
+            f"No edges above threshold {threshold}. Consider lowering threshold."
+        )
 
-    if len(G.edges()) == 0:
-        warnings.warn(f"No edges above threshold {threshold}. Consider lowering threshold.")
-
+    # Deterministic layout: every layout is seeded or order-determined, so the
+    # same matrix and edge set always produce the same figure.
     if layout_type == "spring":
         pos = nx.spring_layout(G, k=0.5, iterations=50, seed=42)
     elif layout_type == "circular":
@@ -274,27 +461,32 @@ def plot_network_graph(
         pos = nx.spring_layout(G, k=0.5, iterations=50, seed=42)
 
     edge_traces = []
-    import matplotlib.cm as cm
     import matplotlib.colors as mcolors
+    from matplotlib import colormaps
 
-    cmap = cm.get_cmap("RdBu")
+    cmap = colormaps["RdBu"]
 
-    for i, j, data in G.edges(data=True):
+    vmin, vmax = _resolve_color_range(
+        np.array([e[2] for e in edges], dtype=float) if edges else np.array([]),
+        auto_scale=False,
+        color_range=color_range,
+    )
+    norm = mcolors.Normalize(vmin=vmin, vmax=vmax)
+
+    for i, j, value in edges:
         x0, y0 = pos[i]
         x1, y1 = pos[j]
-        r = data["weight"]
 
-        norm = mcolors.Normalize(vmin=-1, vmax=1)
-        rgba = cmap(norm(r))
+        rgba = cmap(norm(value))
         color = f"rgba({int(rgba[0]*255)}, {int(rgba[1]*255)}, {int(rgba[2]*255)}, 0.8)"
 
         edge_trace = go.Scatter(
             x=[x0, x1],
             y=[y0, y1],
             mode="lines",
-            line=dict(width=np.abs(r) * edge_width_scale, color=color),
+            line=dict(width=abs(value) * edge_width_scale, color=color),
             hoverinfo="text",
-            text=f"r = {r:.3f}",
+            text=_format_value(value, value_label),
             showlegend=False
         )
         edge_traces.append(edge_trace)
@@ -326,11 +518,17 @@ def plot_network_graph(
 
     fig = go.Figure(data=edge_trace + [node_trace])
 
+    caption = f"{value_label} · {report['drawn']} edge(s) drawn"
+    if report["omitted_by_cap"]:
+        caption += f" · {report['omitted_by_cap']} omitted by the edge cap"
+    if report["nan_masked"]:
+        caption += f" · {report['nan_masked']} non-finite value(s) masked"
+
     fig.update_layout(
-        title=title,
+        title=f"{title}<br><sup>{caption}</sup>",
         showlegend=False,
         hovermode="closest",
-        margin=dict(b=0, l=0, r=0, t=40),
+        margin=dict(b=0, l=0, r=0, t=60),
         xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
         yaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
         width=figsize[0],
@@ -338,6 +536,8 @@ def plot_network_graph(
         plot_bgcolor="white"
     )
 
+    if return_report:
+        return fig, report
     return fig
 
 
@@ -347,21 +547,34 @@ def plot_network_and_heatmap_side_by_side(
     title: str = "Network Connectivity",
     threshold: float = 0.2,
     colormap: str = "RdBu",
-    figsize: Tuple[int, int] = (1600, 700)
-) -> go.Figure:
+    figsize: Tuple[int, int] = (1600, 700),
+    value_label: str = "r",
+    diverging: bool = True,
+    color_range: Optional[Tuple[float, float]] = None,
+    edge_mask: Optional[np.ndarray] = None,
+    max_edges: Optional[int] = None,
+    return_report: bool = False,
+):
     """
     Create side-by-side heatmap and network graph visualization.
 
     Args:
-        corr_matrix: (N, N) correlation matrix
+        corr_matrix: (N, N) symmetric matrix. An asymmetric matrix is rejected
+            for the graph half.
         roi_labels: List of N ROI labels
         title: Figure title
         threshold: Threshold for both heatmap and network
         colormap: Colormap for heatmap
         figsize: (width, height) in pixels
+        value_label: Name used in hover text and the colour bar.
+        diverging: If True, anchor both colour scales at zero.
+        color_range: Explicit ``(vmin, vmax)`` for both colour scales.
+        edge_mask: Optional boolean mask restricting graph edges.
+        max_edges: Keep at most this many graph edges, strongest first.
+        return_report: If True, return ``(figure, report)``.
 
     Returns:
-        plotly Figure with subplots
+        plotly Figure with subplots, or ``(figure, report)``.
     """
     is_valid, error_msg = validate_correlation_matrix(corr_matrix, roi_labels)
     if not is_valid:
@@ -377,7 +590,8 @@ def plot_network_and_heatmap_side_by_side(
         specs=[[{"type": "heatmap"}, {"type": "scatter"}]]
     )
 
-    matrix_display = corr_matrix.copy()
+    matrix_display = np.array(corr_matrix, dtype=float, copy=True)
+    _report_nan(matrix_display, "Side-by-side heatmap")
     mask = np.abs(matrix_display) < threshold
     matrix_display[mask] = np.nan
 
@@ -387,42 +601,46 @@ def plot_network_and_heatmap_side_by_side(
         "viridis": "Viridis",
     }.get(colormap, "RdBu")
 
+    vmin, vmax = _resolve_color_range(matrix_display, False, color_range)
+
     fig.add_trace(go.Heatmap(
         z=matrix_display,
         x=roi_labels,
         y=roi_labels,
         colorscale=colorscale_map,
-        zmid=0,
-        zmin=-1,
-        zmax=1,
+        zmid=0 if diverging else None,
+        zmin=vmin,
+        zmax=vmax,
         showscale=True,
-        colorbar=dict(title="Correlation", x=0.46)
+        colorbar=dict(title=value_label, x=0.46)
     ), row=1, col=1)
+
+    edges, report = select_graph_edges(
+        corr_matrix,
+        threshold=threshold,
+        edge_mask=edge_mask,
+        max_edges=max_edges,
+    )
 
     G = nx.Graph()
     for i in range(n):
         G.add_node(i, label=roi_labels[i])
-
-    for i in range(n):
-        for j in range(i + 1, n):
-            r = corr_matrix[i, j]
-            if np.abs(r) > threshold:
-                G.add_edge(i, j, weight=r)
+    for i, j, value in edges:
+        G.add_edge(i, j, weight=value)
 
     pos = nx.spring_layout(G, k=0.5, iterations=50, seed=42)
 
-    import matplotlib.cm as cm
     import matplotlib.colors as mcolors
+    from matplotlib import colormaps
 
-    cmap = cm.get_cmap("RdBu")
-    norm = mcolors.Normalize(vmin=-1, vmax=1)
+    cmap = colormaps["RdBu"]
+    norm = mcolors.Normalize(vmin=vmin, vmax=vmax)
 
-    for i, j, data in G.edges(data=True):
+    for i, j, value in edges:
         x0, y0 = pos[i]
         x1, y1 = pos[j]
-        r = data["weight"]
 
-        rgba = cmap(norm(r))
+        rgba = cmap(norm(value))
         color = f"rgba({int(rgba[0]*255)}, {int(rgba[1]*255)}, {int(rgba[2]*255)}, 0.8)"
 
         fig.add_trace(go.Scatter(
@@ -431,7 +649,7 @@ def plot_network_and_heatmap_side_by_side(
             mode="lines",
             line=dict(width=2, color=color),
             hoverinfo="text",
-            text=f"r = {r:.3f}",
+            text=_format_value(value, value_label),
             showlegend=False
         ), row=1, col=2)
 
@@ -459,14 +677,22 @@ def plot_network_and_heatmap_side_by_side(
     fig.update_xaxes(showgrid=False, zeroline=False, showticklabels=False, row=1, col=2)
     fig.update_yaxes(showgrid=False, zeroline=False, showticklabels=False, row=1, col=2)
 
+    caption = f"{value_label} · {report['drawn']} edge(s) drawn"
+    if report["omitted_by_cap"]:
+        caption += f" · {report['omitted_by_cap']} omitted by the edge cap"
+    if report["nan_masked"]:
+        caption += f" · {report['nan_masked']} non-finite value(s) masked"
+
     fig.update_layout(
-        title_text=title,
+        title_text=f"{title}<br><sup>{caption}</sup>",
         height=figsize[1],
         width=figsize[0],
         showlegend=False,
         hovermode="closest"
     )
 
+    if return_report:
+        return fig, report
     return fig
 
 
@@ -546,6 +772,9 @@ def render_correlation_matrix_streamlit(
     subject_id: Optional[str] = None,
     session: Optional[str] = None
 ):
+    with st.expander("About this helper", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.shared_helper"))
+
     """
     Streamlit-native widget wrapper for correlation matrix visualization.
 
@@ -599,13 +828,13 @@ def render_correlation_matrix_streamlit(
             max_value=1.0,
             value=0.2,
             step=0.05,
-            help="Hide correlations with |r| < threshold"
+            help=ui_help.resolve_tooltip("control.enter_number")
         )
 
         colormap = st.selectbox(
             "Heatmap Colormap",
             options=["RdBu", "coolwarm", "viridis", "icefire", "Spectral"],
-            help="Color scheme for heatmap"
+            help=ui_help.resolve_tooltip("control.set_display_option")
         )
 
         sort_method = st.radio(
@@ -615,7 +844,8 @@ def render_correlation_matrix_streamlit(
                 None: "No sorting",
                 "hierarchical": "Hierarchical clustering",
                 "by_mean_connectivity": "By mean connectivity"
-            }.get(x, str(x))
+            }.get(x, str(x)),
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
         layout_type = st.selectbox(
@@ -625,15 +855,16 @@ def render_correlation_matrix_streamlit(
                 "spring": "Spring (force-directed)",
                 "circular": "Circular",
                 "kamada_kawai": "Kamada-Kawai"
-            }.get(x, x)
+            }.get(x, x),
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
-        show_labels = st.checkbox("Show node labels", value=True)
+        show_labels = st.checkbox("Show node labels", value=True, help=ui_help.resolve_tooltip("control.set_display_option"))
 
         auto_scale = st.checkbox(
             "Auto-scale color range",
             value=False,
-            help="If unchecked, scales to [-1, 1]"
+            help=ui_help.resolve_tooltip("control.set_display_option")
         )
 
         st.markdown("---")
@@ -641,10 +872,12 @@ def render_correlation_matrix_streamlit(
 
         export_format = st.selectbox(
             "Export Format",
-            options=["PNG", "SVG", "HTML"]
+            options=["PNG", "SVG", "HTML"],
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
-        if st.button("📥 Download Visualization"):
+        st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
+        if st.button("📥 Download Visualization", help=ui_help.resolve_tooltip("side_effect.download_to_local")):
             fig = plot_correlation_heatmap(
                 corr_matrix,
                 roi_labels=roi_labels,
@@ -661,7 +894,8 @@ def render_correlation_matrix_streamlit(
                     label="Download PNG",
                     data=img_bytes,
                     file_name=f"correlation_matrix.png",
-                    mime="image/png"
+                    mime="image/png",
+                    help=ui_help.resolve_tooltip("side_effect.download_to_local"),
                 )
             elif export_format == "SVG":
                 img_bytes = fig.to_image(format="svg")
@@ -669,7 +903,8 @@ def render_correlation_matrix_streamlit(
                     label="Download SVG",
                     data=img_bytes,
                     file_name=f"correlation_matrix.svg",
-                    mime="image/svg+xml"
+                    mime="image/svg+xml",
+                    help=ui_help.resolve_tooltip("side_effect.download_to_local"),
                 )
             elif export_format == "HTML":
                 html = fig.to_html()
@@ -677,7 +912,8 @@ def render_correlation_matrix_streamlit(
                     label="Download HTML",
                     data=html,
                     file_name=f"correlation_matrix.html",
-                    mime="text/html"
+                    mime="text/html",
+                    help=ui_help.resolve_tooltip("side_effect.download_to_local"),
                 )
 
     with col_left:

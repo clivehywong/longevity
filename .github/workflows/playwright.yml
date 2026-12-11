@@ -1,27 +1,217 @@
 name: Playwright Tests
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, feature/connectivity-analysis ]
   pull_request:
     branches: [ main, master ]
+
 jobs:
   test:
     timeout-minutes: 60
     runs-on: ubuntu-latest
+    env:
+      # Headless Chromium at a fixed 1920x1080 viewport (enforced by
+      # tests/e2e/conftest.py; these vars keep any stray run headless too).
+      PLAYWRIGHT_HEADLESS: "1"
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
     steps:
     - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
       with:
-        node-version: lts/*
-    - name: Install dependencies
-      run: npm ci
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
-    - name: Run Playwright tests
-      run: npx playwright test
-    - uses: actions/upload-artifact@v4
+        python-version: "3.13"
+
+    - name: Install application dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install -r neuconn_app/requirements.txt
+
+    - name: Install Python Playwright test dependencies
+      run: |
+        python -m pip install pytest pytest-playwright
+
+    - name: Pin recorded test runtime versions
+      run: |
+        # Pinned AFTER app requirements so the recorded A1/A2/A3 mechanics do not
+        # drift silently when a transitive constraint widens.
+        python -m pip install \
+          "streamlit==1.51.0" \
+          "pytest==8.4.2" \
+          "pytest-playwright==0.7.2" \
+          "playwright==1.58.0"
+        python -m pip check
+        python - <<'PY'
+        import importlib.metadata as md
+        expected = {
+            "streamlit": "1.51.0",
+            "pytest": "8.4.2",
+            "pytest-playwright": "0.7.2",
+            "playwright": "1.58.0",
+        }
+        for name, want in expected.items():
+            got = md.version(name)
+            assert got == want, f"{name}: expected {want}, got {got}"
+            print(f"{name}=={got}")
+        PY
+
+    - name: Install Chromium
+      run: |
+        python -m playwright install --with-deps chromium
+
+    - name: Verify Playwright is headless at 1920x1080
+      run: |
+        python - <<'PY'
+        from tests.e2e.conftest import VIEWPORT, browser_type_launch_args
+        assert VIEWPORT == {"width": 1920, "height": 1080}, VIEWPORT
+        args = browser_type_launch_args({"headless": False, "args": []})
+        assert args["headless"] is True, args
+        print("headless=True viewport=1920x1080 confirmed")
+        PY
+
+    - name: Source privacy gate (active E2E lane must be clean)
+      run: |
+        python script/privacy_scan.py --scan-ports --gate --paths \
+          tests/e2e/conftest.py \
+          tests/e2e/__init__.py \
+          tests/e2e/test_ingest_e2e.py \
+          tests/e2e/test_papaya_browser.py \
+          tests/e2e/papaya_test_page.py \
+          tests/e2e/test_conftest_safety.py \
+          tests/e2e/test_retired_native_routes.py \
+          tests/e2e/a4_mechanics_matrix.py \
+          tests/e2e/a4_mechanics_fixture.py \
+          tests/e2e/a4_papaya_fixture.py \
+          tests/e2e/test_a4_mechanics.py \
+          tests/e2e/test_a4_papaya_live_controls.py \
+          neuconn_app/pages_ingest \
+          tests/test_b1_ingest_help.py \
+          tests/e2e/test_b4_ingest_help.py \
+          docs/developer/ingest-help-content-review.md \
+          tests/e2e/test_b1_connectivity_qc_help.py \
+          docs/developer/connectivity-qc-help-content-review.md \
+          tests/test_b1_fmri_hpc_help.py \
+          tests/e2e/test_b1_fmri_hpc_help.py \
+          docs/developer/fmri-hpc-help-content-review.md \
+          tests/test_b1_settings_help.py \
+          tests/e2e/test_b1_settings_help.py \
+          docs/developer/settings-help-content-review.md \
+          tests/test_b1_connectivity_visualization_help.py \
+          tests/e2e/test_b1_connectivity_visualization_help.py \
+          docs/developer/connectivity-visualization-help-content-review.md \
+          tests/test_b1_papaya_help.py \
+          tests/e2e/test_b1_papaya_help.py \
+          tests/e2e/a4_papaya_controls_fixture.py \
+          docs/developer/papaya-help-content-review.md \
+          tests/test_graph_integration.py \
+          tests/e2e/test_graph_integration.py \
+          docs/developer/graph-integration.md \
+          neuconn_app/utils/group_matrix_results.py \
+          neuconn_app/pages_connectivity \
+          tests/test_group_matrix_results.py \
+          tests/test_group_matrix_submission.py \
+          tests/test_nilearn_visualization_fallback.py \
+          tests/e2e/test_graph_matrix_results.py \
+          neuconn_app/pages_connectivity_submit \
+          neuconn_app/pages_general_qc \
+          tests/test_b1_connectivity_qc_help.py \
+          tests/e2e/test_b1_connectivity_qc_help.py \
+          docs/developer/connectivity-qc-help-content-review.md \
+          tests/e2e/fixtures \
+          tests/ui_inventory \
+          tests/test_a4_static.py \
+          script/privacy_scan.py \
+          script/scan_user_facing_strings.py \
+          script/ui_help_registry.py \
+          script/generate_ui_page_inventory.py \
+          neuconn_app/utils/ui_help.py \
+          neuconn_app/utils/papaya_wrapper.py \
+          neuconn_app/utils/connectivity_viewer.py \
+          neuconn_app/utils/group_stats_ui.py \
+          neuconn_app/utils/matrix_renderer.py \
+          neuconn_app/utils/xcpd_qc.py \
+          neuconn_app/config/ui_help \
+          docs/developer/ui-page-inventory.json \
+          docs/developer/ui-page-inventory.md \
+          docs/developer/ui-native-route-evidence.json \
+          docs/developer/ui-e2e-privacy.md \
+          docs/developer/ui-mechanics.md
+
+    - name: A3 registry check
+      run: |
+        python script/ui_help_registry.py --check
+
+    - name: A3 user-facing string privacy gate
+      run: |
+        python script/scan_user_facing_strings.py --gate
+
+    - name: A3 static tests (schemas, coverage, ratchets)
+      run: |
+        python -m pytest \
+          tests/test_ui_help_registries.py \
+          tests/test_privacy_scan.py \
+          tests/test_scan_user_facing_strings.py \
+          tests/test_ui_page_inventory.py \
+          tests/test_a4_static.py \
+          tests/test_b1_ingest_help.py \
+          tests/test_b1_connectivity_qc_help.py \
+          tests/test_b1_fmri_hpc_help.py \
+          tests/test_b1_settings_help.py \
+          tests/test_b1_connectivity_visualization_help.py \
+          tests/test_b1_papaya_help.py \
+          tests/test_graph_integration.py \
+          tests/test_group_matrix_results.py \
+          tests/test_group_matrix_submission.py \
+          tests/test_nilearn_visualization_fallback.py \
+          -q
+
+    - name: A4 synthetic ingest tests
+      env:
+        # All real-data integration tests stay opt-in and skip.
+        NEUCONN_TEST_REAL_DATA_ROOT: ""
+      run: |
+        python -m pytest tests/ingest -q
+
+    - name: Run synthetic Python Playwright lane
+      run: |
+        python -m pytest tests/e2e tests/ui_inventory \
+          --ignore=tests/e2e/test_submit_flow.py \
+          --ignore=tests/e2e/test_group_stats.py \
+          --ignore=tests/e2e/test_motor_seed_voxel_report.py \
+          --ignore=tests/e2e/test_multimodal_report.py \
+          -q
+
+    - name: Reconcile freshly produced native-route evidence
       if: ${{ !cancelled() }}
+      run: |
+        # The browser lane rewrites docs/developer/ui-native-route-evidence.json.
+        # Reconcile the A1 baseline against it AFTER the lane so a stale or
+        # failed probe cannot survive as a PASS.
+        python script/generate_ui_page_inventory.py --check
+
+    - name: Artifact privacy gate
+      id: artifact_scan
+      if: ${{ !cancelled() }}
+      run: |
+        set -euo pipefail
+        RESULTS=docs/test-results/python-e2e-2026-12-08
+        if [ ! -d "$RESULTS" ]; then
+          echo "No E2E result directory to scan; nothing to upload."
+          echo "nothing_to_upload=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        python script/privacy_scan.py --gate --paths "$RESULTS"
+
+    - name: Upload sanitized E2E artifacts
+      if: ${{ !cancelled() && steps.artifact_scan.outcome == 'success' }}
+      uses: actions/upload-artifact@v4
       with:
-        name: playwright-report
-        path: playwright-report/
+        name: python-e2e-2026-12-08
+        path: |
+          docs/test-results/python-e2e-2026-12-08/images
+          docs/test-results/python-e2e-2026-12-08/logs
+        if-no-files-found: ignore
         retention-days: 30

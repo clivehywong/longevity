@@ -24,6 +24,8 @@ import streamlit.components.v1 as components
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
+
 from utils.connectivity_viewer import pipeline_picker
 from utils.group_cluster_analysis import (
     ClusterResult, parse_cluster_table,
@@ -804,6 +806,7 @@ def _render_grf_controls_and_run(
                 "Min cluster size (voxels)", value=int(last_params.get("k", 50)),
                 min_value=1, max_value=5000, step=10,
                 key=f"{PAGE_KEY}_k_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             run_params = {"k": k_min}
         elif is_tfce:
@@ -812,16 +815,19 @@ def _render_grf_controls_and_run(
                 "Corrp threshold", 0.90, 0.99,
                 float(last_params.get("corrp_thr", 0.95)), 0.01,
                 key=f"{PAGE_KEY}_corrp_thr_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             cluster_z_thr = col2.number_input(
                 "Min cluster z", value=float(last_params.get("cluster_z_thr", 0.0)),
                 min_value=0.0, max_value=5.0, step=0.1,
                 key=f"{PAGE_KEY}_cluster_z_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             k_min = col3.number_input(
                 "Min cluster size (voxels)", value=int(last_params.get("k", 50)),
                 min_value=1, max_value=5000, step=10,
                 key=f"{PAGE_KEY}_k_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             run_params = {"corrp_thr": corrp_thr, "cluster_z_thr": cluster_z_thr, "k": k_min}
         else:
@@ -829,30 +835,36 @@ def _render_grf_controls_and_run(
             z_thr = col1.number_input(
                 "Z threshold", value=float(last_params.get("z_thr", 2.3)),
                 min_value=0.5, max_value=6.0, step=0.1, key=f"{PAGE_KEY}_z_thr_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             p_thr = col2.number_input(
                 "p threshold", value=float(last_params.get("p_thr", 0.05)),
                 min_value=0.001, max_value=0.1, step=0.005, format="%.3f",
                 key=f"{PAGE_KEY}_p_thr_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             k_min = col3.number_input(
                 "Min voxels", value=int(last_params.get("k", 50)),
                 min_value=1, max_value=5000, step=10, key=f"{PAGE_KEY}_k_{row_id}",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
             smoothness = col4.radio(
                 "Smoothness", ["z", "r"],
                 index=["z", "r"].index(last_params.get("smoothness", "z")),
                 key=f"{PAGE_KEY}_smooth_{row_id}",
+                help=ui_help.resolve_tooltip("control.set_analysis_option"),
             )
             tail = col5.radio(
                 "Tail", ["both", "pos", "neg"],
                 index=["both", "pos", "neg"].index(last_params.get("tail", "both")),
                 key=f"{PAGE_KEY}_tail_{row_id}",
+                help=ui_help.resolve_tooltip("control.set_analysis_option"),
             )
             run_params = {"z_thr": z_thr, "p_thr": p_thr, "k": k_min,
                           "smoothness": smoothness, "tail": tail}
 
-        if st.button("▶ Re-run Cluster Analysis", key=f"{PAGE_KEY}_run_{row_id}"):
+        st.caption(ui_help.inline_guidance("side_effect.run_local_analysis"))
+        if st.button("▶ Re-run Cluster Analysis", key=f"{PAGE_KEY}_run_{row_id}", help=ui_help.resolve_tooltip("side_effect.run_local_analysis")):
             with st.spinner("Running…"):
                 result = _run_cluster_for_row(
                     row, bids_root,
@@ -903,8 +915,7 @@ def _render_cluster_details(
                 if st.button(
                     "🔍 Load atlas labels",
                     key=f"{PAGE_KEY}_labels_{row_id}_{tail_name}",
-                    help="Query AAL3v1 (mask-based, top 3 regions) with HO Cortical fallback. "
-                         "Result cached to disk — instant on next open.",
+                    help=ui_help.resolve_tooltip("side_effect.run_local_analysis"),
                 ):
                     with st.spinner("Querying atlas labels (AAL3v1 mask-based + Harvard-Oxford)…"):
                         tdf_labeled = _add_atlasq_labels(
@@ -1063,18 +1074,20 @@ def _render_result_card(row_id: str, row: pd.Series, bids_root: Path) -> None:
             f"(contrast #{row['contrast_idx']}). This cannot be undone."
         )
         col_yes, col_no, _ = st.columns([1, 1, 4])
-        if col_yes.button("✅ Confirm delete", key=f"{PAGE_KEY}_del_yes_{row_id}"):
+        st.caption(ui_help.inline_guidance("destructive.delete_analysis_result"))
+        if col_yes.button("✅ Confirm delete", key=f"{PAGE_KEY}_del_yes_{row_id}", help=ui_help.resolve_tooltip("destructive.delete_analysis_result")):
             _delete_group_analysis(row)
             st.session_state.pop(confirm_key, None)
             st.success("Deleted. Refreshing…")
             st.rerun()
-        if col_no.button("❌ Cancel", key=f"{PAGE_KEY}_del_no_{row_id}"):
+        if col_no.button("❌ Cancel", key=f"{PAGE_KEY}_del_no_{row_id}", help=ui_help.resolve_tooltip("control.cancel")):
             st.session_state.pop(confirm_key, None)
             st.rerun()
     else:
+        st.caption(ui_help.inline_guidance("destructive.delete_analysis_result"))
         if st.button(
             "🗑️ Delete this analysis", key=f"{PAGE_KEY}_del_{row_id}",
-            help="Remove the analysis output directory from disk. The analysis can be re-run afterwards.",
+            help=ui_help.resolve_tooltip("destructive.delete_analysis_result"),
             type="secondary",
         ):
             st.session_state[confirm_key] = True
@@ -1115,11 +1128,11 @@ def _render_autorun_section(selected_rows: pd.DataFrame, bids_root: Path) -> Non
     col_miss, col_all, col_dl = st.columns([2, 2, 1])
 
     with col_miss:
+        st.caption(ui_help.inline_guidance("side_effect.run_local_analysis"))
         if st.button(
             f"🔍 Generate missing ({n_selected} selected)",
             key=f"{PAGE_KEY}_autorun_missing",
-            help="Run cluster analysis only for rows that don't have results yet. "
-                 "Already-computed results (in session or on disk) are kept.",
+            help=ui_help.resolve_tooltip("side_effect.run_local_analysis"),
         ):
             to_run = []
             for _, row in selected_rows.iterrows():
@@ -1132,10 +1145,11 @@ def _render_autorun_section(selected_rows: pd.DataFrame, bids_root: Path) -> Non
             _run_rows(to_run)
 
     with col_all:
+        st.caption(ui_help.inline_guidance("side_effect.regenerate_analysis_results"))
         if st.button(
             f"🔄 Regenerate all ({n_selected} selected)",
             key=f"{PAGE_KEY}_autorun_all",
-            help="Re-run cluster analysis for ALL selected rows, overwriting existing results.",
+            help=ui_help.resolve_tooltip("side_effect.regenerate_analysis_results"),
         ):
             to_run = [row for _, row in selected_rows.iterrows()]
             _run_rows(to_run)
@@ -1423,6 +1437,9 @@ def _generate_html_report(selected_rows: pd.DataFrame, bids_root: Path,
 # ============================================================================
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     st.title("📊 Group Results Summary")
 
     config = st.session_state.get("config") or {}
@@ -1443,14 +1460,14 @@ def render() -> None:
     # ── Scan controls ──────────────────────────────────────────────────────
     col_rescan, col_sigonly = st.columns([1, 1])
     with col_rescan:
-        if st.button("🔄 Rescan results", key=f"{PAGE_KEY}_rescan"):
+        if st.button("🔄 Rescan results", key=f"{PAGE_KEY}_rescan", help=ui_help.resolve_tooltip("control.rescan")):
             st.session_state[f"{PAGE_KEY}_scan_tick"] = (
                 st.session_state.get(f"{PAGE_KEY}_scan_tick", 0) + 1
             )
             st.session_state.pop(f"{PAGE_KEY}_inclusion", None)
     with col_sigonly:
         show_sig_only = st.toggle("Show significant only (p<0.05)", value=True,
-                                  key=f"{PAGE_KEY}_sig_only")
+                                  key=f"{PAGE_KEY}_sig_only", help=ui_help.resolve_tooltip("control.filter_list"))
 
     tick = st.session_state.get(f"{PAGE_KEY}_scan_tick", 0)
 
@@ -1494,6 +1511,7 @@ def render() -> None:
         type_filter = st.multiselect(
             "Map type", sorted(df["type"].unique()), default=sorted(df["type"].unique()),
             key=f"{PAGE_KEY}_type_filter",
+            help=ui_help.resolve_tooltip("control.filter_list"),
         )
     with col_f2:
         contrast_filter = st.multiselect(
@@ -1501,12 +1519,14 @@ def render() -> None:
             default=sorted(df["contrast_idx"].unique()),
             format_func=lambda i: f"#{i} {_CONTRAST_LABELS.get(i, '')}",
             key=f"{PAGE_KEY}_contrast_filter",
+            help=ui_help.resolve_tooltip("control.filter_list"),
         )
     with col_f3:
         _all_sources = sorted(df["source"].unique().tolist())
         source_filter = st.multiselect(
             "Source", _all_sources, default=_all_sources,
             key=f"{PAGE_KEY}_source_filter",
+            help=ui_help.resolve_tooltip("control.filter_list"),
         )
 
     filtered = df.copy()
@@ -1529,11 +1549,11 @@ def render() -> None:
     with sel_col1:
         st.caption("Default selection: all significant results. Uncheck to exclude.")
     with sel_col2:
-        if st.button("✅ Select all", key=f"{PAGE_KEY}_sel_all"):
+        if st.button("✅ Select all", key=f"{PAGE_KEY}_sel_all", help=ui_help.resolve_tooltip("control.set_all_selection")):
             st.session_state[f"{PAGE_KEY}_inclusion"] = {r["_row_id"]: True for _, r in filtered.iterrows()}
             st.rerun()
     with sel_col3:
-        if st.button("⬜ Deselect all", key=f"{PAGE_KEY}_desel_all"):
+        if st.button("⬜ Deselect all", key=f"{PAGE_KEY}_desel_all", help=ui_help.resolve_tooltip("control.set_all_selection")):
             st.session_state[f"{PAGE_KEY}_inclusion"] = {r["_row_id"]: False for _, r in filtered.iterrows()}
             st.rerun()
 
@@ -1554,6 +1574,7 @@ def render() -> None:
     editor_df = filtered[display_cols].rename(columns=col_rename).copy()
     editor_df["Peak corrp"] = editor_df["Peak corrp"].round(3)
 
+    st.caption(ui_help.inline_guidance("control.edit_table"))
     edited = st.data_editor(
         editor_df,
         column_config={
@@ -1598,12 +1619,12 @@ def render() -> None:
                 "Max clusters with brain overlay / plot per analysis",
                 min_value=1, max_value=50, value=10, step=1,
                 key=f"{PAGE_KEY}_max_cluster_detail",
-                help="Full cluster table is always shown. This limits the heavier per-cluster rendering.",
+                help=ui_help.resolve_tooltip("control.enter_number"),
             )
         with rpt_col2:
             st.write("")  # spacing
             if st.button("📥 Generate HTML Report", key=f"{PAGE_KEY}_gen_html",
-                         help="Generates a report for selected analyses with significant clusters only."):
+                         help=ui_help.resolve_tooltip("side_effect.run_local_analysis")):
                 with st.spinner("Generating report… (rendering up to "
                                 f"{max_cluster_detail} cluster overlays per analysis)"):
                     html = _generate_html_report(selected_rows, bids_root,
@@ -1614,6 +1635,7 @@ def render() -> None:
                     file_name=f"group_results_report_{datetime.now().strftime('%Y%m%d_%H%M')}.html",
                     mime="text/html",
                     key=f"{PAGE_KEY}_dl_html",
+                    help=ui_help.resolve_tooltip("side_effect.download_to_local"),
                 )
 
     # ── Bulk delete ──────────────────────────────────────────────────────────
@@ -1625,20 +1647,22 @@ def render() -> None:
             "from disk. This cannot be undone."
         )
         bc1, bc2, _ = st.columns([1, 1, 5])
-        if bc1.button("✅ Confirm delete all selected", key=f"{PAGE_KEY}_bulk_del_yes"):
+        st.caption(ui_help.inline_guidance("destructive.delete_analysis_result"))
+        if bc1.button("✅ Confirm delete all selected", key=f"{PAGE_KEY}_bulk_del_yes", help=ui_help.resolve_tooltip("destructive.delete_analysis_result")):
             for _, row in selected_rows.iterrows():
                 _delete_group_analysis(row)
             st.session_state.pop(bulk_confirm_key, None)
             st.success(f"Deleted {n_sel} analyses. Refreshing…")
             st.rerun()
-        if bc2.button("❌ Cancel", key=f"{PAGE_KEY}_bulk_del_no"):
+        if bc2.button("❌ Cancel", key=f"{PAGE_KEY}_bulk_del_no", help=ui_help.resolve_tooltip("control.cancel")):
             st.session_state.pop(bulk_confirm_key, None)
             st.rerun()
     else:
+        st.caption(ui_help.inline_guidance("destructive.delete_analysis_result"))
         if st.button(
             f"🗑️ Delete {n_sel} selected analysis result{'s' if n_sel!=1 else ''}",
             key=f"{PAGE_KEY}_bulk_del",
-            help="Remove the output directories for all selected analyses. Can be re-run afterwards.",
+            help=ui_help.resolve_tooltip("destructive.delete_analysis_result"),
             type="secondary",
         ):
             st.session_state[bulk_confirm_key] = True

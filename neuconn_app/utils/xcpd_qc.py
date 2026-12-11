@@ -15,6 +15,8 @@ from utils.pipeline_state import append_pipeline_log, set_approval, set_step_sta
 from utils.subject_level_fc import load_connectome_table
 from utils.xcpd import collect_qc_reports, download_xcpd_outputs_from_hpc, find_first_xcpd_report_html
 
+from utils import ui_help
+
 
 def get_xcpd_subject_status(xcpd_output_dir: Path, subjects: List[str]) -> pd.DataFrame:
     """Scan xcpd_output_dir for per-subject completion status.
@@ -83,6 +85,9 @@ ensure_xcpd_qc_dirs = ensure_xcpd_run_dirs
 
 
 def render_xcpd_qc_reports(config: Dict, state: Dict, title: Optional[str] = None) -> None:
+    with st.expander("About this helper", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.shared_helper"))
+
     if title:
         st.header(title)
 
@@ -105,7 +110,8 @@ def render_xcpd_qc_reports(config: Dict, state: Dict, title: Optional[str] = Non
             st.caption("Sync finished HPC XCP-D results to your local machine for QC.")
             cols = st.columns(3)
             with cols[0]:
-                if st.button("Download FC outputs", key="dl_fc_hpc"):
+                st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
+                if st.button("Download FC outputs", key="dl_fc_hpc", help=ui_help.resolve_tooltip("side_effect.download_from_hpc")):
                     with st.spinner("Downloading FC outputs from HPC…"):
                         try:
                             out = download_xcpd_outputs_from_hpc(config, "fc")
@@ -115,7 +121,8 @@ def render_xcpd_qc_reports(config: Dict, state: Dict, title: Optional[str] = Non
                             st.error("Download failed")
                             st.code(str(exc), language="text")
             with cols[1]:
-                if st.button("Download FC+GSR outputs", key="dl_fc_gsr_hpc"):
+                st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
+                if st.button("Download FC+GSR outputs", key="dl_fc_gsr_hpc", help=ui_help.resolve_tooltip("side_effect.download_from_hpc")):
                     with st.spinner("Downloading FC+GSR outputs from HPC…"):
                         try:
                             out = download_xcpd_outputs_from_hpc(config, "fc_gsr")
@@ -125,7 +132,8 @@ def render_xcpd_qc_reports(config: Dict, state: Dict, title: Optional[str] = Non
                             st.error("Download failed")
                             st.code(str(exc), language="text")
             with cols[2]:
-                if st.button("Download EC outputs", key="dl_ec_hpc"):
+                st.caption(ui_help.inline_guidance("side_effect.download_from_hpc"))
+                if st.button("Download EC outputs", key="dl_ec_hpc", help=ui_help.resolve_tooltip("side_effect.download_from_hpc")):
                     with st.spinner("Downloading EC outputs from HPC…"):
                         try:
                             out = download_xcpd_outputs_from_hpc(config, "ec")
@@ -173,7 +181,8 @@ def render_xcpd_qc_reports(config: Dict, state: Dict, title: Optional[str] = Non
                 state = set_step_status(config, "qc_gate", "completed", "QC gate approved", state=state)
             st.success("✅ Post-XCP-D QC approved. Subject/group analysis stages are unlocked.")
         else:
-            if st.button("Approve and Proceed", type="primary"):
+            st.caption(ui_help.inline_guidance("gating.approve_qc_gate"))
+            if st.button("Approve and Proceed", type="primary", help=ui_help.resolve_tooltip("gating.approve_qc_gate")):
                 state = set_step_status(config, "post_xcpd_qc", "completed", "QC reviewed", state=state)
                 state = set_approval(config, "qc_gate", True, state=state)
                 state = set_step_status(config, "qc_gate", "completed", "QC gate approved", state=state)
@@ -204,12 +213,14 @@ def _render_pipeline_qc_column(qc_reports: Dict[str, List[Path]], pipeline_key: 
     if exec_reports:
         st.caption("Per-run QC reports:")
         for report in exec_reports[:20]:
+            st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
             st.download_button(
                 label=f"⬇ {report.parent.parent.name}/{report.parent.name}/{report.name}",
                 data=report.read_bytes(),
                 file_name=report.name,
                 mime="text/html",
                 key=f"dl_{pipeline_key}_{report.stem}",
+                help=ui_help.resolve_tooltip("side_effect.download_to_local"),
             )
 
 

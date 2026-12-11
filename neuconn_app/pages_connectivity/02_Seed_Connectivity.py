@@ -21,6 +21,8 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+from utils import ui_help
+
 from utils.connectivity_viewer import (
     pipeline_picker,
     subject_session_pickers,
@@ -161,7 +163,7 @@ def _build_seed_selector(
         options=options,
         format_func=_fmt,
         key=f"seed_id_{PAGE_KEY}_{pipeline}_{subject}_{session}",
-        help="Shows seeds with computed outputs. 🧠 = has voxel z-map, 📊 = parcel only.",
+        help=ui_help.resolve_tooltip("control.select_analysis_item"),
     )
     return selected_id
 
@@ -305,7 +307,7 @@ def _render_dashboard(bids_root: Path, pipeline: str) -> None:
     with col_title:
         st.markdown(f"**Pipeline: `{pipeline}`** — subjects × seeds completion")
     with col_btn:
-        if st.button("🔄 Rescan", key=f"dash_rescan_{PAGE_KEY}"):
+        if st.button("🔄 Rescan", key=f"dash_rescan_{PAGE_KEY}", help=ui_help.resolve_tooltip("control.rescan")):
             st.session_state[f"dash_scan_ver_{PAGE_KEY}"] = scan_ver + 1
             scan_ver += 1
             st.cache_data.clear()
@@ -396,12 +398,14 @@ def _render_zmap(
             "Z threshold (display min)",
             min_value=0.0, max_value=2.0, value=0.2, step=0.05,
             key=f"nilearn_thr_{pipeline}_{subject}_{session}_{seed_id[:20]}",
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
     with col_vmax:
         vmax = st.slider(
             "Vmax (display max)",
             min_value=0.5, max_value=5.0, value=float(auto_vmax), step=0.1,
             key=f"nilearn_vmax_{pipeline}_{subject}_{session}_{seed_id[:20]}",
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
     # ── nilearn interactive viewer ────────────────────────────────────────
@@ -453,6 +457,7 @@ def _render_seed_to_parcel(
             "Atlas",
             options=sorted(available_atlas_measure.keys()),
             key=f"s2p_atlas_{PAGE_KEY}_{pipeline}_{subject}_{session}_{seed_id[:15]}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
     with col_m:
         measures = available_atlas_measure.get(atlas, [])
@@ -460,6 +465,7 @@ def _render_seed_to_parcel(
             "Measure",
             options=measures,
             key=f"s2p_measure_{PAGE_KEY}_{pipeline}_{subject}_{session}_{seed_id[:15]}",
+            help=ui_help.resolve_tooltip("control.select_analysis_item"),
         )
     with col_n:
         top_n = st.number_input(
@@ -468,6 +474,7 @@ def _render_seed_to_parcel(
             max_value=100,
             value=30,
             key=f"s2p_topn_{PAGE_KEY}_{pipeline}_{subject}_{session}_{seed_id[:15]}",
+            help=ui_help.resolve_tooltip("control.set_display_option"),
         )
 
     df = _load_s2p(str(bids_root), pipeline, subject, session, seed_id, atlas, measure)
@@ -519,6 +526,9 @@ def _render_seed_to_parcel(
 
 
 def render() -> None:
+    with st.expander("About this page", expanded=False):
+        st.caption(ui_help.resolve_documentation("page.analysis"))
+
     """Main page render function."""
     st.header("🔗 Seed-Based Connectivity")
 
