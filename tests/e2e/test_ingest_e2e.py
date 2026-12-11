@@ -73,7 +73,7 @@ def _make_project(tmp_path: Path) -> Path:
     (root / "bids").mkdir(parents=True)
     (root / "dicom").mkdir()
     (root / "bids" / "participants.tsv").write_text(
-        "participant_id\nsub-001\n", encoding="utf-8"
+        "participant_id\nsub-900\n", encoding="utf-8"
     )
     tools = _make_fake_tools(tmp_path)
     config = tmp_path / "test_config.yaml"
@@ -315,13 +315,15 @@ def _make_mixed_identity_job(project):
     from pydicom.uid import ExplicitVRLittleEndian
     from utils.ingest_jobs import create_job, update_job
 
-    job = create_job(project, "sub-001", "ses-01", "tester", "inbox")
+    job = create_job(project, "sub-900", "ses-01", "tester", "inbox")
     update_job(job, status="review_ready")
     entries = []
     for index, (number, identity, patient_id, name, suffix) in enumerate(
         [
-            (6, "identity-main", "SYNTH001", "SYNTHETIC^PATIENT^A", "T1w"),
-            (45, "identity-other", "SYNTH002", "SYNTHETIC^PATIENT^B", "dwi"),
+            # The local T1w's PatientID digits match the target subject
+            # number, which is what anchors the identity case.
+            (6, "identity-main", "SYNTH900", "SYNTHETIC^PATIENT^A", "T1w"),
+            (45, "identity-other", "SYNTH902", "SYNTHETIC^PATIENT^B", "dwi"),
         ],
         1,
     ):
@@ -369,9 +371,9 @@ def _make_mixed_identity_job(project):
                     "label": suffix,
                     "suffix": suffix,
                     "target_path": (
-                        "sub-001/ses-01/anat/sub-001_ses-01_run-01_T1w"
+                        "sub-900/ses-01/anat/sub-900_ses-01_run-01_T1w"
                         if index == 1
-                        else "sub-001/ses-01/dwi/sub-001_ses-01_run-01_dwi"
+                        else "sub-900/ses-01/dwi/sub-900_ses-01_run-01_dwi"
                     ),
                 },
             }
@@ -504,7 +506,7 @@ def ingest_dashboard_server(tmp_path):
     from utils.projects import get_project
 
     project = get_project("longevity")
-    job = create_job(project, "sub-001", "ses-01", "tester", "inbox")
+    job = create_job(project, "sub-900", "ses-01", "tester", "inbox")
     update_job(job, status="review_ready")
     (job / "data_checks.json").write_text(
         json.dumps({"status": "fail", "subject_id_match": False}),
@@ -549,9 +551,9 @@ def ingest_dashboard_server(tmp_path):
     import nibabel as nib
     import numpy as np
 
-    anat = project.bids_dir / "sub-001" / "ses-01" / "anat"
+    anat = project.bids_dir / "sub-900" / "ses-01" / "anat"
     anat.mkdir(parents=True, exist_ok=True)
-    t1 = anat / "sub-001_ses-01_run-01_T1w.nii.gz"
+    t1 = anat / "sub-900_ses-01_run-01_T1w.nii.gz"
     nib.save(
         nib.Nifti1Image(np.ones((4, 4, 4), dtype=np.float32), np.eye(4)), str(t1)
     )
@@ -559,7 +561,7 @@ def ingest_dashboard_server(tmp_path):
         json.dumps({"SeriesNumber": 6, "SeriesDescription": "t1_mprage"}),
         encoding="utf-8",
     )
-    committed = create_job(project, "sub-001", "ses-01", "admin", "inbox")
+    committed = create_job(project, "sub-900", "ses-01", "admin", "inbox")
     update_job(committed, status="committed", created_at="2020-01-01T00:00:00")
     (committed / "t1_identity.json").write_text(
         json.dumps(
@@ -588,7 +590,7 @@ def test_batch_preflight_before_upload(page: Page, uploader_browser_server):
     """Folder selection preflights registration and duplicate BIDS targets."""
 
     base_url, tmp_path = uploader_browser_server
-    valid = tmp_path / "valid" / "sub-001" / "ses-01"
+    valid = tmp_path / "valid" / "sub-900" / "ses-01"
     valid.mkdir(parents=True)
     (valid / "a.dcm").write_bytes(b"1234")
     invalid = tmp_path / "invalid" / "sub-999" / "ses-01"
@@ -607,7 +609,7 @@ def test_batch_preflight_before_upload(page: Page, uploader_browser_server):
 
     import shutil
     mixed = tmp_path / "mixed"
-    shutil.copytree(tmp_path / "valid" / "sub-001", mixed / "sub-001")
+    shutil.copytree(tmp_path / "valid" / "sub-900", mixed / "sub-900")
     shutil.copytree(tmp_path / "invalid" / "sub-999", mixed / "sub-999")
     folder.set_input_files(str(mixed))
     page.get_by_text("Resolve all preflight errors", exact=False).wait_for(timeout=20_000)
@@ -616,7 +618,7 @@ def test_batch_preflight_before_upload(page: Page, uploader_browser_server):
 
     from utils.projects import get_project
     project = get_project("longevity")
-    (project.bids_dir / "sub-001" / "ses-01").mkdir(parents=True)
+    (project.bids_dir / "sub-900" / "ses-01").mkdir(parents=True)
     folder.set_input_files(str(tmp_path / "valid"))
     page.get_by_text("Already uploaded: committed BIDS session exists", exact=False).wait_for(
         timeout=20_000
@@ -625,16 +627,16 @@ def test_batch_preflight_before_upload(page: Page, uploader_browser_server):
 
 
 def test_dashboard_identity_case_preserves_subject(page: Page, ingest_dashboard_server):
-    """Opening a sub-101 identity issue must not fall back to the first case."""
+    """Opening a sub-907 identity issue must not fall back to the first case."""
 
     from utils.ingest_jobs import create_job, update_job
     from utils.projects import get_project
 
     project = get_project("longevity")
     (project.bids_dir / "participants.tsv").write_text(
-        "participant_id\nsub-001\nsub-101\n", encoding="utf-8"
+        "participant_id\nsub-900\nsub-907\n", encoding="utf-8"
     )
-    job = create_job(project, "sub-101", "ses-02", "tester", "inbox")
+    job = create_job(project, "sub-907", "ses-02", "tester", "inbox")
     update_job(job, status="review_ready")
     (job / "data_checks.json").write_text(
         json.dumps({"status": "fail", "subject_id_match": False}),
@@ -672,7 +674,7 @@ def test_dashboard_identity_case_preserves_subject(page: Page, ingest_dashboard_
     page.get_by_label("Dashboard section").locator("label").filter(
         has_text="Identity mismatch"
     ).click()
-    target = page.get_by_text("sub-101 / ses-02", exact=True)
+    target = page.get_by_text("sub-907 / ses-02", exact=True)
     target.wait_for(timeout=10_000)
     identity_action = target.locator(
         "xpath=following::button[contains(normalize-space(.), 'Open Identity Review')][1]"
@@ -697,7 +699,7 @@ def test_dashboard_identity_case_preserves_subject(page: Page, ingest_dashboard_
     assert order["compare"] >= 0
     assert order["review"] < order["compare"]
     identity_action.click()
-    page.get_by_text("sub-101 / ses-02", exact=False).first.wait_for(timeout=20_000)
+    page.get_by_text("sub-907 / ses-02", exact=False).first.wait_for(timeout=20_000)
     page.get_by_text("Does this imaging belong", exact=False).wait_for(timeout=10_000)
     assert st_query_value(page, "identity_case")
 
@@ -714,7 +716,7 @@ def test_review_commit_hides_superseded_partial_job(page: Page, ingest_dashboard
 
     project = get_project("longevity")
     (project.bids_dir / "participants.tsv").write_text(
-        "participant_id\nsub-001\nsub-089\n", encoding="utf-8"
+        "participant_id\nsub-900\nsub-089\n", encoding="utf-8"
     )
     older = create_job(project, "sub-089", "ses-01", "tester", "inbox")
     update_job(
@@ -768,9 +770,9 @@ def test_pair_attempt_navigation_and_invalid_deep_link(page: Page, ingest_dashbo
 
     project = get_project("longevity")
     (project.bids_dir / "participants.tsv").write_text(
-        "participant_id\nsub-001\nsub-101\n", encoding="utf-8"
+        "participant_id\nsub-900\nsub-907\n", encoding="utf-8"
     )
-    other = create_job(project, "sub-101", "ses-01", "tester", "inbox")
+    other = create_job(project, "sub-907", "ses-01", "tester", "inbox")
     update_job(other, status="review_ready")
     (other / "series.json").write_text(
         json.dumps({"mapping_summary": {"missing": {}, "extra": {}, "series": []}}),
@@ -801,7 +803,7 @@ def test_pair_attempt_navigation_and_invalid_deep_link(page: Page, ingest_dashbo
     )
     page.get_by_text(committed["job_id"], exact=False).first.wait_for(timeout=10_000)
     page.get_by_role("button", name="Next ▶").click()
-    page.get_by_text("sub-101 / ses-01", exact=True).first.wait_for(timeout=10_000)
+    page.get_by_text("sub-907 / ses-01", exact=True).first.wait_for(timeout=10_000)
     page.get_by_text(other.name, exact=False).first.wait_for(timeout=10_000)
 
     page.goto(
@@ -874,7 +876,7 @@ def test_session_first_review_links_and_ownership(page: Page, ingest_dashboard_s
     open_review(
         base_url
         + "/?ingest_page=Review+%26+Commit&review_project=longevity"
-        + "&review_subject=sub-001&review_session=ses-01&review_job="
+        + "&review_subject=sub-900&review_session=ses-01&review_job="
         + committed["job_id"]
     )
     page.get_by_text(committed["job_id"], exact=False).first.wait_for(timeout=20_000)
@@ -883,7 +885,7 @@ def test_session_first_review_links_and_ownership(page: Page, ingest_dashboard_s
     open_review(
         base_url
         + "/?ingest_page=Review+%26+Commit&review_project=longevity"
-        + "&review_subject=sub-001&review_session=ses-02&review_job="
+        + "&review_subject=sub-900&review_session=ses-02&review_job="
         + committed["job_id"]
     )
     page.get_by_text("does not belong", exact=False).wait_for(timeout=20_000)
@@ -894,7 +896,7 @@ def test_session_first_review_links_and_ownership(page: Page, ingest_dashboard_s
     open_review(
         base_url
         + "/?ingest_page=Review+%26+Commit&review_project=loneliness"
-        + "&review_subject=sub-001&review_session=ses-01"
+        + "&review_subject=sub-900&review_session=ses-01"
     )
     page.get_by_text("does not match the active project", exact=False).wait_for(
         timeout=20_000
@@ -912,10 +914,10 @@ def test_dashboard_failed_job_actions_render(page: Page, ingest_dashboard_server
     project = get_project("longevity")
     participants = project.bids_dir / "participants.tsv"
     participants.write_text(
-        participants.read_text(encoding="utf-8").rstrip() + "\nsub-002\n",
+        participants.read_text(encoding="utf-8").rstrip() + "\nsub-906\n",
         encoding="utf-8",
     )
-    failed = create_job(project, "sub-002", "ses-02", "tester", "inbox")
+    failed = create_job(project, "sub-906", "ses-02", "tester", "inbox")
     update_job(failed, status="failed", error="Synthetic worker failure")
     (failed / "logs" / "worker.log").write_text(
         "synthetic worker log\n", encoding="utf-8"
@@ -955,12 +957,12 @@ def test_recent_job_actions(page: Page, ingest_dashboard_server):
     project = get_project("longevity")
     participants = project.bids_dir / "participants.tsv"
     participants.write_text(
-        participants.read_text(encoding="utf-8").rstrip() + "\nsub-002\n",
+        participants.read_text(encoding="utf-8").rstrip() + "\nsub-906\n",
         encoding="utf-8",
     )
-    queued = create_job(project, "sub-002", "ses-02", "tester", "inbox")
+    queued = create_job(project, "sub-906", "ses-02", "tester", "inbox")
     update_job(queued, status="queued")
-    failed = create_job(project, "sub-002", "ses-01", "tester", "inbox")
+    failed = create_job(project, "sub-906", "ses-01", "tester", "inbox")
     update_job(failed, status="failed", error="Synthetic failure")
     (failed / "logs" / "worker.log").write_text("failure log\n", encoding="utf-8")
 
@@ -1109,7 +1111,7 @@ def test_ingest_dashboard_sections(page: Page, ingest_dashboard_server):
         timeout=10_000, state="attached"
     )
     page.get_by_label("Dashboard section").locator("label").filter(has_text="Recent jobs").click()
-    page.get_by_text("sub-001", exact=True).first.wait_for(
+    page.get_by_text("sub-900", exact=True).first.wait_for(
         timeout=10_000
     )
     page.get_by_role("button", name="🔄 Rescan all checks").click()
@@ -1124,7 +1126,9 @@ def test_small_upload_subject_session_buttons(page: Page, ingest_dashboard_serve
     participants = get_project("longevity").bids_dir / "participants.tsv"
     participants.write_text(
         "participant_id\n"
-        + "".join(f"sub-{number:03d}\n" for number in range(1, 7)),
+        # The fixture job's subject is included, so its panel shows the
+        # committed + re-upload state asserted below.
+        + "".join(f"sub-{number:03d}\n" for number in (900, 914, 915, 916, 917, 918)),
         encoding="utf-8",
     )
     base_url = ingest_dashboard_server
@@ -1151,7 +1155,7 @@ def test_small_upload_subject_session_buttons(page: Page, ingest_dashboard_serve
         timeout=10_000
     )
     subject_boxes = []
-    for number in range(1, 7):
+    for number in (900, 914, 915, 916, 917, 918):
         subject = page.get_by_text(f"sub-{number:03d}", exact=True).first
         subject.wait_for(timeout=10_000)
         box = subject.bounding_box()
@@ -1165,7 +1169,7 @@ def test_small_upload_subject_session_buttons(page: Page, ingest_dashboard_serve
     )
     assert subject_boxes[5]["y"] > subject_boxes[0]["y"] + 20
     page.get_by_role("button", name="ses-02 🔳", exact=True).first.click()
-    page.get_by_text("Registered participant: sub-001", exact=False).wait_for(timeout=10_000)
+    page.get_by_text("Registered participant: sub-900", exact=False).wait_for(timeout=10_000)
     page.get_by_role("button", name="ses-01 ✅🟡", exact=True).wait_for(timeout=10_000)
 
 
@@ -1179,7 +1183,7 @@ def test_recover_committed_bids_history(page: Page, ingest_dashboard_server):
 
     project = get_project("longevity")
     (project.bids_dir / "participants.tsv").write_text(
-        "participant_id\nsub-001\nsub-902\n", encoding="utf-8"
+        "participant_id\nsub-900\nsub-902\n", encoding="utf-8"
     )
     anat = project.bids_dir / "sub-902" / "ses-01" / "anat"
     anat.mkdir(parents=True)
@@ -1251,13 +1255,13 @@ def test_pending_subject_swap(page: Page, ingest_dashboard_server):
 
     project = get_project("longevity")
     (project.bids_dir / "participants.tsv").write_text(
-        "participant_id\nsub-001\nsub-002\n", encoding="utf-8"
+        "participant_id\nsub-900\nsub-906\n", encoding="utf-8"
     )
     first = next(
         job for job in list_jobs(project, limit=100)
         if job.get("status") == "review_ready"
     )
-    second = create_job(project, "sub-002", "ses-02", "tester", "inbox")
+    second = create_job(project, "sub-906", "ses-02", "tester", "inbox")
     update_job(second, status="review_ready")
     (second / "series.json").write_text(
         json.dumps(
@@ -1272,11 +1276,11 @@ def test_pending_subject_swap(page: Page, ingest_dashboard_server):
                         "mapping": {
                             "action": "exclude",
                             "target_path": (
-                                "sub-002/ses-02/anat/sub-002_ses-02_run-01_T1w"
+                                "sub-906/ses-02/anat/sub-906_ses-02_run-01_T1w"
                             ),
-                            "target": "sub-002_ses-02_run-01_T1w",
+                            "target": "sub-906_ses-02_run-01_T1w",
                             "suffix": "T1w",
-                            "entities": {"sub": "002", "ses": "02", "run": "01"},
+                            "entities": {"sub": "906", "ses": "02", "run": "01"},
                         },
                     }
                 ],
@@ -1286,8 +1290,8 @@ def test_pending_subject_swap(page: Page, ingest_dashboard_server):
     )
     first_dir = Path(first["_job_dir"])
     bids_before = (
-        project.bids_dir / "sub-001" / "ses-01" / "anat" /
-        "sub-001_ses-01_run-01_T1w.nii.gz"
+        project.bids_dir / "sub-900" / "ses-01" / "anat" /
+        "sub-900_ses-01_run-01_T1w.nii.gz"
     ).read_bytes()
 
     base_url = ingest_dashboard_server
@@ -1319,13 +1323,13 @@ def test_pending_subject_swap(page: Page, ingest_dashboard_server):
     apply.click()
     page.wait_for_timeout(2500)
 
-    assert load_job(first_dir)["subject"] == "sub-002"
+    assert load_job(first_dir)["subject"] == "sub-906"
     assert load_job(first_dir)["session"] == "ses-01"
-    assert load_job(second)["subject"] == "sub-001"
+    assert load_job(second)["subject"] == "sub-900"
     assert load_job(second)["session"] == "ses-02"
     assert (
-        project.bids_dir / "sub-001" / "ses-01" / "anat" /
-        "sub-001_ses-01_run-01_T1w.nii.gz"
+        project.bids_dir / "sub-900" / "ses-01" / "anat" /
+        "sub-900_ses-01_run-01_T1w.nii.gz"
     ).read_bytes() == bids_before
     assert (project.audit_dir / "subject_swap.jsonl").exists()
 
@@ -1359,11 +1363,11 @@ def test_ra_participant_csv_import(page: Page, ingest_dashboard_server):
         {
             "name": "participants.csv",
             "mimeType": "text/csv",
-            "buffer": b"participant_id,group,Age,Gender\n001,Control,65,F\n002,Walking,64,M\n",
+            "buffer": b"participant_id,group,Age,Gender\n900,Control,65,F\n906,Walking,64,M\n",
         }
     )
     page.get_by_text("Import preview", exact=False).wait_for(timeout=20_000)
-    page.get_by_text("sub-002", exact=True).first.wait_for(
+    page.get_by_text("sub-906", exact=True).first.wait_for(
         timeout=10_000, state="attached"
     )
     page.get_by_text(
@@ -1382,8 +1386,8 @@ def test_ra_participant_csv_import(page: Page, ingest_dashboard_server):
     participants = (
         Path(registry["projects"]["longevity"]["bids_dir"]) / "participants.tsv"
     ).read_text(encoding="utf-8")
-    assert "sub-001\tControl\t65\tF" in participants
-    assert "sub-002\tWalking\t64\tM" in participants
+    assert "sub-900\tControl\t65\tF" in participants
+    assert "sub-906\tWalking\t64\tM" in participants
     assert "SYNTHETIC^PATIENT^A" not in participants
 
 
@@ -1411,7 +1415,7 @@ def test_participant_grid_and_paste_table(page: Page, ingest_dashboard_server):
 
     page.get_by_role("tab", name="Paste table").click()
     pasted = page.get_by_role("textbox", name="Pasted participant table")
-    pasted.fill("participant_id,group,Age,Site\n002,Walking,64,HKBU\n")
+    pasted.fill("participant_id,group,Age,Site\n906,Walking,64,HKBU\n")
     page.get_by_role("button", name="Preview pasted table").click()
     page.get_by_text("New columns will be appended", exact=False).wait_for(timeout=20_000)
     page.get_by_text("group, Age, Site", exact=False).wait_for(timeout=10_000)
@@ -1431,7 +1435,7 @@ def test_participant_grid_and_paste_table(page: Page, ingest_dashboard_server):
         Path(registry["projects"]["longevity"]["bids_dir"]) / "participants.tsv"
     ).read_text(encoding="utf-8")
     assert "participant_id\tgroup\tAge\tSite" in participants
-    assert "sub-002\tWalking\t64\tHKBU" in participants
+    assert "sub-906\tWalking\t64\tHKBU" in participants
 
 
 def test_review_hides_excluded_series_by_default(page: Page, ingest_dashboard_server):
@@ -1711,7 +1715,7 @@ def test_ra_accepts_missing_sequence_for_historical_bids(
     project = get_project("longevity")
     participants = project.bids_dir / "participants.tsv"
     participants.write_text(
-        participants.read_text(encoding="utf-8").rstrip() + "\nsub-002\n",
+        participants.read_text(encoding="utf-8").rstrip() + "\nsub-906\n",
         encoding="utf-8",
     )
     project.rules_path.write_text(
@@ -1722,9 +1726,9 @@ def test_ra_accepts_missing_sequence_for_historical_bids(
         "rules: []\n",
         encoding="utf-8",
     )
-    anat = project.bids_dir / "sub-002" / "ses-01" / "anat"
+    anat = project.bids_dir / "sub-906" / "ses-01" / "anat"
     anat.mkdir(parents=True)
-    nifti = anat / "sub-002_ses-01_run-01_T1w.nii.gz"
+    nifti = anat / "sub-906_ses-01_run-01_T1w.nii.gz"
     nib.save(
         nib.Nifti1Image(np.zeros((2, 2, 2), dtype=np.int16), np.eye(4)),
         str(nifti),
@@ -1746,13 +1750,13 @@ def test_ra_accepts_missing_sequence_for_historical_bids(
         has_text="Protocol mismatch"
     ).click()
     query = page.get_by_role("textbox", name="Subject/session search")
-    query.fill("sub-002")
+    query.fill("sub-906")
     query.press("Enter")
-    target = page.get_by_text("sub-002 / ses-01", exact=False).first
+    target = page.get_by_text("sub-906 / ses-01", exact=False).first
     target.wait_for(state="attached", timeout=60_000)
     target.scroll_into_view_if_needed()
     expect(
-        page.get_by_text("sub-001 / ses-01", exact=False)
+        page.get_by_text("sub-900 / ses-01", exact=False)
     ).to_have_count(0, timeout=60_000)
     page.get_by_text(
         "T1w: expected 2 series, found 1.", exact=True
@@ -1767,11 +1771,11 @@ def test_ra_accepts_missing_sequence_for_historical_bids(
     confirmation.press("Tab")
     page.get_by_role("button", name="Accept documented deviation").click()
     page.get_by_text(
-        "Accepted sub-002 / ses-01 T1w as a documented missing acquisition",
+        "Accepted sub-906 / ses-01 T1w as a documented missing acquisition",
         exact=False,
     ).wait_for(timeout=20_000)
     expect(
-        page.get_by_text("sub-002 / ses-01 · T1w", exact=False)
+        page.get_by_text("sub-906 / ses-01 · T1w", exact=False)
     ).to_have_count(0, timeout=10_000)
     page.get_by_text("Accepted missing sequences (1)", exact=False).click()
     page.get_by_text("Only one T1w was acquired", exact=False).wait_for(
@@ -1780,7 +1784,7 @@ def test_ra_accepts_missing_sequence_for_historical_bids(
 
     assert nifti.read_bytes() == before
     assert not [
-        job for job in list_jobs(project, limit=100) if job.get("subject") == "sub-002"
+        job for job in list_jobs(project, limit=100) if job.get("subject") == "sub-906"
     ]
 
 
@@ -1815,11 +1819,11 @@ def test_ra_uncommit_from_dashboard(page: Page, ingest_dashboard_server):
     apply = page.get_by_role("button", name="Uncommit to pending review")
     expect(apply).to_be_enabled(timeout=10_000)
     apply.click()
-    page.get_by_text("Uncommitted sub-001 / ses-01", exact=False).wait_for(
+    page.get_by_text("Uncommitted sub-900 / ses-01", exact=False).wait_for(
         timeout=30_000
     )
     assert load_job(Path(committed_job["_job_dir"]))["status"] == "review_ready"
-    assert not (project.bids_dir / "sub-001" / "ses-01").exists()
+    assert not (project.bids_dir / "sub-900" / "ses-01").exists()
 
 
 def test_ra_remove_committed_and_upload_again(page: Page, ingest_dashboard_server):
@@ -1865,9 +1869,9 @@ def test_ra_remove_committed_and_upload_again(page: Page, ingest_dashboard_serve
     page.get_by_role("button", name="Remove and prepare new upload").click()
 
     page.get_by_text("Small upload / single session", exact=False).wait_for(timeout=20_000)
-    page.get_by_text("Registered participant: sub-001", exact=False).wait_for(timeout=10_000)
+    page.get_by_text("Registered participant: sub-900", exact=False).wait_for(timeout=10_000)
     assert load_job(Path(committed_job["_job_dir"]))["status"] == "cancelled"
-    assert not (project.bids_dir / "sub-001" / "ses-01").exists()
+    assert not (project.bids_dir / "sub-900" / "ses-01").exists()
     assert list(Path(project.backup_dir).glob(f"*-uncommit-{committed_job['job_id']}"))
 
 
@@ -1985,7 +1989,7 @@ def test_identity_queue_keeps_older_open_attempt(page: Page, ingest_dashboard_se
         job for job in list_jobs(project, limit=100) if job.get("status") == "review_ready"
     )
     update_job(older["_job_dir"], created_at="2026-02-01T00:00:00")
-    newer = create_job(project, "sub-001", "ses-01", "tester", "inbox")
+    newer = create_job(project, "sub-900", "ses-01", "tester", "inbox")
     update_job(newer, status="review_ready", created_at="2026-03-01T00:00:00")
     (newer / "series.json").write_text(
         json.dumps({"series": [], "mapping_summary": {"missing": {}, "extra": {}}}),
@@ -2103,14 +2107,14 @@ def test_identity_case_end_to_end(page: Page, identity_case_server):
     ).click()
     page.get_by_role("option", name="Resolved").click()
     page.get_by_text("Series set aside", exact=False).wait_for(timeout=20_000)
-    page.get_by_text("sub-001 / ses-01", exact=False).first.wait_for(timeout=10_000)
+    page.get_by_text("sub-900 / ses-01", exact=False).first.wait_for(timeout=10_000)
 
     sidebar.locator('[data-testid="stSelectbox"]').first.click()
     page.get_by_role("option", name="Review & Commit").click()
     commit = page.get_by_role("button", name="Commit to BIDS")
     expect(commit).to_be_enabled(timeout=30_000)
     commit.click()
-    page.get_by_text("Committed 1 files for sub-001", exact=False).wait_for(
+    page.get_by_text("Committed 1 files for sub-900", exact=False).wait_for(
         timeout=60_000
     )
 
@@ -2120,8 +2124,8 @@ def test_identity_case_end_to_end(page: Page, identity_case_server):
         Path(os.environ["NEUCONN_PROJECTS_CONFIG"]).read_text(encoding="utf-8")
     )
     bids = Path(registry["projects"]["longevity"]["bids_dir"])
-    assert (bids / "sub-001/ses-01/anat/sub-001_ses-01_run-01_T1w.nii.gz").exists()
-    assert not (bids / "sub-001/ses-01/dwi/sub-001_ses-01_run-01_dwi.nii.gz").exists()
+    assert (bids / "sub-900/ses-01/anat/sub-900_ses-01_run-01_T1w.nii.gz").exists()
+    assert not (bids / "sub-900/ses-01/dwi/sub-900_ses-01_run-01_dwi.nii.gz").exists()
 
 
 def test_identity_session_links_and_mismatch_recovery(page: Page, identity_case_server):
@@ -2144,7 +2148,7 @@ def test_identity_session_links_and_mismatch_recovery(page: Page, identity_case_
     open_identity(
         base_url
         + "/?ingest_page=Verify+Identity&identity_project=longevity"
-        + "&identity_subject=sub-001&identity_session=ses-01"
+        + "&identity_subject=sub-900&identity_session=ses-01"
     )
     page.get_by_text("Which series in this upload belong", exact=False).wait_for(
         timeout=20_000
@@ -2152,7 +2156,7 @@ def test_identity_session_links_and_mismatch_recovery(page: Page, identity_case_
     case_id = st_query_value(page, "identity_case")
     assert case_id
     assert st_query_value(page, "identity_project") == "longevity"
-    assert st_query_value(page, "identity_subject") == "sub-001"
+    assert st_query_value(page, "identity_subject") == "sub-900"
 
     # Legacy case-only links remain valid and gain session-scoped query params.
     open_identity(base_url + "/?ingest_page=Verify+Identity&identity_case=" + case_id)
@@ -2165,7 +2169,7 @@ def test_identity_session_links_and_mismatch_recovery(page: Page, identity_case_
     open_identity(
         base_url
         + "/?ingest_page=Verify+Identity&identity_project=longevity"
-        + "&identity_subject=sub-001&identity_session=ses-02&identity_case="
+        + "&identity_subject=sub-900&identity_session=ses-02&identity_case="
         + case_id
     )
     page.get_by_text("not found in the requested session", exact=False).wait_for(
@@ -2177,7 +2181,7 @@ def test_identity_session_links_and_mismatch_recovery(page: Page, identity_case_
     open_identity(
         base_url
         + "/?ingest_page=Verify+Identity&identity_project=loneliness"
-        + "&identity_subject=sub-001&identity_session=ses-01"
+        + "&identity_subject=sub-900&identity_session=ses-01"
     )
     page.get_by_text("does not match active project", exact=False).wait_for(
         timeout=20_000

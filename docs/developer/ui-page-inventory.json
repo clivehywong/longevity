@@ -126,11 +126,11 @@
     },
     {
       "path": "neuconn_app/pages_ingest/01_upload.py",
-      "sha256": "e92beb6c17d915b189151edcdaf2372110bdfd11c08d9a9ec0d306b55b15c259"
+      "sha256": "7f5685bb9e0f757298a3a5ff8a253fc54f39d562e3337dc8d06074c0ed98ac81"
     },
     {
       "path": "neuconn_app/pages_ingest/02_review_commit.py",
-      "sha256": "d5ffb18119d11ab91d44bdb7ae3b26645894b863e00561c83c927c5211f9178d"
+      "sha256": "557a073591af637c6e126640d6607098c7c66afdf44e0d2eeaf7ba0277e382ac"
     },
     {
       "path": "neuconn_app/pages_ingest/03_jobs.py",
@@ -162,7 +162,7 @@
     },
     {
       "path": "script/generate_ui_page_inventory.py",
-      "sha256": "d248467ce3d0dfdc6afec9493d1998ba2cceaa353e4d58d364a0e0565b46d6f1"
+      "sha256": "fa652c264612b5da397b97ed77301fec8e47797290646c56cc9571163011df6f"
     }
   ],
   "inventory": {
@@ -1232,7 +1232,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "13e39f4c996c85562a043238b55860f6bac10dead58649c2d2d16f41cf83e698",
+  "payload_sha256": "6f904bab76cba3c2d85cb0cea81a3d904647428b3c0d041c3cd177d3d1058005",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

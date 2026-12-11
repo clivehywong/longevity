@@ -66,7 +66,7 @@ def real_app_server(tmp_path_factory):
     (project_root / "bids").mkdir(parents=True)
     (project_root / "dicom").mkdir(parents=True)
     (project_root / "bids" / "participants.tsv").write_text(
-        "participant_id\nsub-001\n", encoding="utf-8"
+        "participant_id\nsub-909\n", encoding="utf-8"
     )
 
     config = root / "test_config.yaml"

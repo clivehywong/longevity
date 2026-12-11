@@ -288,10 +288,18 @@ immediately after the `A3 static tests` step:
 
 `NEUCONN_TEST_REAL_DATA_ROOT` is forced empty for this step, so the four
 opt-in real-data tests stay skipped on CI. The step records **297 passed,
-4 skipped**, the same outcome reproduced locally. `tests/ingest` is
-deliberately **not** added to the source privacy gate: its 28 remaining
-`patient_name_literal` / `birth_date_literal` findings are synthetic and need a
-separate allowlist design before the scanner can gate them (section 7, item 8).
+4 skipped**, the same outcome reproduced locally.
+
+**Update (privacy-scanner coverage pass).** `tests/ingest` is now **also**
+gated by the source privacy gate: the scanner's subject range was widened to
+the audited study ranges, its label boundaries were corrected so that BIDS
+filename forms and raw escaped-string source are detected, and a narrow,
+test-only synthetic-literal exemption was added for the two context rules.
+`tests/ingest` therefore scans **0 findings** instead of 28. The source gate
+now scans 150 files (102 from the previous list plus 48 from `tests/ingest`,
+no overlap) with 0 findings. See
+`docs/developer/privacy-scanner-coverage.md` for the rules, the exact
+allowlist scope and the collected evidence.
 
 The workflow's `push` trigger now also covers
 `feature/connectivity-analysis`, so the eventual sanitized descendant pushed to
@@ -304,13 +312,17 @@ behaviour are unchanged.
    quarantined content, the replaced identifiers and the replaced subject
    labels are all still present in the existing local history. Any public push
    requires a sanitized squash branch or a history rewrite, chosen by the user.
-2. **`script/privacy_scan.py`'s subject range is demonstrably too narrow.** It
-   only matches `sub-0NN` for NN in 33–82, so it detects neither the loneliness
-   001–040 range nor the longevity 101–113 range, nor any label with a different
-   digit count. It was left unchanged because validating a replacement range
-   requires reading real study metadata, which this pass did not do. As a
-   result the scanner reports **zero** findings for the very labels this pass
-   remediated; the remap was verified with a separate ad-hoc check instead.
+2. **`script/privacy_scan.py`'s subject range has been widened.** It now uses
+   the audited ranges (loneliness 001–040 and longevity 033–082 plus 101–113,
+   i.e. the union 1–82 and 101–113) instead of only `sub-0NN` for NN in
+   33–82, and it matches any zero-padding width for a number inside a range.
+   Its label boundaries were also corrected: the trailing boundary is
+   digit-only so that BIDS filename forms are detected, and the leading
+   boundary accepts a label that follows a known Python string escape while
+   still rejecting a label glued to an identifier. This closes the detection
+   gap described in the previous revision of this document. The residual
+   real-range labels outside the source gate are reported, not suppressed —
+   see `docs/developer/privacy-scanner-coverage.md` section 5.
 3. **Residual subject-label matches outside `tests/ingest` were independently
    triaged.** Most are already on the remote base; the newly introduced matches
    are synthetic fixtures, scanner tests, code examples, or placeholders. The
@@ -318,8 +330,18 @@ behaviour are unchanged.
    in this cleanup. No additional per-subject results table was introduced in
    the unpublished range. Pre-existing pseudonymous subject records remain an
    owner decision if the repository itself will become public for the first time.
-4. **385 `real_subject_id`, 290 `absolute_user_path` and 45 `email_address`
-   findings remain** in tracked content outside this pass's scope.
+4. **Real-range subject labels remain in tracked content outside the source
+   gate.** The base commit recorded 385 `real_subject_id`, 291
+   `absolute_user_path` and 45 `email_address` findings. After the coverage
+   pass the full-tree counts (excluding gitignored `tmp/` artifacts) are
+   **589 `real_subject_id`**, **291 `absolute_user_path`** and **44
+   `email_address`**, for a total of 930 findings against 759 on the base
+   commit. The `real_subject_id` increase is intentional and is **reported,
+   not suppressed**: the scanner now detects the loneliness and
+   longevity-extension ranges, any padding width, the BIDS filename forms it
+   previously missed because `_` left no `\b` boundary, and the raw
+   escaped-string source it previously missed because a string escape's last
+   character is a letter. These remain outside the source gate.
 5. **`run.sh` is still tracked at the repository root**, which the root
    whitelist forbids. It predates this pass and was left untouched.
 6. **`neuconn_app/config/projects.yaml` is tracked and contains absolute
@@ -329,9 +351,12 @@ behaviour are unchanged.
 7. **`script/fsl/tfce-cluster.sh` still contains a personal FSL path.** It is
    pre-existing tracked content that this cleanup was told not to modify; the
    prepared portability fix is preserved as a local patch (section 5).
-8. The remaining `patient_name_literal` findings in `tests/ingest` are synthetic
-   but the scanner cannot prove that; a synthetic-literal allowlist would be
-   needed before the scanner can be used as a gate over identity tests.
+8. The `tests/ingest` synthetic findings are now covered by a narrow,
+   test-only, exact-literal exemption and `tests/ingest` is gated by the
+   source privacy gate. The exemption is a closed list of exact literals
+   applied only to the two context rules and only inside a `tests` directory
+   component; it is not a legacy-violation suppression mechanism. See
+   `docs/developer/privacy-scanner-coverage.md`.
 9. No ethics approval, data-transfer permission, or publishability is claimed or
    implied by this document.
 

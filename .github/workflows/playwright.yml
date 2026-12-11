@@ -138,7 +138,8 @@ jobs:
           docs/developer/ui-page-inventory.md \
           docs/developer/ui-native-route-evidence.json \
           docs/developer/ui-e2e-privacy.md \
-          docs/developer/ui-mechanics.md
+          docs/developer/ui-mechanics.md \
+          tests/ingest
 
     - name: A3 registry check
       run: |

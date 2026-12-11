@@ -197,10 +197,10 @@ def render() -> None:
         "before any jobs are created."
     )
     st.code(
-        "sub-101/ses-01/...\n"
-        "sub-101/ses-02/...\n"
-        "sub-102 dicom/ses-01/...\n"
-        "sub-102 dicom/ses-02/...",
+        "sub-961/ses-01/...\n"
+        "sub-961/ses-02/...\n"
+        "sub-962 dicom/ses-01/...\n"
+        "sub-962 dicom/ses-02/...",
         language="text",
     )
     st.link_button(

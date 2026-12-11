@@ -1182,7 +1182,7 @@ def _native_page_static_notes(path: Path) -> dict[str, Any]:
 
         # f-strings: inspect literal parts AND interpolated identifiers, so a
         # formatted subject/session value is detected even when no literal
-        # "sub-001" appears in the source.
+        # "sub-961" appears in the source.
         if isinstance(node, ast.JoinedStr):
             for value in node.values:
                 if isinstance(value, ast.Constant) and isinstance(value.value, str):
