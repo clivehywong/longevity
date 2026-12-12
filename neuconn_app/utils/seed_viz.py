@@ -77,6 +77,11 @@ def make_seed_preview_png(token: str, bids_root_str: str) -> bytes | None:
     imported this returns ``None`` rather than raising ``ImportError``, so a
     caller such as the Group Results Summary degrades gracefully.  The
     dependency-free ``cli_token_to_seed_dir_name`` above is unaffected.
+
+    Loading the MNI template is likewise optional visualisation work: it can
+    resolve a template file that may be absent, damaged or fetched on demand,
+    so a failure there also returns ``None`` instead of escaping as a
+    network/OS error.
     """
     try:
         import nibabel as nib  # noqa: PLC0415
@@ -89,7 +94,17 @@ def make_seed_preview_png(token: str, bids_root_str: str) -> bytes | None:
     except ImportError:
         return None
 
-    bg = load_mni152_template(resolution=2)
+    # Template resolution/fetch is optional visualisation only.  nilearn may
+    # need to locate or download the MNI152 template on first use, which fails
+    # with a network or file error on an offline/disarmed machine.  Degrade to
+    # the documented ``None`` fallback instead of letting a visualisation-stage
+    # failure escape into the caller (e.g. the Group Results Summary).  Only
+    # this call is guarded — ROI resolution, rendering and cluster handling are
+    # deliberately left untouched.
+    try:
+        bg = load_mni152_template(resolution=2)
+    except Exception:
+        return None
     roi_img = None
     cut_coords: tuple[float, float, float] = (0.0, 0.0, 0.0)
     title = token

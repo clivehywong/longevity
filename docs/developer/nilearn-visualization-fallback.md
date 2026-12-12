@@ -1,6 +1,7 @@
 # Guarded nilearn visualisation fallback
 
 **Date:** 2026-12-11
+**Follow-up:** 2026-12-12 — template resolution/fetch boundary closed (§2b)
 **Scope:** `neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py`,
 `neuconn_app/utils/seed_viz.py`, plus focused static and production-browser
 regression tests.
@@ -67,16 +68,58 @@ Deliberately **not** done:
 (`st.caption("Could not render seed ROI.")` and an omitted `<img>`), so it
 degrades through the shared fix.
 
+## 2b. Template resolution/fetch failure — boundary closed (2026-12-12)
+
+The import guard above covered *importing* the optional stack but not the one
+call in `make_seed_preview_png` that can reach the network or the filesystem
+after the imports succeed:
+
+```python
+bg = load_mni152_template(resolution=2)   # was outside any guard
+```
+
+A template that has to be resolved or fetched on first use raises a
+network/OS error here (offline machine, unreachable mirror, absent or damaged
+template volume). Because the call sat outside any guard, that error escaped
+past the documented `None` fallback and into the caller.
+
+**The fix is one narrow guard around that call and nothing else:**
+
+```python
+try:
+    bg = load_mni152_template(resolution=2)
+except Exception:
+    return None
+```
+
+The docstring now states that template resolution is optional visualisation
+work and that a failure there returns `None`. Nothing else in the function
+changed: the import guard, sphere/atlas/NIfTI ROI resolution, `plot_roi`
+rendering and PNG encoding are byte-identical, no user-facing string, control,
+token or routing changed, and no dependency was added, removed or upgraded.
+
+Deliberately **not** done:
+
+* no blanket `try` around `make_seed_preview_png`;
+* no catching of cluster-backend or stats errors — that path is untouched, and
+  the guard wraps the template call only, so it cannot hide one;
+* `04_Group_Results_Summary.py` is still unmodified; it needs no change because
+  the failure is converted into the same `None` its call sites already handle
+  (`st.caption("Could not render seed ROI.")` / omitted `<img>`).
+
 ## 3. Tests
 
-### `tests/test_nilearn_visualization_fallback.py` — 18 static tests
+### `tests/test_nilearn_visualization_fallback.py` — 20 static tests
 
-Synthetic, offline, `tmp_path`-only.
+Synthetic, offline, `tmp_path`-only. The first 18 were added with the original
+import-guard fix (unchanged); tests 19–20 were added with the §2b template
+boundary.
 
 | State | Coverage |
 |---|---|
 | blocked | `_render_stat_map_png` returns `None` when `nilearn` cannot be imported; returns `None` when only `matplotlib.pyplot` is unavailable (proves no `UnboundLocalError`); `_render_interactive_viewer_html` returns `None` for a blocked `nilearn` and for a blocked `nilearn.plotting`; `make_seed_preview_png` returns `None`; token conversion still works with `nilearn`/`nibabel`/`matplotlib`/`pyplot` all blocked |
 | blocked, full page (AppTest) | Seed FC and ALFF **and** ReHo all reach and expose `🔍 Run Cluster Analysis`, emit the existing warning, render no image and no iframe, raise no exception, and never invoke the cluster backend |
+| template failure (§2b) | `make_seed_preview_png` returns `None`, raising nothing, when the real `nilearn.datasets.load_mni152_template` that the helper resolves is patched to raise `urllib.error.URLError` (fetch/network) **and** `FileNotFoundError` (absent template volume), each with a socket guard proving the test itself opens no connection; `04_Group_Results_Summary.py::_render_seed_roi_png` returns `None` under the same failure with its `st.cache_data` cache cleared first |
 | available | static helper returns real PNG bytes; interactive helper returns HTML; `make_seed_preview_png` returns PNG bytes for a sphere token **with a socket guard proving no network connection is attempted**; the full Seed FC page renders an image and an iframe with no `Could not render …` warning |
 | backend availability | `_HAS_CLUSTER_UTILS is True` and the page's `run_tfce_cluster` / `run_grf_cluster` / `ClusterResult` are the real backend objects **while nilearn is blocked** |
 | explicit click | clicking `🔍 Run Cluster Analysis` with a targeted fake calls the fake exactly once with the real keyword arguments — no real analysis runs |
@@ -133,7 +176,7 @@ byte-identical to `HEAD`.
 | Check | Result |
 |---|---|
 | New static suite, against **pre-fix** sources | **10 failed, 8 passed** (working tree restored byte-for-byte) |
-| `tests/test_nilearn_visualization_fallback.py` | **18 passed** |
+| `tests/test_nilearn_visualization_fallback.py` | **18 passed** (at the time of §2; now **20** — see §2b) |
 | `tests/e2e/test_nilearn_visualization_fallback.py` | **2 passed** |
 | **Expanded** A3 static lane (CI file list, + this file) | **612 passed, 0 failed** (594 baseline + 18) |
 | Exact active Python E2E lane (four established ignores) | **123 collected = 121 passed + 2 skipped, 0 failed**, exit `0`, 11m04s (baseline 121 = 119 + 2) |
@@ -162,6 +205,56 @@ an ingest-dashboard filter-timing assertion that has nothing to do with this
 lane and that **passed in isolation**. It also ran *before* this lane's new
 module. The lane was re-run in full and came back green
 (**121 passed + 2 skipped, 0 failed**). No ingest source was touched here.
+
+### 2026-12-12 follow-up (§2b) — re-run evidence
+
+The §2b patch changed one function in `neuconn_app/utils/seed_viz.py` and
+appended two tests; it changes no page, route, string, control, token or
+dependency, so no browser lane was re-run for it. Every number below was
+measured on the patched working tree with the pinned interpreter
+(`Python 3.13.9`, `pytest 8.4.2`, `streamlit 1.51.0`, `nilearn 0.13.0`).
+
+| Check | Result |
+|---|---|
+| New tests against **pre-fix** `seed_viz.py` (restored byte-for-byte afterwards) | **2 failed, 18 deselected** — both new tests fail without the guard |
+| `tests/test_nilearn_visualization_fallback.py` after the guard | **20 passed, 0 failed** (18 preserved + 2 new) |
+| Exact A3 static lane (CI file list, current baseline) | **646 passed, 1 skipped, 0 failed** (644P + 2) |
+| Source privacy gate, exact workflow `--paths` list | `scanned 150 file(s); 0 finding(s)` |
+| `script/ui_help_registry.py --check` | `REGISTRY CHECK OK` |
+| `script/scan_user_facing_strings.py --gate` | `GATE OK: 0 finding(s), 0 exact privacy exception(s)` |
+| A1 `script/generate_ui_page_inventory.py --check` | `OK: canonical payload up to date` |
+| Staged files | **0** |
+
+The single A3 skip is the pre-existing, explicit optional-local-file skip
+(`tests/test_ui_page_inventory.py:529`: "legacy duplicate is an untracked
+local-only file and is absent from a fresh clone; synthetic content
+classification still runs") — not a new skip and not a masked failure.
+
+Registries and counted artefacts did not move: `page_registry.json`,
+`exception_registry.json`, `ratchet_baseline.json`,
+`docs/developer/ui-page-inventory.json` and the generated UI help JSON are all
+untouched by this patch (`seed_viz.py` is a utility, not a page, so it carries
+no inventory hash or control anchor). Counts that must not move and did not:
+**163** high-risk actions, **17** exceptions (16 actionable / 1 canonical / 0
+privacy), ratchet revision **17**, 676 actionable controls.
+
+Artifact privacy gate: not run for this patch. It only scans
+`docs/test-results/python-e2e-2026-12-08`, which does not exist on this lane, so
+the workflow step short-circuits to `nothing_to_upload=true`; this patch
+produces no artefact and touches no file under `docs/test-results/`. The
+fail-closed behaviour of the gates that *are* affected is exercised inside the
+A3 lane above (`tests/test_privacy_scan.py`,
+`tests/test_scan_user_facing_strings.py`, `tests/test_ui_help_registries.py`,
+`tests/test_ui_page_inventory.py`, all passing).
+
+**Coverage for this change, stated precisely.** The new template-failure
+behaviour is covered by focused static tests only. Normal-path
+(`available`) rendering is *not* newly proven here; it is covered by the
+pre-existing `test_seed_preview_returns_png_for_a_sphere_token_without_network`
+(PNG bytes, socket guard, passing inside the 20) and by the two pre-existing
+production-browser tests documented in §3, which were **not** re-run for this
+helper-only change. This patch therefore has no new browser evidence, and none
+is claimed.
 
 ## 6. CI packaging — gap closed
 
