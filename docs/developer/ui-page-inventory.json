@@ -78,7 +78,7 @@
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-      "sha256": "2893c6d99c4a1770dc01ba10ae98861b1e9279150238d6b275a3102574aade4c"
+      "sha256": "e4fcff4e66ffe7fa7a6b0671a24f33ad6c84fe1c8fe2683c0ca87374bda600ac"
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py",
@@ -1232,7 +1232,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "9bb5189ce8b960c629eb11cf1c3da1c74d2a135019e497a7186c86ac3424cc73",
+  "payload_sha256": "f1e11cec54821c70d6e8ac76d17aa9381ddf88b5a9e17243a74f44f8b61ad884",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

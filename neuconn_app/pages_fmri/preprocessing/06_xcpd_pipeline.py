@@ -933,7 +933,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
         _render_pipeline_panel(
             config, state, "ec", "Effective Connectivity", selected_ec_atlases,
             ec_info, run_on_hpc, selected_subjects, sessions,
-            extra_note="Censored timeseries; no smoothing; wider bandpass (0.008–0.09 Hz). For effective connectivity estimation.",
+            extra_note=_ec_extra_note(config),
             nprocs=nprocs, omp_nthreads=omp_nthreads,
             max_concurrent=max_concurrent, partition=partition,
         )
@@ -1470,6 +1470,34 @@ def persist_xcpd_runtime_settings(
     config.clear()
     config.update(refreshed)
     return True, ""
+
+
+def _format_bandpass_hz(value) -> str:
+    text = f"{float(value):g}"
+    if "." in text and len(text.split(".", 1)[1]) == 1:
+        text += "0"
+    return text
+
+
+def _ec_extra_note(config: Dict) -> str:
+    """Describe the EC pipeline using the effective configuration values."""
+    ec_config = config.get("xcpd", {}).get("ec", {}) or {}
+    if not ec_config.get("bandpass_filter", True):
+        bandpass = "bandpass disabled in configuration"
+    else:
+        low = ec_config.get("high_pass", ec_config.get("lower_bpf"))
+        high = ec_config.get("low_pass", ec_config.get("upper_bpf"))
+        if low is None or high is None:
+            bandpass = "bandpass set from configuration"
+        else:
+            bandpass = (
+                f"bandpass {_format_bandpass_hz(low)}–"
+                f"{_format_bandpass_hz(high)} Hz"
+            )
+    return (
+        f"Censored timeseries; no smoothing; {bandpass}. "
+        "For effective connectivity estimation."
+    )
 
 
 if __name__ == "__main__":

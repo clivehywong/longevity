@@ -658,3 +658,42 @@ def test_sidebar_never_raises_without_an_active_project(app, project):
     app.st = stub
     app.render_pipeline_gate_summary(project["config"])
     assert any("stale or unverified" in caption for caption in stub.sidebar.captions)
+
+
+# ---------------------------------------------------------------------------
+# EC display note follows the effective configuration
+# ---------------------------------------------------------------------------
+
+
+def test_ec_note_matches_effective_config_and_command_preview(page, project):
+    from utils.xcpd import build_xcpd_command
+
+    source = PAGE_SOURCE.read_text(encoding="utf-8")
+    assert "extra_note=_ec_extra_note(config)" in source
+    assert "0.008–0.09" not in source
+
+    config = project["config"]
+    note = page._ec_extra_note(config)
+    assert "bandpass 0.01–0.10 Hz" in note
+    assert "0.008" not in note
+    command = build_xcpd_command(config, "ec")
+    assert command[command.index("--lower-bpf") + 1] == "0.01"
+    assert command[command.index("--upper-bpf") + 1] == "0.1"
+
+    raw = yaml.safe_load(project["config_path"].read_text(encoding="utf-8"))
+    raw["xcpd"]["ec"]["high_pass"] = 0.02
+    raw["xcpd"]["ec"]["low_pass"] = 0.12
+    project["config_path"].write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    changed = load_config_document(project["config_path"]).hydrated
+    note = page._ec_extra_note(changed)
+    assert "bandpass 0.02–0.12 Hz" in note
+    command = build_xcpd_command(changed, "ec")
+    assert command[command.index("--lower-bpf") + 1] == "0.02"
+    assert command[command.index("--upper-bpf") + 1] == "0.12"
+
+    raw["xcpd"]["ec"]["bandpass_filter"] = False
+    project["config_path"].write_text(yaml.safe_dump(raw, sort_keys=False), encoding="utf-8")
+    disabled = load_config_document(project["config_path"]).hydrated
+    assert "bandpass disabled in configuration" in page._ec_extra_note(disabled)
+    command = build_xcpd_command(disabled, "ec")
+    assert "--disable-bandpass-filter" in command
