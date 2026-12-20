@@ -201,6 +201,29 @@ def _explicit_updates() -> Dict[str, Any]:
     }
 
 
+def _staged_import_notice() -> str:
+    """Return the visible notice shown while an upload is staged and unsaved.
+
+    This is the only reader of ``settings_imported``: without it an adopted
+    upload is indistinguishable from the file on disk, and an administrator
+    cannot tell that Save Configuration still has something to write.
+
+    Returns an empty string when no upload is staged. Every path that stops
+    holding a staged upload — a successful Save, a Save with nothing editable
+    to write, Reset to Defaults and the explicit reload from disk — clears the
+    flag, so the notice is never shown for a candidate that no longer exists.
+    """
+
+    if not st.session_state.get("settings_imported"):
+        return ""
+    return (
+        "An uploaded configuration is staged in this session and has not been "
+        "saved. Save Configuration writes only the values this page can edit "
+        "that differ from the project file; every other key in the upload is "
+        "ignored. Reset to Defaults or the reload control below discards it."
+    )
+
+
 def _save_configuration(config_path) -> None:
     """Write the edited allowlisted values to the active configuration file.
 
@@ -228,9 +251,19 @@ def _save_configuration(config_path) -> None:
     try:
         updates = compute_settings_updates(baseline, current, _explicit_updates())
         if not updates:
+            # Nothing from the staged upload is writable, so it can no longer
+            # contribute to any later save: stop advertising it as staged.
+            was_staged = bool(st.session_state.get("settings_imported"))
+            st.session_state.settings_imported = False
             st.info(
                 "No editable configuration value changed. Nothing was "
                 "written and no backup was created."
+                + (
+                    " The staged upload contributes no value this page can "
+                    "write, so it is no longer marked as staged."
+                    if was_staged
+                    else ""
+                )
             )
             return
         document = patch_config(
@@ -365,6 +398,12 @@ def render():
 
     config = st.session_state.settings_config
 
+    # Slot for the visible staged-import indicator, reserved above the tabs.
+    # It is filled at the very END of this run, because Save Configuration
+    # below can clear the flag: rendering it here instead would leave a
+    # "has not been saved" banner on screen next to "Configuration saved to".
+    staged_slot = st.container()
+
     # Create tabs for organization
     tab_project, tab_paths, tab_hpc, tab_software, tab_analysis, tab_roi, tab_qc, tab_actions = st.tabs([
         "Project",
@@ -448,6 +487,13 @@ def render():
                     st.session_state.settings_config
                 )
                 st.rerun()
+
+    # Fill the reserved slot last: it now reflects every transition this run
+    # made, so it is shown exactly while an adopted upload is still held in
+    # this session and has not been written.
+    staged_notice = _staged_import_notice()
+    if staged_notice:
+        staged_slot.warning(staged_notice)
 
 
 def render_project_settings(config: Dict) -> bool:
@@ -2170,9 +2216,21 @@ def _apply_uploaded_configuration(config_path, uploaded_config, typed_word) -> N
     The on-disk baseline and hash are deliberately left untouched, so Save
     compares the staged candidate with the file that will actually be patched
     and widget edits made after the import are included in the same write.
+
+    The upload is refused, with a bounded and actionable message, when it is
+    recursive, too deep or too large, and when it replaces a section the
+    on-disk baseline holds as a mapping with a non-mapping. Without the second
+    check a malformed section reaches the allowlisted diff, where every leaf
+    below it reads as absent and Save then deletes that section's explicit
+    values from the project file.
     """
 
-    from utils.config import ConfigError, hydrate_config
+    from utils.config import (
+        ConfigError,
+        assert_document_structure,
+        hydrate_config,
+        validate_section_mappings,
+    )
 
     if (typed_word or "").strip() != IMPORT_CONFIRM_WORD:
         st.error(
@@ -2192,6 +2250,21 @@ def _apply_uploaded_configuration(config_path, uploaded_config, typed_word) -> N
         return
 
     try:
+        # Refuse a cyclic alias / alias bomb before anything is copied, merged
+        # or hydrated: those helpers recurse and would raise an uncaught
+        # RecursionError instead of telling the administrator what is wrong.
+        assert_document_structure(
+            uploaded_config, source="The uploaded configuration"
+        )
+        # Refuse a malformed section before it can be staged: Save diffs the
+        # staged candidate against the baseline below, so a section that is not
+        # a mapping here would silently erase that section's explicit values.
+        validate_section_mappings(
+            uploaded_config,
+            st.session_state.get("settings_baseline") or {},
+            source="The uploaded configuration",
+        )
+
         candidate_raw = copy.deepcopy(uploaded_config)
         previous = st.session_state.get("settings_config") or {}
         raw_active = st.session_state.get("settings_raw") or {}
@@ -2214,7 +2287,9 @@ def _apply_uploaded_configuration(config_path, uploaded_config, typed_word) -> N
                 project_section[key] = previous_project[key]
 
         hydrated = hydrate_config(candidate_raw)
-    except (ConfigError, ValueError) as exc:
+    except (ConfigError, ValueError, RecursionError) as exc:
+        # RecursionError is listed as a last-resort net only: the structural
+        # guard above already refuses the cycles that could cause it.
         st.error(f"The uploaded configuration is not valid: {exc}")
         return
 
@@ -2286,9 +2361,25 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
         )
 
         if uploaded_file is not None:
+            from utils.config import ConfigError, assert_document_structure
+
             try:
                 uploaded_config = yaml.safe_load(uploaded_file.read())
-
+                # Refuse a recursive alias / alias bomb here, before the
+                # preview below serialises it and before any staging happens:
+                # both steps would otherwise fail with an uncaught
+                # RecursionError instead of telling the administrator what is
+                # wrong with the file.
+                assert_document_structure(
+                    uploaded_config, source="The uploaded configuration"
+                )
+            except yaml.YAMLError as e:
+                st.error(f"Invalid YAML file: {e}")
+            except (ConfigError, RecursionError) as e:
+                st.error(f"The uploaded configuration is not valid: {e}")
+            except Exception as e:
+                st.error(f"Error loading file: {e}")
+            else:
                 st.success("File loaded successfully!")
 
                 with st.expander("Preview Uploaded Configuration"):
@@ -2304,11 +2395,6 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
                     _apply_uploaded_configuration(
                         config_path, uploaded_config, import_confirmation
                     )
-
-            except yaml.YAMLError as e:
-                st.error(f"Invalid YAML file: {e}")
-            except Exception as e:
-                st.error(f"Error loading file: {e}")
 
     st.markdown("---")
 

@@ -154,7 +154,7 @@
     },
     {
       "path": "neuconn_app/pages_settings/settings_page.py",
-      "sha256": "78c3c429bf5f15ff5c15099b0d48e399db017a908718e415d3800b67badc2c98"
+      "sha256": "e1de06363b4f582b4ed92fa910c744495c44e5862484591faa9a53acf061ea2c"
     },
     {
       "path": "neuconn_app/utils/auth.py",
@@ -1232,7 +1232,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "f1e11cec54821c70d6e8ac76d17aa9381ddf88b5a9e17243a74f44f8b61ad884",
+  "payload_sha256": "6fb009f22449828fab8314dd8408e4bc817395f8ac1e280d143fd792183d671d",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

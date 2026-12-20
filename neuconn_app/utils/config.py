@@ -45,6 +45,16 @@ DEFAULT_LOCK_TIMEOUT = 10.0
 #: Marker for "the caller did not pass expected_sha256" in :func:`save_config`.
 _UNSET = object()
 
+#: Structural bounds applied to every candidate document before it is hydrated.
+#: A real project document is about six levels deep and a few hundred nodes, so
+#: these bounds are far above anything legitimate. They exist only so a YAML
+#: anchor cycle or an alias bomb is refused with a bounded, actionable message
+#: instead of exhausting the interpreter stack or the process memory.
+MAX_CONFIG_DEPTH = 32
+
+#: Maximum number of container nodes visited while checking a candidate.
+MAX_CONFIG_NODES = 50_000
+
 
 class ConfigError(RuntimeError):
     """Base class for configuration load/save failures."""
@@ -52,6 +62,14 @@ class ConfigError(RuntimeError):
 
 class ConfigFormatError(ConfigError, ValueError):
     """The document on disk (or supplied by a caller) is not a YAML mapping."""
+
+
+class ConfigStructureError(ConfigFormatError):
+    """The candidate document is recursive, too deep or too large to hydrate.
+
+    Raised instead of letting a YAML anchor cycle reach the recursive merge /
+    expansion helpers, where it would surface as an uncaught ``RecursionError``.
+    """
 
 
 class ConfigValidationError(ConfigError, ValueError):
@@ -200,6 +218,158 @@ def read_raw_config(config_path: Union[str, Path]) -> Tuple[Dict[str, Any], Opti
     return loaded, digest
 
 
+def _format_config_path(parts: Tuple[str, ...]) -> str:
+    """Return a bounded, human-readable dotted path for an error message."""
+
+    if not parts:
+        return "the document root"
+    return ".".join(parts)
+
+
+def assert_document_structure(
+    document: Any, *, source: str = "The configuration document"
+) -> None:
+    """Refuse a recursive, over-deep or over-large document.
+
+    ``yaml.safe_load`` happily builds a self-referencing mapping from an anchor
+    that points back at itself, and an alias bomb can expand a few lines into
+    an enormous tree. Both reach the recursive merge / expansion helpers as an
+    uncaught ``RecursionError`` or a hang, so they are refused here instead,
+    before anything is merged, hydrated or written.
+
+    A node is compared against the containers on its **current path**, so a
+    plain shared alias (the same mapping reached twice without a loop) is still
+    accepted; only a genuine cycle is refused. Every container visit is counted,
+    so an alias bomb is bounded by :data:`MAX_CONFIG_NODES` rather than by
+    memory. The walk itself is bounded by :data:`MAX_CONFIG_DEPTH`, which is
+    what keeps this check from recursing without limit.
+
+    Nothing is written and nothing is mutated.
+    """
+
+    if document is None:
+        return
+    if not isinstance(document, Mapping):
+        raise ConfigStructureError(
+            f"{source} must be a mapping, got {type(document).__name__}. "
+            "Nothing was applied."
+        )
+
+    visited = 0
+
+    def walk(node: Any, path: Tuple[str, ...], depth: int, ancestors: set) -> None:
+        nonlocal visited
+
+        if depth > MAX_CONFIG_DEPTH:
+            raise ConfigStructureError(
+                f"{source} nests deeper than {MAX_CONFIG_DEPTH} levels at "
+                f"{_format_config_path(path)}. Nothing was applied."
+            )
+
+        if isinstance(node, Mapping):
+            children = [(str(key), value) for key, value in node.items()]
+        elif isinstance(node, (list, tuple)):
+            children = [(f"[{index}]", value) for index, value in enumerate(node)]
+        else:
+            return
+
+        marker = id(node)
+        if marker in ancestors:
+            raise ConfigStructureError(
+                f"{source} contains a recursive alias at "
+                f"{_format_config_path(path)}: a YAML anchor refers back to "
+                "one of its own parents, which cannot be expanded. Nothing "
+                "was applied."
+            )
+
+        ancestors.add(marker)
+        try:
+            for key, value in children:
+                visited += 1
+                if visited > MAX_CONFIG_NODES:
+                    raise ConfigStructureError(
+                        f"{source} expands to more than "
+                        f"{MAX_CONFIG_NODES} nested entries at "
+                        f"{_format_config_path(path + (key,))}, which usually "
+                        "means repeated YAML aliases. Nothing was applied."
+                    )
+                walk(value, path + (key,), depth + 1, ancestors)
+        finally:
+            ancestors.discard(marker)
+
+    walk(document, (), 0, set())
+
+
+def validate_section_mappings(
+    candidate: Mapping[str, Any],
+    reference: Mapping[str, Any],
+    *,
+    source: str = "The candidate configuration",
+    max_report: int = 5,
+) -> None:
+    """Refuse a candidate that replaces a mapping section with a non-mapping.
+
+    *reference* is the configuration the candidate will be diffed against, so a
+    path the reference holds as a mapping must still be a mapping in the
+    candidate. Allowing anything else lets a malformed section reach the
+    allowlisted diff, where every leaf below it reads as "absent" and Save then
+    deletes the explicit values of that section from the project file.
+
+    A section the candidate omits entirely is fine: the reference values are
+    kept. A key the reference does not have is not inspected, so foreign keys
+    stay ignored rather than becoming a new reason to refuse an upload.
+
+    At most *max_report* offending paths are named, so the message stays
+    bounded no matter how large the document is. Nothing is written and
+    nothing is mutated.
+    """
+
+    problems: list[str] = []
+    total = 0
+
+    def walk(candidate_node: Any, reference_node: Any, path: Tuple[str, ...], depth: int) -> None:
+        nonlocal total
+
+        if depth > MAX_CONFIG_DEPTH:
+            return
+        if not isinstance(candidate_node, Mapping) or not isinstance(
+            reference_node, Mapping
+        ):
+            return
+
+        for key, reference_value in reference_node.items():
+            if not isinstance(reference_value, Mapping):
+                continue
+            if key not in candidate_node:
+                continue
+            candidate_value = candidate_node[key]
+            dotted = _format_config_path(path + (str(key),))
+            if not isinstance(candidate_value, Mapping):
+                total += 1
+                if len(problems) < max_report:
+                    described = (
+                        "empty (null)"
+                        if candidate_value is None
+                        else type(candidate_value).__name__
+                    )
+                    problems.append(f"{dotted} ({described})")
+                continue
+            walk(candidate_value, reference_value, path + (str(key),), depth + 1)
+
+    walk(candidate, reference, (), 0)
+
+    if not total:
+        return
+
+    listed = "; ".join(problems)
+    if total > len(problems):
+        listed += f"; and {total - len(problems)} more"
+    raise ConfigFormatError(
+        f"{source} has {total} section(s) that must be a mapping but are not: "
+        f"{listed}. Nothing was applied."
+    )
+
+
 def hydrate_config(raw: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """Hydrate and validate a raw mapping entirely in memory.
 
@@ -207,6 +377,7 @@ def hydrate_config(raw: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     the required-key validation all run here. No target file is touched.
     """
 
+    assert_document_structure(raw)
     merged = merge_configs(_load_default_config(), dict(raw or {}))
     try:
         hydrated = project_config.ensure_project_defaults(merged)

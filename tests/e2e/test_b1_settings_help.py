@@ -343,3 +343,72 @@ def test_settings_page_is_administrator_only(probe_page, settings_app) -> None:
     assert "Settings" not in categories, (
         "a non-administrator must not be offered the Settings category"
     )
+
+
+def test_import_staging_guards_and_the_staged_indicator(probe_page, settings_app, tmp_path) -> None:
+    """Refused uploads and the visible staged-import indicator, in the browser.
+
+    Proves the three audited Settings-import residuals are closed on the real
+    app: a malformed section and a cyclic alias are refused with a bounded
+    message and stage nothing, a good upload produces a visible staged banner,
+    and Save Configuration clears it. Every file is inside the isolated root.
+    """
+
+    base_url, config, _user_config, _roi = settings_app
+    session, page = probe_page()
+    _sign_in(page, base_url)
+    _open_settings(page)
+    _open_tab(page, "Import/Export")
+
+    uploader = page.locator('[data-testid="stFileUploader"]').filter(
+        has_text="Upload YAML Configuration"
+    ).locator('input[type="file"]')
+
+    def _upload(text: str, name: str) -> None:
+        # A distinct file name per upload: Streamlit's uploader can treat a
+        # same-named replacement as an unchanged selection.
+        source = tmp_path / name
+        source.write_text(text, encoding="utf-8")
+        uploader.set_input_files(str(source))
+        page.wait_for_timeout(3_500)
+
+    def _apply() -> None:
+        page.get_by_label("Type IMPORT to confirm").fill("IMPORT")
+        page.get_by_role("button", name="Apply Uploaded Configuration").click()
+        page.wait_for_timeout(2_500)
+
+    def _staged_banner_visible() -> bool:
+        # The Import/Export caption also says "staged in this session", so the
+        # assertion matches the part of the banner that is unique to it.
+        banner = page.get_by_text("has not been saved", exact=False)
+        return any(banner.nth(i).is_visible() for i in range(banner.count()))
+
+    # 1. A malformed, non-mapping section is refused and stages nothing.
+    _upload('project:\n  name: "B1 Settings"\nhpc: "not-a-mapping"\n', "malformed.yaml")
+    _apply()
+    expect(
+        page.get_by_text("must be a mapping", exact=False).first
+    ).to_be_visible(timeout=30_000)
+    assert not _staged_banner_visible(), "a refused upload must not be staged"
+
+    # 2. A cyclic alias is refused with a bounded message, not a traceback.
+    _upload("section: &loop\n  child: *loop\n", "cyclic.yaml")
+    expect(
+        page.get_by_text("recursive alias", exact=False).first
+    ).to_be_visible(timeout=30_000)
+    assert not _staged_banner_visible(), "a cyclic upload must not be staged"
+
+    # 3. A good upload is staged and the indicator becomes visible.
+    _upload('hpc:\n  host: "b1-imported-host"\n', "good.yaml")
+    _apply()
+    expect(
+        page.get_by_text("has not been saved", exact=False).first
+    ).to_be_visible(timeout=30_000)
+
+    # 4. Save Configuration writes it and the indicator clears.
+    page.get_by_role("button", name="Save Configuration").click()
+    expect(
+        page.get_by_text("Configuration saved to", exact=False).first
+    ).to_be_visible(timeout=30_000)
+    assert not _staged_banner_visible(), "a saved upload must not stay staged"
+    assert "b1-imported-host" in config.read_text(encoding="utf-8")
