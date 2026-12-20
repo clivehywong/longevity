@@ -2,7 +2,7 @@
   "counts": {
     "pages": 34,
     "reviewed_exclusions": 5,
-    "shared_helpers": 5,
+    "shared_helpers": 7,
     "shared_renderers": 2
   },
   "owner": "builder-reviewer",
@@ -915,11 +915,31 @@
     },
     {
       "documentation_key": "page.shared_helper",
+      "id": "shared-helper:group_custom_run_results",
+      "imported_by": [
+        "neuconn_app/pages_connectivity/04_Group_Results_Summary.py"
+      ],
+      "review": "Renders the read-only custom voxel run panel: a run selector plus metadata display (statistic, df, cohort counts, failure counts, correction scope). Reviewed: display-only; the module reads run metadata and writes nothing.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/group_custom_run_results.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
       "id": "shared-helper:group_stats_ui",
       "imported_by": [],
       "review": "Renders the native group-statistics explorer: correction method, effect direction, voxel / cluster / p / q thresholds, sort order and two browser export buttons. Reviewed: the exports are browser downloads; nothing is written to disk or to the cluster.",
       "role": "page-internal-helper",
       "source_path": "neuconn_app/utils/group_stats_ui.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:group_voxel_builder_ui",
+      "imported_by": [
+        "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py"
+      ],
+      "review": "Renders the structured custom voxelwise group-model builder: map family / pipeline / seed selection, participant metadata path, response unit, estimator, inference, group factor, ordered session pair, fixed main effects, per-covariate temporal scope and constancy, baseline covariate, named contrasts, output directory, read-only allowed derivatives root, mask, non-finite policy, the 'Replace an existing run' checkbox, voxel chunk size, pTFCE directions, the 'Validate and preview' button and the 'Run locally' button. Reviewed: 'Replace an existing run' deletes the run's own known artifacts inside the confined run directory and 'Run locally' writes a run directory and starts the configured external programs; both are registered as high-risk actions with an always-visible consequence / recovery caption.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/group_voxel_builder_ui.py"
     },
     {
       "documentation_key": "page.shared_helper",

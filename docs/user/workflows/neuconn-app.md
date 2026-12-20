@@ -25,6 +25,52 @@ The sidebar has two levels:
 1. **Category** (radio) — Data QC / fMRI Analysis / dMRI Analysis / Comparison / Pipeline Builder / Settings
 2. **Page** (radio or selectbox) — depends on the selected category
 
+### Roles
+
+The categories you see depend on your account role **and** on what the
+selected project exposes.
+
+| Role | Categories |
+|---|---|
+| `admin` | everything the project exposes, plus Settings (and Pipeline Builder in Longevity) |
+| `analyst` | Data Ingest, Data QC, and the analysis categories the project exposes; no Settings, no Pipeline Builder, no administrator-only overrides |
+| `ra` | Data Ingest and Data QC only |
+
+Only **Longevity** currently exposes analysis categories. Other projects show
+Data Ingest and Data QC only, for every role, because no analysis
+configuration exists for them. The dMRI Analysis and Comparison categories in
+Longevity are placeholders today.
+
+A non-administrator account may also carry the optional `identity_confirm`
+capability (set by an administrator with
+`python script/neuconn_users.py set-permissions --username <name> --permissions identity_confirm`).
+It allows confirming a strong identity conflict in Data Ingest and updating a
+subject's stored DICOM identity key, without granting Settings, user management,
+BIDS recovery, ingest-job cancel/re-ingest/retry or any other administrator-only
+action. The user must sign out and sign back in after the change.
+
+Two rules apply to that capability:
+
+- **Role alone is not enough.** An `ra` or `analyst` account without the explicit
+  `identity_confirm` grant cannot confirm a strong identity conflict or update a
+  stored identity key.
+- **The grant is re-checked at the moment of the change.** The account must still
+  exist, be enabled, carry a valid role and still be assigned to the project; a
+  revoked or disabled account is denied even from an already-open page.
+
+Your signed-in session is refreshed from the accounts file each time the app
+starts a page run. If your account was disabled, deleted or left without a valid
+role in the meantime, the session is dropped, the change is recorded in the
+audit log, and you are returned to the sign-in form.
+
+Overriding a **failed or unavailable** T1 identity check, overriding a failed
+DICOM data check, and committing despite unresolved identity cases remain
+administrator-only.
+
+**Uncommit** is not an administrator-only action: a project-authorized `ra`,
+`analyst` or `admin` may uncommit after the preview and typed confirmation. The
+account and its project assignment are re-checked when the action is applied.
+
 ### Data QC category
 
 | Page | Purpose |
@@ -64,7 +110,7 @@ The sidebar has two levels:
 
 | Column | Meaning |
 |---|---|
-| fMRIPrep | Root-level subject HTML report `sub-XXX.html` found in `derivatives/func/preprocessing/fmriprep/` |
+| fMRIPrep | Subject output found under `paths.fmriprep_dir` (`derivatives/preprocessing/fmriprep/`, legacy fallback `fmriprep/`): a root-level subject HTML report `sub-XXX.html`, a confounds file, or the subject directory |
 | XCP-D FC | output directory found for FC (no GSR) pipeline |
 | XCP-D FC+GSR | output directory found for FC+GSR pipeline |
 | XCP-D EC | output directory found for EC pipeline |
@@ -88,14 +134,18 @@ Gates are green/amber/grey depending on what has been completed or approved.
 
 Before using **fMRI Analysis → XCP-D Pipeline**, you need:
 
-| Item | Default path | Notes |
+| Item | Where it comes from | Notes |
 |---|---|---|
-| XCP-D Singularity image | `~/software/xcp-d-*.sif` | Set in **Settings → Software / Images** |
-| FreeSurfer license | `~/freesurfer/license.txt` | Set in **Settings → Software / Images** |
-| fMRIPrep derivatives | `derivatives/func/preprocessing/fmriprep/` | Must contain `dataset_description.json` |
+| XCP-D Singularity image | `software.singularity_images.xcp_d` in the project YAML | Shown and editable in **Settings → Software / Images** |
+| FreeSurfer license | `software.singularity_images.freesurfer_license` | Shown and editable in **Settings → Software / Images** |
+| fMRIPrep derivatives | `paths.fmriprep_dir` → `derivatives/preprocessing/fmriprep/` | Must contain `dataset_description.json`; the dashboard falls back to the legacy project-root `fmriprep/` |
 | Custom atlas datasets | `atlases/LongevitySchaefer200/`, `atlases/tian/` | Packaged as BIDS derivative datasets in **MNI152NLin6Asym** space |
 
 > **Atlas space**: all project atlases (Schaefer 200/400 + Tian subcortex) use **MNI152NLin6Asym** (identical to FSL's `MNI152_T1_2mm`). Files are at `atlases/tian/Schaefer2018_*_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz`.
+
+Never hardcode a host, port, user or path: every HPC value is read from the
+project configuration (`neuconn_app/config/longevity_config.yaml` over
+`neuconn_app/config/default_config.yaml`).
 
 #### XCP-D built-in atlases
 
@@ -112,7 +162,7 @@ XCP-D v26+ ships **16 built-in atlases** that require no external downloads. The
 
 The recommended default set is **4S256Parcels, 4S456Parcels, Glasser, Gordon, Tian**. Custom project atlases (prefixed 🔧 in the UI) still require the `--datasets` flag and a local staging directory.
 
-Open the **Atlas reference** expander in the XCP-D Runs tab to see the full catalog with descriptions.
+Open the **Atlas reference** expander in the XCP-D Runs tab to see the full catalog with descriptions. The atlas selector on the connectivity submit pages is discovered from the available catalog, so the list you see reflects what the selected pipeline actually produced.
 
 For HPC runs, configure SSH host, **Port**, remote project root, and HPC Singularity image path in **Settings → HPC**.
 
@@ -120,25 +170,41 @@ The **Submit all incomplete** action submits FC, FC+GSR, and EC as independent
 SLURM jobs. These three XCP-D variants all consume fMRIPrep derivatives directly
 and do not need a dependency chain between them.
 
-### SSH tunnel shortcut
+### SSH tunnel
 
-If you are using an SSH tunnel to get around rate limits:
+The app connects **through an existing SSH tunnel**; it does not create or manage
+one. Start the tunnel yourself in a terminal and leave it running:
 
 ```bash
-ssh -p 2222 localhost   # starts tunnel
+ssh -L <local-port>:localhost:22 <user>@<login-host>
 ```
 
-In **Settings → HPC Connection Settings** set:
-- **Host**: `localhost`
-- **Port**: `2222`
+Then set **Host** and **Port** in **Settings → HPC Connection Settings** to the
+local end of that tunnel — for example host `localhost` and the forwarded port
+you chose. The values come from `hpc.host` / `hpc.port` in the project YAML, so
+they are a Settings concern, not something to paste into a script.
+
+### Modalities transferred to the cluster
+
+The upload step transfers the modalities listed under `hpc.transfer.modalities`
+in the project YAML. The fMRIPrep submit page **renders that configured list**, so
+read it there rather than assuming a fixed set. If a modality you expect is
+missing, that is a Settings change — ask an administrator.
 
 ## XCP-D pipeline workflow {#xcpd-pipeline}
 
 The full pipeline is gated — each stage must be approved before the next unlocks.
 
 ```
-fMRIPrep → FD Inspection → [FD Gate] → XCP-D FC / FC+GSR / EC → Post-XCP-D QC → [QC Gate] → Subject Level → Group Level
+fMRIPrep → fMRIPrep QC Reports → FD Inspection → [FD Gate] → XCP-D FC / FC+GSR / EC → Post-XCP-D QC → [QC Gate] → Subject Level → Group Level
 ```
+
+Do not skip a stage. Reading the fMRIPrep QC reports is part of the chain: an
+fMRIPrep failure that is not caught there becomes an XCP-D failure later. The FD
+gate is the one gate the app enforces in code — until the thresholds are
+approved, the XCP-D run panel does not render its run controls at all. The QC
+gate unlocks the intended flow but does not stop the analysis pages from
+dispatching, so treat it as a review obligation rather than a safety net.
 
 ### Step 1 — FD Inspection
 
@@ -153,13 +219,19 @@ Open **fMRI Analysis → XCP-D Pipeline → FD Inspection tab**.
 
 Open **fMRI Analysis → XCP-D Pipeline → XCP-D Runs tab**.
 
-Three pipelines are available; each has its own atlas selection (configured in Settings):
+Three pipelines are available; each has its own atlas selection (configured in Settings). The motion, bandpass and smoothing values are read from the project YAML (`xcpd.<pipeline>`):
 
 | Pipeline | Nuisance strategy | Key feature |
 |---|---|---|
-| **FC (no GSR)** | `acompcor` (default) | Primary FC pipeline; no global signal removal |
-| **FC + GSR** | `36P` (default) | Comparison pipeline; includes global signal |
-| **Effective Connectivity** | `acompcor` | No scrubbing; interpolated; wider bandpass |
+| **FC (no GSR)** | `acompcor` (default) | Primary FC pipeline; no global signal removal; FD censoring at 0.3 mm, 0.01–0.08 Hz, 6 mm smoothing |
+| **FC + GSR** | `36P` (default) | Comparison pipeline; includes global signal; same motion/bandpass/smoothing as FC |
+| **Effective Connectivity** | `acompcor` | FD censoring at **0.5 mm**, wider bandpass 0.01–0.10 Hz, **no smoothing**, `censored` output |
+
+**EC is not causal** and it is **not** a "no scrubbing" pipeline: it still
+censors high-motion volumes, just at a looser threshold, and XCP-D writes
+`censored` (not interpolated) timeseries. Describe it as a connectivity variant
+with different denoising and bandpass settings — never as directional or causal
+evidence.
 
 #### Parallelism (SLURM Resources)
 
@@ -260,15 +332,21 @@ After QC approval, open **fMRI Analysis → Subject Level**.
 | `~/neuconn_projects/<project>.yaml` | User/project config and path overrides |
 | `<bids parent>/derivatives/qc/qc_status.json` | QC decisions (pass/fail per scan; legacy fallback: `<bids parent>/qc_status.json`) |
 | `<bids parent>/.neuconn/xcpd_pipeline_state.json` | Pipeline step statuses, gate approvals, run metadata |
+| `<bids parent>/.neuconn/connectivity_workflow_state.json` | Connectivity submission state (job IDs, status, parameters) |
 | `sibling bids_excluded/` | Excluded scans (original structure preserved) |
 | `<bids>/derivatives/qc_images/` | QC image cache |
-| `derivatives/func/preprocessing/fmriprep/` | fMRIPrep outputs |
-| `derivatives/func/preprocessing/xcpd/fc/` | XCP-D FC (no GSR) outputs |
-| `derivatives/func/preprocessing/xcpd/fc_gsr/` | XCP-D FC+GSR outputs |
-| `derivatives/func/preprocessing/xcpd/ec/` | XCP-D EC outputs |
-| `derivatives/dwi/preprocessing/qsiprep/` | QSIPrep outputs (future) |
+| `derivatives/preprocessing/fmriprep/` | fMRIPrep outputs (`paths.fmriprep_dir`; legacy fallback `fmriprep/`) |
+| `derivatives/preprocessing/xcpd/fc/` | XCP-D FC (no GSR) outputs |
+| `derivatives/preprocessing/xcpd/fc_gsr/` | XCP-D FC+GSR outputs |
+| `derivatives/preprocessing/xcpd/ec/` | XCP-D EC outputs |
+| `derivatives/preprocessing/qsiprep/` | QSIPrep outputs (future) |
 | `derivatives/pipeline_runs/` | SLURM scripts, run manifests, and log references |
-| `derivatives/func/subject_level/fc/` | Subject-level FC manifests and seed exports |
+| `derivatives/connectivity/<pipeline>/sub-*/ses-*/seed/<seed-id>/` | Seed connectivity outputs |
+| `derivatives/connectivity/<pipeline>/sub-*/ses-*/network/atlas-<atlas>/` | Network connectivity outputs |
+
+Every path above is derived from the project configuration. Do not hardcode one in
+a script or notebook. For the analysis-stage details see
+[`connectivity-analysis.md`](connectivity-analysis.md).
 
 ## What the smoke test covers
 

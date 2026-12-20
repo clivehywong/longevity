@@ -8,11 +8,17 @@ configuration with repository-specific derived paths and XCP-D defaults from
 
 from __future__ import annotations
 
+from copy import deepcopy
+from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, Union
 import importlib.util
 import json
 import os
+import shutil
+import stat
+import warnings
 
 import jsonschema
 import yaml
@@ -27,32 +33,441 @@ if _PROJECT_CONFIG_SPEC is None or _PROJECT_CONFIG_SPEC.loader is None:
 project_config = importlib.util.module_from_spec(_PROJECT_CONFIG_SPEC)
 _PROJECT_CONFIG_SPEC.loader.exec_module(project_config)
 
+#: Shipped template that every project document is layered on top of.
+DEFAULT_CONFIG_PATH = Path(__file__).parent.parent / "config" / "default_config.yaml"
+
+#: Suffix of the advisory lock file that guards every conflict-safe write.
+LOCK_SUFFIX = ".lock"
+
+#: Default bounded wait for the per-file configuration lock, in seconds.
+DEFAULT_LOCK_TIMEOUT = 10.0
+
+#: Marker for "the caller did not pass expected_sha256" in :func:`save_config`.
+_UNSET = object()
+
+
+class ConfigError(RuntimeError):
+    """Base class for configuration load/save failures."""
+
+
+class ConfigFormatError(ConfigError, ValueError):
+    """The document on disk (or supplied by a caller) is not a YAML mapping."""
+
+
+class ConfigValidationError(ConfigError, ValueError):
+    """The candidate document does not hydrate into a valid configuration."""
+
+
+class ConfigConflictError(ConfigError):
+    """The target changed since the caller read it; nothing was written."""
+
+
+class ConfigTargetError(ConfigError):
+    """The write target is not a regular file that may be replaced."""
+
+
+class _DeleteSentinel:
+    """Marker value that removes the addressed key from the raw document."""
+
+    __slots__ = ()
+
+    def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        return "DELETE"
+
+    def __bool__(self) -> bool:
+        return False
+
+
+#: Update value that deletes the addressed key instead of setting it.
+DELETE = _DeleteSentinel()
+
+#: An update key is a dotted string or an explicit tuple of path segments.
+UpdatePath = Union[str, Sequence[str]]
+
+
+@dataclass(frozen=True)
+class ConfigDocument:
+    """A raw configuration document plus its hydrated, validated view.
+
+    ``raw`` is exactly what the file contains (sparse, templates and ``~``
+    preserved). ``hydrated`` is the fully expanded runtime configuration the
+    rest of the application consumes. ``sha256`` is the digest of the bytes
+    that were read, and is ``None`` when the file does not exist.
+    """
+
+    path: Path
+    raw: Dict[str, Any]
+    hydrated: Dict[str, Any]
+    sha256: Optional[str]
+
+    @property
+    def exists(self) -> bool:
+        return self.sha256 is not None
+
+
+def _load_default_config() -> Dict[str, Any]:
+    with open(DEFAULT_CONFIG_PATH, "r") as f:
+        loaded = yaml.safe_load(f) or {}
+    if not isinstance(loaded, dict):
+        raise ConfigFormatError(
+            f"{DEFAULT_CONFIG_PATH} must contain a YAML mapping"
+        )
+    return loaded
+
+
+def normalize_update_path(path: UpdatePath) -> Tuple[str, ...]:
+    """Return *path* as a non-empty tuple of key segments."""
+
+    if isinstance(path, str):
+        parts = tuple(segment for segment in path.split(".") if segment)
+    else:
+        parts = tuple(str(segment) for segment in path)
+    if not parts:
+        raise ValueError(f"Empty configuration update path: {path!r}")
+    return parts
+
+
+def apply_config_updates(
+    raw: Mapping[str, Any], updates: Mapping[UpdatePath, Any]
+) -> Dict[str, Any]:
+    """Return a copy of *raw* with every update applied.
+
+    Dicts are merged key by key along the path, lists and scalars replace the
+    addressed leaf wholesale, and the :data:`DELETE` sentinel removes it.
+    An update never mutates the mapping it was given.
+
+    A :data:`DELETE` for a path that is not present is a no-op: it never
+    creates the intermediate mappings that would be needed to reach the leaf,
+    so deleting an absent key cannot materialise empty sections.
+    """
+
+    candidate: Dict[str, Any] = deepcopy(dict(raw))
+    for path, value in updates.items():
+        parts = normalize_update_path(path)
+
+        if value is DELETE:
+            node: Optional[Dict[str, Any]] = candidate
+            for segment in parts[:-1]:
+                child = node.get(segment) if node is not None else None
+                if not isinstance(child, dict):
+                    node = None
+                    break
+                node = child
+            if node is not None:
+                node.pop(parts[-1], None)
+            continue
+
+        node = candidate
+        for segment in parts[:-1]:
+            if segment not in node or node[segment] is None:
+                node[segment] = {}
+            child = node.get(segment)
+            if not isinstance(child, dict):
+                raise ConfigFormatError(
+                    "Cannot set "
+                    + ".".join(parts)
+                    + f": {segment!r} is not a mapping in the document"
+                )
+            node = child
+        node[parts[-1]] = deepcopy(value)
+    return candidate
+
+
+def read_raw_config(config_path: Union[str, Path]) -> Tuple[Dict[str, Any], Optional[str]]:
+    """Read the raw mapping and the SHA-256 of the bytes behind it.
+
+    A missing file yields ``({}, None)``. A file that is not a YAML mapping
+    raises :class:`ConfigFormatError`. Nothing is written or locked.
+    """
+
+    from .paths import sha256_bytes
+
+    path = Path(config_path)
+    if not path.exists():
+        return {}, None
+    data = path.read_bytes()
+    digest = sha256_bytes(data)
+    try:
+        loaded = yaml.safe_load(data.decode("utf-8-sig"))
+    except (UnicodeDecodeError, yaml.YAMLError) as exc:
+        raise ConfigFormatError(f"{path} is not readable YAML: {exc}") from exc
+    if loaded is None:
+        loaded = {}
+    if not isinstance(loaded, dict):
+        raise ConfigFormatError(
+            f"{path} must contain a YAML mapping, got {type(loaded).__name__}"
+        )
+    return loaded, digest
+
+
+def hydrate_config(raw: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """Hydrate and validate a raw mapping entirely in memory.
+
+    The shipped defaults, the project facade, ``${var}``/``~`` expansion and
+    the required-key validation all run here. No target file is touched.
+    """
+
+    merged = merge_configs(_load_default_config(), dict(raw or {}))
+    try:
+        hydrated = project_config.ensure_project_defaults(merged)
+        hydrated = expand_config_vars(hydrated)
+        validate_config(hydrated)
+    except (ValueError, TypeError, AttributeError, KeyError) as exc:
+        raise ConfigValidationError(
+            f"The candidate configuration does not hydrate into a valid "
+            f"configuration: {exc}"
+        ) from exc
+    return hydrated
+
+
+def load_config_document(config_path: Union[str, Path]) -> ConfigDocument:
+    """Read *config_path* and return its raw mapping, hash and hydrated view."""
+
+    path = Path(config_path)
+    raw, digest = read_raw_config(path)
+    hydrated = hydrate_config(raw)
+    return ConfigDocument(path=path, raw=raw, hydrated=hydrated, sha256=digest)
+
+
+def config_lock_path(config_path: Union[str, Path]) -> Path:
+    """Return the advisory lock file that guards *config_path*."""
+
+    path = Path(config_path)
+    return path.with_name(f"{path.name}{LOCK_SUFFIX}")
+
 
 def load_config(config_path: Optional[str] = None) -> Dict[str, Any]:
     """Load, expand, and hydrate the NeuConn configuration."""
-    default_config_path = Path(__file__).parent.parent / "config" / "default_config.yaml"
-
-    with open(default_config_path, "r") as f:
-        config = yaml.safe_load(f) or {}
-
+    raw: Dict[str, Any] = {}
     if config_path and Path(config_path).exists():
-        with open(config_path, "r") as f:
-            user_config = yaml.safe_load(f) or {}
-            config = merge_configs(config, user_config)
-
-    config = project_config.ensure_project_defaults(config)
-    config = expand_config_vars(config)
-    validate_config(config)
-    return config
+        raw, _ = read_raw_config(config_path)
+    return hydrate_config(raw)
 
 
-def save_config(config: Dict[str, Any], config_path: str) -> None:
-    """Save configuration to YAML."""
-    config_path_obj = Path(config_path)
-    config_path_obj.parent.mkdir(parents=True, exist_ok=True)
+def _read_process_umask() -> int:
+    """Return the process umask without leaving it changed.
 
-    with open(config_path_obj, "w") as f:
-        yaml.dump(config, f, default_flow_style=False, sort_keys=False)
+    ``/proc/self/status`` is preferred because it needs no process-wide
+    mutation at all; the ``os.umask`` probe is only a fallback.
+    """
+
+    try:
+        with open("/proc/self/status", "r", encoding="utf-8") as handle:
+            for line in handle:
+                if line.startswith("Umask:"):
+                    return int(line.split()[1], 8)
+    except (OSError, ValueError, IndexError):  # pragma: no cover - platform fallback
+        pass
+    current = os.umask(0)
+    os.umask(current)
+    return current
+
+
+#: Process umask, read once at import. Reading it later with ``os.umask`` would
+#: briefly change the umask for every thread in the process, which is a race
+#: with any concurrent file creation.
+_PROCESS_UMASK = _read_process_umask()
+
+
+def _current_umask() -> int:
+    """Return the cached process umask. Never mutates process state."""
+
+    return _PROCESS_UMASK
+
+
+def current_umask() -> int:
+    """Public, cached process umask.
+
+    Shared by the other writers so none of them has to probe ``os.umask``,
+    which would briefly change the umask for every thread in the process.
+    """
+
+    return _PROCESS_UMASK
+
+
+def _assert_writable_target(path: Path) -> None:
+    """Fail closed when *path* is not a regular file we may replace.
+
+    A symbolic link is refused rather than followed or replaced: writing
+    through it would silently edit a different project, and replacing it would
+    destroy the link the administrator created.
+    """
+
+    if path.is_symlink():
+        raise ConfigTargetError(
+            f"{path} is a symbolic link; refusing to replace it. Point the "
+            "project registry at the real file instead."
+        )
+    if path.exists() and not path.is_file():
+        raise ConfigTargetError(
+            f"{path} exists but is not a regular file; refusing to write it."
+        )
+
+
+def _write_raw_document(path: Path, raw: Mapping[str, Any]) -> None:
+    """Serialise, back up and atomically replace *path* with *raw*.
+
+    The caller owns any locking: this helper never acquires a lock, so it can
+    be used from inside an already-held lock without deadlocking.
+    """
+
+    from .paths import atomic_write_text
+
+    _assert_writable_target(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    payload = yaml.dump(dict(raw), default_flow_style=False, sort_keys=False)
+
+    if path.exists():
+        try:
+            mode = stat.S_IMODE(path.stat().st_mode)
+        except OSError:
+            mode = 0o666 & ~_current_umask()
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        backup_path = path.with_name(f"{path.name}.{stamp}.bak")
+        # A failed backup aborts the save: the original is then untouched and
+        # the caller sees the error instead of a silent partial success.
+        shutil.copy2(path, backup_path)
+    else:
+        # A brand new file gets the permissions the process umask allows,
+        # never a hardcoded group-writable mode.
+        mode = 0o666 & ~_current_umask()
+
+    atomic_write_text(path, payload, mode=mode)
+
+
+def _conflict_safe_write(
+    config_path: Union[str, Path],
+    expected_sha256: Optional[str],
+    timeout: float,
+    build_candidate,
+) -> ConfigDocument:
+    """Read, verify, validate and write under a single bounded file lock.
+
+    ``build_candidate`` receives the raw mapping currently on disk and returns
+    the raw mapping to write (or ``None`` for "no change"). Every step happens
+    while the lock is held, so the hash check, the write and the returned
+    document cannot be split by another writer: the caller receives the
+    document exactly as it was left on disk, with no post-write re-read race.
+    """
+
+    from .paths import file_lock
+
+    path = Path(config_path)
+    _assert_writable_target(path)
+    with file_lock(config_lock_path(path), timeout_seconds=timeout):
+        current_raw, current_sha = read_raw_config(path)
+        if current_sha != expected_sha256:
+            raise ConfigConflictError(
+                f"{path} changed on disk since it was loaded "
+                f"(expected sha256 {expected_sha256!r}, found {current_sha!r}). "
+                "Nothing was written."
+            )
+        candidate = build_candidate(current_raw)
+        if candidate is None or candidate == current_raw:
+            return load_config_document(path)
+        hydrate_config(candidate)
+        _write_raw_document(path, candidate)
+        # Re-read inside the lock so the returned document is the file this
+        # writer produced, not whatever a later writer may have left behind.
+        written_raw, written_sha = read_raw_config(path)
+        return ConfigDocument(
+            path=path,
+            raw=written_raw,
+            hydrated=hydrate_config(written_raw),
+            sha256=written_sha,
+        )
+
+
+def patch_config(
+    config_path: Union[str, Path],
+    updates: Mapping[UpdatePath, Any],
+    expected_sha256: Optional[str],
+    timeout: float = DEFAULT_LOCK_TIMEOUT,
+) -> ConfigDocument:
+    """Apply every update to the raw YAML of *config_path* in one locked pass.
+
+    All updates are applied to the raw document read *inside* the lock, so a
+    second writer cannot interleave between them. The candidate is hydrated and
+    validated in memory before anything is written; a validation failure, a
+    stale ``expected_sha256`` or a failed backup leaves the target untouched
+    and creates no backup.
+    """
+
+    if not isinstance(updates, Mapping):
+        raise TypeError("updates must be a mapping of path -> value")
+
+    return _conflict_safe_write(
+        config_path,
+        expected_sha256,
+        timeout,
+        lambda current_raw: apply_config_updates(current_raw, updates),
+    )
+
+
+def replace_config(
+    config_path: Union[str, Path],
+    raw: Mapping[str, Any],
+    expected_sha256: Optional[str],
+    timeout: float = DEFAULT_LOCK_TIMEOUT,
+) -> ConfigDocument:
+    """Replace the whole raw document, guarded by hash and lock."""
+
+    if not isinstance(raw, Mapping):
+        raise ConfigFormatError(
+            f"A configuration document must be a mapping, got {type(raw).__name__}"
+        )
+
+    candidate = deepcopy(dict(raw))
+    return _conflict_safe_write(
+        config_path,
+        expected_sha256,
+        timeout,
+        lambda _current_raw: candidate,
+    )
+
+
+def save_config(
+    config: Dict[str, Any],
+    config_path: str,
+    *,
+    expected_sha256: Any = _UNSET,
+    timeout: float = DEFAULT_LOCK_TIMEOUT,
+) -> None:
+    """Save configuration to YAML, atomically, keeping a timestamped backup.
+
+    The document is serialised in memory first, written to a same-directory
+    temporary file, fsynced, and only then moved over the target with
+    ``os.replace``. A failure at any point therefore leaves the previous file
+    completely intact: it can never be truncated or half-written, and no
+    temporary file is left behind.
+
+    When the target already exists it is copied to a timestamped ``.bak``
+    sibling *before* the replacement, and the target's permission bits are
+    reapplied to the new file. If the backup cannot be written the save is
+    aborted and nothing changes.
+
+    Note: the YAML is re-serialised from the in-memory mapping, so formatting
+    is normalised and comments present in the previous file are **not**
+    preserved. No extra dependency is introduced to keep them.
+
+    Passing ``expected_sha256`` routes the write through :func:`replace_config`
+    (bounded lock, re-read, hash check, in-memory validation). Omitting it keeps
+    the legacy unlocked behaviour, which is retained only for compatibility
+    with existing callers and tests and must not be used by new code.
+    """
+
+    if expected_sha256 is _UNSET:
+        warnings.warn(
+            "save_config() without expected_sha256 writes without a lock or a "
+            "conflict check; use patch_config()/replace_config() instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        _write_raw_document(Path(config_path), config)
+        return
+
+    replace_config(config_path, config, expected_sha256, timeout=timeout)
 
 
 def validate_config(config: Dict[str, Any]) -> bool:

@@ -203,16 +203,53 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "See docs/developer/ui-help-registries.md for the destructive "
             "action policy.",
         ),
+        _entry(
+            "destructive.replace_existing_run",
+            "Replaces an existing custom voxel run in the same directory.",
+            "The run's own known artifacts are removed and a new run is written "
+            "over them. Unrelated content in that directory blocks the "
+            "replacement instead of being removed.",
+            "Leave the option off to keep the existing run, or write the new "
+            "run to a different directory.",
+            "See docs/developer/ui-help-registries.md for the destructive "
+            "action policy.",
+        ),
+        _entry(
+            "side_effect.run_local_voxel_model",
+            "Runs the compiled custom voxel model on this machine.",
+            "A run directory is written under the allowed derivatives root and "
+            "the configured external programs are started. The run is "
+            "synchronous: this session is blocked until it finishes and it "
+            "cannot be cancelled from the page.",
+            "Delete the run directory, or re-run with the replacement option "
+            "off, if the outputs are not wanted. A run that is too large to "
+            "finish in one session cannot be handed to the cluster route: that "
+            "route is a dry-run planner only, its execution is disabled and it "
+            "has never been exercised live. Reduce the mask to an explicit "
+            "exploratory mask, or do not run it.",
+            "See docs/developer/ui-help-registries.md for the submission "
+            "policy.",
+        ),
         # ------------------------------------------------------------------
         # Gating
         # ------------------------------------------------------------------
         _entry(
             "gating.approve_threshold",
-            "Approves the current thresholds and advances the pipeline gate.",
-            "The gate is marked approved and downstream stages stop warning "
-            "about it.",
-            "There is no revoke control. Re-running the pipeline invalidates "
-            "the approval and requires a new review.",
+            "Approves the displayed FD thresholds and unlocks the XCP-D run panel.",
+            "The displayed values are written to the active project "
+            "configuration file, which keeps a timestamped backup of its "
+            "previous content, and the approval is recorded in the pipeline "
+            "state and in the audit log. This gate covers only those values: "
+            "the FD threshold and minimum time of each of the three variants, "
+            "plus the two subject_exclusion compatibility fields. It does not "
+            "cover the other command-affecting XCP-D settings — nuisance "
+            "regressors, motion filter, bandpass, smoothing, atlases and the "
+            "rest — which stay separate rerun-sensitive settings changed "
+            "elsewhere. XCP-D runs stay locked while the stored approval does "
+            "not match the configured FD values.",
+            "There is no revoke control. Re-running XCP-D invalidates the "
+            "XCP-D QC approval, not this FD gate. Changing any approved FD "
+            "value makes this gate stale, and it has to be approved again.",
             "See docs/developer/ui-help-registries.md for the gating policy.",
         ),
         _entry(
@@ -322,33 +359,35 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
         _entry(
             "admin.save_configuration_file",
             "Writes the edited configuration to the project configuration file.",
-            "The project configuration file on disk is overwritten with the "
-            "edited values and takes effect on the next run. No backup copy is "
-            "created.",
-            "Re-enter the previous values and save again. Use Download YAML to "
-            "keep a copy you can restore from.",
+            "Only allowlisted edits are written to the active project file after "
+            "a freshness check. A timestamped backup is kept; comments are "
+            "normalized away. A conflicting external edit is refused.",
+            "Reload the active file to review conflicts, or restore the "
+            "timestamped backup deliberately. Download YAML keeps a raw sparse "
+            "copy with templates preserved.",
             "See docs/developer/ui-help-registries.md for the admin policy.",
         ),
         _entry(
             "admin.reset_configuration_to_defaults",
             "Replaces the configuration held in this session with the shipped "
             "defaults.",
-            "The configuration held in this session is replaced by the default "
-            "values; nothing is written to disk until Save Configuration is "
-            "used.",
-            "Re-enter the previous values, or reload the page to discard the "
-            "reset.",
+            "After typed confirmation, the session is staged from shipped "
+            "defaults while project root, name and description are retained; "
+            "nothing is written to disk until Save Configuration is used.",
+            "Reload from disk to discard the staged reset. Saving uses the "
+            "on-disk baseline and refuses a conflicting external edit.",
             "See docs/developer/ui-help-registries.md for the admin policy.",
         ),
         _entry(
             "admin.apply_uploaded_configuration",
-            "Replaces the configuration held in this session with the uploaded "
-            "file.",
-            "The configuration held in this session is replaced by the "
-            "uploaded values; nothing is written to disk until Save "
-            "Configuration is used.",
-            "Upload the previous configuration again, or reload the page to "
-            "discard the change.",
+            "Stages the uploaded configuration file in this session.",
+            "After typed confirmation and validation, the uploaded values are "
+            "held in this session; nothing is written to disk until Save "
+            "Configuration is used. Save writes only the values this page can "
+            "edit that differ from the project file, keeps this project's root "
+            "path, name and description, and ignores every other uploaded key.",
+            "Reload from disk to discard the staged import. Upload the "
+            "previous configuration again to restore the values you wanted.",
             "See docs/developer/ui-help-registries.md for the admin policy.",
         ),
         _entry(

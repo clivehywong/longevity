@@ -30,6 +30,7 @@ from utils.connectivity_viewer import (
     list_available_measures_seed,
     load_seed_to_parcel,
     seed_dir,
+    resolve_project_root,
 )
 
 PAGE_KEY = "seed_conn"
@@ -532,18 +533,11 @@ def render() -> None:
     """Main page render function."""
     st.header("🔗 Seed-Based Connectivity")
 
-    config = st.session_state.get("config", {})
-    bids_root_value = (
-        config.get("project_root")
-        or config.get("paths", {}).get("project_root")
-        or config.get("paths", {}).get("bids_root")
-        or config.get("paths", {}).get("bids_dir")
-    )
-    bids_root = (
-        Path(bids_root_value).expanduser()
-        if bids_root_value and "${" not in str(bids_root_value)
-        else Path(__file__).resolve().parents[2]
-    )
+    # Every helper below resolves ``<root>/derivatives/...``, so this must be
+    # the project root. ``paths.bids_dir`` is the BIDS subdirectory and has no
+    # derivatives of its own, so it must never be used as the derivatives
+    # root. ``resolve_project_root`` is the single canonical source.
+    bids_root = resolve_project_root(st.session_state.get("config"))
 
     # ── Pipeline picker (shared across both tabs) ─────────────────────────
     pipeline = pipeline_picker(PAGE_KEY)

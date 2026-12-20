@@ -1,0 +1,579 @@
+{
+  "live_root_used": "/home/clivewong/proj/longevity",
+  "templateflow_root_used": "/home/clivewong/.cache/templateflow",
+  "target_reference_id": "qsirecon-atlas-4S456Parcels-res01",
+  "target_available": true,
+  "target_space": "MNI152NLin2009cAsym",
+  "target_resolution": "1 mm",
+  "target_shape": [
+    193,
+    229,
+    193
+  ],
+  "target_affine": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -96.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -132.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -78.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "target_orientation": "RAS",
+  "target_dtype": "uint32",
+  "existing_project_cerebellar_atlases_on_this_grid": [
+    "qsirecon-atlas-Buckner7Cereb-res01",
+    "qsirecon-atlas-ZonesCereb-res01"
+  ],
+  "declared_versions": {
+    "source": "longevity_config.yaml parsed with yaml.safe_load",
+    "available": true,
+    "config_path": "/home/clivewong/proj/longevity/neuconn_app/config/longevity_config.yaml",
+    "qsiprep": {
+      "version": "1.1.1",
+      "image": "/home/clivewong/software/qsiprep-1.1.1.sif"
+    },
+    "qsirecon": {
+      "version": "1.2.0",
+      "image": "/home/clivewong/software/qsirecon-1.2.0.sif",
+      "recon_spec": "mrtrix_singleshell_ss3t_ACT-hsvs",
+      "atlases": [
+        "LongevitySchaefer400TianCer"
+      ]
+    },
+    "missing_keys": []
+  },
+  "actual_output_versions": {
+    "source": "derivatives/preprocessing/qsirecon/dataset_description.json",
+    "available": true,
+    "generated_by": [
+      {
+        "CodeURL": "https://github.com/PennLINC/qsirecon/archive/1.2.1.dev0+g339140bfe.d20260218.tar.gz",
+        "Name": "qsirecon",
+        "Version": "1.2.1.dev0+g339140bfe.d20260218"
+      },
+      {
+        "CodeURL": "https://github.com/PennLINC/qsiprep/archive/1.1.1.tar.gz",
+        "Name": "qsiprep",
+        "Version": "1.1.1"
+      }
+    ],
+    "path": "/home/clivewong/proj/longevity/derivatives/preprocessing/qsirecon/dataset_description.json"
+  },
+  "volumes": {
+    "buckner2011-17net/atl-Buckner17_desc-confid_space-MNI.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float32",
+      "classification": "blocked",
+      "reference_independence": "none",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "buckner2011-17net/atl-Buckner17_desc-confid_space-SUIT.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "buckner2011-17net/atl-Buckner17_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "int8",
+      "classification": "blocked",
+      "reference_independence": "none",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "buckner2011-17net/atl-Buckner17_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "int8",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "buckner2011-7net/atl-Buckner7_desc-confid_space-SUIT.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float32",
+      "classification": "blocked",
+      "reference_independence": "none",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "buckner2011-7net/atl-Buckner7_desc_confid_space-MNI.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float32",
+      "classification": "blocked",
+      "reference_independence": "none",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "buckner2011-7net/atl-Buckner7_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "int8",
+      "classification": "validated_transformed",
+      "reference_independence": "independent_trusted_rendering",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "buckner2011-7net/atl-Buckner7_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "int8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "diedrichsen2009-anatom/atl-Anatom_space-MNISym_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "diedrichsen2009-anatom/atl-Anatom_space-MNISym_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "diedrichsen2009-anatom/atl-Anatom_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "diedrichsen2009-anatom/atl-Anatom_space-MNI_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "diedrichsen2009-anatom/atl-Anatom_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "int8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "diedrichsen2009-anatom/atl-Anatom_space-SUIT_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float64",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "ji2019-cabnp10/atl-Ji10_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "int8",
+      "classification": "blocked",
+      "reference_independence": "none",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "ji2019-cabnp10/atl-Ji10_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "int8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "king2019-mdtb10/atl-MDTB10_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "int8",
+      "classification": "validated_transformed",
+      "reference_independence": "independent_trusted_rendering",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "king2019-mdtb10/atl-MDTB10_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "int8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "nettekoven2024-asym32/atl-NettekovenAsym32_space-MNISym_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "nettekoven2024-asym32/atl-NettekovenAsym32_space-MNISym_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float32",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "nettekoven2024-asym32/atl-NettekovenAsym32_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "nettekoven2024-asym32/atl-NettekovenAsym32_space-MNI_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "nettekoven2024-asym32/atl-NettekovenAsym32_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "nettekoven2024-asym32/atl-NettekovenAsym32_space-SUIT_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "nettekoven2024-asym68/atl-NettekovenAsym68_space-MNISym_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "nettekoven2024-asym68/atl-NettekovenAsym68_space-MNISym_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float32",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "nettekoven2024-asym68/atl-NettekovenAsym68_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "nettekoven2024-asym68/atl-NettekovenAsym68_space-MNI_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "nettekoven2024-asym68/atl-NettekovenAsym68_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "nettekoven2024-asym68/atl-NettekovenAsym68_space-SUIT_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "nettekoven2024-sym32/atl-NettekovenSym32_space-MNISym_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "nettekoven2024-sym32/atl-NettekovenSym32_space-MNISym_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float32",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "nettekoven2024-sym32/atl-NettekovenSym32_space-MNI_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "nettekoven2024-sym32/atl-NettekovenSym32_space-MNI_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "nettekoven2024-sym32/atl-NettekovenSym32_space-SUIT_dseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "uint8",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "nettekoven2024-sym32/atl-NettekovenSym32_space-SUIT_probseg.nii.gz": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "requires_transform",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    },
+    "templates/tpl-MNI152NLin2009cSymC_T1w.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "int16",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "templates/tpl-MNI152NLin2009cSymC_desc-cereb_mask.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "templates/tpl-MNI152NLin2009cSymC_desc-pcereb.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "templates/tpl-MNI152NLin2009cSymC_label-GMc_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "templates/tpl-MNI152NLin2009cSymC_label-WMc_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "no verified path to the target grid"
+    },
+    "templates/tpl-MNI152NLin6AsymC_T1w.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "int16",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "templates/tpl-MNI152NLin6AsymC_desc-cereb_mask.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float32",
+      "classification": "requires_transform",
+      "reference_independence": "none",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "templates/tpl-MNI152NLin6AsymC_desc-pcereb.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "templates/tpl-MNI152NLin6AsymC_label-GMc_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "templates/tpl-MNI152NLin6AsymC_label-WMc_probseg.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": false,
+      "volume_orientation": "LAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "independent_templateflow_crosscheck",
+      "qsirecon_ready_as_is": false,
+      "required_step": "MNI152NLin6Asym anatomy: world-affine resample onto the full-brain MNI152NLin6Asym grid, then the TemplateFlow nonlinear warp tpl-MNI152NLin2009cAsym_from-MNI152NLin6Asym_mode-image_xfm.h5 with antsApplyTransforms -n NearestNeighbor. An affine-only resample is a documented fallback, not an equivalent."
+    },
+    "templates/tpl-SUIT_T1w.nii": {
+      "identical_to_target_grid": false,
+      "orientation_matches_target": true,
+      "volume_orientation": "RAS",
+      "dtype": "float64",
+      "classification": "validated_native",
+      "reference_independence": "upstream_template_only",
+      "qsirecon_ready_as_is": false,
+      "required_step": "SUIT anatomy: the upstream SUIT deformation field is required (tpl-SUIT_from-MNI152NLin6AsymC_mode-image_xfm.nii, not downloaded), then the nonlinear warp to MNI152NLin2009cAsym"
+    }
+  },
+  "existing_4S456_cerebellar_labels": {
+    "qsirecon_atlas": "/home/clivewong/proj/longevity/derivatives/preprocessing/qsirecon/atlases/atlas-4S456Parcels/atlas-4S456Parcels_space-MNI152NLin2009cAsym_res-01_dseg.nii.gz",
+    "applies_to": "atlas-4S456Parcels only; no LongevitySchaefer400TianCer directory exists in the QSIRecon atlas directory",
+    "cerebellar_label_range": [
+      447,
+      456
+    ],
+    "cerebellar_labels_present": [
+      447,
+      448,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456
+    ],
+    "note": "the QSIRecon 4S456 atlas already carries the King 2019 MDTB cerebellar regions as Cerebellar_Region1..10, so no new asset is needed for the lowest-burden path",
+    "official_mdtb10_mni_resampled_onto_this_grid": {
+      "exact_label_match_on_overlap": 0.84055,
+      "dice_of_labelled_masks": 0.92961,
+      "overlap_voxels": 167200,
+      "interpretation": "the QSIRecon 4S456 cerebellar labels live in MNI152NLin2009cAsym anatomy, so they do not reproduce the official MNI152NLin6Asym-space map exactly; do not affine-resample the official map onto this grid and expect the same result"
+    }
+  }
+}

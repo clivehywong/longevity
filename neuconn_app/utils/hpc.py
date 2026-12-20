@@ -365,6 +365,18 @@ class HPCConnection:
         with self.sftp.file(remote_path, 'w') as f:
             f.write(content)
 
+    def upload_file(self, local_path: str, remote_path: str) -> None:
+        """Upload a local file to *remote_path* byte-for-byte.
+
+        ``write_file`` takes text and would corrupt a binary payload (a NIfTI
+        mask, for example), so binary uploads go through this method.
+        """
+        if not self.is_connected:
+            raise ConnectionError("Not connected to HPC")
+
+        self.mkdir_p(str(Path(remote_path).parent))
+        self.sftp.put(str(Path(local_path).expanduser()), remote_path)
+
     def read_file(self, remote_path: str) -> str:
         """Read a remote text file."""
         if not self.is_connected:

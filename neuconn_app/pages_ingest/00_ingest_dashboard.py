@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 import streamlit as st
 
-from utils.auth import can_access_project, is_admin
+from utils.auth import can_access_project, is_admin, user_role
 from utils.dashboard_cache import get_dashboard_snapshot
 from utils.dashboard_refresh import metadata_refresh_in_progress
 from utils.identity_cases import filter_unresolved_issues
@@ -214,8 +214,9 @@ def _render_uncommit_panel(project, user) -> None:
     with st.container(border=True):
         st.markdown("#### Uncommit session")
         st.caption(
-            "Available to project-authorized RAs and admins. The session returns "
-            "to pending review only after the backup and safety checks below."
+            "Available to project-authorized RAs, analysts and admins. The session "
+            "returns to pending review only after the backup and safety checks below. "
+            "Your account and project assignment are re-checked when you apply."
         )
         if not st.session_state.get("uncommit_plan"):
             try:
@@ -265,8 +266,7 @@ def _render_uncommit_panel(project, user) -> None:
                 result = apply_uncommit(
                     project,
                     plan,
-                    str(user.get("username", "unknown")),
-                    is_admin=is_admin(user),
+                    str(user.get("username", "")),
                 )
                 st.session_state["uncommit_notice"] = (
                     f"Uncommitted {plan['subject']} / {plan['session']}. "
@@ -316,8 +316,7 @@ def _apply_committed_remove_upload(project, plan: Dict[str, Any], user) -> None:
         apply_uncommit(
             project,
             plan,
-            str(user.get("username", "unknown")),
-            is_admin=is_admin(user),
+            str(user.get("username", "")),
         )
         update_job(
             Path(plan["job_dir"]),
@@ -452,7 +451,7 @@ def _render_protocol_exception_panel(project, user) -> None:
                     issue,
                     reason,
                     str(user.get("username", "") or ""),
-                    "admin" if is_admin(user) else "ra",
+                    user_role(user),
                 )
                 st.session_state["protocol_exception_notice"] = (
                     f"Accepted {result['subject']} / {result['session']} "

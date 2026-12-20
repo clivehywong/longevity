@@ -329,7 +329,7 @@ def test_discovery_follows_column_and_container_receivers(controls) -> None:
     ) in hits
     assert (
         "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        1651,
+        1645,
         "\u2705 Confirm delete all selected",
     ) in hits
 
@@ -415,12 +415,14 @@ def test_shared_helpers_are_registered_and_not_pages() -> None:
     assert not (page_ids & helper_ids)
     assert not (renderer_ids & helper_ids)
     assert all(entry["id"].startswith("shared-helper:") for entry in document["shared_helpers"])
-    assert len(helper_ids) == 5
+    assert len(helper_ids) == 7
 
     helper_sources = {entry["source_path"] for entry in document["shared_helpers"]}
     assert helper_sources == {
         "neuconn_app/utils/connectivity_viewer.py",
+        "neuconn_app/utils/group_custom_run_results.py",
         "neuconn_app/utils/group_stats_ui.py",
+        "neuconn_app/utils/group_voxel_builder_ui.py",
         "neuconn_app/utils/matrix_renderer.py",
         "neuconn_app/utils/papaya_wrapper.py",
         "neuconn_app/utils/xcpd_qc.py",
@@ -451,7 +453,9 @@ def test_helper_module_widgets_are_discovered(controls) -> None:
     sources = {control.source for control in controls}
     for helper in (
         "neuconn_app/utils/connectivity_viewer.py",
+        "neuconn_app/utils/group_custom_run_results.py",
         "neuconn_app/utils/group_stats_ui.py",
+        "neuconn_app/utils/group_voxel_builder_ui.py",
         "neuconn_app/utils/matrix_renderer.py",
         "neuconn_app/utils/papaya_wrapper.py",
         "neuconn_app/utils/xcpd_qc.py",
@@ -1557,7 +1561,20 @@ def test_approve_threshold_recovery_does_not_invent_a_revoke() -> None:
     # "Reopen the gate page to revoke the approval" was an invented control.
     assert "reopen the gate page" not in recovery.lower(), recovery
     assert "no revoke control" in recovery.lower(), recovery
-    assert "re-running the pipeline invalidates" in recovery.lower(), recovery
+    # A rerun invalidates the XCP-D QC approval, never the FD gate itself.
+    assert "re-running the pipeline invalidates" not in recovery.lower(), recovery
+    assert "qc approval" in recovery.lower(), recovery
+    assert "stale" in recovery.lower(), recovery
+
+
+def test_approve_threshold_discloses_its_limited_scope() -> None:
+    consequence = ui_help.resolve_consequence("gating.approve_threshold")
+    lowered = consequence.lower()
+    assert "minimum time" in lowered, consequence
+    assert "subject_exclusion" in lowered, consequence
+    assert "does not cover" in lowered, consequence
+    for setting in ("nuisance", "bandpass", "smoothing", "atlases"):
+        assert setting in lowered, (setting, consequence)
 
 
 def test_remove_remote_files_recovery_does_not_promise_restored_outputs() -> None:

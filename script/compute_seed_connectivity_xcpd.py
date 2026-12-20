@@ -38,6 +38,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
 import sys
 import time
@@ -506,6 +507,35 @@ def _write_meta(
 
 
 # ---------------------------------------------------------------------------
+# Brain mask resolution
+# ---------------------------------------------------------------------------
+
+BRAIN_MASK_FILENAME = "MNI152_T1_2mm_brain_mask_dil.nii.gz"
+
+
+def _brain_mask_candidates(bids_root: Path) -> list[Path]:
+    """Ordered brain-mask candidates for a voxelwise seed map.
+
+    The project mask is resolved from the explicit ``--bids-root`` the caller
+    passed — never from the current working directory and never from an
+    attribute of the discovered XCP-D outputs. It is the **only** candidate that
+    satisfies project policy.
+
+    The documented FSL copy is kept as the second candidate for legacy
+    behaviour. A map produced from it does **not** meet the project
+    dilated-MNI policy, which is why its use is warned about and recorded in
+    the ``*_meta.json`` provenance.
+    """
+    return [
+        Path(bids_root) / "atlases" / BRAIN_MASK_FILENAME,
+        Path(os.environ.get("FSLDIR", "/usr/share/fsl"))
+        / "data"
+        / "standard"
+        / BRAIN_MASK_FILENAME,
+    ]
+
+
+# ---------------------------------------------------------------------------
 # Per-seed orchestration
 # ---------------------------------------------------------------------------
 
@@ -524,6 +554,7 @@ def _process_seed(
     tr: float,
     force: bool,
     t0: float,
+    bids_root: Path,
 ) -> None:
     """Process one seed: extract timeseries, compute all outputs."""
     seed_id = _seed_output_id(seed)
@@ -582,41 +613,47 @@ def _process_seed(
     if zmap_needed:
         assert bold_data is not None and bold_img is not None
         _LOG.info("  Seed-to-voxel z-map")
-        
-        # Load brain mask (dilated MNI 2mm)
+
+        # Load brain mask (dilated MNI 2mm) from the explicit project root.
         brain_mask = None
         try:
-            from pathlib import Path as P
-            import os
-            
-            # Try local atlas directory first
-            bids_root_path = P(xcpd_out.bids_root) if hasattr(xcpd_out, 'bids_root') else P.cwd()
-            mask_candidates = [
-                bids_root_path / "atlases" / "MNI152_T1_2mm_brain_mask_dil.nii.gz",
-                P(os.environ.get("FSLDIR", "/usr/share/fsl")) / "data" / "standard" / "MNI152_T1_2mm_brain_mask_dil.nii.gz",
-            ]
-            
+            mask_candidates = _brain_mask_candidates(bids_root)
+            project_mask = mask_candidates[0]
+            if not project_mask.exists():
+                _LOG.warning(
+                    "    Project dilated MNI mask not found: %s - falling back to "
+                    "the FSL copy; a map masked with the fallback does not meet "
+                    "project policy",
+                    project_mask,
+                )
+
             for mask_path in mask_candidates:
-                if mask_path.exists():
-                    _LOG.info("    Loading brain mask: %s", mask_path.name)
-                    mask_img = nib.load(str(mask_path))
-                    brain_mask = mask_img.get_fdata() > 0.5
-                    
-                    # Resample to BOLD space if needed
-                    if brain_mask.shape != bold_data.shape[:3]:
-                        _LOG.info("    Resampling mask from %s to %s", brain_mask.shape, bold_data.shape[:3])
-                        from nilearn.image import resample_to_img
-                        ref_img = nib.Nifti1Image(bold_data[..., 0], bold_img.affine)
-                        mask_img_resampled = resample_to_img(mask_img, ref_img, interpolation='nearest')
-                        brain_mask = mask_img_resampled.get_fdata() > 0.5
-                    
-                    n_brain_voxels = int(brain_mask.sum())
-                    active_mask_path = str(mask_path)
-                    _LOG.info("    Brain mask loaded: %d voxels", n_brain_voxels)
-                    break
-            
+                if not mask_path.exists():
+                    continue
+                # The full path, not the basename: every candidate shares the
+                # same filename, so the basename cannot say which one was used.
+                _LOG.info("    Loading brain mask: %s", mask_path)
+                mask_img = nib.load(str(mask_path))
+                brain_mask = mask_img.get_fdata() > 0.5
+
+                # Resample to BOLD space if needed
+                if brain_mask.shape != bold_data.shape[:3]:
+                    _LOG.info("    Resampling mask from %s to %s", brain_mask.shape, bold_data.shape[:3])
+                    from nilearn.image import resample_to_img
+                    ref_img = nib.Nifti1Image(bold_data[..., 0], bold_img.affine)
+                    mask_img_resampled = resample_to_img(mask_img, ref_img, interpolation='nearest')
+                    brain_mask = mask_img_resampled.get_fdata() > 0.5
+
+                n_brain_voxels = int(brain_mask.sum())
+                active_mask_path = str(mask_path)
+                _LOG.info("    Brain mask loaded: %d voxels", n_brain_voxels)
+                break
+
             if brain_mask is None:
-                _LOG.warning("    No brain mask found - processing all voxels (slower)")
+                _LOG.warning(
+                    "    No brain mask found (looked for %s) - processing all voxels (slower)",
+                    ", ".join(str(candidate) for candidate in mask_candidates),
+                )
         except Exception as e:
             _LOG.warning("    Could not load brain mask (%s) - processing all voxels", e)
         
@@ -668,7 +705,11 @@ def run(
 
     Parameters
     ----------
-    bids_root    : Path or str — BIDS project root.
+    bids_root    : Path or str — BIDS project root. Also the root the dilated
+                   MNI brain mask is resolved from
+                   (``<bids_root>/atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz``),
+                   so it must be the project root, not the ``bids/``
+                   subdirectory and never the current working directory.
     subject      : str — Subject label (e.g. "sub-033").
     session      : str — Session label (e.g. "ses-01").
     pipeline     : str — XCP-D pipeline (e.g. "fc", "fc_gsr", "ec").
@@ -736,6 +777,7 @@ def run(
             tr=tr,
             force=force,
             t0=t0,
+            bids_root=bids_root,
         )
 
     _LOG.info("Finished in %.1f s", time.time() - t0)

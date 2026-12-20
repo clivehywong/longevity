@@ -16,6 +16,23 @@ try:  # Support both package and Streamlit page-style imports.
 except ImportError:  # pragma: no cover - exercised by Streamlit path manipulation
     from hpc import HPCConfig, HPCConnection
 
+
+def _load_path_component_validator():
+    """Return ``group_matrix_results.validate_path_component``.
+
+    Imported lazily so the (numpy/pandas-backed) results helper is only pulled
+    in for network-matrix group commands.  There is no circular import:
+    ``group_matrix_results`` imports neither this module nor ``hpc``.
+    """
+    try:
+        from .group_matrix_results import validate_path_component
+    except ImportError:  # pragma: no cover - Streamlit page-style import
+        try:
+            from utils.group_matrix_results import validate_path_component
+        except ImportError:  # pragma: no cover - utils dir on sys.path
+            from group_matrix_results import validate_path_component
+    return validate_path_component
+
 AnalysisType = Literal[
     "local_measures",
     "seed_connectivity",
@@ -257,13 +274,87 @@ class ConnectivityWorkflowManager:
 
         return " ".join(parts)
 
+    @staticmethod
+    def _require_network_matrix_atlas(options: Dict) -> None:
+        """Reject a network-matrix group command whose atlas is unusable.
+
+        The atlas selection is discovered from XCP-D outputs and is allowed to
+        be empty (nothing is pre-selected when no outputs exist), so this is the
+        single choke point that keeps an unusable atlas from producing a command
+        with a generic ``--out`` and no usable ``--atlas``.
+
+        Two classes of value are refused, and nothing is ever normalized
+        silently:
+
+        * blank — missing, ``None``, ``""`` or whitespace-only;
+        * invalid — anything that is not a single safe path component
+          (leading/trailing whitespace, ``/`` or ``\\`` separators, NUL bytes,
+          ``.`` / ``..`` traversal).  This is the same contract the canonical
+          run path uses, enforced through
+          ``group_matrix_results.validate_path_component`` so the guard and the
+          canonical output path can never disagree.
+
+        A network run is addressed by exactly one atlas, so a collection is
+        accepted only when it holds exactly one usable entry; multi-valued
+        atlases are refused rather than joined.
+
+        Seed-matrix, voxel and legacy options are untouched.
+        """
+        matrix_kind = options.get("matrix_kind")
+        if not isinstance(matrix_kind, str) or matrix_kind.strip().lower() != "network":
+            return
+
+        atlas = options.get("atlas")
+        if isinstance(atlas, (list, tuple, set)):
+            entries = [
+                item for item in atlas if item is not None and str(item).strip()
+            ]
+            if len(entries) != 1:
+                raise ValueError(
+                    "network matrix group runs require exactly one atlas; got "
+                    f"{len(entries)} usable entries"
+                )
+            atlas = entries[0]
+
+        if atlas is None or not str(atlas).strip():
+            raise ValueError(
+                "network matrix group runs require a non-empty atlas: select one "
+                "from the discovered XCP-D atlases or enter the atlas ID manually"
+            )
+
+        try:
+            validate_path_component = _load_path_component_validator()
+        except ImportError as exc:  # pragma: no cover - defensive, fail closed
+            raise ValueError(
+                "cannot validate the network matrix atlas: "
+                f"{exc}"
+            ) from exc
+
+        try:
+            validate_path_component(atlas, "atlas")
+        except ValueError as exc:
+            raise ValueError(
+                "network matrix group runs require a single safe atlas path "
+                f"component (no surrounding whitespace, path separators, NUL "
+                f"bytes or traversal): {exc}"
+            ) from exc
+
     def build_group_level_command(self, options: Dict) -> str:
         """Build the CLI command for script/hpc_submit_group_level.py.
 
         Supports both the new XCP-D-driven ``--kind {voxel,matrix}`` path and
         the legacy path (no ``--kind``).
+
+        Network-matrix runs are addressed by atlas (both the inputs they read
+        and the canonical output directory they must write), so a missing, blank
+        or invalid atlas can never yield a usable command.  This builder
+        therefore fails closed for ``matrix_kind == "network"``: every caller —
+        command preview, dry-run and real submit — is protected, and no atlas is
+        ever invented, defaulted or silently normalized.  Voxel, seed-matrix and
+        legacy commands are unaffected.
         """
         options = options or {}
+        self._require_network_matrix_atlas(options)
         script_path = self._script_path("hpc_submit_group_level.py", options)
         # Use python3 explicitly (HPC environments may not have 'python' in PATH)
         parts = ["python3", shlex.quote(str(script_path))]
@@ -304,6 +395,16 @@ class ConnectivityWorkflowManager:
             ("canonical_order_csv", "--canonical-order-csv"),
             ("mask_path", "--mask-path"),
             ("conda_env", "--conda-env"),
+            # custom_voxel specific (structured custom voxelwise group model)
+            ("spec", "--spec"),
+            ("map_manifest", "--map-manifest"),
+            ("participants", "--participants"),
+            ("output", "--output"),
+            ("allowed_derivatives_root", "--allowed-derivatives-root"),
+            ("external_tool_config", "--external-tool-config"),
+            ("ptfce_directions", "--ptfce-directions"),
+            ("nonfinite_policy", "--nonfinite-policy"),
+            ("chunk_size", "--chunk-size"),
         ]
         for key, flag in xcpd_option_map:
             self._append_option(parts, flag, options.get(key))
@@ -336,6 +437,8 @@ class ConnectivityWorkflowManager:
             parts.append("--test-mode")
         if options.get("dry_run") is True:
             parts.append("--dry-run")
+        if options.get("overwrite") is True and options.get("kind") == "custom_voxel":
+            parts.append("--overwrite")
 
         return " ".join(parts)
 

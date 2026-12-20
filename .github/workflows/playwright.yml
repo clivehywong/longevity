@@ -138,7 +138,42 @@ jobs:
           docs/developer/ui-page-inventory.md \
           docs/developer/ui-native-route-evidence.json \
           docs/developer/ui-e2e-privacy.md \
-          docs/developer/ui-mechanics.md
+          docs/developer/ui-mechanics.md \
+          neuconn_app/utils/auth.py \
+          neuconn_app/utils/protocol_exceptions.py \
+          neuconn_app/utils/identity_cases.py \
+          neuconn_app/utils/uncommit.py \
+          neuconn_app/app.py \
+          script/neuconn_users.py \
+          tests/ingest/test_analyst_role.py \
+          tests/ingest/test_protocol_exceptions.py \
+          tests/e2e/test_analyst_access.py \
+          tests/test_app_role_guards.py \
+          neuconn_app/utils/group_model_spec.py \
+          neuconn_app/utils/group_voxel_model_engine.py \
+          neuconn_app/utils/group_voxel_run.py \
+          neuconn_app/utils/group_ptfce_adapter.py \
+          neuconn_app/utils/group_voxel_fdr.py \
+          neuconn_app/utils/group_voxel_pipeline.py \
+          neuconn_app/utils/group_voxel_builder_ui.py \
+          neuconn_app/utils/group_custom_hpc.py \
+          neuconn_app/utils/group_custom_run_results.py \
+          script/group_custom_voxel_stats.py \
+          script/run_ptfce_map.R \
+          tests/test_group_model_spec.py \
+          tests/test_group_voxel_model_engine.py \
+          tests/test_group_voxel_run.py \
+          tests/test_group_ptfce_adapter.py \
+          tests/test_group_ptfce_local_config.py \
+          tests/test_group_voxel_fdr.py \
+          tests/test_group_voxel_pipeline.py \
+          tests/test_group_voxel_builder_ui.py \
+          tests/test_group_custom_voxel_cli.py \
+          tests/test_group_custom_hpc.py \
+          tests/test_group_custom_run_results.py \
+          docs/developer/group-model-builder.md \
+          docs/developer/group-voxel-model-engine.md \
+          docs/developer/group-custom-voxel-stage3.md
 
     - name: A3 registry check
       run: |
@@ -163,9 +198,36 @@ jobs:
           tests/test_b1_connectivity_visualization_help.py \
           tests/test_b1_papaya_help.py \
           tests/test_graph_integration.py \
+          tests/test_app_role_guards.py \
           tests/test_group_matrix_results.py \
           tests/test_group_matrix_submission.py \
           tests/test_nilearn_visualization_fallback.py \
+          -q
+
+    - name: Synthetic QSIRecon packaging, always-on atlas YAML and XCP-D atlas tests (no packs, no HPC)
+      run: |
+        # CI never has the gitignored atlases/ tree, so this step deliberately
+        # collects ONLY lanes that are pack-independent:
+        #   * tests/atlas_preparation/qsirecon - fully synthetic QSIRecon
+        #     packaging tests (h5py comes from neuconn_app/requirements.txt, so
+        #     the ITK-transform regression tests run instead of skipping);
+        #   * tests/atlas_preparation/test_registered_atlas_resources.py - the
+        #     YAML-only invariants always run, the pack-dependent tests skip
+        #     explicitly through their per-test mark;
+        #   * the XCP-D atlas selection / discovery / rsync / submit-discovery
+        #     modules, which build their own synthetic fixtures.
+        # The pack-dependent cortical / cerebellar / subcortical modules under
+        # tests/atlas_preparation are intentionally NOT collected here: they
+        # assert on the prepared packs at import time and remain local
+        # pack-validation lanes.  They are not CI coverage and are not claimed
+        # as such.
+        python -m pytest \
+          tests/atlas_preparation/qsirecon \
+          tests/atlas_preparation/test_registered_atlas_resources.py \
+          tests/test_xcpd_atlas_selection.py \
+          tests/test_xcpd_outputs_dynamic_atlases.py \
+          tests/test_xcpd_atlas_dataset_rsync.py \
+          tests/test_submit_pages_atlas_discovery.py \
           -q
 
     - name: A4 synthetic ingest tests
@@ -174,6 +236,25 @@ jobs:
         NEUCONN_TEST_REAL_DATA_ROOT: ""
       run: |
         python -m pytest tests/ingest -q
+
+    - name: Custom voxel group model unit tests (no R, no FSL, no job)
+      run: |
+        # Stage 1/2/3 of the custom voxelwise group model.  The pTFCE step is
+        # driven by a fake runner everywhere, so no R and no FSL are needed and
+        # the opt-in real-tool integration test stays skipped.
+        python -m pytest \
+          tests/test_group_model_spec.py \
+          tests/test_group_voxel_model_engine.py \
+          tests/test_group_voxel_run.py \
+          tests/test_group_ptfce_adapter.py \
+          tests/test_group_ptfce_local_config.py \
+          tests/test_group_voxel_fdr.py \
+          tests/test_group_voxel_pipeline.py \
+          tests/test_group_voxel_builder_ui.py \
+          tests/test_group_custom_voxel_cli.py \
+          tests/test_group_custom_hpc.py \
+          tests/test_group_custom_run_results.py \
+          -q
 
     - name: Run synthetic Python Playwright lane
       run: |

@@ -28,6 +28,9 @@ xcpd_job_ids.txt
 *.log
 *.out
 *.pid
+# Timestamped backups and lock files created by atomic configuration saves
+neuconn_app/config/*.bak
+neuconn_app/config/*.lock
 tmp/*.sh
 *_monitor*.sh
 pipeline_*.log

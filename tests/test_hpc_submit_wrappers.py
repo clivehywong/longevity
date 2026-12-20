@@ -10,6 +10,8 @@ generated strings.
 
 from __future__ import annotations
 
+import argparse
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,9 +29,13 @@ from hpc_submit_subject_level import (
     generate_xcpd_subject_script,
 )
 from hpc_submit_group_level import (
+    _custom_voxel_options,
     build_xcpd_group_command,
     generate_xcpd_group_script,
 )
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_GROUP_WRAPPER = _SCRIPT_DIR / "hpc_submit_group_level.py"
 
 
 # ---------------------------------------------------------------------------
@@ -505,3 +511,63 @@ class TestBuildXcpdSessionPairs:
     def test_empty_when_nothing_found(self, tmp_path):
         pairs = build_xcpd_session_pairs(tmp_path / "nonexistent", pipeline="fc")
         assert pairs == []
+
+
+# ---------------------------------------------------------------------------
+# Custom voxelwise route: a dry-run planner only
+# ---------------------------------------------------------------------------
+
+
+class TestCustomVoxelPlannerRoute:
+    def test_cli_only_options_are_never_taken_from_the_config(self):
+        args = argparse.Namespace(
+            spec=None, overwrite=False, research_acknowledgement=False
+        )
+        options = _custom_voxel_options(
+            args,
+            {
+                "spec": "config-spec.json",
+                "overwrite": True,
+                "research_acknowledgement": True,
+                "output": "/remote/derivatives/run",
+            },
+        )
+        # the gate runs before the config is read, and replacing a run is a
+        # destructive choice: both stay CLI-only
+        assert options["spec"] is None
+        assert options["overwrite"] is False
+        assert options["research_acknowledgement"] is False
+        # an ordinary setting is still config-driven
+        assert options["output"] == "/remote/derivatives/run"
+
+    def test_an_absent_optimizer_option_stays_absent(self):
+        args = argparse.Namespace(spec="spec.json", overwrite=False)
+        options = _custom_voxel_options(args, {})
+        for key in (
+            "mixedlm_methods",
+            "mixedlm_single_method",
+            "mixedlm_maxiter",
+            "mixedlm_reml",
+        ):
+            assert options[key] is None
+
+    def test_planner_flags_are_exposed(self):
+        completed = subprocess.run(
+            [sys.executable, str(_GROUP_WRAPPER), "--help"],
+            capture_output=True,
+            text=True,
+            cwd=str(_REPO_ROOT),
+        )
+        assert completed.returncode == 0, completed.stderr
+        text = " ".join(completed.stdout.split())
+        for flag in (
+            "--research-acknowledgement",
+            "--session-metadata",
+            "--mixedlm-methods",
+            "--mixedlm-single-method",
+            "--mixedlm-maxiter",
+            "--mixedlm-reml",
+            "--no-mixedlm-reml",
+        ):
+            assert flag in text, flag
+        assert "DRY-RUN PLANNER ONLY" in text

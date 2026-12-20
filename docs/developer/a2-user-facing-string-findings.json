@@ -46,7 +46,9 @@
     ],
     "a3_shared_helper_sources": [
       "neuconn_app/utils/connectivity_viewer.py",
+      "neuconn_app/utils/group_custom_run_results.py",
       "neuconn_app/utils/group_stats_ui.py",
+      "neuconn_app/utils/group_voxel_builder_ui.py",
       "neuconn_app/utils/matrix_renderer.py",
       "neuconn_app/utils/papaya_wrapper.py",
       "neuconn_app/utils/xcpd_qc.py"
@@ -87,7 +89,9 @@
       "neuconn_app/pages_settings/settings_page.py",
       "neuconn_app/utils/auth.py",
       "neuconn_app/utils/connectivity_viewer.py",
+      "neuconn_app/utils/group_custom_run_results.py",
       "neuconn_app/utils/group_stats_ui.py",
+      "neuconn_app/utils/group_voxel_builder_ui.py",
       "neuconn_app/utils/matrix_renderer.py",
       "neuconn_app/utils/papaya_wrapper.py",
       "neuconn_app/utils/xcpd_qc.py"
@@ -131,7 +135,9 @@
       "neuconn_app/pages_settings/settings_page.py",
       "neuconn_app/utils/auth.py",
       "neuconn_app/utils/connectivity_viewer.py",
+      "neuconn_app/utils/group_custom_run_results.py",
       "neuconn_app/utils/group_stats_ui.py",
+      "neuconn_app/utils/group_voxel_builder_ui.py",
       "neuconn_app/utils/matrix_renderer.py",
       "neuconn_app/utils/papaya_wrapper.py",
       "neuconn_app/utils/xcpd_qc.py"

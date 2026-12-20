@@ -1,0 +1,53 @@
+{
+  "files": [
+    {
+      "archive": "$BALSA_DOWNLOADS/Glasser_et_al_2016_HCP_MMP1.0_v6_RVVG.zip",
+      "archive_bytes": 4885117560,
+      "archive_entry": "Glasser_et_al_2016_HCP_MMP1.0_v6_RVVG/HCP_PhaseTwo/Q1-Q6_RelatedParcellation210/MNINonLinear/fsaverage_LR32k/Q1-Q6_RelatedParcellation210.CorticalAreasAndSubRegions_dil.32k_fs_LR.dlabel.nii",
+      "archive_entry_bytes": 615232,
+      "archive_entry_crc32": "4d520808",
+      "archive_entry_timestamp": [
+        2020,
+        2,
+        13,
+        16,
+        5,
+        4
+      ],
+      "archive_sha256": "06dabfff3afef2596595a2dcb5a1d6d8046182b4d64766259b303d5cfed176a9",
+      "atlas_id": "glasser-hcpmmp1-360",
+      "bytes": 615232,
+      "crc32_verified": true,
+      "extraction": "single named entry only; no other archive member was extracted",
+      "origin": "balsa_native_archive_entry",
+      "path": "glasser-hcpmmp1-360/source/balsa-fslr32k/Q1-Q6_RelatedParcellation210.CorticalAreasAndSubRegions_dil.32k_fs_LR.dlabel.nii",
+      "sha256": "52841628e64ce49d6c1b6c4389655c60b754cd9633e7b77f5d72951a009a016f"
+    },
+    {
+      "archive": "$BALSA_DOWNLOADS/BALSA_2016_lL_WG33.zip",
+      "archive_bytes": 153546983,
+      "archive_entry": "BALSA_2016_lL_WG33/Gordon333_FreesurferSubcortical.32k_fs_LR.dlabel.nii",
+      "archive_entry_bytes": 1031624,
+      "archive_entry_crc32": "0b3a6e49",
+      "archive_entry_timestamp": [
+        2016,
+        3,
+        25,
+        16,
+        17,
+        52
+      ],
+      "archive_sha256": "24793f654eaa9beb29096a7aaf842b122b22425123708e18a85e768eb01ef8e3",
+      "atlas_id": "gordon-333",
+      "bytes": 1031624,
+      "crc32_verified": true,
+      "extraction": "single named entry only; no other archive member was extracted",
+      "origin": "balsa_native_archive_entry",
+      "path": "gordon-333/source/balsa-fslr32k/Gordon333_FreesurferSubcortical.32k_fs_LR.dlabel.nii",
+      "sha256": "55510d5243ab127ea64e400f201b658205e7e8240b3a0b88c49030d88b25690e"
+    }
+  ],
+  "generated_by": "tmp/scripts/cortical_pack/stage_balsa_native.py",
+  "n_files": 2,
+  "note": "Native BALSA fsLR32k dense labels, extracted as single named archive entries. Paths are recorded with the $BALSA_DOWNLOADS placeholder; no resolved user-home path is written into the pack."
+}

@@ -1,0 +1,488 @@
+{
+  "files": [
+    {
+      "bytes": 240769,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__Pu.nii.gz",
+      "provenance": "neurovault:image:56775",
+      "sha256": "b5b12433c936993fd3788f31f565ed963e926199e00da396df3292dcf4183148",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%201%29.nii.gz"
+    },
+    {
+      "bytes": 252796,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__Ca.nii.gz",
+      "provenance": "neurovault:image:56776",
+      "sha256": "6e60919d9a24281a2b80da3935329b56ceec5cb0208ac8f1f88717a6a28ead57",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%202%29.nii.gz"
+    },
+    {
+      "bytes": 166162,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__NAC.nii.gz",
+      "provenance": "neurovault:image:56777",
+      "sha256": "60165ef5cb1adab12a50a5e36b6a09dfc4db8e54cc4ab75f2b834735eb5cf87a",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%203%29.nii.gz"
+    },
+    {
+      "bytes": 159774,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__EXA.nii.gz",
+      "provenance": "neurovault:image:56778",
+      "sha256": "86ab795c99483ab60a58e0d9a48813618aad3371a1a7d3584629b751d6ae8541",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%204%29.nii.gz"
+    },
+    {
+      "bytes": 171619,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__GPe.nii.gz",
+      "provenance": "neurovault:image:56779",
+      "sha256": "f7ce940602b7aba3d38298dfe0c7dc35d09506e66404764817b3704a03ad70f5",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%205%29.nii.gz"
+    },
+    {
+      "bytes": 161210,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__GPi.nii.gz",
+      "provenance": "neurovault:image:56780",
+      "sha256": "0d2f2b16712f0802e1bb9c5d28eaafb33b2cad4326fe6f9a50ebfffc65fb6107",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%206%29.nii.gz"
+    },
+    {
+      "bytes": 157689,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__SNc.nii.gz",
+      "provenance": "neurovault:image:56781",
+      "sha256": "be89b9f520f18e116113cd22d4a6459047bda334004de5ee886fcc012b34e979",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%207%29.nii.gz"
+    },
+    {
+      "bytes": 156819,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__RN.nii.gz",
+      "provenance": "neurovault:image:56782",
+      "sha256": "7d5bd7c613126a192cc099a7e95b51cfe2396408ef13ad05f0e719a506524aa5",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%208%29.nii.gz"
+    },
+    {
+      "bytes": 164031,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__SNr.nii.gz",
+      "provenance": "neurovault:image:56783",
+      "sha256": "17c006884bfe4e71e10470ba1b7ccf3e8a6e71f013296c73e0e46753f8f503b0",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%209%29.nii.gz"
+    },
+    {
+      "bytes": 157952,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__PBP.nii.gz",
+      "provenance": "neurovault:image:56784",
+      "sha256": "318cd98651df9e3c13a05b5d79c1eb1ccc5ecf68bfce1d31c8e0afe1c61e2810",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2010%29.nii.gz"
+    },
+    {
+      "bytes": 153113,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__VTA.nii.gz",
+      "provenance": "neurovault:image:56785",
+      "sha256": "02cf496663b665ccad16b164d087a3022bf60a2fe466f2521ac2c7efb7bca181",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2011%29.nii.gz"
+    },
+    {
+      "bytes": 154496,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__VeP.nii.gz",
+      "provenance": "neurovault:image:56786",
+      "sha256": "d06ea3505a752f991a62a15865e30b36be14e14d0edb7a29130dcb565dbb34c5",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2012%29.nii.gz"
+    },
+    {
+      "bytes": 151253,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__HN.nii.gz",
+      "provenance": "neurovault:image:56787",
+      "sha256": "2b6b5e215e6a77fc41435c42a4e93188e93948ca67ec1103cf0ccda85fba6d71",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2013%29.nii.gz"
+    },
+    {
+      "bytes": 176018,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__HTH.nii.gz",
+      "provenance": "neurovault:image:56788",
+      "sha256": "0dd46502494a747df58eaf4ebc0a0057c2a1827158b1a2365d672f9f1d7b36fb",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2014%29.nii.gz"
+    },
+    {
+      "bytes": 152451,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__MN.nii.gz",
+      "provenance": "neurovault:image:56789",
+      "sha256": "587821da4a20440eb6bcc250f26ce52b9992ccdc955d181757a0dff24b8b0489",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2015%29.nii.gz"
+    },
+    {
+      "bytes": 156755,
+      "path": "atlases/subcortical/cit168-probabilistic/probabilistic/CIT168toMNI152_prob_atlas_bilat_1mm__STH.nii.gz",
+      "provenance": "neurovault:image:56790",
+      "sha256": "9087e66f010bd1d30c8c8810050164c90ab3a0b0353ac9ad94d09df11b230137",
+      "status": "downloaded",
+      "url": "https://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2016%29.nii.gz"
+    },
+    {
+      "bytes": 10297,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/LICENSE.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "632d404ea17b9101d9ac87cf8f09e651d18eb20d2cc0ba8dbee77e85b8516307",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/LICENSE.txt"
+    },
+    {
+      "bytes": 92960,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/FreeSurferColorLUT.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "6bd6e8885ed0a085ae8e1f18b4788780b6c40a94d8afcda05f7dde1fe0bc001f",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/distribution/FreeSurferColorLUT.txt"
+    },
+    {
+      "bytes": 3240,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/ASegStatsLUT.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "36eb822e91174a7a4f99f22f17f19e6692225476b815aa0fdaf0622fd32e2511",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/distribution/ASegStatsLUT.txt"
+    },
+    {
+      "bytes": 281,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/SubCorticalMassLUT.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "65957c41244153d6614aeaf08c16ee956c09e2c8b5e198aa64c81946f75e93b6",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/distribution/SubCorticalMassLUT.txt"
+    },
+    {
+      "bytes": 2595,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/HippoSF_compressionLookupTable.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "5962518cb188de252a03796cf04ea8991cd444907b7733b14fc501cd898da362",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/HippoSF/compressionLookupTable.txt"
+    },
+    {
+      "bytes": 2130,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/ThalamicNuclei_compressionLookupTable.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "9f480319b803a2c44606c6595c46a26fbb74726bdc800e88b443011fedb175ff",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/ThalamicNuclei/compressionLookupTable.txt"
+    },
+    {
+      "bytes": 579,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/freesurfer-7.3.2/hypothalamic_subunits_LUT.txt",
+      "provenance": "freesurfer:v7.3.2",
+      "sha256": "c6bded879e39741ef55d48bcd30dbe79243ea843594807f5a94fe1252b1610c2",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/freesurfer/freesurfer/v7.3.2/mri_segment_hypothalamic_subunits/hypothalamic_subunits_LUT.txt"
+    },
+    {
+      "bytes": 10141,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/LICENSE",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "cc4d4de0920b0d3912203b5d9aa76728ac4a11087f55da9ea00576db7d1e34e2",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/LICENSE"
+    },
+    {
+      "bytes": 1701,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/doc_overview_license.rst",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "5f74ace0028102192f846278b46de5236264c6d7c1ec1f9c2c90c28c76ecca22",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/doc/overview/license.rst"
+    },
+    {
+      "bytes": 2958,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/FastSurfer_ColorLUT.tsv",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "d61ffa6a8ec0450af9d177ea254df6417bbc4ff16c8ec29c6e26fdc059d9ade3",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/FastSurferCNN/config/FastSurfer_ColorLUT.tsv"
+    },
+    {
+      "bytes": 115191,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/FastSurferCNN_FreeSurferColorLUT.txt",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "c8949c0c0c23d6c401edbaca01491f54531df57f35a34d00887d24f65db3f42e",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/FastSurferCNN/config/FreeSurferColorLUT.txt"
+    },
+    {
+      "bytes": 1082,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/CerebNet_ColorLUT.tsv",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "f02bf69d83d9907791c1fba132a059a785f5f3ee1d1e3a796c3d97c8fb9bd980",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/CerebNet/config/CerebNet_ColorLUT.tsv"
+    },
+    {
+      "bytes": 1287,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/HypVINN_ColorLUT.txt",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "182762e5d79e251d73825de5567867f099b4f3e728f27c3eb9fa41214a027e3f",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/HypVINN/config/HypVINN_ColorLUT.txt"
+    },
+    {
+      "bytes": 10110,
+      "path": "atlases/subcortical/freesurfer-fastsurfer-aseg/source/fastsurfer-2.5.4/reduce_to_aseg.py",
+      "provenance": "fastsurfer:v2.5.4",
+      "sha256": "6967c866f7c7dc2bf3eb7ffd616fafb4670916dab477ca8feda91171033e6635",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/Deep-MI/FastSurfer/v2.5.4/FastSurferCNN/reduce_to_aseg.py"
+    }
+  ],
+  "generated_by": "tmp/scripts/subcortical_pack/fetch_sources2.py",
+  "n_failed": 0,
+  "n_jobs": 30,
+  "neurovault_image_metadata": [
+    {
+      "add_date": "2017-11-03T03:04:38.420665+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%201%29.nii.gz",
+      "file_size": 240769,
+      "id": 56775,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:49.551990+02:00",
+      "name": "Pu",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56775/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:39.826026+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%202%29.nii.gz",
+      "file_size": 252796,
+      "id": 56776,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:49.527224+02:00",
+      "name": "Ca",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56776/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:41.364862+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%203%29.nii.gz",
+      "file_size": 166162,
+      "id": 56777,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:53.094994+02:00",
+      "name": "NAC",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56777/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:42.908151+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%204%29.nii.gz",
+      "file_size": 159774,
+      "id": 56778,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:52.968999+02:00",
+      "name": "EXA",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56778/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:44.126936+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%205%29.nii.gz",
+      "file_size": 171619,
+      "id": 56779,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:56.569763+02:00",
+      "name": "GPe",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56779/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:46.087234+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%206%29.nii.gz",
+      "file_size": 161210,
+      "id": 56780,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:56.499441+02:00",
+      "name": "GPi",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56780/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:47.585926+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%207%29.nii.gz",
+      "file_size": 157689,
+      "id": 56781,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:30:59.951746+02:00",
+      "name": "SNc",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56781/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:48.905627+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%208%29.nii.gz",
+      "file_size": 156819,
+      "id": 56782,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:00.002305+02:00",
+      "name": "RN",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56782/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:50.109353+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%209%29.nii.gz",
+      "file_size": 164031,
+      "id": 56783,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:03.555172+02:00",
+      "name": "SNr",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56783/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:51.227498+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2010%29.nii.gz",
+      "file_size": 157952,
+      "id": 56784,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:03.516965+02:00",
+      "name": "PBP",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56784/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:52.740282+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2011%29.nii.gz",
+      "file_size": 153113,
+      "id": 56785,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:06.936162+02:00",
+      "name": "VTA",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56785/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:53.907628+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2012%29.nii.gz",
+      "file_size": 154496,
+      "id": 56786,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:06.915198+02:00",
+      "name": "VeP",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56786/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:55.135085+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2013%29.nii.gz",
+      "file_size": 151253,
+      "id": 56787,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:10.456142+02:00",
+      "name": "HN",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56787/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:56.649694+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2014%29.nii.gz",
+      "file_size": 176018,
+      "id": 56788,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:10.445169+02:00",
+      "name": "HTH",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56788/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:57.687569+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2015%29.nii.gz",
+      "file_size": 152451,
+      "id": 56789,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:13.875686+02:00",
+      "name": "MN",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56789/"
+    },
+    {
+      "add_date": "2017-11-03T03:04:58.838907+01:00",
+      "description": "in MNI152 2009c nlin asym space",
+      "file": "http://neurovault.org/media/images/3145/CIT168toMNI152_prob_atlas_bilat_1mm__%28volume%2016%29.nii.gz",
+      "file_size": 156755,
+      "id": 56790,
+      "image_type": "statistic_map",
+      "is_thresholded": true,
+      "modify_date": "2018-06-30T10:31:13.898666+02:00",
+      "name": "STH",
+      "not_mni": false,
+      "target_template_image": "GenericMNI",
+      "url": "http://neurovault.org/images/56790/"
+    }
+  ],
+  "sources": {
+    "fastsurfer": {
+      "ref": "v2.5.4",
+      "repository": "https://github.com/Deep-MI/FastSurfer"
+    },
+    "freesurfer": {
+      "ref": "v7.3.2",
+      "repository": "https://github.com/freesurfer/freesurfer"
+    },
+    "neurovault_cit168": {
+      "atlas": "CIT168toMNI152_prob_atlas_bilat_1mm (16 volumes)",
+      "collection": "https://neurovault.org/collections/3145/",
+      "space": "MNI152 2009c nlin asym (per NeuroVault description)"
+    }
+  }
+}

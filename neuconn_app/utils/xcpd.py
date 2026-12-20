@@ -5,8 +5,9 @@ XCP-D execution helpers.
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List, Optional
+import hashlib
 import json
 import os
 import re
@@ -23,7 +24,15 @@ except ImportError:
 
 from utils.pipeline_state import set_run_info, set_step_status, append_pipeline_log
 from utils.hpc import HPCConfig, HPCConnection
+from utils.xcpd_approval import (
+    FD_GATE_FIELDS,
+    FDGateApprovalError,
+    canonical_fd_gate_payload,
+    current_fd_gate_payload,
+    require_current_fd_gate,
+)
 from utils.xcpd_atlases import (
+    PROJECT_ATLAS_DATASET_DIRNAME,
     atlas_cli_dataset_args,
     custom_xcpd_atlas_ids,
     ensure_xcpd_atlas_dataset,
@@ -31,6 +40,72 @@ from utils.xcpd_atlases import (
     normalize_xcpd_atlas_selection,
     remote_xcpd_atlas_dataset_path,
 )
+
+
+def require_execution_fd_gate(
+    config: Dict[str, Any], config_path: Any = None
+) -> Dict[str, Any]:
+    """Return the current FD-gate approval, or refuse to start anything.
+
+    This is the single execution gate and it checks two things:
+
+    1. The active configuration *file* and the latest pipeline state carry an
+       approval that covers every value on disk. It fails closed when the
+       caller cannot name that file: a run must never be authorised against an
+       implicit, current-directory or default configuration.
+    2. The configuration this run would actually build its command from — the
+       ``config`` mapping passed in — carries the very same values. A session
+       that still holds an older copy must not start a run whose command would
+       differ from what was approved, and must not record another session's
+       approval as this run's lineage.
+    """
+
+    if not config_path:
+        raise FDGateApprovalError(
+            "Starting XCP-D requires the active project configuration file so "
+            "the FD gate can be verified against the values that are really "
+            "configured. No run was started and nothing was written."
+        )
+    approval = require_current_fd_gate(config, config_path=config_path)
+
+    try:
+        session_payload = current_fd_gate_payload(config)
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise FDGateApprovalError(
+            "The configuration this run would use does not define every FD "
+            f"gate value ({exc}). No run was started and nothing was written."
+        ) from exc
+
+    approved_payload = canonical_fd_gate_payload(approval.get("payload") or {})
+    if session_payload != approved_payload:
+        changed = sorted(
+            field
+            for field in FD_GATE_FIELDS
+            if session_payload.get(field) != approved_payload.get(field)
+        )
+        raise FDGateApprovalError(
+            "The configuration this session would run with differs from the "
+            "approved values for: "
+            + ", ".join(changed)
+            + ". No run was started and nothing was written; reload the "
+            "project configuration and start again."
+        )
+    return approval
+
+
+def _approval_lineage(approval: Dict[str, Any]) -> Dict[str, Any]:
+    """Approval identity recorded with a run (state and run manifest)."""
+
+    payload = canonical_fd_gate_payload(approval.get("payload") or {})
+    digest = hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    return {
+        "fd_gate_approval_id": approval.get("approval_id"),
+        "fd_gate_payload_digest": digest,
+        "fd_gate_approved_by": approval.get("approved_by"),
+        "fd_gate_approved_at": approval.get("approved_at"),
+    }
 
 
 def _safe_disconnect(conn: Optional[HPCConnection]) -> None:
@@ -863,8 +938,16 @@ def start_xcpd_run(
     pipeline_name: str,
     participant_labels: Optional[Iterable[str]] = None,
     session_ids: Optional[Iterable[str]] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Any]:
-    """Start a background XCP-D run and persist its metadata."""
+    """Start a background XCP-D run and persist its metadata.
+
+    The FD gate is verified first, against the active configuration file, so a
+    refused run creates no artifact directory, no work directory, no preflight
+    connection, no process and no pipeline-state change.
+    """
+    approval = require_execution_fd_gate(config, config_path)
     artifacts = _run_artifact_paths(config, pipeline_name)
     preflight = run_xcpd_preflight(
         config,
@@ -907,6 +990,7 @@ def start_xcpd_run(
         "work_dir": str(preflight["work_dir"]),
         "run_dir": str(artifacts["run_dir"]),
         "log_file": str(artifacts["log_file"]),
+        **_approval_lineage(approval),
     }
 
     with open(artifacts["manifest_file"], "w") as f:
@@ -926,6 +1010,8 @@ def start_remote_xcpd_run(
     dep_job_id: Optional[str] = None,
     max_concurrent: Optional[int] = None,
     partition: Optional[str] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Any]:
     """Submit an XCP-D SLURM array job on the configured HPC host.
 
@@ -934,7 +1020,11 @@ def start_remote_xcpd_run(
             so this job only starts after that predecessor succeeds.
         max_concurrent: Maximum simultaneous array tasks (``--array=1-N%K``).
         partition: SLURM partition to target.
+        config_path: Active project configuration file. Required: the FD gate
+            is verified against it before any artifact directory, preflight
+            connection or submission happens.
     """
+    approval = require_execution_fd_gate(config, config_path)
     artifacts = _run_artifact_paths(config, pipeline_name)
     hpc_cfg = HPCConfig.from_config(config)
     preflight = run_xcpd_preflight(
@@ -1033,6 +1123,7 @@ def start_remote_xcpd_run(
         "run_dir": str(artifacts["run_dir"]),
         "log_file": str(artifacts["log_file"]),
         "local_script": str(local_script),
+        **_approval_lineage(approval),
     }
     with open(artifacts["manifest_file"], "w") as f:
         json.dump(run_info, f, indent=2)
@@ -1051,13 +1142,21 @@ def start_xcpd_parallel(
     omp_nthreads: Optional[int] = None,
     max_concurrent: Optional[int] = None,
     partition: Optional[str] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Submit FC, FC+GSR, and EC as independent SLURM array jobs.
 
     The three XCP-D variants only require fMRIPrep inputs and do not depend on
     each other, so they can run in parallel. Returns a mapping of pipeline name
     to ``run_info`` dict (as returned by :func:`start_remote_xcpd_run`).
+
+    The FD gate is verified once up front, so a refused submission touches
+    nothing at all, and again inside every per-run submission, so a
+    configuration change between two submissions blocks the later ones.
     """
+    require_execution_fd_gate(config, config_path)
+
     if nprocs is not None:
         config = dict(config)
         config.setdefault("xcpd", {})
@@ -1077,6 +1176,7 @@ def start_xcpd_parallel(
                 session_ids=session_ids,
                 max_concurrent=max_concurrent,
                 partition=partition,
+                config_path=config_path,
             )
             results[pipeline] = run_info
         except Exception as exc:
@@ -1094,8 +1194,13 @@ def start_xcpd_chain(
     omp_nthreads: Optional[int] = None,
     max_concurrent: Optional[int] = None,
     partition: Optional[str] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Backward-compatible wrapper for the former dependency-chain API."""
+    # Refuse before delegating, so this entry point cannot reach any run start
+    # without a current approval.
+    require_execution_fd_gate(config, config_path)
     return start_xcpd_parallel(
         config,
         participant_labels=participant_labels,
@@ -1104,6 +1209,7 @@ def start_xcpd_chain(
         omp_nthreads=omp_nthreads,
         max_concurrent=max_concurrent,
         partition=partition,
+        config_path=config_path,
     )
 
 
@@ -1784,6 +1890,57 @@ def check_fmriprep_on_hpc(
         _safe_disconnect(conn)
 
 
+def atlas_dataset_rsync_delete_is_safe(local_dataset: Any, remote_dataset_root: Any) -> bool:
+    """True only when both ends are the dedicated, isolated atlas dataset dir.
+
+    ``--delete`` removes files at the destination that are absent from the
+    source, so it may only be used when the destination is exactly the project's
+    own ``atlases/xcpd_project_atlases`` directory - never a shared or wider
+    path.  Staging prunes stale files locally, and this keeps the remote copy
+    from keeping a second image for the same atlas after a template or
+    resolution change.
+    """
+    if not remote_dataset_root:
+        return False
+    remote = str(remote_dataset_root).rstrip("/")
+    if not remote:
+        return False
+    local = str(local_dataset).rstrip("/")
+    if Path(remote).name != PROJECT_ATLAS_DATASET_DIRNAME:
+        return False
+    if Path(local).name != PROJECT_ATLAS_DATASET_DIRNAME:
+        return False
+    parts = PurePosixPath(remote).parts
+    return len(parts) >= 2 and parts[-2] == "atlases"
+
+
+def build_atlas_dataset_rsync_command(
+    local_dataset: Any,
+    remote_dataset_root: str,
+    *,
+    user: str,
+    host: str,
+    port: Any = None,
+    ssh_key: Any = None,
+) -> List[str]:
+    """Build the rsync command for the isolated custom atlas dataset."""
+    rsync_cmd = ["rsync", "-avz"]
+    if atlas_dataset_rsync_delete_is_safe(local_dataset, remote_dataset_root):
+        rsync_cmd.append("--delete")
+    _ssh_opts = []
+    if port and port != 22:
+        _ssh_opts += ["-p", str(port)]
+    if ssh_key:
+        _ssh_opts += ["-i", str(Path(ssh_key).expanduser())]
+    if _ssh_opts:
+        rsync_cmd.extend(["-e", "ssh " + " ".join(_ssh_opts)])
+    rsync_cmd.extend([
+        f"{str(local_dataset)}/",
+        f"{user}@{host}:{remote_dataset_root}/",
+    ])
+    return rsync_cmd
+
+
 def _sync_remote_xcpd_atlas_dataset(
     config: Dict[str, Any],
     atlas_ids: Optional[Iterable[str]],
@@ -1806,21 +1963,14 @@ def _sync_remote_xcpd_atlas_dataset(
     finally:
         _safe_disconnect(conn)
 
-    rsync_cmd = [
-        "rsync",
-        "-avz",
-    ]
-    _ssh_opts = []
-    if hpc_cfg.port and hpc_cfg.port != 22:
-        _ssh_opts += ["-p", str(hpc_cfg.port)]
-    if hpc_cfg.ssh_key:
-        _ssh_opts += ["-i", str(Path(hpc_cfg.ssh_key).expanduser())]
-    if _ssh_opts:
-        rsync_cmd.extend(["-e", "ssh " + " ".join(_ssh_opts)])
-    rsync_cmd.extend([
-        f"{str(local_dataset)}/",
-        f"{hpc_cfg.user}@{hpc_cfg.host}:{remote_dataset_root}/",
-    ])
+    rsync_cmd = build_atlas_dataset_rsync_command(
+        local_dataset,
+        remote_dataset_root,
+        user=hpc_cfg.user,
+        host=hpc_cfg.host,
+        port=hpc_cfg.port,
+        ssh_key=hpc_cfg.ssh_key,
+    )
     result = subprocess.run(
         rsync_cmd,
         capture_output=True,

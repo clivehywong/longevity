@@ -4,8 +4,9 @@ Runs the REAL app against an isolated synthetic project: controlled
 HOME/XDG/config/data/auth roots, dynamic port, headless Chromium at 1920x1080,
 no real HPC connection, no real credentials and no real project data.
 
-The Settings page reads and writes ``~/neuconn_projects/longevity.yaml`` and the
-ROI file it points at, so every path used here is inside the isolated HOME.
+The Settings page reads and writes the **active project's own registry
+configuration file** and the ROI file it points at, so every path used here is
+inside the isolated temporary root.
 """
 
 from __future__ import annotations
@@ -25,7 +26,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from utils import ui_help  # noqa: E402
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 pytestmark = pytest.mark.slow
@@ -88,15 +88,24 @@ def settings_app(tmp_path_factory):
 
     user_config_dir = home / "neuconn_projects"
     user_config_dir.mkdir(parents=True)
+    # A stale per-user override is deliberately left in place: Settings must
+    # ignore it and edit the registry configuration file instead.
     user_config = user_config_dir / "longevity.yaml"
     user_config.write_text(
+        'project:\n  name: "Stale override that must not be edited"\n',
+        encoding="utf-8",
+    )
+
+    config = root / "test_config.yaml"
+    config.write_text(
+        f'project_root: "{project_root}"\n'
         "project:\n"
         '  name: "B1 Settings"\n'
-        f'project_root: "{project_root}"\n'
         "paths:\n"
         f'  bids_dir: "{bids}"\n'
         f'  derivatives_dir: "{project_root}/derivatives"\n'
         f'  fmriprep_dir: "{project_root}/derivatives/fmriprep"\n'
+        f'  excluded_dir: "{project_root}/bids_excluded"\n'
         f'  roi_config_path: "{roi_path}"\n'
         "roi_config:\n"
         f'  path: "{roi_path}"\n'
@@ -110,19 +119,6 @@ def settings_app(tmp_path_factory):
         "      min_volumes: 350\n"
         "      tsnr_threshold: 30\n"
         "      exclude_if_missing: false\n",
-        encoding="utf-8",
-    )
-
-    config = root / "test_config.yaml"
-    config.write_text(
-        f'project_root: "{project_root}"\n'
-        "project:\n"
-        '  name: "B1 Settings"\n'
-        "paths:\n"
-        f'  bids_dir: "{bids}"\n'
-        f'  derivatives_dir: "{project_root}/derivatives"\n'
-        f'  fmriprep_dir: "{project_root}/derivatives/fmriprep"\n'
-        f'  excluded_dir: "{project_root}/bids_excluded"\n',
         encoding="utf-8",
     )
     registry = root / "projects.yaml"
@@ -170,7 +166,7 @@ def settings_app(tmp_path_factory):
         },
         cwd=REPO_ROOT,
     ) as base_url:
-        yield base_url, user_config, roi_path
+        yield base_url, config, user_config, roi_path
 
 
 def _sign_in(page, base_url: str, username=ADMIN_USER, password=ADMIN_PASSWORD):
@@ -220,131 +216,130 @@ def _open_about(page) -> None:
     expect(page.get_by_text(PAGE_DOC, exact=False).first).to_be_visible(timeout=30_000)
 
 
-def _page_factory(browser):
-    session = probe.BrowserSession.from_browser(browser)
-    context = session.ensure()
-    return session, context.new_page()
-
-
-def test_config_save_and_import_controls_show_guidance(browser, settings_app) -> None:
+def test_config_save_and_import_controls_show_guidance(probe_page, settings_app) -> None:
     """Representative config save / reset / import controls."""
-    base_url, user_config, _roi = settings_app
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, base_url)
-        _open_settings(page)
-        _open_about(page)
+    base_url, config, user_config, _roi = settings_app
+    session, page = probe_page()
+    _sign_in(page, base_url)
+    _open_settings(page)
+    _open_about(page)
 
-        _open_tab(page, "Project")
-        apply_project = page.get_by_role("button", name="Apply Project Settings")
-        expect(apply_project).to_be_visible(timeout=30_000)
-        _assert_guidance(page, APPLY_KEY)
+    _open_tab(page, "Project")
+    apply_project = page.get_by_role("button", name="Apply Project Settings")
+    expect(apply_project).to_be_visible(timeout=30_000)
+    _assert_guidance(page, APPLY_KEY)
 
-        save = page.get_by_role("button", name="Save Configuration")
-        expect(save).to_be_visible(timeout=30_000)
-        _assert_guidance(page, SAVE_KEY)
+    save = page.get_by_role("button", name="Save Configuration")
+    expect(save).to_be_visible(timeout=30_000)
+    _assert_guidance(page, SAVE_KEY)
 
-        reset = page.get_by_role("button", name="Reset to Defaults")
-        expect(reset).to_be_visible(timeout=30_000)
-        _assert_guidance(page, RESET_KEY)
+    reset = page.get_by_role("button", name="Reset to Defaults")
+    expect(reset).to_be_visible(timeout=30_000)
+    _assert_guidance(page, RESET_KEY)
 
-        # Real on-disk write into the isolated HOME.
-        assert not user_config.exists() or user_config.read_text(encoding="utf-8")
-        save.click()
-        expect(page.get_by_text("Configuration saved to", exact=False).first).to_be_visible(
-            timeout=30_000
-        )
-        assert user_config.is_file(), "Save Configuration did not write the config file"
-        assert "group_analysis" in user_config.read_text(encoding="utf-8")
+    # Real on-disk write into the isolated HOME. A save with no edited
+    # value is a deliberate no-op, so the Project tab is edited first.
+    stale_before = user_config.read_text(encoding="utf-8")
+    project_name = page.locator('[data-testid="stTextInput"]').filter(
+        has_text="Project Name"
+    ).locator("input").first
+    project_name.fill("B1 Settings Renamed")
+    page.get_by_role("button", name="Apply Project Settings").click()
+    page.wait_for_timeout(1_500)
 
-        _open_tab(page, "Import/Export")
-        upload = page.locator('[data-testid="stFileUploader"]').filter(
-            has_text="Upload YAML Configuration"
-        ).locator('input[type="file"]')
-        upload.set_input_files(str(user_config))
-        page.wait_for_timeout(3_000)
+    save.click()
+    expect(page.get_by_text("Configuration saved to", exact=False).first).to_be_visible(
+        timeout=30_000
+    )
+    assert config.is_file(), "Save Configuration did not write the config file"
+    saved_text = config.read_text(encoding="utf-8")
+    assert "group_analysis" in saved_text
+    # Only the edited leaf is written: templates and unrelated keys survive
+    # and no derived path is materialised.
+    assert "B1 Settings Renamed" in saved_text
+    assert "bids_dir" in saved_text
+    # The disconnected per-user override must be untouched.
+    assert user_config.read_text(encoding="utf-8") == stale_before
 
-        apply_uploaded = page.get_by_role("button", name="Apply Uploaded Configuration")
-        expect(apply_uploaded).to_be_visible(timeout=30_000)
-        _assert_guidance(page, UPLOAD_KEY)
-    finally:
-        page.close()
-        session.close()
+    _open_tab(page, "Import/Export")
+    upload = page.locator('[data-testid="stFileUploader"]').filter(
+        has_text="Upload YAML Configuration"
+    ).locator('input[type="file"]')
+    upload.set_input_files(str(config))
+    page.wait_for_timeout(3_000)
+
+    # Nothing is adopted until the typed confirmation matches.
+    page.get_by_label("Type IMPORT to confirm").fill("IMPORT")
+    apply_uploaded = page.get_by_role("button", name="Apply Uploaded Configuration")
+    expect(apply_uploaded).to_be_visible(timeout=30_000)
+    _assert_guidance(page, UPLOAD_KEY)
 
 
-def test_roi_and_profile_controls_show_guidance(browser, settings_app) -> None:
+def test_roi_and_profile_controls_show_guidance(probe_page, settings_app) -> None:
     """Representative ROI and QC-profile definition controls."""
-    base_url, _user_config, roi_path = settings_app
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, base_url)
-        _open_settings(page)
+    base_url, _config, _user_config, roi_path = settings_app
+    session, page = probe_page()
+    _sign_in(page, base_url)
+    _open_settings(page)
 
-        _open_tab(page, "ROI Config")
-        page.get_by_text("Synthetic ROI (mni_sphere)", exact=False).first.click()
-        page.wait_for_timeout(2_000)
-        save_roi = page.get_by_role("button", name="Save ROI")
-        expect(save_roi).to_be_visible(timeout=30_000)
-        _assert_guidance(page, ROI_SAVE_KEY)
+    _open_tab(page, "ROI Config")
+    page.get_by_text("Synthetic ROI (mni_sphere)", exact=False).first.click()
+    page.wait_for_timeout(2_000)
+    save_roi = page.get_by_role("button", name="Save ROI")
+    expect(save_roi).to_be_visible(timeout=30_000)
+    _assert_guidance(page, ROI_SAVE_KEY)
 
-        delete_roi = page.get_by_role("button", name="Delete ROI")
-        expect(delete_roi).to_be_visible(timeout=30_000)
-        _assert_guidance(page, ROI_DELETE_KEY)
+    delete_roi = page.get_by_role("button", name="Delete ROI")
+    expect(delete_roi).to_be_visible(timeout=30_000)
+    _assert_guidance(page, ROI_DELETE_KEY)
 
-        add_roi = page.get_by_role("button", name="Add ROI")
-        expect(add_roi).to_be_visible(timeout=30_000)
-        _assert_guidance(page, ROI_ADD_KEY)
+    add_roi = page.get_by_role("button", name="Add ROI")
+    expect(add_roi).to_be_visible(timeout=30_000)
+    _assert_guidance(page, ROI_ADD_KEY)
 
-        export = page.get_by_role("button", name="Export roi_config.json")
-        expect(export).to_be_visible(timeout=30_000)
-        _assert_guidance(page, EXPORT_KEY)
+    export = page.get_by_role("button", name="Export roi_config.json")
+    expect(export).to_be_visible(timeout=30_000)
+    _assert_guidance(page, EXPORT_KEY)
 
-        # Real on-disk write into the isolated ROI file.
-        before = roi_path.read_text(encoding="utf-8")
-        save_roi.click()
-        expect(page.get_by_text("ROI saved", exact=False).first).to_be_visible(
-            timeout=30_000
-        )
-        assert ROI_ID in roi_path.read_text(encoding="utf-8")
-        assert roi_path.read_text(encoding="utf-8") == before or ROI_ID in before
+    # Real on-disk write into the isolated ROI file.
+    before = roi_path.read_text(encoding="utf-8")
+    save_roi.click()
+    expect(page.get_by_text("ROI saved", exact=False).first).to_be_visible(
+        timeout=30_000
+    )
+    assert ROI_ID in roi_path.read_text(encoding="utf-8")
+    assert roi_path.read_text(encoding="utf-8") == before or ROI_ID in before
 
-        _open_tab(page, "QC Profiles")
-        page.get_by_text("Standard - Synthetic profile", exact=False).first.click()
-        page.wait_for_timeout(2_000)
-        update_profile = page.get_by_role("button", name="Update Profile")
-        expect(update_profile).to_be_visible(timeout=30_000)
-        _assert_guidance(page, PROFILE_UPDATE_KEY)
+    _open_tab(page, "QC Profiles")
+    page.get_by_text("Standard - Synthetic profile", exact=False).first.click()
+    page.wait_for_timeout(2_000)
+    update_profile = page.get_by_role("button", name="Update Profile")
+    expect(update_profile).to_be_visible(timeout=30_000)
+    _assert_guidance(page, PROFILE_UPDATE_KEY)
 
-        delete_profile = page.get_by_role("button", name="Delete Profile")
-        expect(delete_profile).to_be_visible(timeout=30_000)
-        _assert_guidance(page, PROFILE_DELETE_KEY)
+    delete_profile = page.get_by_role("button", name="Delete Profile")
+    expect(delete_profile).to_be_visible(timeout=30_000)
+    _assert_guidance(page, PROFILE_DELETE_KEY)
 
-        add_profile = page.get_by_role("button", name="Add Profile")
-        expect(add_profile).to_be_visible(timeout=30_000)
-        _assert_guidance(page, PROFILE_ADD_KEY)
-    finally:
-        page.close()
-        session.close()
+    add_profile = page.get_by_role("button", name="Add Profile")
+    expect(add_profile).to_be_visible(timeout=30_000)
+    _assert_guidance(page, PROFILE_ADD_KEY)
 
 
-def test_settings_page_is_administrator_only(browser, settings_app) -> None:
+def test_settings_page_is_administrator_only(probe_page, settings_app) -> None:
     """The Settings route is gated to administrators.
 
     This documents the real authorization gate. It is *not* a disabled-widget
     state: no high-risk control in ``settings_page.py`` carries a ``disabled=``
     predicate, so no high-risk control can render disabled.
     """
-    base_url, _user_config, _roi = settings_app
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, base_url, RA_USER, RA_PASSWORD)
-        sidebar = page.locator('[data-testid="stSidebar"]')
-        categories = sidebar.locator('[data-testid="stRadio"]').filter(
-            has_text="Select Category"
-        ).inner_text()
-        assert "Settings" not in categories, (
-            "a non-administrator must not be offered the Settings category"
-        )
-    finally:
-        page.close()
-        session.close()
+    base_url, _config, _user_config, _roi = settings_app
+    session, page = probe_page()
+    _sign_in(page, base_url, RA_USER, RA_PASSWORD)
+    sidebar = page.locator('[data-testid="stSidebar"]')
+    categories = sidebar.locator('[data-testid="stRadio"]').filter(
+        has_text="Select Category"
+    ).inner_text()
+    assert "Settings" not in categories, (
+        "a non-administrator must not be offered the Settings category"
+    )

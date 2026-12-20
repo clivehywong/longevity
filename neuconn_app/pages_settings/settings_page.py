@@ -24,26 +24,344 @@ import os
 from utils import ui_help
 
 
+#: Bounded wait for the per-file configuration lock, in seconds.
+SETTINGS_LOCK_TIMEOUT = 10.0
+
+#: Word the administrator must type to replace the session configuration with
+#: the shipped defaults.
+RESET_CONFIRM_WORD = "RESET"
+
+#: Word the administrator must type to adopt an uploaded configuration.
+IMPORT_CONFIRM_WORD = "IMPORT"
+
+#: Session keys that hold a keyed Settings widget value. After a Reset or an
+#: Import the configuration under those widgets changes, so their stored values
+#: must be dropped or a stale form value could be reapplied on the next Apply.
+_SETTINGS_WIDGET_KEY_PREFIXES = (
+    "remote_",
+    "local_simg_",
+    "hpc_simg_",
+    "local_bind_mounts",
+    "settings_xcpd_",
+    "settings_fs_",
+    "settings_discover_partitions",
+    "profile_",
+    "settings_reset_confirmation",
+    "settings_import_confirmation",
+    "settings_import_uploader",
+)
+
+#: Session keys that look like widget keys but must survive a widget reset.
+_SETTINGS_WIDGET_KEY_KEEP = ("settings_discovered_partitions",)
+
+#: Configuration paths that identify the active project and must never be
+#: changed by Reset to Defaults.
+_PROJECT_IDENTITY_PATHS = (
+    "project_root",
+    "project.name",
+    "project.description",
+)
+
+
+def _active_config_path():
+    """Return the runtime configuration file for the active project.
+
+    The project registry is the single source of truth for which file the app
+    actually loads, so Settings must edit and write exactly that file. A
+    disconnected per-user override would silently discard every edit.
+    """
+    project = st.session_state.get("active_project_obj")
+    config_path = getattr(project, "config_path", None)
+    if not config_path:
+        return None
+    return Path(config_path)
+
+
+def _clear_settings_widget_state() -> None:
+    """Drop every keyed Settings widget value from the session state.
+
+    Must run before any widget is instantiated (the page calls it at the top of
+    ``render``), because Streamlit refuses to modify a widget's key after the
+    widget has been created in the same script run.
+    """
+
+    for key in list(st.session_state.keys()):
+        if key in _SETTINGS_WIDGET_KEY_KEEP:
+            continue
+        if key.startswith(_SETTINGS_WIDGET_KEY_PREFIXES):
+            del st.session_state[key]
+
+
+def _invalidate_widget_state() -> None:
+    """Request a widget-state reset on the next render.
+
+    This covers the typed confirmations and the import uploader: after a
+    successful Import or Reset the next run deletes their keys, so the
+    confirmation is disarmed and the uploader starts empty.
+    """
+
+    st.session_state["settings_widget_state_dirty"] = True
+
+
+def _apply_document(document) -> None:
+    """Store a loaded document as the Settings editing baseline."""
+
+    st.session_state.settings_config = copy.deepcopy(document.hydrated)
+    st.session_state.settings_baseline = copy.deepcopy(document.hydrated)
+    st.session_state.settings_raw = copy.deepcopy(document.raw)
+    st.session_state.settings_sha256 = document.sha256
+    st.session_state.settings_config_path = str(document.path)
+    st.session_state.settings_imported = False
+    st.session_state.settings_conflict = False
+    st.session_state.settings_explicit_bind_mounts = None
+
+
+def _init_settings_state(config_path):
+    """Load the active file and remember its raw mapping, hash and baseline."""
+
+    from utils.config import load_config_document
+
+    document = load_config_document(config_path)
+    _apply_document(document)
+    return document
+
+
+def _settings_state_is_current(config_path) -> bool:
+    return (
+        st.session_state.get("settings_config_path") == str(config_path)
+        and "settings_baseline" in st.session_state
+        and "settings_sha256" in st.session_state
+        and "settings_config" in st.session_state
+    )
+
+
+def _effective_raw_document() -> Dict[str, Any]:
+    """Return the raw document a save patches.
+
+    Save always patches the file that was loaded from disk, never an imported
+    candidate, so this is the on-disk raw mapping.
+    """
+
+    return st.session_state.get("settings_raw") or {}
+
+
+def _raw_value(document: Any, parts) -> Any:
+    """Return the value at *parts* in a raw document, or ``None`` when absent."""
+
+    node = document
+    for part in parts:
+        if not isinstance(node, dict) or part not in node:
+            return None
+        node = node[part]
+    return node
+
+
+def _require_fresh_disk(config_path) -> bool:
+    """Return True when the file still matches the hash loaded into the session.
+
+    A mismatch is reported and flagged so the explicit Reload control appears;
+    nothing is written and no session value is changed.
+    """
+
+    from utils.config import load_config_document
+
+    try:
+        document = load_config_document(config_path)
+    except Exception as exc:
+        st.error(f"Could not read {config_path}: {exc}")
+        return False
+    if document.sha256 != st.session_state.get("settings_sha256"):
+        st.session_state.settings_conflict = True
+        st.error(
+            f"{config_path} changed on disk after this page loaded it. "
+            "Nothing was applied. Use the reload control below to discard "
+            "this session copy and read the file again."
+        )
+        return False
+    return True
+
+
+def _explicit_updates() -> Dict[str, Any]:
+    """Return the widget edits that bypass the hydrated diff."""
+
+    from utils.settings_config import strip_generated_bind_mounts
+
+    explicit = st.session_state.get("settings_explicit_bind_mounts")
+    if explicit is None:
+        return {}
+    current = st.session_state.get("settings_config") or {}
+    baseline = st.session_state.get("settings_baseline") or {}
+    # Strip the mounts generated for BOTH roots: after a project-root edit the
+    # submitted list can still carry entries generated for the previous root,
+    # and persisting those would leave stale paths in the file.
+    return {
+        "software.singularity_bind_mounts": strip_generated_bind_mounts(
+            explicit, current, baseline
+        )
+    }
+
+
+def _save_configuration(config_path) -> None:
+    """Write the edited allowlisted values to the active configuration file.
+
+    Save always patches the ORIGINAL on-disk document: the allowlisted
+    differences between the hydrated baseline loaded from that file and the
+    candidate held in this session (edited widgets, an imported document, or
+    both) are applied with ``patch_config`` under the expected original hash.
+    No whole-document replacement exists on this page, so an imported file can
+    never inject keys this page does not edit.
+
+    The write goes through the conflict-safe helpers: one bounded file lock,
+    a re-read and hash check inside that lock, in-memory hydration and
+    validation of the candidate, one timestamped backup, and an atomic
+    replacement. The document returned by the writer was read inside that same
+    lock, so the new baseline cannot race a concurrent writer.
+    """
+
+    from utils.config import ConfigConflictError, ConfigError, patch_config
+    from utils.settings_config import compute_settings_updates
+
+    expected = st.session_state.get("settings_sha256")
+    baseline = st.session_state.get("settings_baseline") or {}
+    current = st.session_state.get("settings_config") or {}
+
+    try:
+        updates = compute_settings_updates(baseline, current, _explicit_updates())
+        if not updates:
+            st.info(
+                "No editable configuration value changed. Nothing was "
+                "written and no backup was created."
+            )
+            return
+        document = patch_config(
+            str(config_path),
+            updates,
+            expected,
+            timeout=SETTINGS_LOCK_TIMEOUT,
+        )
+    except ConfigConflictError as exc:
+        st.session_state.settings_conflict = True
+        st.error(
+            f"{exc} Your edits are still held in this session; use the reload "
+            "control below to discard them."
+        )
+        return
+    except (ConfigError, OSError, TimeoutError, ValueError) as exc:
+        st.error(f"Error saving configuration: {exc}")
+        return
+
+    _apply_document(document)
+    st.session_state.config = copy.deepcopy(document.hydrated)
+    st.success(f"Configuration saved to {config_path}")
+
+
+def _reset_to_defaults(config_path, default_config_path, typed_word) -> None:
+    """Replace the session configuration with the shipped defaults.
+
+    Nothing is written to the active file: the candidate is only read, type
+    checked, hydrated and validated in memory. Save Configuration performs the
+    single conflict-safe write afterwards.
+
+    Reset always applies to the configuration file on disk: an imported
+    document still held in this session is discarded and the on-disk raw
+    mapping, hash and hydrated baseline are restored first, so the later Save
+    diffs against the real file rather than against the import.
+
+    The active project's root path and project name/description are preserved
+    explicitly, so a Reset can never repoint this project at the shipped
+    default root or overwrite its identity.
+    """
+
+    from utils.config import (
+        ConfigError,
+        hydrate_config,
+        load_config_document,
+        read_raw_config,
+    )
+
+    if (typed_word or "").strip() != RESET_CONFIRM_WORD:
+        st.error(
+            f"Type {RESET_CONFIRM_WORD} in the confirmation field to replace "
+            "the configuration held in this session with the defaults."
+        )
+        return
+
+    if not _require_fresh_disk(config_path):
+        return
+
+    try:
+        # Restore the on-disk baseline: this discards any imported candidate
+        # and makes the diff below relative to the file that will be written.
+        _apply_document(load_config_document(config_path))
+
+        default_raw, _sha = read_raw_config(default_config_path)
+        previous = st.session_state.get("settings_config") or {}
+        raw_active = st.session_state.get("settings_raw") or {}
+        candidate_raw = copy.deepcopy(default_raw)
+
+        root_value = raw_active.get("project_root") or previous.get("project_root")
+        if root_value:
+            candidate_raw["project_root"] = root_value
+
+        raw_project = raw_active.get("project")
+        previous_project = previous.get("project") or {}
+        project_section = candidate_raw.setdefault("project", {})
+        for key in ("name", "description"):
+            if isinstance(raw_project, dict) and key in raw_project:
+                project_section[key] = raw_project[key]
+            elif key in previous_project:
+                project_section[key] = previous_project[key]
+
+        hydrated = hydrate_config(candidate_raw)
+    except (ConfigError, OSError, ValueError) as exc:
+        st.error(f"Could not load the default configuration: {exc}")
+        return
+
+    st.session_state.settings_config = hydrated
+    st.session_state.settings_imported = False
+    st.session_state.settings_explicit_bind_mounts = None
+    _invalidate_widget_state()
+    st.rerun()
+
+
 def render():
     with st.expander("About this page", expanded=False):
         st.caption(ui_help.resolve_documentation("page.settings"))
 
     """Main settings page render function."""
-    from utils.config import load_config, save_config, merge_configs
     from utils.roi_config import atlas_label_names, load_roi_config, save_roi_config
 
     st.title("Settings")
 
     # Determine config file path
-    config_path = Path.home() / "neuconn_projects" / "longevity.yaml"
+    config_path = _active_config_path()
     default_config_path = Path(__file__).parent.parent / "config" / "default_config.yaml"
+
+    if config_path is None:
+        st.error(
+            "No active project configuration is available to edit. Open a "
+            "project first; Settings edits and saves that project's own "
+            "configuration file."
+        )
+        return
 
     # Show current config file being edited
     st.info(f"Editing: {config_path}")
 
-    # Load current config
-    if 'settings_config' not in st.session_state:
-        st.session_state.settings_config = load_config(str(config_path))
+    # Drop stale keyed widget values before any widget is created. A Reset or
+    # an Import in the previous run set the dirty flag; without this a stale
+    # form value could be reapplied on the next Apply.
+    if st.session_state.get("settings_widget_state_dirty"):
+        _clear_settings_widget_state()
+        st.session_state["settings_widget_state_dirty"] = False
+
+    # Load the raw document, its hash and the hydrated baseline once per file.
+    if not _settings_state_is_current(config_path):
+        try:
+            _init_settings_state(config_path)
+        except Exception as exc:
+            st.error(f"Could not load {config_path}: {exc}")
+            return
 
     config = st.session_state.settings_config
 
@@ -93,24 +411,43 @@ def render():
     with col1:
         st.caption(ui_help.inline_guidance("admin.save_configuration_file"))
         if st.button("Save Configuration", type="primary", width="stretch", help=ui_help.resolve_tooltip("admin.save_configuration_file")):
-            try:
-                save_config(config, str(config_path))
-                # Update main session state config
-                st.session_state.config = config.copy()
-                st.success(f"Configuration saved to {config_path}")
-            except Exception as e:
-                st.error(f"Error saving configuration: {e}")
+            _save_configuration(config_path)
 
     with col2:
+        st.caption(
+            "Reset returns every editable value to the shipped defaults but "
+            "keeps this project's root path and its project name and "
+            "description. Nothing is written until Save Configuration."
+        )
+        reset_confirmation = st.text_input(
+            "Type RESET to confirm",
+            key="settings_reset_confirmation",
+            help=ui_help.resolve_tooltip("control.type_confirmation"),
+        )
         st.caption(ui_help.inline_guidance("admin.reset_configuration_to_defaults"))
         if st.button("Reset to Defaults", width="stretch", help=ui_help.resolve_tooltip("admin.reset_configuration_to_defaults")):
+            _reset_to_defaults(config_path, default_config_path, reset_confirmation)
+
+    if st.session_state.get("settings_conflict"):
+        st.warning(
+            "The configuration file changed on disk after this page loaded it. "
+            "Nothing was written and your edits are still held in this session."
+        )
+        if st.button(
+            "Reload from disk and discard my unsaved edits",
+            key="settings_reload_from_disk",
+            help=ui_help.resolve_tooltip("control.refresh"),
+        ):
             try:
-                with open(default_config_path, 'r') as f:
-                    default_config = yaml.safe_load(f)
-                st.session_state.settings_config = default_config
+                _init_settings_state(config_path)
+            except Exception as exc:
+                st.error(f"Could not reload {config_path}: {exc}")
+            else:
+                _invalidate_widget_state()
+                st.session_state.config = copy.deepcopy(
+                    st.session_state.settings_config
+                )
                 st.rerun()
-            except Exception as e:
-                st.error(f"Error loading defaults: {e}")
 
 
 def render_project_settings(config: Dict) -> bool:
@@ -490,6 +827,10 @@ def render_hpc_settings(config: Dict) -> bool:
                 if changes:
                     st.success("XCP-D SLURM overrides updated")
 
+    # Resource discovery and planning (administrator-only)
+    with st.expander("Resource Discovery and Planning"):
+        changes |= render_resource_settings(config)
+
     # Validation warnings
     if hpc_enabled:
         warnings = []
@@ -502,6 +843,208 @@ def render_hpc_settings(config: Dict) -> bool:
 
         if warnings:
             st.warning("**Configuration Warnings:**\n- " + "\n- ".join(warnings))
+
+    return changes
+
+
+#: Workload key the resource section edits.
+_RESOURCE_WORKLOAD = "fastsurfer_seg"
+
+#: Session key holding the last successful read-only discovery result.
+_DISCOVERY_KEY = "settings_discovered_partitions"
+
+
+def _resource_options(configured, discovered):
+    """Deterministic option order: configured priority first, then the rest."""
+
+    options = list(configured)
+    for name in sorted(discovered):
+        if name not in options:
+            options.append(name)
+    return options
+
+
+def render_resource_settings(config: Dict) -> bool:
+    """Render the administrator-only resource discovery and planning section.
+
+    Discovery is explicit: nothing runs on render. The discovered table is
+    read-only and cached in session state. Applying the form only changes the
+    configuration held in this session; Save Configuration writes it to the
+    active project's own configuration file.
+
+    No planner runs on this page and no FastSurfer workflow is started here:
+    this section only records which partitions this project may ask for.
+    """
+    from utils.auth import current_user, is_admin
+
+    if not is_admin(current_user()):
+        st.info(
+            "Resource discovery and planning is administrator-only. Nothing is "
+            "queried and nothing is changed."
+        )
+        return False
+
+    from utils.hpc import HPCConfig, HPCConnection
+    from utils.hpc_resources import discover_partitions
+
+    hpc = config.setdefault('hpc', {})
+    resources = hpc.setdefault('resources', {})
+    if not isinstance(resources, dict):
+        resources = {}
+        hpc['resources'] = resources
+    workloads = resources.setdefault('workloads', {})
+    if not isinstance(workloads, dict):
+        workloads = {}
+        resources['workloads'] = workloads
+
+    changes = False
+
+    st.markdown(
+        "Query the scheduler for its partitions, then choose which of them this "
+        "project may use. The query is read-only and runs only when you press "
+        "the button."
+    )
+    st.caption(
+        "This page does not plan and does not submit: no planner runs here and "
+        "there is no active FastSurfer workflow on this page. Editing the pools "
+        "below only records which partitions this project may ask for."
+    )
+
+    st.caption(ui_help.inline_guidance("side_effect.query_remote_partitions"))
+    if st.button(
+        "Discover Partitions",
+        key="settings_discover_partitions",
+        help=ui_help.resolve_tooltip("side_effect.query_remote_partitions"),
+    ):
+        try:
+            with st.spinner("Querying the scheduler..."):
+                hpc_cfg_obj = HPCConfig.from_config(config)
+                conn = HPCConnection(hpc_cfg_obj)
+                conn.connect()
+                try:
+                    partitions = discover_partitions(conn, timeout=30)
+                finally:
+                    conn.disconnect()
+            st.session_state[_DISCOVERY_KEY] = [info.to_dict() for info in partitions]
+            st.success(f"Found {len(partitions)} partitions")
+        except Exception as e:
+            st.error(f"Could not query partitions: {e}")
+
+    discovered_rows = st.session_state.get(_DISCOVERY_KEY) or []
+    if discovered_rows:
+        st.caption(
+            "Read-only result of the last successful query. It reports partition "
+            "metadata only: it is not proof that a resource is free, it does not "
+            "show that your account or QOS may use a partition, and it does not "
+            "show that a job would be accepted. The requested walltime is not "
+            "checked against the partition time limit."
+        )
+        st.dataframe(discovered_rows, width="stretch", hide_index=True)
+    else:
+        st.caption("No discovery result yet. Press Discover Partitions to query.")
+
+    discovered_names = [row.get("name", "") for row in discovered_rows if row.get("name")]
+
+    configured_gpu = list(resources.get('gpu_partitions', []) or [])
+    configured_cpu = list(resources.get('cpu_partitions', []) or [])
+    workload = workloads.get(_RESOURCE_WORKLOAD)
+    if not isinstance(workload, dict):
+        workload = {}
+
+    current_mode = str(workload.get('device', 'gpu')).strip().lower()
+    if current_mode not in ("gpu", "cpu", "auto"):
+        current_mode = "gpu"
+
+    with st.form("hpc_resources_form"):
+        new_gpu = st.multiselect(
+            "FastSurfer GPU partitions",
+            options=_resource_options(configured_gpu, discovered_names),
+            default=[name for name in configured_gpu if name in _resource_options(configured_gpu, discovered_names)],
+            key="settings_fs_gpu_partitions",
+            help=ui_help.resolve_tooltip("control.set_config_option"),
+        )
+        new_cpu = st.multiselect(
+            "FastSurfer CPU partitions",
+            options=_resource_options(configured_cpu, discovered_names),
+            default=[name for name in configured_cpu if name in _resource_options(configured_cpu, discovered_names)],
+            key="settings_fs_cpu_partitions",
+            help=ui_help.resolve_tooltip("control.set_config_option"),
+        )
+        new_mode = st.selectbox(
+            "FastSurfer device mode",
+            options=["gpu", "cpu", "auto"],
+            index=["gpu", "cpu", "auto"].index(current_mode),
+            key="settings_fs_device_mode",
+            help=ui_help.resolve_tooltip("control.set_config_option"),
+        )
+        new_fallback = st.checkbox(
+            "Allow CPU fallback",
+            value=bool(workload.get('allow_cpu_fallback', False)),
+            key="settings_fs_allow_cpu_fallback",
+            help=ui_help.resolve_tooltip("control.set_config_option"),
+        )
+
+        st.caption(
+            "The order you select is the order this project lists partitions in "
+            "when it builds a request. It is not a SLURM priority and it does "
+            "not change how the scheduler orders, places or accepts jobs. A CPU "
+            "plan is only produced in auto mode when a successful discovery "
+            "proves that no configured GPU partition is usable. A failed or "
+            "unknown query never triggers a fallback, and there is no runtime "
+            "GPU-failure rerun."
+        )
+
+        st.caption(ui_help.inline_guidance("admin.apply_section_settings"))
+        if st.form_submit_button("Apply Resource Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
+            if new_gpu != configured_gpu:
+                resources['gpu_partitions'] = list(new_gpu)
+                changes = True
+            if new_cpu != configured_cpu:
+                resources['cpu_partitions'] = list(new_cpu)
+                changes = True
+
+            if _RESOURCE_WORKLOAD in workloads:
+                if workload.get('device') != new_mode:
+                    workload['device'] = new_mode
+                    changes = True
+                if bool(workload.get('allow_cpu_fallback', False)) != bool(new_fallback):
+                    workload['allow_cpu_fallback'] = bool(new_fallback)
+                    changes = True
+            else:
+                st.warning(
+                    f"No '{_RESOURCE_WORKLOAD}' workload is configured under "
+                    "hpc.resources.workloads, so only the partition pools were "
+                    "updated."
+                )
+
+            # Keep the declarative mirror in step with the workload entry.
+            fastsurfer = config.setdefault('fastsurfer', {})
+            if fastsurfer.get('mode') != new_mode:
+                fastsurfer['mode'] = new_mode
+                changes = True
+            if bool(fastsurfer.get('allow_cpu_fallback', False)) != bool(new_fallback):
+                fastsurfer['allow_cpu_fallback'] = bool(new_fallback)
+                changes = True
+
+            if changes:
+                st.success("Resource settings updated")
+
+    allowed = resources.get('allowed_partitions') or []
+    if allowed:
+        outside = [
+            name for name in list(new_gpu) + list(new_cpu) if name not in allowed
+        ]
+        st.caption(
+            "Allowlist in force: " + ", ".join(allowed)
+            + (
+                ". Not in the allowlist and therefore ignored when a plan is "
+                "built elsewhere: "
+                + ", ".join(outside)
+                if outside
+                else "."
+            )
+            + " Planning runs outside this page; nothing is planned here."
+        )
 
     return changes
 
@@ -562,6 +1105,13 @@ def render_software_settings(config: Dict) -> bool:
                     new_mounts = [m.strip() for m in bind_mounts_text.splitlines() if m.strip()]
                     if new_mounts != software.get('singularity_bind_mounts', []):
                         software['singularity_bind_mounts'] = new_mounts
+                        # Recorded as an explicit edit: the hydrated list also
+                        # carries the mounts the facade generates for the
+                        # current project root, so it must never reach the file
+                        # through a plain baseline -> current comparison.
+                        st.session_state.settings_explicit_bind_mounts = list(
+                            new_mounts
+                        )
                         changes = True
                     if changes:
                         st.success("Local image paths updated")
@@ -778,7 +1328,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     options=_mode_options,
                     index=_mode_index,
                     help=ui_help.resolve_tooltip("control.set_config_option"),
-                    key=f"xcpd_{pipeline_name}_mode",
+                    key=f"settings_xcpd_{pipeline_name}_mode",
                 )
                 if new_mode == "none":
                     st.warning(
@@ -799,14 +1349,14 @@ def render_analysis_settings(config: Dict) -> bool:
                             pipeline.get("nuisance_regressors", "36P" if pipeline_name == "fc_gsr" else "acompcor")
                         ),
                         help=ui_help.resolve_tooltip("control.set_config_option"),
-                        key=f"xcpd_{pipeline_name}_nuisance",
+                        key=f"settings_xcpd_{pipeline_name}_nuisance",
                     )
                     new_fd = st.number_input(
                         "FD threshold (mm)",
                         min_value=0.0, max_value=2.0,
                         value=float(pipeline.get("fd_thresh", 0.3 if pipeline_name in ("fc", "fc_gsr") else 0.5)),
                         step=0.05,
-                        key=f"xcpd_{pipeline_name}_fd",
+                        key=f"settings_xcpd_{pipeline_name}_fd",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_filter_type = st.selectbox(
@@ -814,14 +1364,14 @@ def render_analysis_settings(config: Dict) -> bool:
                         options=["notch", "lp", "none"],
                         index=["notch", "lp", "none"].index(pipeline.get("motion_filter_type", "notch") if pipeline.get("motion_filter_type", "notch") in ["notch", "lp", "none"] else "notch"),
                         help=ui_help.resolve_tooltip("control.set_config_option"),
-                        key=f"xcpd_{pipeline_name}_filter_type",
+                        key=f"settings_xcpd_{pipeline_name}_filter_type",
                     )
                     new_band_min = st.number_input(
                         "Band-stop min (BPM)",
                         min_value=0, max_value=60,
                         value=int(pipeline.get("band_stop_min", 12)),
                         step=1,
-                        key=f"xcpd_{pipeline_name}_band_min",
+                        key=f"settings_xcpd_{pipeline_name}_band_min",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_band_max = st.number_input(
@@ -829,7 +1379,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         min_value=0, max_value=60,
                         value=int(pipeline.get("band_stop_max", 18)),
                         step=1,
-                        key=f"xcpd_{pipeline_name}_band_max",
+                        key=f"settings_xcpd_{pipeline_name}_band_max",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
 
@@ -840,12 +1390,12 @@ def render_analysis_settings(config: Dict) -> bool:
                         "Dummy scans",
                         value=str(pipeline.get("dummy_scans", "auto")),
                         help=ui_help.resolve_tooltip("control.set_config_option"),
-                        key=f"xcpd_{pipeline_name}_dummy",
+                        key=f"settings_xcpd_{pipeline_name}_dummy",
                     )
                     new_despike = st.checkbox(
                         "Despike",
                         value=bool(pipeline.get("despike", True)),
-                        key=f"xcpd_{pipeline_name}_despike",
+                        key=f"settings_xcpd_{pipeline_name}_despike",
                         help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                     new_smoothing = st.number_input(
@@ -853,13 +1403,13 @@ def render_analysis_settings(config: Dict) -> bool:
                         min_value=0.0, max_value=20.0,
                         value=float(pipeline.get("smoothing", 0.0 if pipeline_name == "ec" else 6.0)),
                         step=0.5,
-                        key=f"xcpd_{pipeline_name}_smoothing",
+                        key=f"settings_xcpd_{pipeline_name}_smoothing",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_bpf = st.checkbox(
                         "Bandpass filter",
                         value=bool(pipeline.get("bandpass_filter", True)),
-                        key=f"xcpd_{pipeline_name}_bpf",
+                        key=f"settings_xcpd_{pipeline_name}_bpf",
                         help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                     new_high_pass = st.number_input(
@@ -867,7 +1417,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         min_value=0.0, max_value=1.0,
                         value=float(pipeline.get("high_pass", pipeline.get("lower_bpf", 0.01))),
                         step=0.005, format="%.3f",
-                        key=f"xcpd_{pipeline_name}_high_pass",
+                        key=f"settings_xcpd_{pipeline_name}_high_pass",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_low_pass = st.number_input(
@@ -875,7 +1425,7 @@ def render_analysis_settings(config: Dict) -> bool:
                         min_value=0.0, max_value=1.0,
                         value=float(pipeline.get("low_pass", pipeline.get("upper_bpf", 0.1 if pipeline_name == "ec" else 0.08))),
                         step=0.005, format="%.3f",
-                        key=f"xcpd_{pipeline_name}_low_pass",
+                        key=f"settings_xcpd_{pipeline_name}_low_pass",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
 
@@ -886,14 +1436,14 @@ def render_analysis_settings(config: Dict) -> bool:
                         "Head radius",
                         value=str(pipeline.get("head_radius", "auto")),
                         help=ui_help.resolve_tooltip("control.set_config_option"),
-                        key=f"xcpd_{pipeline_name}_head_radius",
+                        key=f"settings_xcpd_{pipeline_name}_head_radius",
                     )
                     new_min_coverage = st.number_input(
                         "Min parcel coverage",
                         min_value=0.0, max_value=1.0,
                         value=float(pipeline.get("min_coverage", 0.5)),
                         step=0.05, format="%.2f",
-                        key=f"xcpd_{pipeline_name}_min_coverage",
+                        key=f"settings_xcpd_{pipeline_name}_min_coverage",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_min_time = st.number_input(
@@ -901,21 +1451,21 @@ def render_analysis_settings(config: Dict) -> bool:
                         min_value=0, max_value=2000,
                         value=int(pipeline.get("min_time", 300 if pipeline_name == "ec" else 240)),
                         step=10,
-                        key=f"xcpd_{pipeline_name}_min_time",
+                        key=f"settings_xcpd_{pipeline_name}_min_time",
                         help=ui_help.resolve_tooltip("control.enter_number"),
                     )
                     new_output_type = st.selectbox(
                         "Output type",
                         options=["censored", "interpolated", "auto"],
                         index=["censored", "interpolated", "auto"].index(pipeline.get("output_type", "censored")),
-                        key=f"xcpd_{pipeline_name}_output_type",
+                        key=f"settings_xcpd_{pipeline_name}_output_type",
                         help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
                     new_file_format = st.selectbox(
                         "File format",
                         options=["cifti", "nifti"],
                         index=["cifti", "nifti"].index(pipeline.get("file_format", "cifti")),
-                        key=f"xcpd_{pipeline_name}_file_format",
+                        key=f"settings_xcpd_{pipeline_name}_file_format",
                         help=ui_help.resolve_tooltip("control.set_config_option"),
                     )
 
@@ -926,7 +1476,7 @@ def render_analysis_settings(config: Dict) -> bool:
                     options=atlas_options,
                     default=[atlas for atlas in current_atlases if atlas in atlas_options],
                     format_func=lambda atlas_id: format_xcpd_atlas_label(config, atlas_id),
-                    key=f"xcpd_{pipeline_name}_atlases",
+                    key=f"settings_xcpd_{pipeline_name}_atlases",
                     help=ui_help.resolve_tooltip("control.set_config_option"),
                 )
 
@@ -1377,6 +1927,49 @@ def render_roi_preview(rois: List[Dict[str, Any]]) -> None:
         st.caption("Add one or more MNI sphere ROIs to preview them in MNI coordinate space.")
 
 
+def _qc_profile_delete_refusal(profile_key: str):
+    """Return an actionable message when deleting *profile_key* cannot persist.
+
+    A profile that the shipped defaults define, or that the file does not
+    store, would reappear on the next load, so deleting it here would look like
+    a successful delete and then silently do nothing. The delete is refused
+    instead: nothing is changed in the session and nothing is written.
+    """
+
+    from utils.config import DEFAULT_CONFIG_PATH, read_raw_config
+
+    raw_document = _effective_raw_document()
+    stored = _raw_value(raw_document, ("group_analysis", "qc_profiles", profile_key))
+    try:
+        default_raw, _sha = read_raw_config(DEFAULT_CONFIG_PATH)
+    except Exception:  # pragma: no cover - defensive
+        default_raw = {}
+    defaulted = _raw_value(
+        default_raw, ("group_analysis", "qc_profiles", profile_key)
+    )
+
+    if stored is None and defaulted is None:
+        # Only this session knows about it; removing it is durable.
+        return None
+    if stored is None:
+        return (
+            f"Profile '{profile_key}' is not stored in this project's "
+            "configuration file; it comes from the shipped defaults. Deleting "
+            "it here would not change anything, so nothing was deleted and "
+            "nothing was written. Edit the shipped default configuration "
+            "outside the app if that profile must go."
+        )
+    if defaulted is not None:
+        return (
+            f"Profile '{profile_key}' is defined by the shipped defaults as "
+            "well as by this project's file, so deleting it here would only "
+            "bring it back on the next load. Nothing was deleted and nothing "
+            "was written. Edit the shipped default configuration outside the "
+            "app if that profile must go."
+        )
+    return None
+
+
 def render_qc_profiles(config: Dict) -> bool:
     """Render QC profiles editor."""
     st.subheader("QC Profiles")
@@ -1482,9 +2075,16 @@ def render_qc_profiles(config: Dict) -> bool:
                     with col_delete:
                         st.caption(ui_help.inline_guidance("admin.delete_qc_profile"))
                         if st.form_submit_button("Delete Profile", type="secondary", help=ui_help.resolve_tooltip("admin.delete_qc_profile")):
-                            del profiles[profile_key]
-                            changes = True
-                            st.rerun()
+                            refusal = _qc_profile_delete_refusal(profile_key)
+                            if refusal:
+                                # Refused rather than silently no-op: the
+                                # profile would come back on the next load, so
+                                # nothing is changed and nothing is written.
+                                st.error(refusal)
+                            else:
+                                del profiles[profile_key]
+                                changes = True
+                                st.rerun()
 
     # Add new profile
     st.markdown("---")
@@ -1557,6 +2157,75 @@ def render_qc_profiles(config: Dict) -> bool:
     return changes
 
 
+def _apply_uploaded_configuration(config_path, uploaded_config, typed_word) -> None:
+    """Stage an uploaded document as the session candidate.
+
+    The upload is type checked, hydrated and validated entirely in memory.
+    Nothing reaches the active file until Save Configuration performs the
+    single conflict-safe write, and that write is an allowlisted patch against
+    the ORIGINAL on-disk document: keys this page does not edit are never
+    stored, and the active project's root path and project name/description
+    are preserved regardless of what the upload says.
+
+    The on-disk baseline and hash are deliberately left untouched, so Save
+    compares the staged candidate with the file that will actually be patched
+    and widget edits made after the import are included in the same write.
+    """
+
+    from utils.config import ConfigError, hydrate_config
+
+    if (typed_word or "").strip() != IMPORT_CONFIRM_WORD:
+        st.error(
+            f"Type {IMPORT_CONFIRM_WORD} in the confirmation field to adopt "
+            "the uploaded configuration."
+        )
+        return
+
+    if not isinstance(uploaded_config, dict):
+        st.error(
+            "The uploaded file must contain a YAML mapping; nothing was "
+            "applied."
+        )
+        return
+
+    if not _require_fresh_disk(config_path):
+        return
+
+    try:
+        candidate_raw = copy.deepcopy(uploaded_config)
+        previous = st.session_state.get("settings_config") or {}
+        raw_active = st.session_state.get("settings_raw") or {}
+
+        # Identity is never taken from an upload: the same rule Reset uses.
+        root_value = raw_active.get("project_root") or previous.get("project_root")
+        if root_value:
+            candidate_raw["project_root"] = root_value
+
+        raw_project = raw_active.get("project")
+        previous_project = previous.get("project") or {}
+        project_section = candidate_raw.setdefault("project", {})
+        if not isinstance(project_section, dict):
+            project_section = {}
+            candidate_raw["project"] = project_section
+        for key in ("name", "description"):
+            if isinstance(raw_project, dict) and key in raw_project:
+                project_section[key] = raw_project[key]
+            elif key in previous_project:
+                project_section[key] = previous_project[key]
+
+        hydrated = hydrate_config(candidate_raw)
+    except (ConfigError, ValueError) as exc:
+        st.error(f"The uploaded configuration is not valid: {exc}")
+        return
+
+    st.session_state.settings_config = hydrated
+    st.session_state.settings_imported = True
+    st.session_state.settings_explicit_bind_mounts = None
+    # Disarms the typed confirmation and empties the uploader on the next run.
+    _invalidate_widget_state()
+    st.rerun()
+
+
 def render_import_export(config: Dict, config_path: Path, default_config_path: Path):
     """Render import/export functionality."""
     st.subheader("Import / Export Configuration")
@@ -1566,9 +2235,16 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
     with col1:
         st.markdown("**Export Configuration**")
 
-        # Generate YAML content
-        yaml_content = yaml.dump(config, default_flow_style=False, sort_keys=False)
+        # Export the RAW sparse document so templates, ``${var}`` references
+        # and ``~`` survive a round trip. The hydrated view is a different
+        # document and is labelled as such below.
+        raw_document = st.session_state.get("settings_raw") or {}
+        yaml_content = yaml.dump(raw_document, default_flow_style=False, sort_keys=False)
 
+        st.caption(
+            "The download is the raw project file: only the keys this project "
+            "stores, with `${var}` references and `~` left unexpanded."
+        )
         st.caption(ui_help.inline_guidance("side_effect.download_to_local"))
         st.download_button(
             label="Download YAML",
@@ -1581,14 +2257,31 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
 
         # Show current config preview
         with st.expander("Preview Current Configuration"):
+            st.caption("Raw project file (what Download YAML contains):")
             st.code(yaml_content, language="yaml")
+            st.caption(
+                "Hydrated view (defaults, derived paths and expanded "
+                "templates; not what is written to disk):"
+            )
+            st.code(
+                yaml.dump(config, default_flow_style=False, sort_keys=False),
+                language="yaml",
+            )
 
     with col2:
         st.markdown("**Import Configuration**")
+        st.caption(
+            "An uploaded file is staged in this session only. Save "
+            "Configuration writes just the values this page can edit that "
+            "differ from the project file; every other key in the upload is "
+            "ignored, and this project's root path and project name and "
+            "description are kept."
+        )
 
         uploaded_file = st.file_uploader(
             "Upload YAML Configuration",
             type=['yaml', 'yml'],
+            key="settings_import_uploader",
             help=ui_help.resolve_tooltip("control.select_input_files")
         )
 
@@ -1601,10 +2294,16 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
                 with st.expander("Preview Uploaded Configuration"):
                     st.code(yaml.dump(uploaded_config, default_flow_style=False), language="yaml")
 
+                import_confirmation = st.text_input(
+                    "Type IMPORT to confirm",
+                    key="settings_import_confirmation",
+                    help=ui_help.resolve_tooltip("control.type_confirmation"),
+                )
                 st.caption(ui_help.inline_guidance("admin.apply_uploaded_configuration"))
                 if st.button("Apply Uploaded Configuration", type="primary", help=ui_help.resolve_tooltip("admin.apply_uploaded_configuration")):
-                    st.session_state.settings_config = uploaded_config
-                    st.rerun()
+                    _apply_uploaded_configuration(
+                        config_path, uploaded_config, import_confirmation
+                    )
 
             except yaml.YAMLError as e:
                 st.error(f"Invalid YAML file: {e}")

@@ -92,6 +92,55 @@ hpc:
     file_group: "ps_clivewong"
     umask: "002"
 
+  # Resource discovery and workload planning (project-specific pools).
+  #
+  # Order is priority order. Several same-device partitions are emitted as one
+  # deterministic comma-separated `--partition` list.
+  # A GPU plan requires a partition whose scheduler GRES reports a GPU; a
+  # partition name is never used to infer a capability.
+  resources:
+    allowed_partitions:
+      - "shared_cpu"
+      - "shared_gpu_l40"
+      - "shared_gpu_h20"
+    gpu_partitions:
+      - "shared_gpu_l40"
+      - "shared_gpu_h20"
+    cpu_partitions:
+      - "shared_cpu"
+    modules:
+      container: "singularity"
+      gpu: "cuda"
+    workloads:
+      # FastSurfer segmentation: prefer a GPU partition; fall back to CPU only
+      # when a successful discovery proves that no configured GPU partition is
+      # usable. The CPU wall time is deliberately longer than the GPU one.
+      fastsurfer_seg:
+        device: "auto"
+        allow_cpu_fallback: true
+        max_concurrent: 6
+        container_image_key: "fastsurfer"
+        device_flag_family: "fastsurfer"
+        gpu:
+          cpus: 8
+          mem: "32G"
+          time: "02:00:00"
+        cpu:
+          cpus: 16
+          mem: "48GB"
+          time: "12:00:00"
+      # FastSurfer surface reconstruction: CPU only, always depends on seg.
+      fastsurfer_surf:
+        device: "cpu"
+        allow_cpu_fallback: false
+        max_concurrent: 6
+        container_image_key: "fastsurfer"
+        device_flag_family: "fastsurfer"
+        cpu:
+          cpus: 12
+          mem: "48GB"
+          time: "08:00:00"
+
 software:
   singularity_images:
     fmriprep: "/home/clivewong/software/fmriprep-25.2.5.simg"
@@ -224,7 +273,10 @@ fastsurfer:
   # longitudinal support to be verified for pulled image version (plan §4)
   image: "/home/clivewong/software/fastsurfer-cu128-v2.5.4.sif"
   docker_source: "docker://deepmi/fastsurfer:cu128-v2.5.4"
-  mode: "gpu"
+  # Mirrors hpc.resources.workloads.fastsurfer_seg.device / allow_cpu_fallback.
+  # The workload entry under hpc.resources is what the planner reads.
+  mode: "auto"
+  allow_cpu_fallback: true
   longitudinal: "auto"   # auto = use -long if supported, else cross-sectional
   fs_license: "/home/clivewong/freesurfer/license.txt"
   seg_only_for_5tt: false
@@ -247,6 +299,15 @@ external_tools:
   fsl_dir: "/home/clivewong/fsl"
   deepbet_cli: "/home/clivewong/software/deepbet-1.0.2-venv/bin/deepbet-cli"
   elastix_python: "/home/clivewong/software/elastix-0.25.4-venv/bin/python"
+  # Custom voxelwise group model pTFCE correction (local, durable installation).
+  # Concrete values live here only; default_config.yaml keeps them empty and
+  # application code never defaults a path. Verified 2026-12-17:
+  #   ptfce_rscript   R 4.3.3 (/usr/bin/Rscript)
+  #   ptfce_r_library durable user library, pTFCE 0.2.2.1 + oro.nifti + mmand
+  #   ptfce_smoothest FSL smoothest wrapper
+  ptfce_rscript: "/usr/bin/Rscript"
+  ptfce_r_library: "/home/clivewong/software/Rlibs"
+  ptfce_smoothest: "/home/clivewong/fsl/share/fsl/bin/smoothest"
 
 ingest:
   browser_upload_max_mb: 500

@@ -7,7 +7,7 @@
     "page_documentation": 0,
     "privacy": 0
   },
-  "exception_id_digest": "8221b55772a62c1165bdb61b55c3e99ff679c810ee9d54bf91106648a1f2ebf8",
+  "exception_id_digest": "b3257a87d9101221f1adf0f56e8df135f38eaf7c01a96bb7a339109cc06e4f3a",
   "history": [
     {
       "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
@@ -246,6 +246,90 @@
       "reason": "Track C: attach existing admin sign-in and sign-out help with inline guidance, and update the remaining navigation exception rationale.",
       "reviewer": "builder-reviewer",
       "revision": 17
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "6210a2c786f3b150b7e46740ddee5a10d5cd2740badd74001f1754777a08d04f",
+      "reason": "Register the read-only Data Ingest Ingest Guide page (ninth ingest route); the app.py ingest selectbox option list changed, so its exception anchor id changed while every per-family count stayed identical.",
+      "reviewer": "builder-reviewer",
+      "revision": 18
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "15277f7873cc487385d58525d6567849f50e2d83776bfcdc347f846146c2de55",
+      "reason": "Analyst-role authorization and analysis navigation; re-derive line-anchored control IDs with no exception-family/count increase",
+      "reviewer": "builder-reviewer",
+      "revision": 19
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "ac7e5a0f4c7401df98bb3ebd97fab3608072cc7c616e166e41bd95bdf9776511",
+      "reason": "Register the two read-only functional guide launcher routes and the guide_launcher shared helper; re-derive line-anchored control IDs with no exception-family or count increase",
+      "reviewer": "builder-reviewer",
+      "revision": 20
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "522eaf7eaeb80d73f1572c6553e0d2181fbc07a84700328f15b5ea3ade988f1b",
+      "reason": "Re-derive the three line-anchored app.py navigation control IDs after the branch-local importlib import in the preprocessing guide dispatch; every exception family count and the high-risk action count are unchanged",
+      "reviewer": "builder-reviewer",
+      "revision": 21
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "f1937e978e691f96e2e09c0f3e65010950dfb90f0b14a72b8d31c3d9acf56385",
+      "reason": "Re-derive the four line-anchored auth.py sign-in control IDs after the strict-roles authorization change; every exception family count and all 167 high-risk actions are unchanged",
+      "reviewer": "builder-reviewer",
+      "revision": 22
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "b3257a87d9101221f1adf0f56e8df135f38eaf7c01a96bb7a339109cc06e4f3a",
+      "reason": "Re-derive the eleven line-anchored app.py navigation control IDs after the deferred guide routes were removed from app.py; every exception family count and all 167 high-risk actions are unchanged",
+      "reviewer": "builder-reviewer",
+      "revision": 23
     }
   ],
   "owner": "builder-reviewer",

@@ -38,6 +38,7 @@ from utils.projects import (
 )
 from utils.auth import (
     can_access_project,
+    can_analyze,
     current_user,
     is_admin,
     render_logout_button,
@@ -138,12 +139,20 @@ def main():
 
     is_legacy_project = project.id == "longevity"
     admin = is_admin(user)
+    analyze = can_analyze(user)
 
     if is_legacy_project:
-        categories = ["📥 Data Ingest", "🔍 Data QC", "🧠 fMRI Analysis",
-                      "🔗 dMRI Analysis", "🔄 Comparison", "⚙️ Pipeline Builder",
-                      "⚙️ Settings"]
-        if not admin:
+        # Longevity is the only project that currently exposes analysis
+        # categories. Analysts get them; RAs stay on ingest + QC. Pipeline
+        # Builder and Settings remain administrator-only.
+        if admin:
+            categories = ["📥 Data Ingest", "🔍 Data QC", "🧠 fMRI Analysis",
+                          "🔗 dMRI Analysis", "🔄 Comparison", "⚙️ Pipeline Builder",
+                          "⚙️ Settings"]
+        elif analyze:
+            categories = ["📥 Data Ingest", "🔍 Data QC", "🧠 fMRI Analysis",
+                          "🔗 dMRI Analysis", "🔄 Comparison"]
+        else:
             categories = ["📥 Data Ingest", "🔍 Data QC"]
     else:
         categories = ["📥 Data Ingest", "🔍 Data QC"]
@@ -161,13 +170,25 @@ def main():
     elif category == "🔍 Data QC":
         render_data_qc()
     elif category == "🧠 fMRI Analysis":
+        if not analyze:
+            st.error("Analysis access requires an analyst or administrator role.")
+            return
         render_fmri_analysis()
     elif category == "🔗 dMRI Analysis":
+        if not analyze:
+            st.error("Analysis access requires an analyst or administrator role.")
+            return
         render_dmri_analysis()
     elif category == "🔄 Comparison":
+        if not analyze:
+            st.error("Analysis access requires an analyst or administrator role.")
+            return
         st.title("🔄 Comparison Tool")
         st.info("🚧 Implementation coming in Phase 9")
     elif category == "⚙️ Pipeline Builder":
+        if not admin:
+            st.error("Administrator access required.")
+            return
         st.title("⚙️ Pipeline Builder")
         st.info("🚧 Implementation coming in Phase 10")
     elif category == "⚙️ Settings":
@@ -553,13 +574,46 @@ def render_settings():
         st.code(traceback.format_exc())
 
 
+def _fd_gate_sidebar_state(config):
+    """Return ``(verified, message)`` for the sidebar FD-approval indicator.
+
+    The indicator is green only when the stored approval still covers every
+    value in the active configuration *file*. Without an active project
+    configuration path there is no file to verify against, so the session copy
+    is never trusted for a green indicator. This never raises: a sidebar caption
+    must not be able to break the page, so any failure is reported as "stale or
+    unverified".
+    """
+
+    try:
+        from utils.xcpd_approval import require_current_fd_gate
+
+        project = st.session_state.get("active_project_obj")
+        config_path = getattr(project, "config_path", None)
+        if not config_path:
+            return (
+                False,
+                "No active project configuration is available, so the FD "
+                "approval cannot be verified against the file this app would "
+                "use.",
+            )
+        require_current_fd_gate(config, config_path=config_path)
+        return True, ""
+    except Exception as exc:  # noqa: BLE001 - a sidebar caption must never raise
+        return False, str(exc)
+
+
 def render_pipeline_gate_summary(config):
     """Show compact fMRI and dMRI pipeline gate state in the sidebar."""
     if not config:
         return
 
-    state = load_pipeline_state(config)
-    fd_gate = state.get("approvals", {}).get("fd_gate", {}).get("approved")
+    state = {}
+    try:
+        state = load_pipeline_state(config)
+    except Exception:  # noqa: BLE001 - a sidebar caption must never raise
+        state = {}
+    fd_verified, fd_message = _fd_gate_sidebar_state(config)
     qc_gate = state.get("approvals", {}).get("qc_gate", {}).get("approved")
     subject_status = state.get("steps", {}).get("subject_level", {}).get("status", "not_started")
 
@@ -569,7 +623,11 @@ def render_pipeline_gate_summary(config):
     dmri_ready = bool(qsiprep_dir and Path(qsiprep_dir).exists())
 
     st.sidebar.markdown("**fMRI gates**")
-    st.sidebar.caption(f"{'🟢' if fd_gate else '🟠'} FD approval")
+    if fd_verified:
+        st.sidebar.caption("🟢 FD approval")
+    else:
+        st.sidebar.caption("🟠 FD approval (stale or unverified)")
+        st.sidebar.caption(f"↳ {fd_message}")
     st.sidebar.caption(f"{'🟢' if qc_gate else '🟠'} XCP-D QC approval")
     st.sidebar.caption(f"{'🟢' if subject_status == 'completed' else '⚪'} Subject-level outputs")
 

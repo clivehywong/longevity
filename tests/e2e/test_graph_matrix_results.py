@@ -30,7 +30,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from utils import ui_help  # noqa: E402
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 pytestmark = pytest.mark.slow
@@ -281,112 +280,96 @@ def _open_matrix_tab(page) -> None:
     page.wait_for_timeout(4_000)
 
 
-def _page_factory(browser):
-    session = probe.BrowserSession.from_browser(browser)
-    context = session.ensure()
-    page = context.new_page()
-    page.on("request", _record_external_request)
-    return session, page
-
-
-def test_matrix_results_tab_renders_a_synthetic_canonical_run(browser, matrix_app) -> None:
+def test_matrix_results_tab_renders_a_synthetic_canonical_run(probe_page, matrix_app) -> None:
     EXTERNAL_REQUESTS.clear()
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, matrix_app)
-        _open_group_results_viewer(page)
-        _open_matrix_tab(page)
+    session, page = probe_page(_record_external_request)
+    _sign_in(page, matrix_app)
+    _open_group_results_viewer(page)
+    _open_matrix_tab(page)
 
-        expect(page.get_by_text("Group Results Viewer", exact=False).first).to_be_visible(
-            timeout=60_000
-        )
+    expect(page.get_by_text("Group Results Viewer", exact=False).first).to_be_visible(
+        timeout=60_000
+    )
 
-        # The run selector exists and both synthetic runs were discovered.
-        expect(page.get_by_text("Matrix run", exact=True).first).to_be_visible(
-            timeout=60_000
-        )
-        body = page.locator("body").inner_text()
-        assert "4S256Parcels" in body
+    # The run selector exists and both synthetic runs were discovered.
+    expect(page.get_by_text("Matrix run", exact=True).first).to_be_visible(
+        timeout=60_000
+    )
+    body = page.locator("body").inner_text()
+    assert "4S256Parcels" in body
 
-        selector = (
-            page.locator('[data-testid="stSelectbox"]')
-            .filter(has_text="Matrix run")
-            .first
-        )
+    selector = (
+        page.locator('[data-testid="stSelectbox"]')
+        .filter(has_text="Matrix run")
+        .first
+    )
 
-        # Opening the selector must reveal the second, distinct run.
-        selector.click()
-        expect(page.get_by_role("option", name=re.compile("Schaefer400")).first).to_be_visible(
-            timeout=30_000
-        )
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(1_500)
+    # Opening the selector must reveal the second, distinct run.
+    selector.click()
+    expect(page.get_by_role("option", name=re.compile("Schaefer400")).first).to_be_visible(
+        timeout=30_000
+    )
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(1_500)
 
-        # Canonical help on the new control.
-        widget = selector
-        icon = widget.locator('[data-testid="stTooltipHoverTarget"]').first
-        icon.hover()
-        page.wait_for_timeout(1_500)
-        assert ui_help.resolve_tooltip("control.select_analysis_item") in page.locator(
-            "body"
-        ).inner_text()
+    # Canonical help on the new control.
+    widget = selector
+    icon = widget.locator('[data-testid="stTooltipHoverTarget"]').first
+    icon.hover()
+    page.wait_for_timeout(1_500)
+    assert ui_help.resolve_tooltip("control.select_analysis_item") in page.locator(
+        "body"
+    ).inner_text()
 
-        # Backend metadata, significant edges and NBS components are shown.
-        page.get_by_text("Run metadata (report.json)", exact=False).first.click()
-        page.wait_for_timeout(2_000)
-        body = page.locator("body").inner_text()
-        assert "n_subjects" in body or "n_parcels" in body
+    # Backend metadata, significant edges and NBS components are shown.
+    page.get_by_text("Run metadata (report.json)", exact=False).first.click()
+    page.wait_for_timeout(2_000)
+    body = page.locator("body").inner_text()
+    assert "n_subjects" in body or "n_parcels" in body
 
-        assert "Significant edges" in page.locator("body").inner_text()
-        assert "NBS components" in page.locator("body").inner_text()
+    assert "Significant edges" in page.locator("body").inner_text()
+    assert "NBS components" in page.locator("body").inner_text()
 
-        # A plotly figure exists, no iframe was introduced, and no non-local
-        # request of any kind was made.
-        assert page.locator(".js-plotly-plot").count() >= 1
-        assert page.locator("iframe").count() == 0
-        _assert_no_external_requests()
-    finally:
-        page.close()
-        session.close()
+    # A plotly figure exists, no iframe was introduced, and no non-local
+    # request of any kind was made.
+    assert page.locator(".js-plotly-plot").count() >= 1
+    assert page.locator("iframe").count() == 0
+    _assert_no_external_requests()
 
 
-def test_matrix_results_offers_the_filtered_edge_csv_export(browser, matrix_app) -> None:
+def test_matrix_results_offers_the_filtered_edge_csv_export(probe_page, matrix_app) -> None:
     EXTERNAL_REQUESTS.clear()
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, matrix_app)
-        _open_group_results_viewer(page)
-        _open_matrix_tab(page)
+    session, page = probe_page(_record_external_request)
+    _sign_in(page, matrix_app)
+    _open_group_results_viewer(page)
+    _open_matrix_tab(page)
 
-        download_button = (
-            page.locator('[data-testid="stDownloadButton"]')
-            .filter(has_text="significant edges")
-            .first
-        )
-        expect(download_button).to_be_visible(timeout=60_000)
+    download_button = (
+        page.locator('[data-testid="stDownloadButton"]')
+        .filter(has_text="significant edges")
+        .first
+    )
+    expect(download_button).to_be_visible(timeout=60_000)
 
-        icon = download_button.locator('[data-testid="stTooltipHoverTarget"]').first
-        icon.hover()
-        page.wait_for_timeout(1_500)
-        assert ui_help.resolve_tooltip("side_effect.download_to_local") in page.locator(
-            "body"
-        ).inner_text()
+    icon = download_button.locator('[data-testid="stTooltipHoverTarget"]').first
+    icon.hover()
+    page.wait_for_timeout(1_500)
+    assert ui_help.resolve_tooltip("side_effect.download_to_local") in page.locator(
+        "body"
+    ).inner_text()
 
-        # Switching to the second discovered run must not collapse or error.
-        selector = (
-            page.locator('[data-testid="stSelectbox"]')
-            .filter(has_text="Matrix run")
-            .first
-        )
-        selector.click()
-        page.get_by_role("option", name=re.compile("Schaefer400")).first.click()
-        page.wait_for_timeout(4_000)
+    # Switching to the second discovered run must not collapse or error.
+    selector = (
+        page.locator('[data-testid="stSelectbox"]')
+        .filter(has_text="Matrix run")
+        .first
+    )
+    selector.click()
+    page.get_by_role("option", name=re.compile("Schaefer400")).first.click()
+    page.wait_for_timeout(4_000)
 
-        body = page.locator("body").inner_text()
-        assert "Schaefer400" in body
-        assert page.locator(".js-plotly-plot").count() >= 1
-        assert page.locator("iframe").count() == 0
-        _assert_no_external_requests()
-    finally:
-        page.close()
-        session.close()
+    body = page.locator("body").inner_text()
+    assert "Schaefer400" in body
+    assert page.locator(".js-plotly-plot").count() >= 1
+    assert page.locator("iframe").count() == 0
+    _assert_no_external_requests()

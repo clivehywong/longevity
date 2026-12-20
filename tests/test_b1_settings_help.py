@@ -1,7 +1,7 @@
 """Track B Settings, stage B1 static tests.
 
 Scope is exactly ``neuconn_app/pages_settings/settings_page.py``. The tests
-enumerate all 26 in-scope high-risk entries from the committed registry and
+enumerate all 28 in-scope high-risk entries from the committed registry and
 prove, for each: the exact registered canonical help key, an unconditionally
 visible inline guidance caption, the page documentation caption, accurate
 on-disk vs in-memory wording, and synthetic-only examples.
@@ -46,9 +46,9 @@ REFINED_KEYS = (
     "control.set_config_option",
 )
 
-#: Keys whose control writes to disk immediately.
+#: Keys whose ROI control writes to disk immediately. The main YAML Save is
+#: conflict-checked and backup-producing, so its contract is tested separately.
 ON_DISK_KEYS = (
-    "admin.save_configuration_file",
     "admin.save_roi_definition",
     "admin.add_roi_definition",
     "admin.delete_roi_definition",
@@ -177,8 +177,15 @@ def _parents(tree):
 # ---------------------------------------------------------------------------
 
 
-def test_scope_has_26_high_risk_entries() -> None:
-    assert len(_entries()) == 26
+def test_scope_has_28_high_risk_entries() -> None:
+    """26 pre-existing Settings controls, plus the two this stage added.
+
+    Composition: 26 pre-existing + "Apply Resource Settings" (admin,
+    admin.apply_section_settings) + "Discover Partitions" (external side
+    effect, side_effect.query_remote_partitions). Both new controls live in
+    settings_page.py, so both count here as well as in the global total.
+    """
+    assert len(_entries()) == 28
 
 
 def test_every_in_scope_high_risk_control_has_its_registered_canonical_help() -> None:
@@ -257,7 +264,10 @@ def test_no_remaining_noncanonical_inline_help_in_scope() -> None:
         if c.help_text is not None
     ]
     assert not offenders, offenders
-    assert len(controls) == 136, len(controls)
+    # 142 pre-existing Settings controls plus the three conflict-safety
+    # controls this stage added (two typed confirmations and the explicit
+    # Reload control). All three carry an attached canonical key.
+    assert len(controls) == 145, len(controls)
 
 
 def test_no_real_range_ids_or_absolute_user_paths_in_scope() -> None:
@@ -330,6 +340,16 @@ def test_on_disk_recovery_names_a_real_restore_path() -> None:
         ), f"{key}: recovery names no real restore path: {recovery!r}"
 
 
+def test_yaml_save_states_backup_conflict_and_raw_export_contract() -> None:
+    entry = ui_help.get("admin.save_configuration_file")
+    combined = f"{entry.consequence} {entry.recovery}".lower()
+    assert "active project" in combined
+    assert "timestamped backup" in combined
+    assert "conflict" in combined
+    assert "download yaml" in entry.recovery.lower()
+    assert "no backup copy is created" not in combined
+
+
 def test_in_memory_keys_state_nothing_is_written_to_disk() -> None:
     for key in IN_MEMORY_KEYS:
         entry = ui_help.get(key)
@@ -345,8 +365,10 @@ def test_config_option_key_states_nothing_is_written_yet() -> None:
 
 
 def test_section_apply_key_is_used_by_the_bulk_of_the_controls() -> None:
+    """15 pre-existing section-apply controls plus the new resource section."""
+
     keys = [a["canonical_help_key"] for a in _entries()]
-    assert keys.count("admin.apply_section_settings") == 15, keys.count(
+    assert keys.count("admin.apply_section_settings") == 16, keys.count(
         "admin.apply_section_settings"
     )
     assert keys.count("admin.save_configuration_file") == 1
@@ -510,19 +532,19 @@ B2_EXPECTED: tuple[tuple[str, str | None, str | None, str], ...] = (
     ("text_input", None, "remote_", "control.enter_path"),
     ("text_input", None, "local_simg_", "control.enter_path"),
     ("text_input", None, "hpc_simg_", "control.enter_path"),
-    ("number_input", "FD threshold (mm)", "xcpd__fd", "control.enter_number"),
-    ("number_input", "Band-stop min (BPM)", "xcpd__band_min", "control.enter_number"),
-    ("number_input", "Band-stop max (BPM)", "xcpd__band_max", "control.enter_number"),
-    ("checkbox", "Despike", "xcpd__despike", "control.set_config_option"),
-    ("number_input", "Smoothing FWHM (mm)", "xcpd__smoothing", "control.enter_number"),
-    ("checkbox", "Bandpass filter", "xcpd__bpf", "control.set_config_option"),
-    ("number_input", "High-pass (Hz)", "xcpd__high_pass", "control.enter_number"),
-    ("number_input", "Low-pass (Hz)", "xcpd__low_pass", "control.enter_number"),
-    ("number_input", "Min parcel coverage", "xcpd__min_coverage", "control.enter_number"),
-    ("number_input", "Minimum time (s)", "xcpd__min_time", "control.enter_number"),
-    ("selectbox", "Output type", "xcpd__output_type", "control.set_config_option"),
-    ("selectbox", "File format", "xcpd__file_format", "control.set_config_option"),
-    ("multiselect", "Atlases", "xcpd__atlases", "control.set_config_option"),
+    ("number_input", "FD threshold (mm)", "settings_xcpd__fd", "control.enter_number"),
+    ("number_input", "Band-stop min (BPM)", "settings_xcpd__band_min", "control.enter_number"),
+    ("number_input", "Band-stop max (BPM)", "settings_xcpd__band_max", "control.enter_number"),
+    ("checkbox", "Despike", "settings_xcpd__despike", "control.set_config_option"),
+    ("number_input", "Smoothing FWHM (mm)", "settings_xcpd__smoothing", "control.enter_number"),
+    ("checkbox", "Bandpass filter", "settings_xcpd__bpf", "control.set_config_option"),
+    ("number_input", "High-pass (Hz)", "settings_xcpd__high_pass", "control.enter_number"),
+    ("number_input", "Low-pass (Hz)", "settings_xcpd__low_pass", "control.enter_number"),
+    ("number_input", "Min parcel coverage", "settings_xcpd__min_coverage", "control.enter_number"),
+    ("number_input", "Minimum time (s)", "settings_xcpd__min_time", "control.enter_number"),
+    ("selectbox", "Output type", "settings_xcpd__output_type", "control.set_config_option"),
+    ("selectbox", "File format", "settings_xcpd__file_format", "control.set_config_option"),
+    ("multiselect", "Atlases", "settings_xcpd__atlases", "control.set_config_option"),
     ("text_input", "Julia executable", None, "control.enter_path"),
     ("text_input", "MATLAB executable", None, "control.enter_path"),
     ("text_input", "JGranger_ncvx toolbox root", None, "control.enter_path"),
@@ -615,7 +637,7 @@ def test_zero_settings_exceptions_remain() -> None:
 
 def test_every_settings_control_has_a_real_canonical_key() -> None:
     controls = _in_scope_controls()
-    assert len(controls) == 136, len(controls)
+    assert len(controls) == 145, len(controls)
     for control in controls:
         assert control.attached_canonical_key is not None, control.anchor()
         assert ui_help.has(control.attached_canonical_key), control.anchor()
@@ -661,11 +683,11 @@ def test_b2_new_canonical_entry_is_accurate() -> None:
     assert "project root" in combined
 
 
-def test_b2_did_not_disturb_the_26_high_risk_controls() -> None:
-    assert len(_entries()) == 26
+def test_b2_did_not_disturb_the_28_high_risk_controls() -> None:
+    assert len(_entries()) == 28
     controls = _in_scope_controls()
     high_risk = [c for c in controls if c.risk_families]
-    assert len(high_risk) == 26
+    assert len(high_risk) == 28
     for control in high_risk:
         assert control.attached_canonical_key == control.canonical_help_key, (
             control.anchor()

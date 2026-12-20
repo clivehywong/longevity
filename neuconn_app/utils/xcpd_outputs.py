@@ -5,20 +5,40 @@ Discovers outputs produced by XCP-D under::
     <bids_root>/derivatives/preprocessing/xcpd/<pipeline>/sub-XX/ses-YY/func/
 
 Supported pipelines: fc, fc_gsr, ec.
+
+Atlas-keyed outputs are discovered **dynamically** from the filenames on disk
+rather than from a hardcoded atlas list, so project-local and custom atlas IDs
+(for example ``LongevitySchaefer200`` or a newly registered custom atlas) are
+reported by :meth:`XcpdOutputs.list_atlases` and readable through
+:meth:`XcpdOutputs.parcel_labels`.  Only files in the requested XCP-D space /
+stat / suffix slot are considered.  When more than one file matches a single
+``(atlas, stat, suffix)`` slot the discovery refuses to guess and raises
+:class:`AmbiguousXcpdAtlasOutputError` instead of silently picking one.
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
 import pandas as pd
 
+#: Legacy list of the atlas IDs this module used to look for.  Kept for callers
+#: and tests that still import it; discovery itself no longer depends on it.
 KNOWN_ATLASES = ["4S256Parcels", "4S456Parcels", "Glasser", "Gordon", "Tian"]
 KNOWN_PIPELINES = ["fc", "fc_gsr", "ec"]
 
 XCPD_SPACE = "MNI152NLin6Asym"
+
+
+class AmbiguousXcpdAtlasOutputError(ValueError):
+    """Raised when several files match one ``(atlas, stat, suffix)`` slot.
+
+    Choosing one of them silently would make the discovered path depend on
+    filesystem ordering, so discovery fails loudly instead.
+    """
 
 
 def _first_match(directory: Path, pattern: str) -> Optional[Path]:
@@ -27,17 +47,59 @@ def _first_match(directory: Path, pattern: str) -> Optional[Path]:
     return matches[0] if matches else None
 
 
-def _atlas_dict(func_dir: Path, stat: str, suffix: str) -> dict[str, Path]:
-    """Build atlas -> Path dict for a given stat/suffix combination."""
-    result: dict[str, Path] = {}
-    for atlas in KNOWN_ATLASES:
-        p = _first_match(
-            func_dir,
-            f"*_space-{XCPD_SPACE}_atlas-{atlas}_stat-{stat}_{suffix}.tsv",
+def _atlas_output_regex(space: str, stat: str, suffix: str) -> re.Pattern[str]:
+    """Regex for ``..._space-<space>_atlas-<atlas>_stat-<stat>_<suffix>.tsv``.
+
+    The atlas ID is captured greedily between ``_atlas-`` and the anchored
+    ``_stat-<stat>_<suffix>.tsv`` tail, so an ID that contains characters the
+    BIDS specification would not allow is still reported rather than dropped.
+    """
+    return re.compile(
+        r"_space-" + re.escape(space)
+        + r"_atlas-(?P<atlas>.+)_stat-" + re.escape(stat)
+        + r"_" + re.escape(suffix)
+        + r"\.tsv$"
+    )
+
+
+def _atlas_dict(
+    func_dir: Path,
+    stat: str,
+    suffix: str,
+    space: str = XCPD_SPACE,
+) -> dict[str, Path]:
+    """Build atlas -> Path dict for a given space/stat/suffix combination.
+
+    Every atlas ID present on disk in that slot is discovered, whatever the ID
+    is.  Ambiguous duplicates raise :class:`AmbiguousXcpdAtlasOutputError`.
+    """
+    if not func_dir.is_dir():
+        return {}
+
+    pattern = f"*_space-{space}_atlas-*_stat-{stat}_{suffix}.tsv"
+    regex = _atlas_output_regex(space, stat, suffix)
+
+    grouped: dict[str, list[Path]] = {}
+    for path in sorted(func_dir.glob(pattern)):
+        if not path.is_file():
+            continue
+        match = regex.search(path.name)
+        if match is None:
+            continue
+        grouped.setdefault(match.group("atlas"), []).append(path)
+
+    ambiguous = {atlas: paths for atlas, paths in grouped.items() if len(paths) > 1}
+    if ambiguous:
+        details = "; ".join(
+            f"{atlas}: " + ", ".join(sorted(p.name for p in paths))
+            for atlas, paths in sorted(ambiguous.items())
         )
-        if p is not None:
-            result[atlas] = p
-    return result
+        raise AmbiguousXcpdAtlasOutputError(
+            f"Ambiguous XCP-D atlas outputs in {func_dir} for "
+            f"space-{space}/stat-{stat}/{suffix} — refusing to pick one: {details}"
+        )
+
+    return {atlas: paths[0] for atlas, paths in grouped.items()}
 
 
 @dataclass
@@ -227,3 +289,27 @@ class XcpdDiscovery:
                          "denoised", "motion_tsv", "atlases_present"]
             ).set_index(["subject", "session"])
         return df.set_index(["subject", "session"])
+
+
+def discover_atlas_ids(
+    bids_root: Path,
+    pipeline: str = "fc",
+    *,
+    discovery: "XcpdDiscovery | None" = None,
+) -> list[str]:
+    """Atlas IDs actually present in XCP-D outputs for *pipeline*.
+
+    The result is the sorted union over every subject/session that has
+    ``mean_timeseries`` outputs.  It returns an **empty list** when no outputs
+    exist: it never falls back to a hardcoded atlas list, because that would
+    claim outputs that are not on disk.
+
+    Ambiguous duplicates still raise :class:`AmbiguousXcpdAtlasOutputError`;
+    the fail-loud behaviour is not relaxed here.
+    """
+    disc = discovery or XcpdDiscovery(Path(bids_root), pipeline=pipeline)
+    found: set[str] = set()
+    for sub in disc.list_subjects(pipeline):
+        for ses in disc.list_sessions(sub, pipeline):
+            found.update(disc.get(sub, ses, pipeline).list_atlases())
+    return sorted(found)

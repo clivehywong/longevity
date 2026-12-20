@@ -11,7 +11,7 @@ from typing import Any, Dict, List
 
 import streamlit as st
 
-from utils.auth import is_admin
+from utils.auth import can_confirm_identity
 from utils.cross_session_identity import evaluate_cross_session_t1
 from utils.dicom_ingest import montage_png
 from utils.identity_cases import (
@@ -1054,9 +1054,9 @@ def _decision_panel(project, case: Dict[str, Any], user: Dict[str, Any]) -> None
             "below: both create a backup, require typed confirmation, and are "
             "blocked by derivatives or an active HPC workflow."
         )
-    admin = is_admin(user)
-    if case.get("strong_conflict") and not admin:
-        st.warning("This case has a strong identity conflict; an administrator must confirm it.")
+    can_confirm = can_confirm_identity(user)
+    if case.get("strong_conflict") and not can_confirm:
+        st.warning("This case has a strong identity conflict; an administrator or identity reviewer must confirm it.")
     choice = st.radio(
         "Choose an outcome",
         ["Keep / confirm same participant", "Set flagged series aside", "Escalate / ask a senior"],
@@ -1078,7 +1078,7 @@ def _decision_panel(project, case: Dict[str, Any], user: Dict[str, Any]) -> None
         disabled = True
     if choice == "Set flagged series aside" and case.get("scope") != "pending":
         disabled = True
-    if choice == "Keep / confirm same participant" and case.get("strong_conflict") and not admin:
+    if choice == "Keep / confirm same participant" and case.get("strong_conflict") and not can_confirm:
         disabled = True
     st.caption(ui_help.inline_guidance("side_effect.save_review_decision"))
     if st.button("Save decision", type="primary", disabled=disabled, key=f"identity_case_save_{case['case_id']}", help=ui_help.resolve_tooltip("side_effect.save_review_decision")):

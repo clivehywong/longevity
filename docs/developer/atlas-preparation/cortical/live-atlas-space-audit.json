@@ -1,0 +1,6848 @@
+{
+  "files": [
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": false,
+      "declared_template": "MNI152 (unspecified)",
+      "declared_token": "MNI152",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "MNI152_T1_2mm_brain_mask_dil.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 2,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "aal/AAL3v1.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 1.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 2,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          181,
+          217,
+          181
+        ],
+        "voxel_size_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "aal/AAL3v1_1mm.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 2,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "brainnetome_2016/BN_Atlas_246_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "brainnetome_2016/BN_Atlas_246_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": "MNI152 (unspecified)",
+      "declared_token": "MNI152",
+      "direction": "LIA",
+      "geometry": {
+        "affine": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            127.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -145.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -1.0,
+        "direction": "LIA",
+        "is_oblique": true,
+        "ndim": 4,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          256,
+          256,
+          256
+        ],
+        "voxel_size_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "world_bbox_max": [
+          127.0,
+          110.0,
+          147.0
+        ],
+        "world_bbox_min": [
+          -128.0,
+          -145.0,
+          -108.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "msec"
+        ]
+      },
+      "header_issues": [
+        "affine is oblique"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "buckner_cerebellum/Buckner2011_17Networks_MNI152_FreeSurferConformed1mm_TightMask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "other (LIA)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "buckner_cerebellum/Buckner2011_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": "MNI152 (unspecified)",
+      "declared_token": "MNI152",
+      "direction": "LIA",
+      "geometry": {
+        "affine": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            127.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -145.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -1.0,
+        "direction": "LIA",
+        "is_oblique": true,
+        "ndim": 4,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          256,
+          256,
+          256
+        ],
+        "voxel_size_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "world_bbox_max": [
+          127.0,
+          110.0,
+          147.0
+        ],
+        "world_bbox_min": [
+          -128.0,
+          -145.0,
+          -108.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "msec"
+        ]
+      },
+      "header_issues": [
+        "affine is oblique"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "buckner_cerebellum/Buckner2011_7Networks_MNI152_FreeSurferConformed1mm_TightMask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "other (LIA)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            76.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -108.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -1.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          153,
+          103,
+          84
+        ],
+        "voxel_size_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "world_bbox_max": [
+          76.0,
+          -6.0,
+          11.0
+        ],
+        "world_bbox_min": [
+          -76.0,
+          -108.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "cerebellar_atlases/Nettekoven_2024/atl-NettekovenSym32_space-MNI_dseg.nii",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "difumo19_blocks_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "difumo256.nii",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "difumo256_4D.nii",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "templateflow-MNI152NLin2009cAsym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin2009cAsym",
+      "declared_token": "MNI152NLin2009cAsym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          95.5,
+          95.5,
+          113.5
+        ],
+        "world_bbox_min": [
+          -96.5,
+          -132.5,
+          -78.5
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin2009cAsym",
+      "measured_templates": [
+        "MNI152NLin2009cAsym"
+      ],
+      "path": "difumo256_MNI152NLin2009cAsym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "difumo_atlases/256/2mm/maps.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            3.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            3.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            3.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 27.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "world_bbox_max": [
+          213.0,
+          234.0,
+          231.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "difumo_atlases/256/3mm/maps.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "difumo_atlases/512/2mm/maps.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -1.0,
+            -0.0,
+            -0.0,
+            90.0
+          ],
+          [
+            -0.0,
+            1.0,
+            -0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -1.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 3,
+        "sform_code": 3,
+        "sform_equals_qform": true,
+        "shape": [
+          182,
+          218,
+          182
+        ],
+        "voxel_size_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          91.0,
+          109.0
+        ],
+        "world_bbox_min": [
+          -91.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "hmat_2006/HMAT.nii",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "hmat_2006/HMAT_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "schaefer200_7net.nii",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "schaefer400_7net.nii",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "schaefer_2018/Schaefer2018_200Parcels_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "FSLMNI152",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "schaefer_2018/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "schaefer_2018/Schaefer2018_400Parcels_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "FSLMNI152",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "schaefer_2018/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Anterior_Insula_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Cerebellar_Cognitive_Bilateral_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Cerebellar_Cognitive_L_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Cerebellar_Cognitive_R_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Cerebellar_Cognitive_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Cerebellar_Motor_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Cerebellar_Vestibular_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/DLPFC_Bilateral_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/DLPFC_Coarse_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/DLPFC_Dorsal_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/DLPFC_L_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/DLPFC_R_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/DLPFC_Ventral_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Default_Mode_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_001_MFG_Ant_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_003_IFS_Post_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_023_POS_Mid_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_028_Angular_Sup_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_056_IFG_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_066_MFG_Mid_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_074_IFS_Post_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_078_FP_Lat_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_093_IFS_Ant_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_115_SFG_Med_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_117_IPS_Inf_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_120_dmPFC_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_128_PrCS_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_140_IFG_Ant_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_143_IFS_Ant_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_144_Angular_Sup_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_145_IPJ_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_182_IPS_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_184_FP_Lat_LH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_191_MFG_Post_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_204_PCS_Mid_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_213_MFG_Ant_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_240_Precuneus_Post_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/FP_247_SFS_RH_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Frontoparietal_Control_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Hippocampus_Anterior_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Hippocampus_Posterior_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Hippocampus_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Insula_dACC_Combined_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/Motor_Cortex_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": null,
+      "declared_token": null,
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 2,
+        "sform_equals_qform": true,
+        "shape": [
+          104,
+          123,
+          104
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          110.0,
+          112.0,
+          128.0
+        ],
+        "world_bbox_min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "seed_visualizations/dACC_mask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 1,
+        "sform_equals_qform": false,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform",
+        "sform and qform affines disagree"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "tian/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "tian/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_resampled.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "templateflow-MNI152NLin2009cAsym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin2009cAsym",
+      "declared_token": "MNI152NLin2009cAsym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 1,
+        "sform_equals_qform": false,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          95.5,
+          95.5,
+          113.5
+        ],
+        "world_bbox_min": [
+          -96.5,
+          -132.5,
+          -78.5
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform",
+        "sform and qform affines disagree"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin2009cAsym",
+      "measured_templates": [
+        "MNI152NLin2009cAsym"
+      ],
+      "path": "tian/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 1,
+        "sform_equals_qform": false,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform",
+        "sform and qform affines disagree"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "tian/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "templateflow-MNI152NLin2009cAsym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin2009cAsym",
+      "declared_token": "MNI152NLin2009cAsym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 1,
+        "sform_equals_qform": false,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          95.5,
+          95.5,
+          113.5
+        ],
+        "world_bbox_min": [
+          -96.5,
+          -132.5,
+          -78.5
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform",
+        "sform and qform affines disagree"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin2009cAsym",
+      "measured_templates": [
+        "MNI152NLin2009cAsym"
+      ],
+      "path": "tian/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 0,
+        "sform_code": 1,
+        "sform_equals_qform": false,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [
+        "qform_code is 0 (qform unknown); placement relies on sform",
+        "sform and qform affines disagree"
+      ],
+      "header_quality": "weak",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "tian/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {
+        "templateflow-MNI152NLin2009cAsym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin2009cAsym",
+      "declared_token": "MNI152NLin2009cAsym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          95.5,
+          95.5,
+          113.5
+        ],
+        "world_bbox_min": [
+          -96.5,
+          -132.5,
+          -78.5
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin2009cAsym",
+      "measured_templates": [
+        "MNI152NLin2009cAsym"
+      ],
+      "path": "tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/4S456_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/Glasser360_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "unknown",
+          "unknown"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/Gordon333_MNI152NLin6Asym_2mm.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "axis0_flip",
+        "templateflow-MNI152NLin6Asym-res02": "identical"
+      },
+      "declaration_mismatches": [],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin6Asym",
+      "declared_token": "MNI152NLin6Asym",
+      "direction": "RAS",
+      "geometry": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": 8.0,
+        "direction": "RAS",
+        "is_oblique": false,
+        "ndim": 4,
+        "qform_code": 4,
+        "sform_code": 4,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Tian_res-2_dseg.nii.gz",
+      "reason": "measured grid matches a trusted reference and the declaration agrees",
+      "status": "validated_native",
+      "storage_convention": "neurological (RAS)"
+    },
+    {
+      "affine_relations": {
+        "fsl-MNI152-2mm-brain-mask-dil": "identical",
+        "templateflow-MNI152NLin6Asym-res02": "axis0_flip"
+      },
+      "declaration_mismatches": [
+        "declared template MNI152NLin2009cAsym but measured ['MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)', 'MNI152NLin6Asym']"
+      ],
+      "declaration_specific": true,
+      "declared_template": "MNI152NLin2009cAsym",
+      "declared_token": "MNI152NLin2009cAsym",
+      "direction": "LAS",
+      "geometry": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -8.0,
+        "direction": "LAS",
+        "is_oblique": false,
+        "ndim": 3,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_size_mm": [
+          2.0,
+          2.0,
+          2.0
+        ],
+        "world_bbox_max": [
+          90.0,
+          90.0,
+          108.0
+        ],
+        "world_bbox_min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "sec"
+        ]
+      },
+      "header_issues": [],
+      "header_quality": "ok",
+      "measured_template": "MNI152NLin6Asym",
+      "measured_templates": [
+        "MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)",
+        "MNI152NLin6Asym"
+      ],
+      "path": "xcpd_project_atlases/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-LongevitySchaefer200_res-02_dseg.nii.gz",
+      "reason": "declared template MNI152NLin2009cAsym but measured ['MNI152 (FSL MNI152, 6th generation = MNI152NLin6Asym)', 'MNI152NLin6Asym']",
+      "status": "requires_transform",
+      "storage_convention": "radiological (LAS)"
+    },
+    {
+      "affine_relations": {},
+      "declaration_mismatches": null,
+      "declaration_specific": false,
+      "declared_template": "MNI152 (unspecified)",
+      "declared_token": "MNI152",
+      "direction": "LIA",
+      "geometry": {
+        "affine": [
+          [
+            -1.0,
+            0.0,
+            0.0,
+            127.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -145.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            147.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "determinant": -1.0,
+        "direction": "LIA",
+        "is_oblique": true,
+        "ndim": 4,
+        "qform_code": 1,
+        "sform_code": 1,
+        "sform_equals_qform": true,
+        "shape": [
+          256,
+          256,
+          256
+        ],
+        "voxel_size_mm": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "world_bbox_max": [
+          127.0,
+          110.0,
+          147.0
+        ],
+        "world_bbox_min": [
+          -128.0,
+          -145.0,
+          -108.0
+        ],
+        "xyzt_units": [
+          "mm",
+          "msec"
+        ]
+      },
+      "header_issues": [
+        "affine is oblique"
+      ],
+      "header_quality": "weak",
+      "measured_template": null,
+      "measured_templates": [],
+      "path": "yeo_2011/Yeo2011_7Networks_MNI152_FreeSurferConformed1mm_LiberalMask.nii.gz",
+      "reason": "no trusted reference covers this measured grid (shape/voxel/world bounding box)",
+      "status": "blocked",
+      "storage_convention": "other (LIA)"
+    }
+  ],
+  "n_files": 87,
+  "read_only": true,
+  "root": "/home/clivewong/proj/longevity/atlases",
+  "status_counts": {
+    "blocked": 56,
+    "requires_transform": 1,
+    "validated_native": 30
+  }
+}

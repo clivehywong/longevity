@@ -115,6 +115,82 @@ def test_forced_screenshot_capture_error_is_a_distinct_failure(page, tmp_path) -
     assert "forced capture failure" in str(excinfo.value)
 
 
+class _FakePage:
+    """Ordered-call double for :func:`probe.capture_failure_screenshot`.
+
+    Synthetic only: no browser is launched, so these assertions pin the helper's
+    call contract (readiness first, then exactly one screenshot) without
+    depending on the compositor.
+    """
+
+    def __init__(self, *, evaluate_error: Exception | None = None) -> None:
+        self.calls: list[tuple[str, object, object]] = []
+        self._evaluate_error = evaluate_error
+
+    def evaluate(self, expression, arg=None):
+        self.calls.append(("evaluate", expression, arg))
+        if self._evaluate_error is not None:
+            raise self._evaluate_error
+        return None
+
+    def screenshot(self, path=None, full_page=False):
+        self.calls.append(("screenshot", path, full_page))
+        Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + b"a1" * 32)
+
+
+def test_paint_readiness_is_awaited_before_the_single_screenshot(
+    tmp_path: Path,
+) -> None:
+    """Readiness is synchronization: awaited first, then one unchanged capture."""
+    page = _FakePage()
+    capture_log: list[dict[str, object]] = []
+
+    target = probe.capture_failure_screenshot(
+        page, "a1-fake-readiness", directory=tmp_path, capture_log=capture_log
+    )
+
+    # Exactly one readiness call and exactly one screenshot call, in that order:
+    # no retry, no alternate capture path.
+    assert [call[0] for call in page.calls] == ["evaluate", "screenshot"]
+    expression, frames = page.calls[0][1], page.calls[0][2]
+    assert "requestAnimationFrame" in str(expression)
+    assert frames == probe.PAINT_READY_FRAMES
+
+    # The screenshot call keeps its shape and its target.
+    assert page.calls[1][1] == str(target)
+    assert page.calls[1][2] is True
+
+    # Artifact semantics are unchanged: documented name, real non-empty file,
+    # one caller-owned log entry, and no pollution of the native evidence dir.
+    assert target == tmp_path / "a1-fake-readiness.png"
+    assert target.is_file()
+    assert target.stat().st_size > 0
+    assert capture_log == [
+        {"name": "a1-fake-readiness.png", "bytes": target.stat().st_size}
+    ]
+    assert not (probe.SCREENSHOT_DIR / "a1-fake-readiness.png").exists()
+
+
+def test_paint_readiness_failure_aborts_before_any_screenshot(tmp_path: Path) -> None:
+    """A readiness failure is loud and must never degrade into a screenshot."""
+    page = _FakePage(evaluate_error=RuntimeError("no frame committed"))
+    capture_log: list[dict[str, object]] = []
+
+    with pytest.raises(probe.ScreenshotCaptureError) as excinfo:
+        probe.capture_failure_screenshot(
+            page,
+            "a1-fake-no-readiness",
+            directory=tmp_path,
+            capture_log=capture_log,
+        )
+
+    assert "no frame committed" in str(excinfo.value)
+    # The screenshot was never attempted.
+    assert [call[0] for call in page.calls] == ["evaluate"]
+    assert capture_log == []
+    assert not (tmp_path / "a1-fake-no-readiness.png").exists()
+
+
 @pytest.mark.slow
 def test_no_native_auto_discovery_and_retired_slugs_unreachable(
     browser, tmp_path: Path
