@@ -47,6 +47,19 @@ Fail-closed guards added in 1.0.1 (each refuses with **no** output written):
 * placeholder licences (``UNRESOLVED``, ``unknown``, ``N/A``, ``none``,
   ``TODO``, empty) are refused unless ``--allow-unresolved-license`` is given,
   and the override is recorded as ``license_status: unresolved_override``.
+
+Fail-closed guards added in 1.0.2 (each refuses with **no** output written):
+
+* the NIfTI-only ``--acknowledge-itk-displacement-vector-convention``
+  acknowledgement is **refused** when it is irrelevant - i.e. when no
+  ``--transform`` was given at all, or when the transform is an HDF5 ITK
+  transform.  Nothing in the manifest or the summary may claim a NIfTI
+  displacement-vector acknowledgement for a run that has no NIfTI warp;
+* an ITK affine component must carry **exactly twelve** parameters.  A shorter
+  vector was already refused; a **longer** one used to be silently truncated to
+  its first twelve values, so any other count is now refused too.  The rotation
+  centre rules (exactly three finite values) and the ``F @ M @ F`` conversion
+  are unchanged.
 """
 
 from __future__ import annotations
@@ -68,7 +81,7 @@ import numpy as np
 from nibabel.processing import resample_from_to
 
 SCRIPT_NAME = "package_qsirecon_atlas.py"
-SCRIPT_VERSION = "1.0.1"
+SCRIPT_VERSION = "1.0.2"
 BIDS_VERSION = "1.9.0"
 
 # The only NIfTI xform codes an output may carry.  0 (unknown), 4 (MNI_152) and
@@ -614,10 +627,31 @@ def _itk_affine_to_ras(params: np.ndarray, center: np.ndarray) -> dict:
     missing, short, long or non-numeric fixed-parameter vector is refused: a
     silently substituted zero centre would change the RAS offset whenever the
     matrix is not the identity, and nothing downstream could detect it.
+
+    ``params`` must be **exactly twelve** values (nine matrix entries followed by
+    three translation entries).  A shorter vector was always refused; a longer
+    one used to be silently truncated to its first twelve values, which would
+    package a transform that is not the transform that was supplied.  Any other
+    count is refused instead.
     """
-    if params.size < 12:
+    if params is None:
         raise PackagingRefused(
-            f"affine transform parameters have {params.size} values; 12 are required"
+            "the affine transform declares no parameters; exactly 12 numeric values are "
+            "required (9 matrix entries followed by 3 translation entries)"
+        )
+    try:
+        params = np.asarray(params, dtype=float).ravel()
+    except (TypeError, ValueError) as exc:
+        raise PackagingRefused(
+            f"affine transform parameters are not numeric ({exc}); exactly 12 numeric "
+            "values are required (9 matrix entries followed by 3 translation entries)"
+        )
+    if params.size != 12:
+        raise PackagingRefused(
+            f"affine transform parameters have {params.size} values; exactly 12 are required "
+            "(9 matrix entries followed by 3 translation entries). A longer vector is "
+            "never silently truncated to its first 12 values, because that would package "
+            "a transform that is not the transform that was supplied"
         )
     matrix_lps = params[0:9].reshape(3, 3)
     translation_lps = params[9:12]
@@ -684,6 +718,11 @@ def inspect_transform(path: Path, ref_img: nib.Nifti1Image,
     so the tool refuses to use one unless the caller states the convention
     explicitly.  HDF5 transforms carry their ITK type and fixed parameters and
     are unaffected.
+
+    The acknowledgement is **NIfTI-only**, so passing it for an HDF5 transform
+    is refused rather than recorded: an acknowledgement that was never needed
+    must never end up in a manifest or a summary claiming a NIfTI
+    displacement-vector convention for a run that has no NIfTI warp.
     """
     if not path.is_file():
         raise PackagingRefused(f"--transform file does not exist: {path}")
@@ -697,6 +736,14 @@ def inspect_transform(path: Path, ref_img: nib.Nifti1Image,
         )
 
     if lower.endswith(".h5"):
+        if acknowledge_nifti_displacement_convention:
+            raise PackagingRefused(
+                f"--acknowledge-itk-displacement-vector-convention was given but "
+                f"--transform {path.name} is an HDF5 ITK transform, not a NIfTI displacement "
+                "field. The acknowledgement is NIfTI-only and is never recorded for an HDF5 "
+                "transform, so passing it is refused instead of being silently ignored: drop "
+                "the flag, or supply the NIfTI displacement field the acknowledgement is for."
+            )
         try:
             import h5py  # noqa: PLC0415 - optional dependency, only needed here
         except Exception as exc:  # noqa: BLE001
@@ -839,6 +886,21 @@ def inspect_transform(path: Path, ref_img: nib.Nifti1Image,
         f"--transform {path.name} has an unrecognised extension; supply an ITK .h5 composite "
         "containing a displacement field, or a NIfTI displacement field on the reference grid"
     )
+
+
+def nifti_convention_acknowledgement(transform_record: dict | None) -> bool | None:
+    """NIfTI displacement-vector acknowledgement actually claimed by this run.
+
+    ``True`` only when the transform really is a NIfTI displacement field.
+    ``None`` (not applicable) for every other run - no transform at all, or an
+    HDF5 ITK transform - so neither the manifest nor the summary can ever claim
+    a NIfTI acknowledgement that was not needed and not given.
+    """
+    if not transform_record:
+        return None
+    if transform_record.get("kind") == "nifti-displacement-field":
+        return bool(transform_record.get("itk_displacement_vector_convention_acknowledged"))
+    return None
 
 
 def _decode(raw: Any) -> str:
@@ -1259,7 +1321,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="required before a NIfTI displacement-field --transform is used: the "
                         "caller states that the vectors follow the ITK LPS displacement-vector "
                         "convention, which cannot be verified from a NIfTI header. "
-                        "HDF5 transforms do not need it.")
+                        "HDF5 transforms do not need it, and passing this flag without a "
+                        "NIfTI displacement-field --transform is refused.")
     p.add_argument("--overwrite", action="store_true",
                    help="replace an existing non-empty atlas directory.")
     p.add_argument("--dataset-name", default="QSIRecon BIDS-Atlas pack",
@@ -1281,6 +1344,14 @@ def _validate_inputs(args: argparse.Namespace) -> None:
         if not Path(value).is_file():
             raise PackagingRefused(f"{flag} file does not exist: {value}")
     require_bids_label(args.atlas_id, "--atlas-id")
+    if args.transform is None and args.acknowledge_itk_displacement_vector_convention:
+        raise PackagingRefused(
+            "--acknowledge-itk-displacement-vector-convention was given but no --transform "
+            "was supplied. The acknowledgement is NIfTI-only and is never recorded for a run "
+            "without a NIfTI displacement field, so passing it is refused instead of being "
+            "silently ignored: drop the flag, or supply the NIfTI displacement field the "
+            "acknowledgement is for."
+        )
     if args.transform is not None and args.method in (METHOD_IDENTITY, METHOD_WORLD_AFFINE):
         raise PackagingRefused(
             f"--transform was given together with --method {args.method}; a transform is only "
@@ -1533,8 +1604,20 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
         "claims": CLAIMS,
         "allow_empty_labels": bool(args.allow_empty_labels),
         "allow_unresolved_license": bool(args.allow_unresolved_license),
-        "acknowledge_itk_displacement_vector_convention":
-            bool(args.acknowledge_itk_displacement_vector_convention),
+        # Never mirrors the raw CLI flag: a NIfTI-only acknowledgement is claimed
+        # only when the transform really is a NIfTI displacement field, and is
+        # null (not applicable) for an HDF5 transform or for a run with no
+        # transform at all.
+        "acknowledge_itk_displacement_vector_convention": nifti_convention_acknowledgement(
+            transform_record),
+        "nifti_displacement_vector_convention_note": (
+            "applicable: the caller acknowledged the ITK LPS displacement-vector convention "
+            "of a NIfTI warp, which cannot be verified from a NIfTI header"
+            if transform_record is not None
+            and transform_record.get("kind") == "nifti-displacement-field"
+            else "not applicable: this run used no NIfTI displacement field, so no "
+                 "displacement-vector convention acknowledgement is claimed"
+        ),
     }
 
     # ---- move into place (only now, and only after every check passed) ------
@@ -1570,6 +1653,8 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
         "labels_in_volume": len(validation["labels_in_volume"]),
         "empty_labels": validation["empty_labels"],
         "license_status": metadata["license_status"],
+        "nifti_displacement_vector_convention_acknowledged":
+            nifti_convention_acknowledgement(transform_record),
         "qsirecon_execution_validated": False,
     }
     return {"summary": summary, "manifest": manifest}

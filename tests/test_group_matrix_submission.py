@@ -321,7 +321,10 @@ def test_dry_run_group_submission_records_the_out_directory(tmp_path) -> None:
     out = "derivatives/connectivity/fc/group/network/atlas-A/measure-pearson/c/m/"
     submission = manager.submit(
         "group_stats",
-        {"kind": "matrix", "pipeline": "fc", "out": out},
+        # matrix_kind is mandatory since the fail-closed matrix-kind guard: a
+        # network matrix run declares its atlas, a seed matrix run does not.
+        {"kind": "matrix", "matrix_kind": "network", "atlas": "A",
+         "pipeline": "fc", "out": out},
         [],
         dry_run=True,
     )
@@ -400,6 +403,109 @@ def test_manager_refuses_an_unsafe_network_matrix_atlas(tmp_path) -> None:
     for kind in ({"matrix_kind": "seed"}, {"kind": "voxel", "matrix_kind": None}):
         options = {**base, "atlas": "sub/dir", **kind}
         assert manager.build_group_level_command(options)
+
+
+# ---------------------------------------------------------------------------
+# Fail-closed matrix-kind guard
+# ---------------------------------------------------------------------------
+
+
+def test_matrix_command_without_a_matrix_kind_is_refused(tmp_path) -> None:
+    """A direct kind=matrix call must not bypass the network-atlas guard.
+
+    ``_require_network_matrix_atlas`` keys on ``matrix_kind``; without one it
+    returns immediately, so a direct ``build_group_level_command`` /
+    ``submit`` call could emit a matrix command whose branch was never
+    validated.  The builder now refuses instead of defaulting.
+    """
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+    }
+
+    for missing in ({}, {"matrix_kind": None}, {"matrix_kind": ""}):
+        options = {**base, **missing}
+        with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+            manager.build_group_level_command(options)
+        with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+            manager.submit("group_stats", options, [], dry_run=True)
+
+    # A well-formed atlas does not rescue a missing matrix kind: the branch
+    # itself is undetermined, so nothing is emitted.
+    with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+        manager.build_group_level_command({**base, "atlas": ATLAS})
+
+
+def test_matrix_command_with_an_unrecognised_matrix_kind_is_refused(tmp_path) -> None:
+    """The value is forwarded verbatim, so it is never normalized or guessed."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+        "atlas": ATLAS,
+    }
+    for bad in ("Network", " network ", "network ", "seed_", "nbs", "NETWORK"):
+        with pytest.raises(ValueError, match="exactly"):
+            manager.build_group_level_command({**base, "matrix_kind": bad})
+
+    # A non-string value is not a matrix kind at all, so it fails closed on the
+    # "explicit matrix_kind" branch instead of being coerced.
+    for bad in (1, ["network"], {"kind": "network"}, True):
+        with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+            manager.build_group_level_command({**base, "matrix_kind": bad})
+
+
+def test_explicit_matrix_kinds_are_unchanged(tmp_path) -> None:
+    """network still needs a usable atlas; seed keeps its existing behaviour."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+    }
+
+    network = manager.build_group_level_command(
+        {**base, "matrix_kind": "network", "atlas": ATLAS})
+    assert shlex.split(network)[shlex.split(network).index("--matrix-kind") + 1] == "network"
+
+    with pytest.raises(ValueError, match="require a non-empty atlas"):
+        manager.build_group_level_command({**base, "matrix_kind": "network"})
+
+    seed = manager.build_group_level_command({**base, "matrix_kind": "seed"})
+    assert shlex.split(seed)[shlex.split(seed).index("--matrix-kind") + 1] == "seed"
+    assert "--atlas" not in shlex.split(seed)
+
+
+def test_voxel_and_legacy_commands_do_not_need_a_matrix_kind(tmp_path) -> None:
+    """The new guard is scoped to kind=matrix only."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    assert manager.build_group_level_command(
+        {"kind": "voxel", "pipeline": PIPELINE, "measure": MEASURE,
+         "contrast": CONTRAST, "method": METHOD, "out": "results/group_voxel"}
+    )
+    assert manager.build_group_level_command(
+        {"kind": "custom_voxel", "pipeline": PIPELINE, "out": "results/custom"}
+    )
+    assert manager.build_group_level_command({"subject_job_id": "12345"})
+
+
+def test_submit_page_always_supplies_an_explicit_matrix_kind() -> None:
+    """Page 04 is unchanged: it always passes matrix_kind to the builder."""
+    text = (REPO_ROOT / SUBMIT_PAGE).read_text(encoding="utf-8")
+    assert '"matrix_kind": matrix_kind,' in text
+    assert '"kind": "matrix",' in text
 
 
 # ---------------------------------------------------------------------------

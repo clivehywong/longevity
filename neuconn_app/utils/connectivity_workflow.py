@@ -436,6 +436,50 @@ class ConnectivityWorkflowManager:
         return " ".join(parts)
 
     @staticmethod
+    def _require_explicit_matrix_kind(options: Dict) -> None:
+        """Refuse a ``kind == "matrix"`` group command that declares no matrix kind.
+
+        ``matrix_kind`` selects which backend input a matrix run reads and which
+        canonical output directory it writes:
+
+        * ``network`` is addressed by atlas, so it must pass the atlas guard in
+          :meth:`_require_network_matrix_atlas`;
+        * ``seed`` is addressed by seed and keeps its existing behaviour.
+
+        Without an explicit ``matrix_kind`` the network guard cannot fire at all
+        (it has nothing to key on), so a direct ``build_group_level_command``
+        call could emit a matrix command with a generic ``--out`` and no usable
+        ``--atlas``.  This builder therefore fails closed: the kind is never
+        inferred, never defaulted and never normalized.  ``script/
+        hpc_submit_group_level.py`` forwards ``--matrix-kind`` verbatim and
+        ``script/group_matrix_stats.py`` requires ``--kind``, so a guess here
+        would only move the failure onto the cluster.
+
+        Voxel and legacy (no ``kind``) commands are untouched.
+        """
+        kind = options.get("kind")
+        if not isinstance(kind, str) or kind.strip().lower() != "matrix":
+            return
+
+        matrix_kind = options.get("matrix_kind")
+        if not isinstance(matrix_kind, str) or not matrix_kind:
+            raise ValueError(
+                "matrix group runs require an explicit matrix_kind: pass "
+                "options['matrix_kind'] as 'network' (atlas-addressed, and the "
+                "atlas is validated) or 'seed' (seed-addressed). The matrix kind "
+                "is never inferred or defaulted, because a network run without a "
+                "validated atlas would otherwise bypass the network atlas guard "
+                f"entirely (got {matrix_kind!r})"
+            )
+        if matrix_kind not in ("network", "seed"):
+            raise ValueError(
+                "matrix group runs require options['matrix_kind'] to be exactly "
+                f"'network' or 'seed' (got {matrix_kind!r}); the value is forwarded "
+                "verbatim as --matrix-kind, so it is never normalized and an "
+                "unrecognised kind is refused here rather than on the cluster"
+            )
+
+    @staticmethod
     def _require_network_matrix_atlas(options: Dict) -> None:
         """Reject a network-matrix group command whose atlas is unusable.
 
@@ -557,12 +601,19 @@ class ConnectivityWorkflowManager:
         ever invented, defaulted or silently normalized.  Voxel, seed-matrix and
         legacy commands are unaffected.
 
+        A ``kind == "matrix"`` command must also declare an explicit
+        ``matrix_kind`` (``network`` or ``seed``) — see
+        :meth:`_require_explicit_matrix_kind`.  Without it the network atlas
+        guard above has nothing to key on, so the build refuses instead of
+        emitting a matrix command whose branch was never validated.
+
         The legacy template route (no ``--kind``) is addressed by two project
         roots, and the wrapper has **no** default for either.  They are
         resolved here from the active configuration and the build fails closed
         when no usable root exists — see :meth:`_resolve_legacy_project_roots`.
         """
         options = options or {}
+        self._require_explicit_matrix_kind(options)
         self._require_network_matrix_atlas(options)
         if not options.get("kind"):
             options = dict(options)

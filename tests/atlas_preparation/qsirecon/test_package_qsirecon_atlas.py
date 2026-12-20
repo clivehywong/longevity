@@ -742,8 +742,8 @@ def test_source_atlas_json_without_license_is_refused(tmp_path: Path, capsys) ->
 
 
 # ============================================================ 1.0.1 fail-closed guards
-def test_script_version_is_1_0_1() -> None:
-    assert MODULE.SCRIPT_VERSION == "1.0.1"
+def test_script_version_is_1_0_2() -> None:
+    assert MODULE.SCRIPT_VERSION == "1.0.2"
 
 
 # --------------------------------------------------------------- negative label indices
@@ -1213,3 +1213,226 @@ def test_license_status_is_reported_in_the_summary(tmp_path: Path, capsys) -> No
     result = MODULE.package(MODULE.build_parser().parse_args(argv))
     assert result["summary"]["license_status"] == "unresolved_override"
     assert result["summary"]["qsirecon_execution_validated"] is False
+
+
+# ============================================================ 1.0.2 fail-closed guards
+# --------------------------------------------------------------- ITK affine parameter count
+def _twelve_params() -> np.ndarray:
+    return np.concatenate([np.eye(3).ravel(), [0.5, -0.25, 0.125]])
+
+
+@pytest.mark.parametrize("n_params", [0, 1, 9, 11, 13, 15, 24])
+def test_affine_parameter_count_other_than_twelve_is_refused(n_params: int) -> None:
+    """A longer parameter vector is refused, never truncated to its first 12."""
+    params = np.concatenate([_twelve_params(), np.zeros(max(0, n_params - 12))])[:n_params]
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE._itk_affine_to_ras(params, np.array([1.0, 2.0, 3.0]))
+    message = str(excinfo.value)
+    assert "exactly 12 are required" in message
+    assert "truncated" in message
+
+
+def test_affine_parameter_truncation_would_have_changed_the_transform() -> None:
+    """The refusal is not cosmetic: the truncated vector is a different map."""
+    matrix_lps = np.array([[0.98, 0.01, 0.02],
+                           [-0.01, 0.99, 0.01],
+                           [-0.02, -0.01, 0.97]])
+    params12 = np.concatenate([matrix_lps.ravel(), [0.5, -0.25, 0.125]])
+    params13 = np.concatenate([params12, [42.0]])
+    with pytest.raises(MODULE.PackagingRefused):
+        MODULE._itk_affine_to_ras(params13, np.array([1.0, 2.0, 3.0]))
+    # the 12-value vector still converts with the unchanged F @ M @ F math
+    out = MODULE._itk_affine_to_ras(params12, np.array([1.0, 2.0, 3.0]))
+    assert np.allclose(np.asarray(out["matrix_ras"]),
+                       LPS_TO_RAS @ matrix_lps @ LPS_TO_RAS, atol=1e-12)
+
+
+def test_exactly_twelve_affine_parameters_still_convert() -> None:
+    """The new count guard must not change the F @ M @ F conversion."""
+    matrix_lps = np.array([[1.02, 0.03, -0.01],
+                           [-0.03, 0.97, 0.02],
+                           [0.01, -0.02, 1.05]])
+    translation_lps = np.array([1.5, -2.5, 0.75])
+    centre_lps = np.array([-2.0, 4.0, 6.0])
+    params = np.concatenate([matrix_lps.ravel(), translation_lps])
+    assert params.size == 12
+    out = MODULE._itk_affine_to_ras(params, centre_lps)
+
+    x_ras = np.array([7.0, -3.0, 2.0])
+    y_lps = matrix_lps @ (LPS_TO_RAS @ x_ras - centre_lps) + centre_lps + translation_lps
+    y_ras_expected = LPS_TO_RAS @ y_lps
+    y_ras_actual = np.asarray(out["matrix_ras"]) @ x_ras + np.asarray(out["offset_ras"])
+    assert np.allclose(y_ras_actual, y_ras_expected, atol=1e-9)
+
+
+def test_non_numeric_affine_parameters_are_refused() -> None:
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE._itk_affine_to_ras(np.array(["a"] * 12), np.array([0.0, 0.0, 0.0]))
+    assert "not numeric" in str(excinfo.value)
+
+
+def test_missing_affine_parameters_are_refused() -> None:
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE._itk_affine_to_ras(None, np.array([0.0, 0.0, 0.0]))
+    assert "no parameters" in str(excinfo.value)
+
+
+def test_composite_transform_with_overlong_affine_parameters_is_refused(
+        tmp_path: Path, capsys) -> None:
+    """End-to-end: a 13-value affine component refuses and writes nothing."""
+    origin_lps = LPS_TO_RAS @ REF_AFFINE[:3, 3]
+    fixed = np.concatenate([np.asarray(REF_SHAPE, dtype=float), origin_lps,
+                            np.ones(3), np.diag([-1.0, -1.0, 1.0]).ravel()])
+    xfm = _write_itk_composite_h5(
+        tmp_path / "overlong.h5",
+        [
+            ("DisplacementFieldTransform_double_3_3", fixed,
+             np.zeros(3 * REF_SHAPE[0] * REF_SHAPE[1] * REF_SHAPE[2])),
+            ("AffineTransform_double_3_3", np.array([0.0, 0.0, 0.0]),
+             np.eye(3).ravel().tolist() + [0.0, 0.0, 0.0, 0.0]),   # 13 values
+        ],
+    )
+    ref = make_reference(tmp_path / "ref" / "ref.nii.gz")
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE.inspect_transform(xfm, nib.load(str(ref)))
+    assert "exactly 12 are required" in str(excinfo.value)
+
+    argv = base_args(tmp_path)
+    argv[argv.index("--reference-space") + 1] = "MNI152NLin2009cAsym"
+    argv += ["--transform", str(xfm)]
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert "exactly 12 are required" in err
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+
+# --------------------------------------------------------------- NIfTI-only acknowledgement
+def _reference_grid_fixed_params() -> np.ndarray:
+    """Fixed parameters of a displacement field defined on the reference grid."""
+    origin_lps = LPS_TO_RAS @ REF_AFFINE[:3, 3]
+    return np.concatenate([np.asarray(REF_SHAPE, dtype=float), origin_lps,
+                           np.ones(3), np.diag([-1.0, -1.0, 1.0]).ravel()])
+
+
+def _reference_grid_h5(tmp_path: Path) -> Path:
+    return _write_itk_h5(
+        tmp_path / "ongrid.h5",
+        "DisplacementFieldTransform_double_3_3",
+        _reference_grid_fixed_params(),
+        np.zeros(3 * REF_SHAPE[0] * REF_SHAPE[1] * REF_SHAPE[2]),
+    )
+
+
+def _fake_ants_runner(calls: list):
+    """Stand-in for ``run_ants_nearest`` that writes the source onto the reference grid.
+
+    No external process is started: the ANTs call is replaced in-process, which
+    keeps the end-to-end manifest assertions hermetic.
+    """
+
+    def _run(ants, source, reference, transform, out_path):  # noqa: ANN001
+        calls.append({"ants": str(ants), "transform": str(transform)})
+        src = np.asanyarray(nib.load(str(source)).dataobj).astype(np.uint8)
+        ref = nib.load(str(reference))
+        img = nib.Nifti1Image(src, np.asarray(ref.affine, dtype=float))
+        img.set_sform(np.asarray(ref.affine, dtype=float), code=2)
+        img.set_qform(np.asarray(ref.affine, dtype=float), code=2)
+        nib.save(img, str(out_path))
+        return {"executable": str(ants), "command": ["<fake antsApplyTransforms>"],
+                "returncode": 0, "stdout_tail": "", "stderr_tail": ""}
+
+    return _run
+
+
+def _cross_template_argv(tmp_path: Path, transform: Path) -> list[str]:
+    argv = base_args(tmp_path)
+    argv[argv.index("--reference-space") + 1] = "MNI152NLin2009cAsym"
+    argv += ["--transform", str(transform),
+             "--ants-apply-transforms", str(tmp_path / "fake-antsApplyTransforms")]
+    (tmp_path / "fake-antsApplyTransforms").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    return argv
+
+
+def test_h5_transform_with_nifti_acknowledgement_is_refused(tmp_path: Path, capsys) -> None:
+    """The acknowledgement is NIfTI-only, so it is refused for an HDF5 transform."""
+    xfm = _reference_grid_h5(tmp_path)
+    ref = make_reference(tmp_path / "ref" / "ref.nii.gz")
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE.inspect_transform(xfm, nib.load(str(ref)),
+                                 acknowledge_nifti_displacement_convention=True)
+    assert "NIfTI-only" in str(excinfo.value)
+
+    argv = _cross_template_argv(tmp_path, xfm)
+    argv.append("--acknowledge-itk-displacement-vector-convention")
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert "NIfTI-only" in err
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+
+def test_acknowledgement_without_a_transform_is_refused(tmp_path: Path, capsys) -> None:
+    argv = base_args(tmp_path)
+    argv.append("--acknowledge-itk-displacement-vector-convention")
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert "no --transform" in err
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+
+def test_h5_manifest_does_not_claim_a_nifti_acknowledgement(tmp_path: Path, capsys,
+                                                           monkeypatch) -> None:
+    """End-to-end: an HDF5 run records the acknowledgement as not applicable."""
+    xfm = _reference_grid_h5(tmp_path)
+    argv = _cross_template_argv(tmp_path, xfm)
+    calls: list = []
+    monkeypatch.setattr(MODULE, "run_ants_nearest", _fake_ants_runner(calls))
+
+    code, err = run(argv, capsys)
+    assert code == 0, err
+    assert len(calls) == 1
+
+    manifest = json.loads((tmp_path / "out" / "atlas-TestAtlas" /
+                           "packaging_manifest.json").read_text())
+    assert manifest["transform"]["kind"] == "itk-hdf5"
+    assert manifest["transform"]["itk_displacement_vector_convention_acknowledged"] is None
+    assert manifest["acknowledge_itk_displacement_vector_convention"] is None
+    assert "not applicable" in manifest["nifti_displacement_vector_convention_note"]
+    assert MODULE.nifti_convention_acknowledgement(manifest["transform"]) is None
+
+
+def test_h5_summary_does_not_claim_a_nifti_acknowledgement(tmp_path: Path,
+                                                           monkeypatch) -> None:
+    xfm = _reference_grid_h5(tmp_path)
+    argv = _cross_template_argv(tmp_path, xfm)
+    monkeypatch.setattr(MODULE, "run_ants_nearest", _fake_ants_runner([]))
+    result = MODULE.package(MODULE.build_parser().parse_args(argv))
+    assert result["summary"]["nifti_displacement_vector_convention_acknowledged"] is None
+
+
+def test_nifti_warp_manifest_claims_the_acknowledgement(tmp_path: Path, capsys,
+                                                        monkeypatch) -> None:
+    """The one case that really needs the flag still records it as true."""
+    warp = _write_nifti_warp(tmp_path / "warp.nii.gz", REF_AFFINE, REF_SHAPE)
+    argv = _cross_template_argv(tmp_path, warp)
+    argv.append("--acknowledge-itk-displacement-vector-convention")
+    monkeypatch.setattr(MODULE, "run_ants_nearest", _fake_ants_runner([]))
+
+    code, err = run(argv, capsys)
+    assert code == 0, err
+    manifest = json.loads((tmp_path / "out" / "atlas-TestAtlas" /
+                           "packaging_manifest.json").read_text())
+    assert manifest["transform"]["kind"] == "nifti-displacement-field"
+    assert manifest["transform"]["itk_displacement_vector_convention_acknowledged"] is True
+    assert manifest["acknowledge_itk_displacement_vector_convention"] is True
+    assert "applicable" in manifest["nifti_displacement_vector_convention_note"]
+    assert MODULE.nifti_convention_acknowledgement(manifest["transform"]) is True
+
+
+def test_run_without_a_transform_records_no_acknowledgement(tmp_path: Path, capsys) -> None:
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+    manifest = json.loads((tmp_path / "out" / "atlas-TestAtlas" /
+                           "packaging_manifest.json").read_text())
+    assert manifest["transform"] is None
+    assert manifest["acknowledge_itk_displacement_vector_convention"] is None
+    assert "not applicable" in manifest["nifti_displacement_vector_convention_note"]
