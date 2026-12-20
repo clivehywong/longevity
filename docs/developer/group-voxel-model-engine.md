@@ -482,12 +482,12 @@ python script/privacy_scan.py --scan-ports --gate --paths \
 
 The CI workflow lists every Stage 1 / 2 / 3 source, test and doc.
 
-> `script/hpc_submit_group_level.py` is **not** in the privacy-gate list: it
-> carries pre-existing absolute-user-path defaults
-> (`DEFAULT_PROJECT_DIR` / `DEFAULT_REMOTE_PROJECT_DIR`) that predate this work.
-> Removing them is an unrelated behavioural change and needs reviewer
-> authorisation; the new `custom_voxel` route added by Stage 3 does not use
-> them and has no default of its own.
+> `script/hpc_submit_group_level.py` **is** in the privacy-gate list.  It used
+> to carry pre-existing absolute-user-path defaults (`DEFAULT_PROJECT_DIR` /
+> `DEFAULT_REMOTE_PROJECT_DIR`) that predate this work; those constants have
+> since been removed in a separately reviewed change, both project roots are
+> now mandatory and explicit, and the file is clean.  The `custom_voxel` route
+> added by Stage 3 never used them and has no default of its own.
 
 Tests use tiny `4x4x4` synthetic NIfTIs, synthetic identifiers outside the real
 study range, no real paths, no real data and no ports.

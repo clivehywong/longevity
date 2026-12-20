@@ -8,6 +8,7 @@ gate that it exercises.
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 
@@ -15,11 +16,17 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SCANNER_PATH = REPO_ROOT / "script" / "privacy_scan.py"
+GROUP_SUBMIT_WRAPPER = REPO_ROOT / "script" / "hpc_submit_group_level.py"
+WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "playwright.yml"
 
 # Assembled from parts on purpose (see module docstring).
 REAL_SUBJECT_ID = "sub-" + "0" + "33"
 ABS_HOME = "/" + "home" + "/" + "someuser" + "/"
 HOSPITAL_ID = "HS" + "134105"
+LEGACY_DEFAULT_CONSTANTS = (
+    "DEFAULT_" + "PROJECT_DIR",
+    "DEFAULT_" + "REMOTE_PROJECT_DIR",
+)
 
 
 def _load_scanner():
@@ -27,6 +34,18 @@ def _load_scanner():
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     sys.modules["privacy_scan"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_group_submit_wrapper():
+    """Import script/hpc_submit_group_level.py without installing a package."""
+    spec = importlib.util.spec_from_file_location(
+        "hpc_submit_group_level_privacy", GROUP_SUBMIT_WRAPPER
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["hpc_submit_group_level_privacy"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -388,7 +407,174 @@ def test_active_e2e_lane_is_clean(scanner) -> None:
         REPO_ROOT / "docs" / "user" / "workflows" / "connectivity-analysis.md",
         REPO_ROOT / "docs" / "user" / "workflows" / "neuconn-app.md",
         REPO_ROOT / "docs" / "user" / "workflows" / "fmriprep-hpc-workflow.md",
+        GROUP_SUBMIT_WRAPPER,
     ]
     findings = scanner.scan(paths, scan_ports=True)
     errors = [f for f in findings if f.severity == "error"]
     assert errors == [], [f"{f.path}:{f.line}:{f.rule}:{f.detail}" for f in errors]
+
+
+# ---------------------------------------------------------------------------
+# Legacy group-submit project roots (no hardcoded project / user defaults)
+# ---------------------------------------------------------------------------
+
+
+def test_group_submit_wrapper_is_covered_by_the_ci_privacy_gate() -> None:
+    """The wrapper must be listed in the workflow's ``--gate --paths`` block.
+
+    It used to be excluded as a named, reviewed exception because it carried
+    absolute-user-path project defaults.  Those defaults are gone, so the file
+    is now scanned by CI like every other active source.
+    """
+    workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
+    gate_block = workflow.split("Source privacy gate", 1)[1].split("A3 registry check", 1)[0]
+    assert "script/hpc_submit_group_level.py" in gate_block
+    # And it must also be covered by this module's own gate test above.
+    assert GROUP_SUBMIT_WRAPPER.is_file()
+
+
+def test_group_submit_wrapper_has_no_hardcoded_project_or_user_path(scanner) -> None:
+    """No default project / remote-project constant and no absolute user path."""
+    source = GROUP_SUBMIT_WRAPPER.read_text(encoding="utf-8")
+
+    for name in LEGACY_DEFAULT_CONSTANTS:
+        assert name not in source, f"{name} must not exist any more"
+
+    assert ABS_HOME not in source, "no absolute user home path may remain"
+    assert not re.search(r'=\s*"' + re.escape("/" + "home" + "/"), source)
+
+    findings = scanner.scan_file(GROUP_SUBMIT_WRAPPER, scan_ports=True)
+    assert findings == [], [
+        f"{f.path}:{f.line}:{f.rule}:{f.detail}" for f in findings
+    ]
+
+
+def test_group_submit_wrapper_refuses_missing_roots_before_any_write(
+    tmp_path: Path, capsys
+) -> None:
+    """Both roots are mandatory; a missing one fails before anything is written."""
+    wrapper = _load_group_submit_wrapper()
+    log_dir = tmp_path / "logs"
+
+    result = wrapper.submit_group_level_jobs(
+        subject_job_id="12345",
+        dry_run=True,
+        log_dir=str(log_dir),
+    )
+
+    assert result is None
+    assert "project_dir" in capsys.readouterr().err
+    # No logger, no log directory, no SLURM script, no submission record.
+    assert not log_dir.exists()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_group_submit_wrapper_refuses_missing_remote_root_before_any_write(
+    tmp_path: Path, capsys
+) -> None:
+    """A valid local root does not license a missing remote root."""
+    wrapper = _load_group_submit_wrapper()
+    log_dir = tmp_path / "logs"
+
+    result = wrapper.submit_group_level_jobs(
+        subject_job_id="12345",
+        dry_run=True,
+        log_dir=str(log_dir),
+        project_dir=str(tmp_path),
+    )
+
+    assert result is None
+    assert "remote_project_dir" in capsys.readouterr().err
+    assert not log_dir.exists()
+
+
+@pytest.mark.parametrize(
+    "bad_remote",
+    [
+        "",
+        "   ",
+        "relative/project",
+        "${base}/project",
+        "/" + "path" + "/to/project",
+        "<project>",
+        "/remote/../escape",
+        # This project's own documented example root (AGENTS.md section 3 and
+        # neuconn_app/config/default_config.yaml) is a placeholder, not a real
+        # location, and must never reach a connection.
+        "/" + "home" + "/" + "username" + "/" + "project",
+        "/" + "Home" + "/" + "Username" + "/" + "Project",
+        "/" + "HOME" + "/" + "USERNAME" + "/" + "PROJECT",
+        "/" + "home" + "/" + "username" + "/" + "project" + "/",
+        "/" + "/" + "home" + "/" + "/" + "username" + "/" + "/" + "project",
+        "/" + "home" + "/" + "username" + "/" + "." + "/" + "project",
+        "/" + "home" + "/" + "user" + "/" + "project",
+        "/srv/" + "username" + "/data",
+        "/srv/your-name/data",
+        "/srv/placeholder/data",
+        "/srv/replace_me/data",
+        "/srv/CHANGE_ME/data",
+    ],
+)
+def test_group_submit_wrapper_refuses_placeholder_and_unsafe_remote_roots(
+    tmp_path: Path, capsys, bad_remote: str
+) -> None:
+    wrapper = _load_group_submit_wrapper()
+    log_dir = tmp_path / "logs"
+
+    result = wrapper.submit_group_level_jobs(
+        subject_job_id="12345",
+        dry_run=True,
+        log_dir=str(log_dir),
+        project_dir=str(tmp_path),
+        remote_project_dir=bad_remote,
+    )
+
+    assert result is None
+    assert "remote_project_dir" in capsys.readouterr().err
+    assert not log_dir.exists()
+
+
+@pytest.mark.parametrize(
+    "good_remote",
+    [
+        "/srv/studies/longevity",
+        "/srv/projects/walking-intervention",
+        "/opt/projects/long",
+        "/data/proj/user_study",
+        # A bare ``user`` / ``project`` segment is a legitimate component and
+        # must NOT be mistaken for a placeholder.
+        "/srv/user/project",
+        "/srv/project/user",
+    ],
+)
+def test_group_submit_wrapper_accepts_valid_explicit_remote_roots(
+    tmp_path: Path, good_remote: str
+) -> None:
+    """Placeholder detection must not refuse legitimate explicit roots."""
+    wrapper = _load_group_submit_wrapper()
+
+    assert (
+        wrapper.validate_project_root(
+            good_remote, flag="remote_project_dir", remote=True
+        )
+        == good_remote
+    )
+
+
+def test_group_submit_wrapper_normalizes_before_matching_placeholders() -> None:
+    """Normalization collapses separators and ``.`` but never resolves ``..``."""
+    wrapper = _load_group_submit_wrapper()
+
+    assert wrapper.normalize_project_root("/a//b/./c/") == "/a/b/c"
+    assert wrapper.normalize_project_root("a//b") == "a/b"
+    # ``..`` is preserved so the traversal refusal can see it.
+    assert wrapper.normalize_project_root("/a/../b") == "/a/../b"
+
+
+def test_group_submit_wrapper_refuses_traversal_in_the_remote_root_only() -> None:
+    wrapper = _load_group_submit_wrapper()
+
+    with pytest.raises(ValueError, match=r"'\.\.' segment"):
+        wrapper.validate_project_root(
+            "/remote/../escape", flag="remote_project_dir", remote=True
+        )

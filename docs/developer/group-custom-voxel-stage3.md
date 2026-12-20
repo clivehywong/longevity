@@ -407,31 +407,38 @@ Both are classified by two narrowly-scoped, label-anchored rules added to
 **no existing control changed classification or canonical key**; exactly these
 two controls became high-risk.
 
-## Reviewed privacy exception (named)
+## Reviewed privacy exception (named) — closed
 
-`script/hpc_submit_group_level.py` lines 55–56 carry the pre-existing
-`DEFAULT_PROJECT_DIR` / `DEFAULT_REMOTE_PROJECT_DIR` constants, which are
-absolute user paths.  They are **used only by the legacy template route**; the
-`--kind custom_voxel` route added by this stage never reads them and takes every
-path from `--custom-voxel-config` or an explicit flag.  The file is therefore
-excluded from the CI privacy-gate path list as a **named, reviewed exception**
-for this stage.
+`script/hpc_submit_group_level.py` used to carry the pre-existing
+`DEFAULT_PROJECT_DIR` / `DEFAULT_REMOTE_PROJECT_DIR` constants, which were
+absolute user paths.  They were **used only by the legacy template route**; the
+`--kind custom_voxel` route added by this stage never read them and takes every
+path from `--custom-voxel-config` or an explicit flag.
+
+Those constants have since been removed.  Both roots are now mandatory and
+explicit, validated by `validate_project_root()` **before** any connection,
+log/script write or submission, and the file is therefore covered by the CI
+privacy gate and by a regression in `tests/test_privacy_scan.py`.  The
+`--kind custom_voxel` route is unchanged: it remains config-driven and
+dry-run only, with execution disabled.
 
 **No new hardcoded path is allowed.**  Any new code in this area must stay
 config-driven; adding another absolute user / host path is not an acceptable
 way to make a test pass.
 
-### Follow-up todo
+### Follow-up todo — done
 
-1. Move the legacy `DEFAULT_PROJECT_DIR` / `DEFAULT_REMOTE_PROJECT_DIR`
+1. ~~Move the legacy `DEFAULT_PROJECT_DIR` / `DEFAULT_REMOTE_PROJECT_DIR`
    defaults in `script/hpc_submit_group_level.py` into configuration (no
-   default host, user or home path).
-2. Once that is done, add `script/hpc_submit_group_level.py` to the CI privacy
-   gate path list in `.github/workflows/playwright.yml`.
-3. Add a regression test in `tests/test_privacy_scan.py` that asserts the file
-   is covered by the gate and contains no absolute user path.
+   default host, user or home path).~~ Done: the constants are gone and both
+   roots must be supplied explicitly (CLI, wrapper script or application).
+2. ~~Once that is done, add `script/hpc_submit_group_level.py` to the CI
+   privacy gate path list in `.github/workflows/playwright.yml`.~~ Done.
+3. ~~Add a regression test in `tests/test_privacy_scan.py` that asserts the file
+   is covered by the gate and contains no absolute user path.~~ Done.
 
-This task deliberately did **not** modify the legacy defaults.
+This stage itself did **not** modify the legacy defaults; that was a separate,
+separately reviewed task.
 
 ## Synthetic pilot evidence (2026-12-17)
 

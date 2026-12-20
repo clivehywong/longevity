@@ -57,6 +57,167 @@ _ANALYSIS_FLAG_MAP = {
 VALID_STATUSES = {"submitted", "running", "completed", "failed", "cancelled"}
 
 
+# ---------------------------------------------------------------------------
+# Legacy project-root guard
+# ---------------------------------------------------------------------------
+#
+# ``script/hpc_submit_group_level.py`` has no default local or remote project
+# root and refuses an unusable one before anything is logged, written,
+# connected or submitted.  The rules below mirror its
+# ``PLACEHOLDER_ROOT_TOKENS`` / ``PLACEHOLDER_ROOT_SEGMENTS`` /
+# ``PLACEHOLDER_HOME_USERS`` and its ``..`` refusal so an invalid *active
+# configuration* fails while the command is still being built -- before
+# :meth:`ConnectivityWorkflowManager.submit` can open an ``HPCConnection``.
+#
+# They are duplicated rather than imported on purpose: the wrapper must stay
+# usable standalone on the cluster, so the application must not depend on
+# ``script/``.  ``tests/test_connectivity_workflow.py`` asserts that the two
+# implementations agree on a shared corpus, so the copies cannot drift.
+
+_PLACEHOLDER_ROOT_TOKENS = (
+    "<",
+    ">",
+    "CHANGE_ME",
+    "CHANGEME",
+    "REPLACE_ME",
+    "REPLACEME",
+    "YOUR_",
+    "YOURPROJECT",
+    "/PATH/TO",
+    "TODO",
+)
+
+#: Unambiguous placeholder path segments, compared case-insensitively against
+#: the normalized segments.  A bare ``user`` or ``project`` segment is
+#: deliberately *not* refused here, because real project roots use them.
+_PLACEHOLDER_ROOT_SEGMENTS = frozenset(
+    {
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "your-project",
+        "your_project",
+        "change-me",
+        "change_me",
+        "replace-me",
+        "replace_me",
+        "placeholder",
+    }
+)
+
+#: Placeholder *home-directory* account names.  A root sitting directly under
+#: the home directory whose account segment is one of these is this project's
+#: own documented example root (``AGENTS.md`` section 3 and
+#: ``neuconn_app/config/default_config.yaml``), not a real location.  The bare
+#: name ``user`` is refused only under the home directory, so a legitimate
+#: ``/srv/user/project`` is still accepted.  Stored as plain words, never as a
+#: full absolute path, so this module stays free of absolute user paths.
+_PLACEHOLDER_HOME_USERS = frozenset(
+    {
+        "user",
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "change-me",
+        "change_me",
+        "changeme",
+        "replace-me",
+        "replace_me",
+        "replaceme",
+        "placeholder",
+        "example",
+        "todo",
+    }
+)
+
+
+def _normalize_project_root(value: str) -> str:
+    """Collapse duplicate separators and drop ``.`` segments and a trailing ``/``.
+
+    Case is preserved; callers compare case-insensitively.  ``..`` segments are
+    **not** resolved -- a traversing root is refused, never silently rewritten.
+    """
+    collapsed = re.sub(r"/{2,}", "/", value.strip())
+    parts = [part for part in collapsed.split("/") if part not in ("", ".")]
+    prefix = "/" if collapsed.startswith("/") else ""
+    return prefix + "/".join(parts)
+
+
+def _legacy_root_problem(text: str, *, flag: str, remote: bool) -> Optional[str]:
+    """Return why ``text`` is unusable as a legacy project root, else ``None``.
+
+    The wrapper additionally requires the *local* root to already exist on the
+    host that runs it; that check is deliberately not repeated here, because
+    this command is executed on the cluster and the path is validated there.
+    """
+    if "${" in text:
+        return (
+            f"legacy group submissions require a resolved {flag}: the active "
+            "configuration still contains an unexpanded variable"
+        )
+
+    upper = text.upper()
+    for token in _PLACEHOLDER_ROOT_TOKENS:
+        if token in upper:
+            return (
+                f"legacy group submissions refuse {flag}: it looks like a "
+                f"placeholder rather than a real project root (matched {token!r})"
+            )
+
+    normalized = _normalize_project_root(text)
+    segments = normalized.split("/")
+
+    if (
+        len(segments) >= 3
+        and segments[0] == ""
+        and segments[1].lower() == "home"
+        and segments[2].lower() in _PLACEHOLDER_HOME_USERS
+    ):
+        return (
+            f"legacy group submissions refuse {flag}: it is this project's own "
+            "documented example root under the home directory (account segment "
+            f"{segments[2]!r}), not a real location"
+        )
+
+    lowered = {segment.lower() for segment in segments if segment}
+    matched = sorted(lowered & _PLACEHOLDER_ROOT_SEGMENTS)
+    if matched:
+        return (
+            f"legacy group submissions refuse {flag}: it contains the "
+            f"placeholder path segment {matched[0]!r}"
+        )
+
+    if not text.startswith("/"):
+        return f"legacy group submissions require an absolute {flag}"
+
+    if remote and ".." in segments:
+        return (
+            f"legacy group submissions refuse {flag}: it must not contain a "
+            "'..' segment because the remote root is interpolated into the "
+            "generated SLURM script"
+        )
+
+    return None
+
+
 @dataclass
 class ConnectivitySubmission:
     submission_id: str
@@ -339,6 +500,49 @@ class ConnectivityWorkflowManager:
                 f"bytes or traversal): {exc}"
             ) from exc
 
+    def _resolve_legacy_project_roots(self, options: Dict) -> None:
+        """Fill ``project_dir`` / ``remote_project_dir`` for the legacy route.
+
+        ``script/hpc_submit_group_level.py`` carries no default local or remote
+        project root: both are mandatory, explicit and validated by the wrapper
+        before anything is logged, written, connected or submitted.  Rather than
+        emit a legacy command the wrapper would refuse, both roots are resolved
+        here from the active configuration and the build fails closed when no
+        usable root exists.
+
+        The legacy command is executed on the cluster over SSH, so the wrapper's
+        "local" root is also a cluster path: both roots resolve against the
+        configured ``hpc.remote_paths.base`` unless the caller passed an
+        explicit value.
+
+        The same refusals the wrapper applies are applied here, so an invalid
+        active configuration fails while the command is still being *built* —
+        before :meth:`submit` can open an :class:`HPCConnection`: a blank root,
+        an unexpanded ``${...}`` variable, a relative root, a documentation
+        placeholder (including this project's own documented example root under
+        the home directory) and a ``..`` segment in the remote root.  Nothing is
+        invented and no host, user or home path is assumed.
+        """
+        remote_root = options.get("remote_project_dir") or self.hpc_config.remote_base
+        for flag, value, is_remote in (
+            ("--remote-project-dir", remote_root, True),
+            ("--project-dir", options.get("project_dir") or remote_root, False),
+        ):
+            if value is None or not str(value).strip():
+                raise ValueError(
+                    f"legacy group submissions require an explicit {flag}: the "
+                    "wrapper has no default project root and the active "
+                    "configuration does not provide hpc.remote_paths.base"
+                )
+            text = str(value).strip()
+            problem = _legacy_root_problem(text, flag=flag, remote=is_remote)
+            if problem is not None:
+                raise ValueError(problem)
+        options["remote_project_dir"] = str(remote_root).strip()
+        options["project_dir"] = str(
+            options.get("project_dir") or remote_root
+        ).strip()
+
     def build_group_level_command(self, options: Dict) -> str:
         """Build the CLI command for script/hpc_submit_group_level.py.
 
@@ -352,9 +556,17 @@ class ConnectivityWorkflowManager:
         command preview, dry-run and real submit — is protected, and no atlas is
         ever invented, defaulted or silently normalized.  Voxel, seed-matrix and
         legacy commands are unaffected.
+
+        The legacy template route (no ``--kind``) is addressed by two project
+        roots, and the wrapper has **no** default for either.  They are
+        resolved here from the active configuration and the build fails closed
+        when no usable root exists — see :meth:`_resolve_legacy_project_roots`.
         """
         options = options or {}
         self._require_network_matrix_atlas(options)
+        if not options.get("kind"):
+            options = dict(options)
+            self._resolve_legacy_project_roots(options)
         script_path = self._script_path("hpc_submit_group_level.py", options)
         # Use python3 explicitly (HPC environments may not have 'python' in PATH)
         parts = ["python3", shlex.quote(str(script_path))]

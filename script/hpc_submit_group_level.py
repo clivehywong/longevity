@@ -18,18 +18,33 @@ Usage:
     python script/hpc_submit_group_level.py \\
         --subject-job-id 12345 \\
         --config .github/connectivity_config.yaml \\
+        --project-dir "$LOCAL_PROJECT_ROOT" \\
+        --remote-project-dir "$REMOTE_PROJECT_ROOT" \\
         --correction-method grf \\
         --n-permutations 1000
 
     # Test mode (1 job per analysis type):
     python script/hpc_submit_group_level.py \\
         --subject-job-id 12345 \\
+        --project-dir "$LOCAL_PROJECT_ROOT" \\
+        --remote-project-dir "$REMOTE_PROJECT_ROOT" \\
         --test-mode
 
     # Dry run (show what would be submitted):
     python script/hpc_submit_group_level.py \\
         --subject-job-id 12345 \\
+        --project-dir "$LOCAL_PROJECT_ROOT" \\
+        --remote-project-dir "$REMOTE_PROJECT_ROOT" \\
         --dry-run
+
+Project roots
+-------------
+The legacy template route has **no** built-in local or remote project root.
+``--project-dir`` and ``--remote-project-dir`` are mandatory and explicit: the
+caller (CLI, wrapper script or application) must supply them, normally from the
+active configuration.  A missing, blank, non-absolute, placeholder or
+unexpanded (``${...}``) root is refused by :func:`validate_project_root` before
+any connection, log/script write or submission happens.
 """
 
 import argparse
@@ -43,7 +58,7 @@ import sys
 import time
 from datetime import datetime
 from enum import Enum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Dict, List, Optional, Tuple
 
 import yaml
@@ -52,11 +67,228 @@ import yaml
 # CONSTANTS & CONFIGURATION
 # ============================================================================
 
-DEFAULT_PROJECT_DIR = "/home/clivewong/proj/longevity"
-DEFAULT_REMOTE_PROJECT_DIR = "/home/clivewong/proj/long"
 DEFAULT_LOGS_DIR = "logs"
 DEFAULT_TEMPLATE_DIR = "script/templates"
 DEFAULT_TEMPLATE_NAME = "hpc_group_level_template.sh"
+
+#: Tokens that only ever appear in documentation examples and half-filled
+#: configuration files.  A project root containing one of them is refused so a
+#: copied example can never silently become a real submission target.  Matching
+#: is case-insensitive.
+PLACEHOLDER_ROOT_TOKENS = (
+    "<",
+    ">",
+    "CHANGE_ME",
+    "CHANGEME",
+    "REPLACE_ME",
+    "REPLACEME",
+    "YOUR_",
+    "YOURPROJECT",
+    "/PATH/TO",
+    "TODO",
+)
+
+#: Path *segments* that only ever appear in documentation examples and
+#: half-filled configuration files.  They are compared case-insensitively
+#: against the **normalized** segments of the root, so a mixed-case spelling is
+#: refused exactly like a lower-case one -- including this project's own
+#: documented example root, which is not a real location.
+#:
+#: Only unambiguous placeholder words are listed.  A bare ``user`` or
+#: ``project`` segment is deliberately **not** refused here, because real
+#: project roots use them.
+PLACEHOLDER_ROOT_SEGMENTS = frozenset(
+    {
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "your-project",
+        "your_project",
+        "change-me",
+        "change_me",
+        "replace-me",
+        "replace_me",
+        "placeholder",
+    }
+)
+
+#: Placeholder *home-directory* names.  A root that sits directly under the
+#: home directory and whose account segment is one of these is this project's
+#: own documented example root (``AGENTS.md`` section 3 and
+#: ``neuconn_app/config/default_config.yaml``), not a real location.
+#:
+#: This rule is deliberately scoped to the home directory: the bare name
+#: ``user`` is refused under the home directory but still accepted elsewhere,
+#: so a legitimate root such as ``/srv/user/project`` is not mistaken for a
+#: placeholder.  The names are stored as plain words -- never as a full
+#: absolute path -- so this module stays free of absolute user paths.
+PLACEHOLDER_HOME_USERS = frozenset(
+    {
+        "user",
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "change-me",
+        "change_me",
+        "changeme",
+        "replace-me",
+        "replace_me",
+        "replaceme",
+        "placeholder",
+        "example",
+        "todo",
+    }
+)
+
+
+def normalize_project_root(value: str) -> str:
+    """Return ``value`` with duplicate separators collapsed and ``.`` segments
+    and the trailing separator removed.
+
+    Case is preserved; callers compare case-insensitively.  ``..`` segments are
+    **not** resolved -- a traversing root is refused separately rather than
+    silently rewritten into a different location.
+    """
+    collapsed = re.sub(r"/{2,}", "/", value.strip())
+    parts = [part for part in collapsed.split("/") if part not in ("", ".")]
+    prefix = "/" if collapsed.startswith("/") else ""
+    return prefix + "/".join(parts)
+
+
+def _placeholder_root_reason(text: str) -> Optional[str]:
+    """Return why ``text`` is a placeholder root, or ``None`` when it is not."""
+    upper = text.upper()
+    for token in PLACEHOLDER_ROOT_TOKENS:
+        if token in upper:
+            return f"matched the placeholder token {token!r}"
+
+    normalized = normalize_project_root(text)
+    segments = normalized.split("/")
+
+    # ``/<home>/<account>/...`` where <account> is a documented placeholder
+    # account name: this is the project's own example root, not a real one.
+    if (
+        len(segments) >= 3
+        and segments[0] == ""
+        and segments[1].lower() == "home"
+        and segments[2].lower() in PLACEHOLDER_HOME_USERS
+    ):
+        return (
+            "is this project's own documented example root under the home "
+            f"directory (account segment {segments[2]!r}); substitute the real "
+            "project root"
+        )
+
+    lowered = {segment.lower() for segment in segments if segment}
+    matched = sorted(lowered & PLACEHOLDER_ROOT_SEGMENTS)
+    if matched:
+        return f"contains the placeholder path segment {matched[0]!r}"
+
+    return None
+
+
+def validate_project_root(value, *, flag: str, remote: bool) -> str:
+    """Return ``value`` as a validated project root, or raise ``ValueError``.
+
+    The legacy template route writes a SLURM script under the local project
+    root and interpolates the remote project root into that script, so both
+    roots are mandatory and explicit -- there is no default anywhere in this
+    module.  This is the single choke point and it runs **before** any
+    connection, log/script write or submission.
+
+    Refused values:
+
+    * missing (``None``), blank or non-string;
+    * an unexpanded ``${...}`` configuration variable;
+    * a documentation placeholder -- a placeholder token
+      (:data:`PLACEHOLDER_ROOT_TOKENS`), a placeholder path segment
+      (:data:`PLACEHOLDER_ROOT_SEGMENTS`) or a documented example root under the
+      home directory (:data:`PLACEHOLDER_HOME_USERS`), all matched
+      case-insensitively against the normalized root;
+    * a relative path -- it would resolve against whatever working directory
+      the process happens to have;
+    * ``remote=True``: anything that is not a POSIX absolute path, or that
+      contains a ``..`` segment.  The remote root is interpolated verbatim into
+      the generated SLURM script, so it is never expanded on the submitting
+      host and never allowed to escape its parent;
+    * ``remote=False``: a root that does not already exist as a directory, so a
+      typo can never create a new directory tree before the template lookup
+      fails.
+
+    The local root is ``~``-expanded (ordinary path semantics); the remote root
+    is not, because the submitting host's home directory is not the cluster's.
+    """
+    if value is None:
+        raise ValueError(
+            f"{flag} is required: supply the project root explicitly "
+            "(this wrapper has no default project root)"
+        )
+    if not isinstance(value, (str, os.PathLike)):
+        raise ValueError(
+            f"{flag} must be a path string, got {type(value).__name__}"
+        )
+
+    text = str(value).strip()
+    if not text:
+        raise ValueError(f"{flag} must not be empty or whitespace only")
+
+    if "${" in text:
+        raise ValueError(
+            f"{flag} contains an unexpanded configuration variable: resolve it "
+            "before submitting"
+        )
+
+    reason = _placeholder_root_reason(text)
+    if reason is not None:
+        raise ValueError(
+            f"{flag} looks like a placeholder rather than a real project root: "
+            f"{reason}"
+        )
+
+    if not remote:
+        text = str(Path(text).expanduser())
+
+    if not os.path.isabs(text):
+        raise ValueError(
+            f"{flag} must be an absolute path; a relative root would resolve "
+            "against the process working directory"
+        )
+
+    if remote:
+        if not text.startswith("/"):
+            raise ValueError(
+                f"{flag} must be a POSIX absolute path on the cluster"
+            )
+        if ".." in PurePosixPath(text).parts:
+            raise ValueError(
+                f"{flag} must not contain a '..' segment: the remote root is "
+                "interpolated into the generated SLURM script"
+            )
+    else:
+        if not Path(text).is_dir():
+            raise ValueError(
+                f"{flag} does not exist or is not a directory: {text}"
+            )
+
+    return text
 
 # Analysis types that can run in parallel
 ANALYSIS_TYPES = [
@@ -504,8 +736,8 @@ def submit_group_level_jobs(
     test_mode: bool = False,
     dry_run: bool = False,
     log_dir: str = DEFAULT_LOGS_DIR,
-    project_dir: str = DEFAULT_PROJECT_DIR,
-    remote_project_dir: str = DEFAULT_REMOTE_PROJECT_DIR,
+    project_dir: Optional[str] = None,
+    remote_project_dir: Optional[str] = None,
 ) -> Optional[str]:
     """
     Submit SLURM jobs for group-level analysis.
@@ -521,12 +753,28 @@ def submit_group_level_jobs(
         test_mode: If True, only submit 1 job per analysis type
         dry_run: If True, show what would be submitted without actually submitting
         log_dir: Directory for logs
-        project_dir: Local project directory
-        remote_project_dir: Remote project directory (on HPC)
+        project_dir: Local project directory. REQUIRED and explicit: there is no
+            default, and an unusable value is refused before anything is
+            written, connected or submitted.
+        remote_project_dir: Remote project directory (on HPC). REQUIRED and
+            explicit, validated the same way.
     
     Returns:
         Job ID if successful, None otherwise
     """
+    # Roots first: nothing is logged, written, connected or submitted until
+    # both explicit roots validate.
+    try:
+        project_dir = validate_project_root(
+            project_dir, flag="project_dir", remote=False
+        )
+        remote_project_dir = validate_project_root(
+            remote_project_dir, flag="remote_project_dir", remote=True
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return None
+
     project_path = Path(project_dir)
     logger = setup_logger(project_path / log_dir)
     
@@ -551,6 +799,8 @@ def submit_group_level_jobs(
     logger.info(f"SLURM resources: time={time_limit or 'template'}, memory={memory or 'template'}, partition={partition or 'template'}, cpus={cpus or 'template'}, max_parallel={max_parallel}")
     logger.info(f"Test mode: {test_mode}")
     logger.info(f"Dry run: {dry_run}")
+    logger.info(f"Project dir: {project_dir}")
+    logger.info(f"Remote project dir: {remote_project_dir}")
     logger.info("")
     
     # Validate inputs
@@ -1524,13 +1774,19 @@ def main():
     )
     parser.add_argument(
         "--project-dir",
-        default=DEFAULT_PROJECT_DIR,
-        help="Local project directory.",
+        default=None,
+        help=(
+            "Local project directory. REQUIRED in the legacy template flow "
+            "(no --kind): this wrapper has no default project root."
+        ),
     )
     parser.add_argument(
         "--remote-project-dir",
-        default=DEFAULT_REMOTE_PROJECT_DIR,
-        help="Remote project directory on HPC.",
+        default=None,
+        help=(
+            "Remote project directory on the HPC. REQUIRED in the legacy "
+            "template flow (no --kind): this wrapper has no default."
+        ),
     )
 
     # ---- Custom voxelwise group model (--kind custom_voxel) ----
@@ -1737,6 +1993,17 @@ def main():
     if not args.subject_job_id:
         parser.error("--subject-job-id is required in the legacy flow (or use --kind to select XCP-D backend)")
 
+    # Fail before anything is written, connected or submitted.
+    try:
+        project_dir = validate_project_root(
+            args.project_dir, flag="--project-dir", remote=False
+        )
+        remote_project_dir = validate_project_root(
+            args.remote_project_dir, flag="--remote-project-dir", remote=True
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+
     job_id = submit_group_level_jobs(
         subject_job_id=args.subject_job_id,
         config_file=args.config,
@@ -1765,8 +2032,8 @@ def main():
         test_mode=args.test_mode,
         dry_run=args.dry_run,
         log_dir=args.log_dir,
-        project_dir=args.project_dir,
-        remote_project_dir=args.remote_project_dir,
+        project_dir=project_dir,
+        remote_project_dir=remote_project_dir,
     )
 
     sys.exit(0 if job_id else 1)

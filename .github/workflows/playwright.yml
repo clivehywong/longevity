@@ -158,6 +158,7 @@ jobs:
           neuconn_app/utils/group_voxel_builder_ui.py \
           neuconn_app/utils/group_custom_hpc.py \
           neuconn_app/utils/group_custom_run_results.py \
+          script/hpc_submit_group_level.py \
           script/group_custom_voxel_stats.py \
           script/run_ptfce_map.R \
           tests/test_group_model_spec.py \

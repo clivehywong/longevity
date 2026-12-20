@@ -11,6 +11,7 @@ generated strings.
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -571,3 +572,181 @@ class TestCustomVoxelPlannerRoute:
         ):
             assert flag in text, flag
         assert "DRY-RUN PLANNER ONLY" in text
+
+
+# ---------------------------------------------------------------------------
+# Legacy template route: explicit, mandatory project roots
+# ---------------------------------------------------------------------------
+
+
+def _make_legacy_project(tmp_path):
+    """Create a minimal legacy project root with the SLURM template in place."""
+    project = tmp_path / "project"
+    template_dir = project / "script" / "templates"
+    template_dir.mkdir(parents=True)
+    (template_dir / "hpc_group_level_template.sh").write_text(
+        "#!/bin/bash\n"
+        '#SBATCH --job-name={{JOB_NAME}}\n'
+        '#SBATCH --array=1-{{NUM_JOBS}}\n'
+        'PROJECT_DIR="{{PROJECT_DIR}}"\n'
+        "SUBJECT_JOB_ID={{SUBJECT_JOB_ID}}\n"
+        "CORRECTION={{CORRECTION_METHOD}}\n"
+        "NPERM={{N_PERMUTATIONS}}\n"
+        "TEST_MODE={{TEST_MODE}}\n",
+        encoding="utf-8",
+    )
+    return project
+
+
+class TestLegacyProjectRoots:
+    def test_no_default_project_root_constants_exist(self):
+        import hpc_submit_group_level as wrapper
+
+        assert not hasattr(wrapper, "DEFAULT_" + "PROJECT_DIR")
+        assert not hasattr(wrapper, "DEFAULT_" + "REMOTE_PROJECT_DIR")
+
+    def test_valid_explicit_roots_still_submit_in_dry_run(self, tmp_path):
+        """Legacy behaviour is preserved for valid explicit roots."""
+        import hpc_submit_group_level as wrapper
+
+        project = _make_legacy_project(tmp_path)
+        remote_root = "/remote/project"
+
+        job_id = wrapper.submit_group_level_jobs(
+            subject_job_id="12345",
+            dry_run=True,
+            test_mode=True,
+            log_dir=str(tmp_path / "logs"),
+            project_dir=str(project),
+            remote_project_dir=remote_root,
+        )
+
+        assert job_id == "DRY_RUN_000000"
+        scripts = list((tmp_path / "logs").glob("group_level_*.sh"))
+        assert len(scripts) == 1
+        body = scripts[0].read_text(encoding="utf-8")
+        assert f'PROJECT_DIR="{remote_root}"' in body
+        assert "{{PROJECT_DIR}}" not in body
+
+    def test_missing_roots_fail_before_any_write(self, tmp_path, capsys):
+        import hpc_submit_group_level as wrapper
+
+        log_dir = tmp_path / "logs"
+        job_id = wrapper.submit_group_level_jobs(
+            subject_job_id="12345",
+            dry_run=True,
+            log_dir=str(log_dir),
+        )
+
+        assert job_id is None
+        assert "project_dir" in capsys.readouterr().err
+        assert not log_dir.exists()
+
+    def test_cli_refuses_missing_roots(self, tmp_path):
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(_GROUP_WRAPPER),
+                "--subject-job-id",
+                "12345",
+                "--dry-run",
+            ],
+            capture_output=True,
+            text=True,
+            cwd=str(_REPO_ROOT),
+        )
+        assert completed.returncode != 0
+        assert "--project-dir is required" in completed.stderr
+
+    def test_cli_refuses_a_relative_root(self, tmp_path):
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(_GROUP_WRAPPER),
+                "--subject-job-id",
+                "12345",
+                "--project-dir",
+                ".",
+                "--remote-project-dir",
+                "/remote/project",
+                "--dry-run",
+            ],
+            capture_output=True,
+            text=True,
+            cwd=str(_REPO_ROOT),
+        )
+        assert completed.returncode != 0
+        assert "--project-dir must be an absolute path" in completed.stderr
+
+
+# ---------------------------------------------------------------------------
+# Documentation: no legacy example may omit the mandatory project roots
+# ---------------------------------------------------------------------------
+
+#: Docs that show legacy (no --kind) invocations of the group wrapper.
+_LEGACY_DOCS = (
+    _REPO_ROOT / "docs" / "HPC_GROUP_LEVEL_SUBMISSION.md",
+    _REPO_ROOT / "docs" / "HPC_GROUP_LEVEL_QUICK_REFERENCE.md",
+    _REPO_ROOT / "script" / "HPC_SUBJECT_LEVEL_README.md",
+)
+
+
+def _legacy_invocations(text: str):
+    """Yield each logical `... hpc_submit_group_level.py ...` command in ``text``.
+
+    Continuation lines (trailing ``\\``) are joined so a flag added on a later
+    line is still seen as part of the same invocation.  Prose mentions of the
+    file name (headings, bullet lists, tables) are ignored: only lines that
+    actually invoke it through a Python interpreter are considered.
+    """
+    logical = []
+    buffer = ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if buffer:
+            buffer += " " + line.rstrip("\\").strip()
+            if not line.endswith("\\"):
+                logical.append(buffer)
+                buffer = ""
+            continue
+        if "hpc_submit_group_level.py" in line and re.search(
+            r"\bpython3?\b", line
+        ):
+            if line.endswith("\\"):
+                buffer = line.rstrip("\\").strip()
+            else:
+                logical.append(line)
+    if buffer:
+        logical.append(buffer)
+    return [entry for entry in logical if "hpc_submit_group_level.py" in entry]
+
+
+@pytest.mark.parametrize("doc", _LEGACY_DOCS, ids=lambda p: p.name)
+def test_docs_never_show_a_legacy_invocation_without_both_roots(doc):
+    """The wrapper has no default roots, so no example may omit them."""
+    text = doc.read_text(encoding="utf-8")
+    invocations = _legacy_invocations(text)
+    assert invocations, f"{doc.name} should document at least one invocation"
+
+    for invocation in invocations:
+        if "--kind" in invocation:
+            # the XCP-D / custom-voxel routes take no project root
+            continue
+        assert "--project-dir" in invocation, f"{doc.name}: {invocation}"
+        assert "--remote-project-dir" in invocation, f"{doc.name}: {invocation}"
+
+
+@pytest.mark.parametrize("doc", _LEGACY_DOCS, ids=lambda p: p.name)
+def test_docs_state_that_the_roots_are_mandatory(doc):
+    """Each doc must carry an explicit prerequisite, not just flags in examples."""
+    text = doc.read_text(encoding="utf-8").lower()
+    assert "default project root" in text
+    assert "mandatory" in text or "required" in text
+
+
+def test_docs_note_the_integration_driver_is_out_of_scope():
+    """The env-overridable legacy driver must be documented as unchanged."""
+    for name in ("HPC_GROUP_LEVEL_SUBMISSION.md", "HPC_GROUP_LEVEL_QUICK_REFERENCE.md"):
+        text = (_REPO_ROOT / "docs" / name).read_text(encoding="utf-8")
+        assert "integration_hpc_submit_all_levels.sh" in text
+        assert "outside" in text.lower()
