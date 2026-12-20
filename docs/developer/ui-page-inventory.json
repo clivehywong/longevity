@@ -34,7 +34,7 @@
     },
     {
       "path": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py",
-      "sha256": "3e6daf968593fadce7d4839be265b0c979cda6b9dc7d76670f97abeaff0aca14"
+      "sha256": "e83f70af8f4729471d2332381bf5c4bc50415df4832949ec4e28f81b357827ab"
     },
     {
       "path": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
@@ -1232,7 +1232,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "0e4bfabdd5bd48f30938316c1de27fea4f2d83273f8c37b66db909e73e62b7fc",
+  "payload_sha256": "5d908197f8eda2e28a4e6cdcd666c04e38d1b181fe9d02e8363510785ae65d96",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

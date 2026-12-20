@@ -59,6 +59,13 @@ sys.path.insert(0, str(_REPO_ROOT))
 sys.path.insert(0, str(_REPO_ROOT / "neuconn_app"))
 sys.path.insert(0, str(_SCRIPT_DIR))
 
+from utils.brain_mask_policy import (  # noqa: E402
+    BRAIN_MASK_FILENAME as _POLICY_MASK_FILENAME,
+    SOURCE_FSL_FALLBACK,
+    SOURCE_NONE,
+    SOURCE_PROJECT,
+    source_is_policy_compliant,
+)
 from utils.xcpd_outputs import XcpdDiscovery, XcpdOutputs  # noqa: E402
 from utils.seed_catalog import Seed  # noqa: E402
 from connectivity_measures import (  # noqa: E402
@@ -460,10 +467,16 @@ def _write_meta(
     session: Optional[str] = None,
     brain_mask_path: Optional[str] = None,
     n_brain_voxels: Optional[int] = None,
+    brain_mask_source: Optional[str] = None,
     n_timepoints: Optional[int] = None,
     zmap_shape: Optional[list] = None,
 ) -> None:
-    """Write a JSON sidecar with provenance and run metadata."""
+    """Write a JSON sidecar with provenance and run metadata.
+
+    ``brain_mask_path`` records the mask file that was actually loaded and
+    ``brain_mask_source`` records which candidate that was, so a read-back path
+    never has to guess whether the map satisfies the project dilated-MNI policy.
+    """
     import scipy
 
     try:
@@ -493,6 +506,10 @@ def _write_meta(
         "atlas_list": atlases,
         "brain_mask_path": brain_mask_path,
         "n_brain_voxels": n_brain_voxels,
+        "brain_mask_source": brain_mask_source,
+        "brain_mask_policy_compliant": source_is_policy_compliant(
+            brain_mask_source or SOURCE_NONE
+        ),
         "zmap_shape": zmap_shape,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "software_versions": {
@@ -510,7 +527,7 @@ def _write_meta(
 # Brain mask resolution
 # ---------------------------------------------------------------------------
 
-BRAIN_MASK_FILENAME = "MNI152_T1_2mm_brain_mask_dil.nii.gz"
+BRAIN_MASK_FILENAME = _POLICY_MASK_FILENAME
 
 
 def _brain_mask_candidates(bids_root: Path) -> list[Path]:
@@ -524,7 +541,10 @@ def _brain_mask_candidates(bids_root: Path) -> list[Path]:
     The documented FSL copy is kept as the second candidate for legacy
     behaviour. A map produced from it does **not** meet the project
     dilated-MNI policy, which is why its use is warned about and recorded in
-    the ``*_meta.json`` provenance.
+    the ``*_meta.json`` provenance: ``brain_mask_path`` names the file that was
+    actually loaded and ``brain_mask_source`` /
+    ``brain_mask_policy_compliant`` say whether the map may be reported as a
+    policy-compliant whole-brain result.
     """
     return [
         Path(bids_root) / "atlases" / BRAIN_MASK_FILENAME,
@@ -608,6 +628,7 @@ def _process_seed(
 
     # Seed-to-voxel z-map (Pearson only)
     active_mask_path: Optional[str] = None
+    active_mask_source: Optional[str] = None
     n_brain_voxels: Optional[int] = None
     zmap_shape: Optional[list] = None
     if zmap_needed:
@@ -627,7 +648,7 @@ def _process_seed(
                     project_mask,
                 )
 
-            for mask_path in mask_candidates:
+            for candidate_index, mask_path in enumerate(mask_candidates):
                 if not mask_path.exists():
                     continue
                 # The full path, not the basename: every candidate shares the
@@ -646,7 +667,18 @@ def _process_seed(
 
                 n_brain_voxels = int(brain_mask.sum())
                 active_mask_path = str(mask_path)
+                # Candidate 0 is the project mask; every later candidate is the
+                # legacy FSL fallback and must never be recorded as compliant.
+                active_mask_source = (
+                    SOURCE_PROJECT if candidate_index == 0 else SOURCE_FSL_FALLBACK
+                )
                 _LOG.info("    Brain mask loaded: %d voxels", n_brain_voxels)
+                if active_mask_source == SOURCE_FSL_FALLBACK:
+                    _LOG.warning(
+                        "    NONCOMPLIANT: map masked with the FSL fallback %s; "
+                        "this map does not satisfy the project dilated-MNI policy",
+                        mask_path,
+                    )
                 break
 
             if brain_mask is None:
@@ -676,6 +708,7 @@ def _process_seed(
             session=session,
             brain_mask_path=active_mask_path,
             n_brain_voxels=n_brain_voxels,
+            brain_mask_source=active_mask_source or SOURCE_NONE,
             n_timepoints=int(seed_ts.shape[0]),
             zmap_shape=zmap_shape,
         )

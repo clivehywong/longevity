@@ -33,6 +33,7 @@ sys.path.insert(0, str(REPO_ROOT / "script"))
 sys.path.insert(0, str(REPO_ROOT / "neuconn_app"))
 
 import compute_seed_connectivity_xcpd as csc  # noqa: E402
+from utils import brain_mask_policy as bmp  # noqa: E402
 
 SUBJECT = "sub-901"
 SESSION = "ses-01"
@@ -350,3 +351,93 @@ def test_xcpd_outputs_exposes_no_bids_root_attribute() -> None:
     from utils.xcpd_outputs import XcpdOutputs
 
     assert "bids_root" not in XcpdOutputs.__dataclass_fields__
+
+
+# ---------------------------------------------------------------------------
+# Actual-mask provenance and policy compliance
+# ---------------------------------------------------------------------------
+
+
+def test_project_mask_records_the_actual_mask_and_compliance(
+    workspace: SimpleNamespace,
+) -> None:
+    """Project-mask success is unchanged, and now says *which* mask was used."""
+
+    project_mask = _write_mask(
+        workspace.project / "atlases" / csc.BRAIN_MASK_FILENAME, PROJECT_MASK_VOXELS
+    )
+
+    meta = _run_seed(workspace, workspace.project)
+
+    assert meta["brain_mask_path"] == str(project_mask)
+    assert meta["brain_mask_source"] == bmp.SOURCE_PROJECT
+    assert meta["brain_mask_policy_compliant"] is True
+
+    prov = bmp.read_brain_mask_provenance(meta)
+    assert prov.source == bmp.SOURCE_PROJECT
+    assert prov.policy_compliant is True
+    assert prov.label == bmp.COMPLIANT_LABEL
+    assert prov.explicitly_recorded is True
+
+
+def test_fsl_fallback_is_recorded_as_noncompliant(
+    workspace: SimpleNamespace,
+) -> None:
+    """A fallback-masked map must never read back as policy-compliant."""
+
+    fsl_mask = _write_mask(
+        workspace.fsl / "data" / "standard" / csc.BRAIN_MASK_FILENAME,
+        FSL_MASK_VOXELS,
+    )
+
+    meta = _run_seed(workspace, workspace.project)
+
+    assert meta["brain_mask_path"] == str(fsl_mask)
+    assert meta["brain_mask_source"] == bmp.SOURCE_FSL_FALLBACK
+    assert meta["brain_mask_policy_compliant"] is False
+
+    prov = bmp.read_brain_mask_provenance(meta)
+    assert prov.source == bmp.SOURCE_FSL_FALLBACK
+    assert prov.policy_compliant is False
+    assert prov.label == bmp.NONCOMPLIANT_LABEL
+
+
+def test_fallback_run_logs_a_noncompliant_warning(
+    workspace: SimpleNamespace, caplog: pytest.LogCaptureFixture
+) -> None:
+    _write_mask(
+        workspace.fsl / "data" / "standard" / csc.BRAIN_MASK_FILENAME,
+        FSL_MASK_VOXELS,
+    )
+
+    _run_seed(workspace, workspace.project, caplog=caplog)
+
+    assert any(
+        "NONCOMPLIANT" in message for message in _messages(caplog)
+    ), _messages(caplog)
+
+
+def test_project_mask_run_logs_no_noncompliant_warning(
+    workspace: SimpleNamespace, caplog: pytest.LogCaptureFixture
+) -> None:
+    _write_mask(
+        workspace.project / "atlases" / csc.BRAIN_MASK_FILENAME, PROJECT_MASK_VOXELS
+    )
+
+    _run_seed(workspace, workspace.project, caplog=caplog)
+
+    assert not any("NONCOMPLIANT" in message for message in _messages(caplog))
+
+
+def test_unmasked_map_records_none_and_is_noncompliant(
+    workspace: SimpleNamespace,
+) -> None:
+    meta = _run_seed(workspace, workspace.project)
+
+    assert meta["brain_mask_path"] is None
+    assert meta["brain_mask_source"] == bmp.SOURCE_NONE
+    assert meta["brain_mask_policy_compliant"] is False
+
+    prov = bmp.read_brain_mask_provenance(meta)
+    assert prov.policy_compliant is False
+    assert prov.label == bmp.NONCOMPLIANT_LABEL

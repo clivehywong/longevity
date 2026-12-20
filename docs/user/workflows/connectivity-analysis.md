@@ -216,6 +216,54 @@ It is **not** uniformly enforced by the code:
   before using such a map in a claim.
 - `group_voxel_stats_xcpd.py` falls back as described in Step 4.
 
+### How read-back states which mask was used
+
+Every `*_meta.json` written by `compute_seed_connectivity_xcpd.py` records the
+mask that was actually loaded, not just that a mask existed:
+
+| Key | Meaning |
+|---|---|
+| `brain_mask_path` | full path of the mask file that was loaded |
+| `brain_mask_source` | `project_dilated_mni`, `fsl_fallback` or `none` |
+| `brain_mask_policy_compliant` | `true` **only** for `project_dilated_mni` |
+
+The 🎯 Seed Connectivity Viewer reads those keys and renders one of four
+states. A fallback-masked map is **never** shown with the "brain mask applied"
+success banner, and the non-compliant states are also shown **above** the map,
+not only inside the collapsed provenance expander:
+
+| Read-back state | Rendered as |
+|---|---|
+| project mask | `✅ Brain mask applied: …` + a `POLICY-COMPLIANT` caption |
+| FSL fallback | `❌ NONCOMPLIANT` error |
+| mask path cannot be proven to be the project mask | `⚠️ NONCOMPLIANT` warning |
+| no mask provenance at all | `⚠️ Brain mask provenance not recorded` warning — **not** a success, and not labelled with the literal `NONCOMPLIANT` text |
+
+Metadata written before `brain_mask_source` existed is classified from the
+recorded path, so older outputs are read back without being rewritten. A
+recorded `brain_mask_source` of `project_dilated_mni` is accepted **only** when
+the recorded path itself classifies as the project mask; a missing, unprovable
+or contradicting path is downgraded to non-compliant. A path that positively
+identifies the `$FSLDIR` copy always wins over any recorded claim.
+
+Conservative edge case: when the z-map already exists and only the `*_meta.json`
+sidecar is rewritten by a meta-only recompute, the script records
+`brain_mask_source: "none"` — it did not load a mask in that
+run, so it cannot claim one. Such a sidecar reads back as *provenance not
+recorded*, not as a success. Re-run with the mask actually applied if you need
+the provenance to be positive.
+
+`group_voxel_stats_xcpd.py` writes a `mask_policy` block into `report.json`.
+Its `source` and `path` fields describe the **group mask** the run applied
+(`explicit_argument`, `project_dilated_mni`, `cached_group_mask` or
+`derived_from_maps`, with `path_classification` naming what that path proves).
+Overall compliance is `policy_compliant` on the block, which is the group mask
+**and** the `input_maps` sub-block: for `seed-*` measures that sub-block counts
+the input maps whose own sidecar is not policy-compliant, and any such map makes
+the whole run `NONCOMPLIANT`. ALFF / ReHo inputs carry no sidecar and are
+reported `NOT-APPLICABLE`. A non-compliant run also logs a `NONCOMPLIANT`
+warning. Resolution itself is unchanged: nothing refuses to run.
+
 So verify the mask actually used before you trust a map. The app's seed
 submission page syncs the mask file to the cluster, but that only makes it
 available; it does not prove a given map used it.
