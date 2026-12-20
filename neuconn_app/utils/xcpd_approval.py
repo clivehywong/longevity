@@ -50,6 +50,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Callable, Dict, Mapping, Optional, Tuple
+import json
 import stat
 import uuid
 
@@ -64,9 +65,11 @@ from .config import (
 )
 from .paths import atomic_write_bytes, file_lock, sha256_bytes
 from .pipeline_state import (
+    approval_entry,
     build_log_entry,
     commit_gate_approval,
     get_pipeline_state_path,
+    json_type_name,
     load_pipeline_state,
     restore_pipeline_state_bytes,
 )
@@ -146,7 +149,26 @@ class FDGateAuthorizationError(PermissionError):
 
 
 class FDGateApprovalLockedError(RuntimeError):
-    """A mutation failed and could not be rolled back; recovery is manual."""
+    """A mutation failed and could not be rolled back; recovery is manual.
+
+    ``headline`` is the short, truthful outcome sentence that leads the
+    message. ``approval_record_on_disk`` and ``config_state`` describe what was
+    observed on disk *after* the failed rollback, so a caller never has to
+    infer the post-failure state from the wording alone.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        headline: str = "",
+        approval_record_on_disk: Optional[bool] = None,
+        config_state: str = "unknown",
+    ) -> None:
+        super().__init__(message)
+        self.headline = headline or message
+        self.approval_record_on_disk = approval_record_on_disk
+        self.config_state = config_state
 
 
 # ---------------------------------------------------------------------------
@@ -380,17 +402,35 @@ def require_current_fd_gate(
             "The pipeline state has no usable approvals section, so the FD gate "
             "cannot be shown to be approved. Re-approve the gate."
         )
-    approval = approvals.get(APPROVAL_KEY)
-    if not isinstance(approval, Mapping):
+    # A malformed (non-object) entry is reported as such instead of crashing on
+    # ``.get``; the gate fails closed in every malformed case.
+    approval, entry_problem = approval_entry(latest_state, APPROVAL_KEY)
+    if entry_problem is not None:
+        raise FDGateApprovalError(
+            "The stored FD gate approval entry is malformed (" + entry_problem
+            + "), so the gate cannot be shown to be approved. Repair or remove "
+            "the pipeline state file. Re-approve the gate."
+        )
+    if not approval:
         raise FDGateApprovalError(
             "The pipeline state holds no FD gate approval record. Re-approve "
             "the gate."
         )
 
-    if not approval.get("approved"):
+    approved_flag = approval.get("approved")
+    if approved_flag is not True:
+        if approved_flag is None or approved_flag is False:
+            raise FDGateApprovalError(
+                "The FD gate is not approved. Review the FD summary and approve "
+                "the thresholds on the FD Inspection tab."
+            )
+        # A truthy non-boolean flag is malformed approval state, not an
+        # approval: the gate fails closed exactly as the display paths do.
         raise FDGateApprovalError(
-            "The FD gate is not approved. Review the FD summary and approve the "
-            "thresholds on the FD Inspection tab."
+            "The stored FD gate approval flag is not the JSON boolean true (it "
+            f"is a JSON {json_type_name(approved_flag)}), so the gate cannot be "
+            "shown to be approved. Repair or remove the pipeline state file. "
+            "Re-approve the gate."
         )
     if approval.get("schema_version") != APPROVAL_SCHEMA_VERSION:
         raise FDGateApprovalError(
@@ -500,6 +540,156 @@ def _restore_config_file(
         atomic_write_bytes(path, previous_bytes, mode=_file_mode(path))
 
 
+# ---------------------------------------------------------------------------
+# Post-failure observation (wording only — never a decision)
+# ---------------------------------------------------------------------------
+
+
+def _observed_file_state(path: Path, expected_sha: Optional[str]) -> str:
+    """Classify what *path* holds now relative to the digest this call wrote.
+
+    Returns ``"as_written"``, ``"replaced"``, ``"missing"`` or ``"unknown"``.
+    This is a read-only observation used only to describe a failed rollback
+    truthfully; it never writes and never decides what the rollback does.
+    """
+
+    if expected_sha is None:
+        return "unknown"
+    try:
+        if not path.exists():
+            return "missing"
+        current = path.read_bytes()
+    except OSError:
+        return "unknown"
+    return "as_written" if sha256_bytes(current) == expected_sha else "replaced"
+
+
+def _approval_record_on_disk(state_path: Optional[Path], approval_id: str) -> Optional[bool]:
+    """Return whether *this* attempt's approval record is still in the state file.
+
+    ``None`` means "could not be determined" (the file could not be read or
+    does not hold a JSON object); the caller must then word the outcome as
+    unknown rather than guess. The answer is read from disk, never inferred
+    from whether a rollback call returned.
+    """
+
+    if state_path is None:
+        return None
+    try:
+        if not state_path.exists():
+            return False
+        document = json.loads(state_path.read_bytes().decode("utf-8"))
+    except (OSError, ValueError, UnicodeDecodeError):
+        return None
+    if not isinstance(document, dict):
+        return None
+    approvals = document.get("approvals")
+    if approvals is None:
+        return False
+    if not isinstance(approvals, dict):
+        return None
+    entry = approvals.get(APPROVAL_KEY)
+    if not isinstance(entry, dict):
+        return False
+    return entry.get("approval_id") == approval_id
+
+
+def _locked_outcome(
+    *,
+    path: Path,
+    state_restore_failed: bool,
+    record_on_disk: Optional[bool],
+    config_state: str,
+) -> Tuple[str, str]:
+    """Return the truthful ``(headline, recovery)`` for a failed rollback.
+
+    The wording describes what is actually on disk after the failed rollback,
+    including the case where a third-party writer replaced the file the rollback
+    refused to touch. It distinguishes *this attempt* from any earlier approval
+    that may still be stored — the absence of this attempt's record never means
+    the gate is unapproved — and it never claims an approval succeeded.
+    """
+
+    if state_restore_failed:
+        if record_on_disk is True:
+            return (
+                "The FD gate approval did not complete and could not be rolled "
+                "back: the approval record this attempt wrote is still in the "
+                "pipeline state and the configuration was left as written.",
+                "That record remains present and may still authorize the "
+                "unchanged configuration, but this attempt's success was never "
+                "audit-logged. Verify the stored approval against the "
+                "configuration and approve the gate again if the values are "
+                "not the ones you wanted.",
+            )
+        if record_on_disk is False:
+            return (
+                "The FD gate approval did not complete and the pipeline state "
+                "could not be rolled back because another writer changed it.",
+                "This attempt's approval record is not in the pipeline state "
+                "and the configuration was left as written, so this attempt "
+                "approved nothing; an earlier approval may still be stored. "
+                "Check the pipeline state file and the configuration "
+                f"{path}, and approve the gate again unless the stored "
+                "approval is verified to cover the current values.",
+            )
+        return (
+            "The FD gate approval did not complete and the pipeline state "
+            "could not be rolled back.",
+            "The pipeline state file could not be re-read to confirm whether "
+            "this attempt's approval record is still in it, and the "
+            "configuration was left as written; an earlier approval may still "
+            "be stored. Repair the pipeline state file, check the "
+            f"configuration {path}, and approve the gate again unless the "
+            "stored approval is verified to cover the current values.",
+        )
+
+    if config_state == "as_written":
+        return (
+            "The FD gate approval failed and the configuration could not be "
+            "rolled back.",
+            f"The configuration file {path} still holds the values this attempt "
+            "wrote, and this attempt approved nothing; an earlier approval may "
+            "still be stored, so the gate must be checked rather than assumed. "
+            "Check whether the stored approval still covers these values, "
+            "restore the configuration from the timestamped .bak sibling next "
+            "to it if it does not, and approve the gate again.",
+        )
+    if config_state == "replaced":
+        return (
+            "The FD gate approval failed and the configuration could not be "
+            "rolled back because another writer changed it.",
+            f"The configuration file {path} was changed by another writer after "
+            "this attempt wrote it and was left untouched, so it no longer "
+            "holds the values this attempt wrote; do not restore it from the "
+            ".bak sibling over that newer file. This attempt approved nothing, "
+            "and an earlier approval may still be stored, so the gate must be "
+            "checked rather than assumed. Review the current configuration, "
+            "check whether the stored approval still covers it, and approve "
+            "the gate again.",
+        )
+    if config_state == "missing":
+        return (
+            "The FD gate approval failed and the configuration could not be "
+            "rolled back because the file no longer exists.",
+            f"The configuration file {path} no longer exists, so the values "
+            "this attempt wrote are gone. This attempt approved nothing, and "
+            "an earlier approval may still be stored, so the gate must be "
+            "checked rather than assumed. Restore or recreate the "
+            "configuration, check whether the stored approval still covers it, "
+            "and approve the gate again.",
+        )
+    return (
+        "The FD gate approval failed and the configuration could not be rolled "
+        "back.",
+        f"The configuration file {path} could not be re-read to confirm what it "
+        "holds. This attempt approved nothing, and an earlier approval may "
+        "still be stored, so the gate must be checked rather than assumed. "
+        "Check the configuration file, check whether the stored approval "
+        "still covers it, and approve the gate again.",
+    )
+
+
 def approve_fd_gate(
     *,
     config_path: Any,
@@ -568,6 +758,7 @@ def approve_fd_gate(
     state_capture: Dict[str, Any] = {}
     config_mutated = False
     state_mutated = False
+    written: Optional[ConfigDocument] = None
 
     try:
         try:
@@ -649,7 +840,9 @@ def approve_fd_gate(
         return record
     except BaseException as exc:
         rollback_problems = []
-        state_left_approved = False
+        state_restore_failed = False
+        config_restore_attempted = False
+        config_restore_failed = False
         if state_mutated and state_path is not None:
             try:
                 restore_pipeline_state_bytes(
@@ -659,19 +852,41 @@ def approve_fd_gate(
                     timeout=timeout,
                 )
             except Exception as rollback_exc:
-                # The approval record is still on disk. Reverting the
-                # configuration now would leave an approved state that covers
-                # values the configuration no longer has, so the configuration
-                # is deliberately left as written and the caller is told.
-                state_left_approved = True
+                # The state could not be put back. Reverting the configuration
+                # now could leave an approved state that covers values the
+                # configuration no longer has, so the configuration is
+                # deliberately left as written — the same decision as before.
+                # What changed is only that the outcome is now described from
+                # what is actually on disk instead of assumed.
+                state_restore_failed = True
                 rollback_problems.append(f"pipeline state: {rollback_exc}")
-        if config_mutated and not state_left_approved:
+        if config_mutated and not state_restore_failed:
+            config_restore_attempted = True
             try:
                 _restore_config_file(
                     path, config_bytes_before, written.sha256, timeout=timeout
                 )
             except Exception as rollback_exc:
+                config_restore_failed = True
                 rollback_problems.append(f"configuration: {rollback_exc}")
+
+        # Observe the post-failure state instead of inferring it: a rollback can
+        # fail because a third-party writer replaced the file it refused to
+        # touch, in which case nothing this attempt wrote is there any more.
+        record_on_disk = (
+            _approval_record_on_disk(state_path, approval_id)
+            if state_restore_failed
+            else False
+        )
+        if config_mutated and written is not None and (
+            state_restore_failed or config_restore_failed
+        ):
+            # Only meaningful while this attempt's write may still be on disk.
+            config_state = _observed_file_state(path, written.sha256)
+        elif config_restore_attempted:
+            config_state = "rolled_back"
+        else:
+            config_state = "untouched"
 
         try:
             audit_fn(
@@ -684,7 +899,12 @@ def approve_fd_gate(
                 config_path=str(path),
                 error=str(exc),
                 rolled_back=not rollback_problems,
-                state_left_approved=state_left_approved,
+                # Truthful observation, not the rollback's intent: this is True
+                # only when this attempt's approval record was found on disk.
+                state_left_approved=bool(record_on_disk),
+                state_rollback_failed=state_restore_failed,
+                approval_record_on_disk=record_on_disk,
+                config_state=config_state,
                 timeout=timeout,
             )
         except Exception:
@@ -692,21 +912,17 @@ def approve_fd_gate(
             pass
 
         if rollback_problems:
-            detail = (
-                "The approval record is still in the pipeline state and the "
-                "configuration was left as written, so the two agree with each "
-                "other; verify the gate and approve again if the values are not "
-                "the ones you wanted."
-                if state_left_approved
-                else "The configuration file "
-                f"{path} and the pipeline state may disagree. Restore the "
-                "configuration from the timestamped .bak sibling next to it, "
-                "remove the FD gate approval from the pipeline state file, and "
-                "approve the gate again."
+            headline, recovery = _locked_outcome(
+                path=path,
+                state_restore_failed=state_restore_failed,
+                record_on_disk=record_on_disk,
+                config_state=config_state,
             )
             raise FDGateApprovalLockedError(
-                "The FD gate approval failed and the change could not be rolled "
-                "back (" + "; ".join(rollback_problems) + "). " + detail
-                + " Original error: " + str(exc)
+                headline + " (" + "; ".join(rollback_problems) + "). " + recovery
+                + " Original error: " + str(exc),
+                headline=headline,
+                approval_record_on_disk=record_on_disk,
+                config_state=config_state,
             ) from exc
         raise

@@ -38,6 +38,24 @@
     },
     {
       "anchor": {
+        "key": "dl_fc_gsr_hpc",
+        "label": "Download FC+GSR outputs",
+        "line": 131,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/xcpd_qc.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_03c9600ee46c5874",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "upload_static_btn",
         "label": "Upload static files to HPC",
         "line": 478,
@@ -165,21 +183,20 @@
     },
     {
       "anchor": {
-        "key": "confirm_remove_xcpd_yes",
-        "label": "✅ Yes, delete",
-        "line": 873,
+        "key": "remove_xcpd_also_hpc",
+        "label": "Also remove HPC files (work dirs, SLURM scripts, logs)",
+        "line": 869,
         "occurrence": 1,
         "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
+        "widget": "checkbox"
       },
-      "canonical_help_key": "destructive.remove_pipeline_outputs",
-      "control_id": "ctl_17663c4b4ff5bc06",
-      "required_consequence_key": "destructive.remove_pipeline_outputs",
-      "required_documentation_key": "destructive.remove_pipeline_outputs",
-      "required_recovery_key": "destructive.remove_pipeline_outputs",
+      "canonical_help_key": "destructive.remove_remote_files",
+      "control_id": "ctl_170828f83c1e977f",
+      "required_consequence_key": "destructive.remove_remote_files",
+      "required_documentation_key": "destructive.remove_remote_files",
+      "required_recovery_key": "destructive.remove_remote_files",
       "risk_families": [
-        "destructive",
-        "gating"
+        "destructive"
       ]
     },
     {
@@ -270,24 +287,6 @@
       "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "cleanup_hpc_",
-        "label": "🗑️ Clean up HPC files",
-        "line": 1214,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.remove_remote_files",
-      "control_id": "ctl_1ecc2b85933dbd48",
-      "required_consequence_key": "destructive.remove_remote_files",
-      "required_documentation_key": "destructive.remove_remote_files",
-      "required_recovery_key": "destructive.remove_remote_files",
-      "risk_families": [
-        "destructive"
       ]
     },
     {
@@ -565,24 +564,6 @@
     },
     {
       "anchor": {
-        "key": "cancel_",
-        "label": "🚫 Cancel queued job",
-        "line": 1018,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.cancel_job",
-      "control_id": "ctl_2ec43b0e51f74e7c",
-      "required_consequence_key": "destructive.cancel_job",
-      "required_documentation_key": "destructive.cancel_job",
-      "required_recovery_key": "destructive.cancel_job",
-      "risk_families": [
-        "destructive"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "Apply Remote Paths",
         "line": 763,
@@ -616,42 +597,6 @@
       "risk_families": [
         "destructive",
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "download_",
-        "label": "⬇️ Download  outputs",
-        "line": 1198,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.download_from_hpc",
-      "control_id": "ctl_2fbc6a1a326c4988",
-      "required_consequence_key": "side_effect.download_from_hpc",
-      "required_documentation_key": "side_effect.download_from_hpc",
-      "required_recovery_key": "side_effect.download_from_hpc",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "dl__",
-        "label": null,
-        "line": 217,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/xcpd_qc.py",
-        "widget": "download_button"
-      },
-      "canonical_help_key": "side_effect.download_to_local",
-      "control_id": "ctl_308d1e373004e47f",
-      "required_consequence_key": "side_effect.download_to_local",
-      "required_documentation_key": "side_effect.download_to_local",
-      "required_recovery_key": "side_effect.download_to_local",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {
@@ -728,24 +673,6 @@
     },
     {
       "anchor": {
-        "key": "dl_fc_gsr_hpc",
-        "label": "Download FC+GSR outputs",
-        "line": 125,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/xcpd_qc.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.download_from_hpc",
-      "control_id": "ctl_38d7e430515b04bd",
-      "required_consequence_key": "side_effect.download_from_hpc",
-      "required_documentation_key": "side_effect.download_from_hpc",
-      "required_recovery_key": "side_effect.download_from_hpc",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": null,
         "line": 129,
@@ -758,24 +685,6 @@
       "required_consequence_key": "side_effect.download_to_local",
       "required_documentation_key": "side_effect.download_to_local",
       "required_recovery_key": "side_effect.download_to_local",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "upload_fmriprep_global",
-        "label": "Upload fMRIPrep derivatives",
-        "line": 679,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.upload_to_hpc",
-      "control_id": "ctl_3e48b21045afe034",
-      "required_consequence_key": "side_effect.upload_to_hpc",
-      "required_documentation_key": "side_effect.upload_to_hpc",
-      "required_recovery_key": "side_effect.upload_to_hpc",
       "risk_families": [
         "external_side_effect"
       ]
@@ -854,6 +763,24 @@
     },
     {
       "anchor": {
+        "key": "remove_xcpd_btn",
+        "label": "🗑️ Remove all XCP-D outputs",
+        "line": 863,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.remove_pipeline_outputs",
+      "control_id": "ctl_42dd653c0028baae",
+      "required_consequence_key": "destructive.remove_pipeline_outputs",
+      "required_documentation_key": "destructive.remove_pipeline_outputs",
+      "required_recovery_key": "destructive.remove_pipeline_outputs",
+      "risk_families": [
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
         "key": "run_btn",
         "label": "Run locally",
         "line": 1485,
@@ -868,24 +795,6 @@
       "required_recovery_key": "side_effect.run_local_voxel_model",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "stop_",
-        "label": "Stop  XCP-D",
-        "line": 1112,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.stop_pipeline_run",
-      "control_id": "ctl_4580cca9a899049f",
-      "required_consequence_key": "destructive.stop_pipeline_run",
-      "required_documentation_key": "destructive.stop_pipeline_run",
-      "required_recovery_key": "destructive.stop_pipeline_run",
-      "risk_families": [
-        "destructive"
       ]
     },
     {
@@ -998,18 +907,18 @@
     },
     {
       "anchor": {
-        "key": "dl_fc_hpc",
-        "label": "Download FC outputs",
-        "line": 114,
+        "key": "submit_xcpd_parallel_btn",
+        "label": "🚀 Submit all incomplete (FC, FC+GSR, EC in parallel)",
+        "line": 770,
         "occurrence": 1,
-        "source": "neuconn_app/utils/xcpd_qc.py",
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
         "widget": "button"
       },
-      "canonical_help_key": "side_effect.download_from_hpc",
-      "control_id": "ctl_58e39b15daaab2b6",
-      "required_consequence_key": "side_effect.download_from_hpc",
-      "required_documentation_key": "side_effect.download_from_hpc",
-      "required_recovery_key": "side_effect.download_from_hpc",
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_5825e2159ee94ab5",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1030,6 +939,25 @@
       "required_recovery_key": "side_effect.query_remote_partitions",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "confirm_remove_xcpd_yes",
+        "label": "✅ Yes, delete",
+        "line": 877,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.remove_pipeline_outputs",
+      "control_id": "ctl_59b706fdcf19dfeb",
+      "required_consequence_key": "destructive.remove_pipeline_outputs",
+      "required_documentation_key": "destructive.remove_pipeline_outputs",
+      "required_recovery_key": "destructive.remove_pipeline_outputs",
+      "risk_families": [
+        "destructive",
+        "gating"
       ]
     },
     {
@@ -1124,24 +1052,6 @@
     },
     {
       "anchor": {
-        "key": "start_",
-        "label": null,
-        "line": 1039,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.start_pipeline_run",
-      "control_id": "ctl_5e7a74c604b78ff6",
-      "required_consequence_key": "side_effect.start_pipeline_run",
-      "required_documentation_key": "side_effect.start_pipeline_run",
-      "required_recovery_key": "side_effect.start_pipeline_run",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": null,
         "line": 902,
@@ -1226,6 +1136,24 @@
       "required_consequence_key": "side_effect.scan_hpc",
       "required_documentation_key": "side_effect.scan_hpc",
       "required_recovery_key": "side_effect.scan_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "dl__",
+        "label": null,
+        "line": 226,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/xcpd_qc.py",
+        "widget": "download_button"
+      },
+      "canonical_help_key": "side_effect.download_to_local",
+      "control_id": "ctl_6ad3e92c862b9d3e",
+      "required_consequence_key": "side_effect.download_to_local",
+      "required_documentation_key": "side_effect.download_to_local",
+      "required_recovery_key": "side_effect.download_to_local",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1430,6 +1358,24 @@
     },
     {
       "anchor": {
+        "key": "start_",
+        "label": null,
+        "line": 1046,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.start_pipeline_run",
+      "control_id": "ctl_77064a1ce46b9dd1",
+      "required_consequence_key": "side_effect.start_pipeline_run",
+      "required_documentation_key": "side_effect.start_pipeline_run",
+      "required_recovery_key": "side_effect.start_pipeline_run",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Cancel job",
         "line": 111,
@@ -1520,6 +1466,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Approve and Proceed",
+        "line": 194,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/xcpd_qc.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "gating.approve_qc_gate",
+      "control_id": "ctl_8632008d78066576",
+      "required_consequence_key": "gating.approve_qc_gate",
+      "required_documentation_key": "gating.approve_qc_gate",
+      "required_recovery_key": "gating.approve_qc_gate",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "mixed_submit",
         "label": "🚀 Submit",
         "line": 995,
@@ -1588,24 +1552,6 @@
       "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
         "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Approve and Proceed",
-        "line": 185,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/xcpd_qc.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "gating.approve_qc_gate",
-      "control_id": "ctl_893d6c7d71406737",
-      "required_consequence_key": "gating.approve_qc_gate",
-      "required_documentation_key": "gating.approve_qc_gate",
-      "required_recovery_key": "gating.approve_qc_gate",
-      "risk_families": [
-        "gating"
       ]
     },
     {
@@ -1696,24 +1642,6 @@
       "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Approve Thresholds and Proceed",
-        "line": 354,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "gating.approve_threshold",
-      "control_id": "ctl_931381a52012916b",
-      "required_consequence_key": "gating.approve_threshold",
-      "required_documentation_key": "gating.approve_threshold",
-      "required_recovery_key": "gating.approve_threshold",
-      "risk_families": [
-        "gating"
       ]
     },
     {
@@ -1863,6 +1791,24 @@
     },
     {
       "anchor": {
+        "key": "dl_fc_hpc",
+        "label": "Download FC outputs",
+        "line": 120,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/xcpd_qc.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_a2cbdbd598e18c81",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Download protocol as CSV",
         "line": 55,
@@ -1931,6 +1877,24 @@
       "required_recovery_key": "admin.add_qc_profile",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "download_",
+        "label": "⬇️ Download  outputs",
+        "line": 1205,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_a8f4d3ae1a979655",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -2191,6 +2155,24 @@
     },
     {
       "anchor": {
+        "key": "stop_",
+        "label": "Stop  XCP-D",
+        "line": 1119,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.stop_pipeline_run",
+      "control_id": "ctl_bf9bf00aae88737b",
+      "required_consequence_key": "destructive.stop_pipeline_run",
+      "required_documentation_key": "destructive.stop_pipeline_run",
+      "required_recovery_key": "destructive.stop_pipeline_run",
+      "risk_families": [
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Allow replacing existing BIDS files (backed up first)",
         "line": 1568,
@@ -2203,6 +2185,24 @@
       "required_consequence_key": "gating.confirm_destructive_action",
       "required_documentation_key": "gating.confirm_destructive_action",
       "required_recovery_key": "gating.confirm_destructive_action",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Approve Thresholds and Proceed",
+        "line": 358,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "gating.approve_threshold",
+      "control_id": "ctl_c5ae636ed330be69",
+      "required_consequence_key": "gating.approve_threshold",
+      "required_documentation_key": "gating.approve_threshold",
+      "required_recovery_key": "gating.approve_threshold",
       "risk_families": [
         "gating"
       ]
@@ -2317,24 +2317,6 @@
     },
     {
       "anchor": {
-        "key": "remove_xcpd_also_hpc",
-        "label": "Also remove HPC files (work dirs, SLURM scripts, logs)",
-        "line": 865,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "checkbox"
-      },
-      "canonical_help_key": "destructive.remove_remote_files",
-      "control_id": "ctl_cd91b64c335d8c3f",
-      "required_consequence_key": "destructive.remove_remote_files",
-      "required_documentation_key": "destructive.remove_remote_files",
-      "required_recovery_key": "destructive.remove_remote_files",
-      "risk_families": [
-        "destructive"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "Prepare images and run comparison",
         "line": 224,
@@ -2347,24 +2329,6 @@
       "required_consequence_key": "side_effect.run_local_analysis",
       "required_documentation_key": "side_effect.run_local_analysis",
       "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "dl_ec_hpc",
-        "label": "Download EC outputs",
-        "line": 136,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/xcpd_qc.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.download_from_hpc",
-      "control_id": "ctl_ceab3955c22a6f01",
-      "required_consequence_key": "side_effect.download_from_hpc",
-      "required_documentation_key": "side_effect.download_from_hpc",
-      "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
       ]
@@ -2533,6 +2497,24 @@
     },
     {
       "anchor": {
+        "key": "upload_fmriprep_",
+        "label": "📤 Upload fMRIPrep to HPC",
+        "line": 1095,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.upload_to_hpc",
+      "control_id": "ctl_d6a11058ff3ff7af",
+      "required_consequence_key": "side_effect.upload_to_hpc",
+      "required_documentation_key": "side_effect.upload_to_hpc",
+      "required_recovery_key": "side_effect.upload_to_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Reset to Defaults",
         "line": 467,
@@ -2696,6 +2678,24 @@
     },
     {
       "anchor": {
+        "key": "dl_ec_hpc",
+        "label": "Download EC outputs",
+        "line": 142,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/xcpd_qc.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_e4ab2ffe1ee5ea4a",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "reconcile_always_remote",
         "label": "🌐 Scan Local + Remote HPC",
         "line": 1212,
@@ -2750,6 +2750,24 @@
     },
     {
       "anchor": {
+        "key": "cleanup_hpc_",
+        "label": "🗑️ Clean up HPC files",
+        "line": 1221,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.remove_remote_files",
+      "control_id": "ctl_e96845f64690751d",
+      "required_consequence_key": "destructive.remove_remote_files",
+      "required_documentation_key": "destructive.remove_remote_files",
+      "required_recovery_key": "destructive.remove_remote_files",
+      "risk_families": [
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Apply SLURM Settings",
         "line": 823,
@@ -2764,6 +2782,24 @@
       "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "upload_fmriprep_global",
+        "label": "Upload fMRIPrep derivatives",
+        "line": 683,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.upload_to_hpc",
+      "control_id": "ctl_eae74ee4e2835429",
+      "required_consequence_key": "side_effect.upload_to_hpc",
+      "required_documentation_key": "side_effect.upload_to_hpc",
+      "required_recovery_key": "side_effect.upload_to_hpc",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -2805,24 +2841,6 @@
     },
     {
       "anchor": {
-        "key": "upload_fmriprep_",
-        "label": "📤 Upload fMRIPrep to HPC",
-        "line": 1088,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.upload_to_hpc",
-      "control_id": "ctl_efadab9b85db7842",
-      "required_consequence_key": "side_effect.upload_to_hpc",
-      "required_documentation_key": "side_effect.upload_to_hpc",
-      "required_recovery_key": "side_effect.upload_to_hpc",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "apply_migration_",
         "label": "Apply committed migration",
         "line": 1114,
@@ -2859,38 +2877,20 @@
     },
     {
       "anchor": {
-        "key": "remove_xcpd_btn",
-        "label": "🗑️ Remove all XCP-D outputs",
-        "line": 859,
+        "key": "cancel_",
+        "label": "🚫 Cancel queued job",
+        "line": 1022,
         "occurrence": 1,
         "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
         "widget": "button"
       },
-      "canonical_help_key": "destructive.remove_pipeline_outputs",
-      "control_id": "ctl_f36a49d9c7ede312",
-      "required_consequence_key": "destructive.remove_pipeline_outputs",
-      "required_documentation_key": "destructive.remove_pipeline_outputs",
-      "required_recovery_key": "destructive.remove_pipeline_outputs",
+      "canonical_help_key": "destructive.cancel_job",
+      "control_id": "ctl_f1d96466c0f9eed6",
+      "required_consequence_key": "destructive.cancel_job",
+      "required_documentation_key": "destructive.cancel_job",
+      "required_recovery_key": "destructive.cancel_job",
       "risk_families": [
         "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "submit_xcpd_parallel_btn",
-        "label": "🚀 Submit all incomplete (FC, FC+GSR, EC in parallel)",
-        "line": 766,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.submit_hpc_job",
-      "control_id": "ctl_f3cfa1d05a7c335e",
-      "required_consequence_key": "side_effect.submit_hpc_job",
-      "required_documentation_key": "side_effect.submit_hpc_job",
-      "required_recovery_key": "side_effect.submit_hpc_job",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {

@@ -27,6 +27,8 @@ from utils.hpc_resources import discover_partitions
 from utils.pipeline_state import (
     STEP_ORDER,
     append_pipeline_log,
+    approval_entry,
+    approval_entry_warning,
     get_pipeline_state_path,
     load_pipeline_state,
     set_step_status,
@@ -224,8 +226,10 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
     # that is not a whole number of seconds is shown as it is, never truncated.
     fc_min_time = configured_payload["xcpd.fc.min_time"]
     current_min_time = int(fc_min_time) if float(fc_min_time).is_integer() else float(fc_min_time)
-    existing_approval = state["approvals"].get("fd_gate", {})
-    if existing_approval.get("approved"):
+    existing_approval, approval_problem = approval_entry(state, "fd_gate")
+    if approval_problem:
+        st.warning(approval_entry_warning("fd_gate", approval_problem))
+    elif existing_approval.get("approved") is True:
         st.info(
             f"Thresholds last approved at {existing_approval.get('approved_at')}."
             " Updating them will require re-running XCP-D."
@@ -1022,7 +1026,10 @@ def _render_pipeline_panel(
     if not is_running:
         # Safety: warn when re-running a completed pipeline
         already_completed = step_status == "completed"
-        qc_approved = state.get("approvals", {}).get("qc_gate", {}).get("approved", False)
+        qc_entry, qc_problem = approval_entry(state, "qc_gate")
+        qc_approved = qc_entry.get("approved") is True
+        if qc_problem:
+            st.warning(approval_entry_warning("qc_gate", qc_problem))
         if already_completed:
             if qc_approved:
                 st.warning(

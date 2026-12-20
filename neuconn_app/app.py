@@ -29,7 +29,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent))
 
 from utils.config import load_config
-from utils.pipeline_state import load_pipeline_state
+from utils.pipeline_state import (
+    approval_entry,
+    approval_entry_warning,
+    approval_is_approved,
+    load_pipeline_state,
+)
 from utils.projects import (
     auth_settings,
     available_projects,
@@ -453,7 +458,7 @@ def render_fmri_analysis():
             st.info("🚧 Implementation coming in future phases")
 
     elif stage == "👤 Subject-Level":
-        qc_approved = bool(state.get("approvals", {}).get("qc_gate", {}).get("approved"))
+        qc_approved = approval_is_approved(state, "qc_gate")
         if not qc_approved:
             st.warning("Subject-level analysis is locked until the Post-XCP-D QC gate is approved.")
 
@@ -501,7 +506,7 @@ def render_fmri_analysis():
         module.render()
 
     elif stage == "👥 Group-Level":
-        qc_approved = bool(state.get("approvals", {}).get("qc_gate", {}).get("approved"))
+        qc_approved = approval_is_approved(state, "qc_gate")
         subject_ready = state.get("steps", {}).get("subject_level", {}).get("status") == "completed"
 
         # Level 3: Analysis type — submit page is always accessible; viewer pages are gate-locked
@@ -614,7 +619,8 @@ def render_pipeline_gate_summary(config):
     except Exception:  # noqa: BLE001 - a sidebar caption must never raise
         state = {}
     fd_verified, fd_message = _fd_gate_sidebar_state(config)
-    qc_gate = state.get("approvals", {}).get("qc_gate", {}).get("approved")
+    qc_entry, qc_problem = approval_entry(state, "qc_gate")
+    qc_gate = qc_entry.get("approved") is True
     subject_status = state.get("steps", {}).get("subject_level", {}).get("status", "not_started")
 
     # Probe dMRI preprocessing dirs for basic gate indicators
@@ -629,6 +635,8 @@ def render_pipeline_gate_summary(config):
         st.sidebar.caption("🟠 FD approval (stale or unverified)")
         st.sidebar.caption(f"↳ {fd_message}")
     st.sidebar.caption(f"{'🟢' if qc_gate else '🟠'} XCP-D QC approval")
+    if qc_problem:
+        st.sidebar.caption("↳ " + approval_entry_warning("qc_gate", qc_problem))
     st.sidebar.caption(f"{'🟢' if subject_status == 'completed' else '⚪'} Subject-level outputs")
 
     st.sidebar.markdown("**dMRI gates**")

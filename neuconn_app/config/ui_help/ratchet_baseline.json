@@ -7,7 +7,7 @@
     "page_documentation": 0,
     "privacy": 0
   },
-  "exception_id_digest": "b3257a87d9101221f1adf0f56e8df135f38eaf7c01a96bb7a339109cc06e4f3a",
+  "exception_id_digest": "533cfa10d4fc185931a9cf7a8ba60a7db8dc1014876fea2639c8651d11b750b0",
   "history": [
     {
       "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
@@ -330,6 +330,20 @@
       "reason": "Re-derive the eleven line-anchored app.py navigation control IDs after the deferred guide routes were removed from app.py; every exception family count and all 167 high-risk actions are unchanged",
       "reviewer": "builder-reviewer",
       "revision": 23
+    },
+    {
+      "attribution": "reviewer attribution is an auditable assertion verified by builder-reviewer, not cryptographic proof of authorship",
+      "counts": {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0
+      },
+      "exception_id_digest": "533cfa10d4fc185931a9cf7a8ba60a7db8dc1014876fea2639c8651d11b750b0",
+      "reason": "FIX-APPROVAL defensive approval-entry reads in app.py, 06_xcpd_pipeline.py and utils/xcpd_qc.py shifted control anchors; exception ids re-anchored with identical per-family counts (no increase)",
+      "reviewer": "builder-reviewer",
+      "revision": 24
     }
   ],
   "owner": "builder-reviewer",

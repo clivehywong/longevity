@@ -18,7 +18,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional
+from typing import Any, Callable, Dict, Optional, Tuple
 import json
 import stat
 
@@ -94,6 +94,89 @@ _LIST_SECTIONS = ("log",)
 #: ``approvals`` is deliberately excluded: its entries are validated by the
 #: approval module, which can report an actionable reapproval error.
 _OBJECT_ENTRY_SECTIONS = ("steps", "runs")
+
+#: The approval entries this module knows how to read defensively.
+APPROVAL_KEYS = ("fd_gate", "qc_gate")
+
+
+def json_type_name(value: Any) -> str:
+    """Return the JSON type name of *value* for a bounded, readable message."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "array"
+    if isinstance(value, dict):
+        return "object"
+    return type(value).__name__
+
+
+def approval_entry(state: Any, approval_key: str) -> Tuple[Dict[str, Any], Optional[str]]:
+    """Return ``(entry, problem)`` for one approval entry of *state*.
+
+    ``entry`` is always a mapping — an empty one when the key is absent or the
+    stored value is not an object — so a caller can read it without calling
+    ``.get`` on something that is not a mapping. ``problem`` is a short, bounded
+    description of what is wrong with the stored value, or ``None`` when the
+    entry is usable. An explicitly stored ``null`` counts as wrong-shaped, not
+    as absent.
+
+    This is a **read** helper. It never repairs the document, never writes, and
+    never turns a malformed entry into an approval: the FD gate re-reads the
+    state from disk and refuses in every malformed case, so a page can render a
+    truthful warning instead of raising ``AttributeError``.
+    """
+
+    if not isinstance(state, dict):
+        return {}, "the pipeline state is not a JSON object"
+    approvals = state.get("approvals")
+    if approvals is None:
+        return {}, None
+    if not isinstance(approvals, dict):
+        return {}, (
+            "the approvals section is a JSON "
+            f"{json_type_name(approvals)}, not an object"
+        )
+    if approval_key not in approvals:
+        return {}, None
+    entry = approvals[approval_key]
+    if not isinstance(entry, dict):
+        return {}, (
+            f"the {approval_key} approval entry is a JSON "
+            f"{json_type_name(entry)}, not an object"
+        )
+    return entry, None
+
+
+def approval_is_approved(state: Any, approval_key: str) -> bool:
+    """Return whether *state* records an approval for *approval_key*.
+
+    Fails closed and is deliberately strict: only the JSON literal ``true``
+    counts as approved, so a hand-edited ``"yes"``, ``1``, ``[]`` or ``{}``
+    can never turn an indicator green. This is a display helper; the FD
+    execution gate keeps its own checks and is unaffected.
+    """
+
+    entry, problem = approval_entry(state, approval_key)
+    if problem is not None:
+        return False
+    return entry.get("approved") is True
+
+
+def approval_entry_warning(approval_key: str, problem: str) -> str:
+    """Return the bounded, truthful warning for a malformed approval entry."""
+
+    return (
+        f"The stored {approval_key} approval cannot be read: {problem}. "
+        "This page therefore shows the gate as not approved, and execution "
+        "refuses to start until the pipeline state file is repaired and the "
+        "gate is approved again."
+    )
 
 
 def _validate_saved_shape(state_path: Path, saved: Dict[str, Any]) -> None:
@@ -316,7 +399,14 @@ def _apply_approval(
     record: Optional[Dict[str, Any]] = None,
 ) -> None:
     approvals = candidate.setdefault("approvals", {})
-    entry = approvals.setdefault(approval_key, {})
+    entry = approvals.get(approval_key)
+    if not isinstance(entry, dict):
+        # A malformed (non-object) entry carries no approval semantics at all,
+        # so an explicit re-approval replaces it instead of failing mid-mutation
+        # with a TypeError. Nothing here can turn a malformed entry into an
+        # approval: the entry is replaced by a fresh, unapproved one first.
+        entry = {}
+        approvals[approval_key] = entry
     entry["approved"] = bool(approved)
     entry["approved_at"] = datetime.now().isoformat() if approved else None
     if payload:
