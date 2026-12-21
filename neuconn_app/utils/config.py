@@ -12,7 +12,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple, Union
 import importlib.util
 import json
 import os
@@ -475,7 +475,15 @@ def _assert_writable_target(path: Path) -> None:
         )
 
 
-def _write_raw_document(path: Path, raw: Mapping[str, Any]) -> None:
+def serialize_raw_document(raw: Mapping[str, Any]) -> str:
+    """Return exactly the YAML text :func:`_write_raw_document` will write."""
+
+    return yaml.dump(dict(raw), default_flow_style=False, sort_keys=False)
+
+
+def _write_raw_document(
+    path: Path, raw: Mapping[str, Any], payload: Optional[str] = None
+) -> None:
     """Serialise, back up and atomically replace *path* with *raw*.
 
     The caller owns any locking: this helper never acquires a lock, so it can
@@ -487,7 +495,8 @@ def _write_raw_document(path: Path, raw: Mapping[str, Any]) -> None:
     _assert_writable_target(path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    payload = yaml.dump(dict(raw), default_flow_style=False, sort_keys=False)
+    if payload is None:
+        payload = serialize_raw_document(raw)
 
     if path.exists():
         try:
@@ -512,6 +521,7 @@ def _conflict_safe_write(
     expected_sha256: Optional[str],
     timeout: float,
     build_candidate,
+    before_write: Optional[Callable[[Path, bytes], None]] = None,
 ) -> ConfigDocument:
     """Read, verify, validate and write under a single bounded file lock.
 
@@ -520,6 +530,11 @@ def _conflict_safe_write(
     while the lock is held, so the hash check, the write and the returned
     document cannot be split by another writer: the caller receives the
     document exactly as it was left on disk, with no post-write re-read race.
+
+    ``before_write`` is an optional journal hook called inside the lock, after
+    the candidate is validated and immediately before the replacement, with
+    the exact bytes the replacement will install. It defaults to ``None``, so
+    every existing caller is unchanged.
     """
 
     from .paths import file_lock
@@ -538,7 +553,10 @@ def _conflict_safe_write(
         if candidate is None or candidate == current_raw:
             return load_config_document(path)
         hydrate_config(candidate)
-        _write_raw_document(path, candidate)
+        payload = serialize_raw_document(candidate)
+        if before_write is not None:
+            before_write(path, payload.encode("utf-8"))
+        _write_raw_document(path, candidate, payload=payload)
         # Re-read inside the lock so the returned document is the file this
         # writer produced, not whatever a later writer may have left behind.
         written_raw, written_sha = read_raw_config(path)
@@ -555,6 +573,7 @@ def patch_config(
     updates: Mapping[UpdatePath, Any],
     expected_sha256: Optional[str],
     timeout: float = DEFAULT_LOCK_TIMEOUT,
+    before_write: Optional[Callable[[Path, bytes], None]] = None,
 ) -> ConfigDocument:
     """Apply every update to the raw YAML of *config_path* in one locked pass.
 
@@ -563,6 +582,10 @@ def patch_config(
     validated in memory before anything is written; a validation failure, a
     stale ``expected_sha256`` or a failed backup leaves the target untouched
     and creates no backup.
+
+    ``before_write`` is an optional journal hook called inside the lock with
+    the exact bytes the replacement will install; see
+    :func:`_conflict_safe_write`.
     """
 
     if not isinstance(updates, Mapping):
@@ -573,6 +596,7 @@ def patch_config(
         expected_sha256,
         timeout,
         lambda current_raw: apply_config_updates(current_raw, updates),
+        before_write=before_write,
     )
 
 
@@ -581,6 +605,7 @@ def replace_config(
     raw: Mapping[str, Any],
     expected_sha256: Optional[str],
     timeout: float = DEFAULT_LOCK_TIMEOUT,
+    before_write: Optional[Callable[[Path, bytes], None]] = None,
 ) -> ConfigDocument:
     """Replace the whole raw document, guarded by hash and lock."""
 
@@ -595,6 +620,7 @@ def replace_config(
         expected_sha256,
         timeout,
         lambda _current_raw: candidate,
+        before_write=before_write,
     )
 
 

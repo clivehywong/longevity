@@ -272,9 +272,9 @@ def test_approval_writes_all_eight_values_in_one_patch(tmp_path, monkeypatch):
     calls = []
     real_patch = approval.patch_config
 
-    def _spy(path, updates, expected_sha256, timeout=None):
+    def _spy(path, updates, expected_sha256, timeout=None, **kwargs):
         calls.append((Path(path), dict(updates), expected_sha256))
-        return real_patch(path, updates, expected_sha256, timeout=timeout)
+        return real_patch(path, updates, expected_sha256, timeout=timeout, **kwargs)
 
     monkeypatch.setattr(approval, "patch_config", _spy)
     record = _approve(tmp_path, config_path)

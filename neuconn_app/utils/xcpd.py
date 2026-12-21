@@ -9,6 +9,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List, Optional
 import hashlib
 import json
+import logging
 import os
 import re
 import shlex
@@ -22,13 +23,16 @@ except ImportError:
     Environment = None  # type: ignore[assignment,misc]
     FileSystemLoader = None  # type: ignore[assignment]
 
+from utils.config import load_config_document
 from utils.pipeline_state import set_run_info, set_step_status, append_pipeline_log
 from utils.hpc import HPCConfig, HPCConnection
 from utils.xcpd_approval import (
     FD_GATE_FIELDS,
     FDGateApprovalError,
+    approval_recovery_anchors,
     canonical_fd_gate_payload,
     current_fd_gate_payload,
+    recover_approval_journals,
     require_current_fd_gate,
 )
 from utils.xcpd_atlases import (
@@ -41,23 +45,55 @@ from utils.xcpd_atlases import (
     remote_xcpd_atlas_dataset_path,
 )
 
+#: Run-start warnings about journals that resolved with problems. Logging is a
+#: last-resort channel: the same warnings are also recorded on the approval and
+#: in the run lineage, so they survive a log that nobody reads.
+logger = logging.getLogger(__name__)
+
 
 def require_execution_fd_gate(
     config: Dict[str, Any], config_path: Any = None
 ) -> Dict[str, Any]:
     """Return the current FD-gate approval, or refuse to start anything.
 
-    This is the single execution gate and it checks two things:
+    **This call may change files on disk.** Before it verifies anything it
+    recovers a stale journal left by an interrupted approval, which means it can
+    **roll that interrupted transaction back** — restoring the configuration
+    file and the pipeline-state file to what they were before the interrupted
+    approval started. That is deliberate: an approval whose success was never
+    audit-logged must never authorise a run. Recovery is deterministic and
+    conservative (it never forward-completes, and it never overwrites a file a
+    third-party writer has changed), and an unresolved journal makes this call
+    refuse without touching anything.
 
-    1. The active configuration *file* and the latest pipeline state carry an
+    It then checks three things:
+
+    1. No interrupted transaction of **any** kind is outstanding under the
+       shared journal root. Each is reported with its own kind and its own next
+       step, so an interrupted uncommit never instructs an operator to
+       re-approve the FD gate.
+    2. The active configuration *file* and the latest pipeline state carry an
        approval that covers every value on disk. It fails closed when the
        caller cannot name that file: a run must never be authorised against an
        implicit, current-directory or default configuration.
-    2. The configuration this run would actually build its command from — the
+    3. The configuration this run would actually build its command from — the
        ``config`` mapping passed in — carries the very same values. A session
        that still holds an older copy must not start a run whose command would
        differ from what was approved, and must not record another session's
        approval as this run's lineage.
+
+    **No global atomicity and no TOCTOU elimination is claimed.** The
+    configuration file, the pipeline-state file and the audit log remain
+    separate files, and the check-to-launch gap is narrowed — not closed — by
+    :func:`reverify_execution_fd_gate`.
+
+    **Out of scope here.** The remote side effects that happen between this
+    gate and the submission — the ``mkdir`` of the remote log directory, the
+    removal of a stale ``dataset_description.json``, and the upload of the
+    sublist and the SLURM script — are not journalled by this module. They
+    belong to the run-submission transaction (TXN-RUN), not to the approval
+    transaction. A crash after those side effects but before ``sbatch`` leaves
+    remote files that only that later transaction can reconcile.
     """
 
     if not config_path:
@@ -66,7 +102,23 @@ def require_execution_fd_gate(
             "the FD gate can be verified against the values that are really "
             "configured. No run was started and nothing was written."
         )
+    gate_document = load_config_document(config_path)
+    # The same anchor helper the approval used, so an audit directory outside
+    # the project root and outside the BIDS parent is covered here too.
+    recovery_warnings = recover_approval_journals(
+        gate_document.hydrated,
+        approval_recovery_anchors(gate_document.hydrated, config_path),
+    )
     approval = require_current_fd_gate(config, config_path=config_path)
+    if recovery_warnings:
+        # Visible, not swallowed: a journal that resolved with warnings — a
+        # recovery audit record that could not be appended, for instance — is
+        # logged at run start and recorded on the approval this run will use as
+        # its lineage.
+        for warning in recovery_warnings:
+            logger.warning("XCP-D run start: journal recovery warning: %s", warning)
+        approval = dict(approval)
+        approval["recovery_warnings"] = list(recovery_warnings)
 
     try:
         session_payload = current_fd_gate_payload(config)
@@ -100,12 +152,63 @@ def _approval_lineage(approval: Dict[str, Any]) -> Dict[str, Any]:
     digest = hashlib.sha256(
         json.dumps(payload, sort_keys=True).encode("utf-8")
     ).hexdigest()
-    return {
+    lineage = {
         "fd_gate_approval_id": approval.get("approval_id"),
         "fd_gate_payload_digest": digest,
         "fd_gate_approved_by": approval.get("approved_by"),
         "fd_gate_approved_at": approval.get("approved_at"),
     }
+    # Warnings raised by a journal that still resolved are recorded with the run
+    # so they are observable in the run manifest and the pipeline state, not only
+    # in a log line that nobody reads.
+    warnings = approval.get("recovery_warnings")
+    if warnings:
+        lineage["fd_gate_recovery_warnings"] = list(warnings)
+    return lineage
+
+
+def reverify_execution_fd_gate(
+    config: Dict[str, Any], config_path: Any, approval: Dict[str, Any]
+) -> None:
+    """Re-check the gate immediately before a process or a job is started.
+
+    ``require_execution_fd_gate`` runs at function entry, but a run then spends
+    real time in preflight — creating directories, connecting to a cluster and
+    rsyncing atlases — before ``Popen`` or ``sbatch``. A revocation, a
+    re-approval or a configuration edit landing in that window would otherwise
+    be missed. This re-reads the configuration file and the latest pipeline
+    state and requires the **same approval id and the same canonical payload
+    digest** as the entry check, so no run is started and no lineage is recorded
+    for an approval that no longer authorises these values.
+
+    **Residual, stated exactly.** This narrows the window to the last possible
+    instant before the launch call; it does not close it. For a local run the
+    remaining window is the few syscalls between this check and ``Popen``
+    returning. For an HPC run it is much wider and cannot be closed from here:
+    ``sbatch`` *submits*, and SLURM may start the job minutes or hours later,
+    after a revocation or a configuration edit. Closing that needs
+    scheduler-side cooperation (a job-side re-check in the generated SLURM
+    script, or cancelling the job on revocation), which is not implemented.
+    What is recorded instead is the lineage in :func:`_approval_lineage`.
+    """
+
+    latest = require_execution_fd_gate(config, config_path)
+    if latest.get("approval_id") != approval.get("approval_id"):
+        raise FDGateApprovalError(
+            "The FD gate approval changed after this run was prepared "
+            f"(it was {approval.get('approval_id')!r} and is now "
+            f"{latest.get('approval_id')!r}), so the run was not started and "
+            "nothing was submitted. Start the run again against the approval "
+            "that is current now."
+        )
+    if _approval_lineage(latest)["fd_gate_payload_digest"] != _approval_lineage(
+        approval
+    )["fd_gate_payload_digest"]:
+        raise FDGateApprovalError(
+            "The approved FD gate values changed after this run was prepared, "
+            "so the run was not started and nothing was submitted. Review the "
+            "current values and start the run again."
+        )
 
 
 def _safe_disconnect(conn: Optional[HPCConnection]) -> None:
@@ -968,6 +1071,10 @@ def start_xcpd_run(
     with open(artifacts["command_file"], "w") as f:
         f.write(" ".join(shlex.quote(part) for part in command) + "\n")
 
+    # Last possible instant before the process is started: a revocation or a
+    # configuration edit that landed during preflight is refused here.
+    reverify_execution_fd_gate(config, config_path, approval)
+
     log_handle = open(artifacts["log_file"], "w")
     process = subprocess.Popen(
         command,
@@ -1089,6 +1196,10 @@ def start_remote_xcpd_run(
             if dep_job_id
             else f"sbatch {shlex.quote(remote_script)}"
         )
+        # Last possible instant before the job is submitted. This does not close
+        # the check-to-start gap: SLURM starts the job later, and this process
+        # cannot re-check at that moment.
+        reverify_execution_fd_gate(config, config_path, approval)
         stdout, stderr, exit_code = conn.execute(sbatch_cmd, timeout=60)
     finally:
         _safe_disconnect(conn)

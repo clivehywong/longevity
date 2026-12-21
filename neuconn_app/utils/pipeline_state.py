@@ -23,7 +23,13 @@ import json
 import stat
 
 from .config import current_umask
-from .paths import atomic_write_bytes, atomic_write_json, file_lock, sha256_bytes
+from .paths import (
+    atomic_write_bytes,
+    atomic_write_json,
+    file_lock,
+    json_payload_bytes,
+    sha256_bytes,
+)
 
 
 STEP_ORDER = [
@@ -281,6 +287,8 @@ def update_pipeline_state(
     timeout: float = DEFAULT_STATE_LOCK_TIMEOUT,
     skip_if_unchanged: bool = False,
     capture: Optional[Dict[str, Any]] = None,
+    before_write: Optional[Callable[[Optional[bytes], Path, bytes], None]] = None,
+    after_write: Optional[Callable[[Path], None]] = None,
 ) -> Dict[str, Any]:
     """Apply *mutate* to the latest on-disk state and write it once.
 
@@ -299,11 +307,19 @@ def update_pipeline_state(
     ``capture`` is filled **while the lock is still held**, which is the only
     way a caller can obtain a rollback snapshot that provably belongs to the
     document this call replaces: ``previous_bytes`` is what was on disk before
-    the write, ``written`` becomes ``True`` the moment the replacement lands
-    (before any later read), and ``written_sha256`` is the digest of what this
-    call left behind (``None`` when nothing was written). A caller that must
-    know whether the write landed — even when a later step fails — reads
-    ``written``.
+    the write, ``written`` becomes ``True`` the moment the replacement lands —
+    **before** the digest read and **before** the ``after_write`` hook — and
+    ``written_sha256`` is the digest of what this call left behind (``None``
+    when nothing was written, or when the digest read itself failed). A caller
+    that must know whether the write landed — even when a later step or a hook
+    fails — reads ``written``.
+
+    ``before_write`` and ``after_write`` are optional journal hooks. They are
+    called **inside the lock**, so a caller that journals this mutation records
+    a pre-image that provably belongs to the document this call replaces.
+    ``after_write`` runs *after* ``capture`` has been marked, so a hook that
+    raises can never make the caller believe nothing was written. Both default
+    to ``None``, so every existing caller is unchanged.
     """
     state_path = get_pipeline_state_path(config)
     with file_lock(pipeline_state_lock_path(state_path), timeout_seconds=timeout):
@@ -323,12 +339,19 @@ def update_pipeline_state(
             capture["written_sha256"] = None
         if skip_if_unchanged and candidate == base:
             return base
+        if before_write is not None:
+            before_write(previous_bytes, state_path, json_payload_bytes(candidate))
         atomic_write_json(state_path, candidate, mode=_state_file_mode(state_path))
         if capture is not None:
-            # Recorded before the post-write read, so a failure in that read
-            # can never make the caller believe nothing was written.
+            # Recorded the moment the replacement lands and **before** any
+            # later step of this call runs, so a failing ``after_write`` hook
+            # can never hide that the write landed. ``written_sha256`` is read
+            # immediately afterwards; if that read fails the marker is still
+            # ``True`` and the caller treats the write as landed-but-unverified.
             capture["written"] = True
             capture["written_sha256"] = sha256_bytes(state_path.read_bytes())
+        if after_write is not None:
+            after_write(state_path)
         return candidate
 
 
@@ -506,6 +529,8 @@ def commit_gate_approval(
     state: Optional[Dict[str, Any]] = None,
     timeout: float = DEFAULT_STATE_LOCK_TIMEOUT,
     capture: Optional[Dict[str, Any]] = None,
+    before_write: Optional[Callable[[Optional[bytes], Path, bytes], None]] = None,
+    after_write: Optional[Callable[[Path], None]] = None,
 ) -> Dict[str, Any]:
     """Write one approval, its step status and its log entry in a single commit.
 
@@ -515,7 +540,8 @@ def commit_gate_approval(
 
     ``capture`` receives the pre-write bytes and the post-write digest while the
     state lock is still held, so a caller can roll this exact commit back later
-    without racing a third-party writer.
+    without racing a third-party writer. ``before_write`` / ``after_write`` are
+    the optional journal hooks described on :func:`update_pipeline_state`.
     """
 
     def mutate(candidate: Dict[str, Any]) -> None:
@@ -524,7 +550,13 @@ def commit_gate_approval(
         _apply_log_entry(candidate, log_entry)
 
     return update_pipeline_state(
-        config, mutate, state=state, timeout=timeout, capture=capture
+        config,
+        mutate,
+        state=state,
+        timeout=timeout,
+        capture=capture,
+        before_write=before_write,
+        after_write=after_write,
     )
 
 
