@@ -60,6 +60,29 @@ Fail-closed guards added in 1.0.2 (each refuses with **no** output written):
   its first twelve values, so any other count is now refused too.  The rotation
   centre rules (exactly three finite values) and the ``F @ M @ F`` conversion
   are unchanged.
+
+Relocation-safe references added in 1.0.3 (a pack no longer carries a path that
+only resolves on the machine that produced it):
+
+* the dseg sidecar ``SpatialReference`` is a **stable TemplateFlow URI** naming
+  the template that defines the resolved reference space at the resolved
+  resolution, taken from a table whose entries were verified upstream.  A
+  space/resolution pair that is not in that table is **refused** rather than
+  guessed, unless the caller states the URI explicitly with
+  ``--spatial-reference-uri``;
+* the dseg sidecar ``Sources`` lists ``packaging_manifest.json`` - a
+  pack-relative file that really travels with the pack - followed by any
+  upstream URI given with ``--source-uri``.  A machine-local path, a ``file:``
+  URI or a bare relative path is refused in either key;
+* every path in the manifest that points **inside** the pack (``outputs`` and
+  ``dataset_description``) is now relative to the directory that contains the
+  manifest, so the manifest stays true after the pack is copied.  The original
+  machine-local **input** paths and their checksums stay in the manifest, and
+  only there, as provenance.
+
+Nothing in 1.0.3 changes the voxels, the method resolution, the guards or the
+``qsirecon_execution_validated`` claim, and nothing here rewrites a pack that
+an earlier version produced.
 """
 
 from __future__ import annotations
@@ -81,7 +104,7 @@ import numpy as np
 from nibabel.processing import resample_from_to
 
 SCRIPT_NAME = "package_qsirecon_atlas.py"
-SCRIPT_VERSION = "1.0.2"
+SCRIPT_VERSION = "1.0.3"
 BIDS_VERSION = "1.9.0"
 
 # The only NIfTI xform codes an output may carry.  0 (unknown), 4 (MNI_152) and
@@ -575,6 +598,241 @@ def classify_spaces(source_space: str, reference_space: str) -> dict:
         "source_class": src_class,
         "reference_class": ref_class,
     }
+
+
+# ------------------------------------------------------- portable pack references
+# The sidecar must stay valid when the pack is copied to another machine, so it
+# may only name things that travel with the pack or that resolve from anywhere.
+MANIFEST_FILENAME = "packaging_manifest.json"
+
+# URI schemes a pack reference may use.  ``file`` is deliberately absent, and so
+# is anything without a scheme: a reference that resolves only on the machine
+# that produced the pack is exactly what 1.0.3 removes.
+ALLOWED_URI_SCHEMES = ("http", "https", "bids", "s3", "gs", "ftp", "doi")
+
+TEMPLATEFLOW_BASE_URL = "https://templateflow.s3.amazonaws.com"
+
+# (space, res token) pairs whose TemplateFlow T1w file was verified to exist.
+#
+# Every entry below was checked with an HTTP HEAD request against the public
+# TemplateFlow bucket on TEMPLATEFLOW_TABLE_VERIFIED_UTC and answered ``200``.
+# Pairs that answered ``404`` are absent on purpose - for example the Diedrichsen
+# cerebellar crops (``MNI152NLin6AsymC`` / ``MNI152NLin2009cSymC``), which are
+# not TemplateFlow templates, and res tokens that do not exist upstream for a
+# given template.  An absent pair is **refused**: the tool never writes a URI it
+# could not confirm, and never normalises a res token into a different one.
+#
+# The table says nothing about the grid of the volume the caller supplied as
+# ``--reference``: this tool verifies the packaged volume against *that* grid,
+# not against TemplateFlow.  The manifest records that limitation explicitly.
+TEMPLATEFLOW_TABLE_VERIFIED_UTC = "2026-12-21"
+TEMPLATEFLOW_T1W_RESOLUTIONS: dict[str, tuple[str, ...]] = {
+    "MNI152NLin6Asym": ("01", "02", "1", "2", "03"),
+    "MNI152NLin6Sym": ("01", "1"),
+    "MNI152NLin2009aAsym": ("1",),
+    "MNI152NLin2009aSym": ("1",),
+    "MNI152NLin2009bAsym": ("1",),
+    "MNI152NLin2009bSym": ("1",),
+    "MNI152NLin2009cAsym": ("01", "02", "1", "2"),
+    "MNI152NLin2009cSym": ("1",),
+}
+
+_URI_RE = re.compile(r"^([A-Za-z][A-Za-z0-9+.\-]*):(.+)$", re.DOTALL)
+
+
+def templateflow_t1w_uri(space: str, res: str) -> str | None:
+    """Return the verified TemplateFlow T1w URI for a space/res pair, else None."""
+    if res not in TEMPLATEFLOW_T1W_RESOLUTIONS.get(space, ()):
+        return None
+    return f"{TEMPLATEFLOW_BASE_URL}/tpl-{space}/tpl-{space}_res-{res}_T1w.nii.gz"
+
+
+def looks_like_local_path(value: str) -> bool:
+    """True for anything that names a location on the machine that wrote it."""
+    candidate = value.strip()
+    if not candidate:
+        return False
+    if candidate.startswith(("/", "\\", "~")):
+        return True
+    return bool(re.match(r"^[A-Za-z]:[\\/]", candidate))
+
+
+_TOKEN_TRIM = " \t\"'`(),;:[]{}<>"
+
+
+def contains_local_path(value: str) -> bool:
+    """True when ``value`` is, or embeds, a machine-local filesystem path.
+
+    Free text is checked token by token so that a path quoted inside a
+    description or a citation is caught too, while a URI such as
+    ``https://example.org/home/x`` is not: a URI token starts with its scheme.
+    """
+    if looks_like_local_path(value):
+        return True
+    for token in value.split():
+        candidate = token.strip(_TOKEN_TRIM)
+        if candidate and looks_like_local_path(candidate):
+            return True
+    return False
+
+
+def require_portable_uri(value: str, what: str) -> str:
+    """Return ``value`` when it is a URI that does not name a local file."""
+    candidate = (value or "").strip()
+    if not candidate:
+        raise PackagingRefused(f"{what} must be a non-empty URI")
+    if re.search(r"[\s\x00-\x1f\x7f]", candidate):
+        raise PackagingRefused(
+            f"{what} must not contain whitespace or control characters: {value!r}"
+        )
+    if looks_like_local_path(candidate):
+        raise PackagingRefused(
+            f"{what} must not be a filesystem path ({value!r}); a pack reference has to stay "
+            "valid when the pack is copied to another machine"
+        )
+    match = _URI_RE.match(candidate)
+    if not match:
+        raise PackagingRefused(
+            f"{what} must be a URI with an explicit scheme (one of "
+            f"{list(ALLOWED_URI_SCHEMES)}); the path-like value {value!r} would dangle as soon "
+            "as the pack is moved"
+        )
+    scheme = match.group(1).lower()
+    if scheme not in ALLOWED_URI_SCHEMES:
+        raise PackagingRefused(
+            f"{what} uses the scheme {scheme!r}, which is not allowed (allowed: "
+            f"{list(ALLOWED_URI_SCHEMES)}); machine-local schemes such as 'file' are refused "
+            "because the reference must survive relocation of the pack"
+        )
+    return candidate
+
+
+def resolve_spatial_reference(args: argparse.Namespace, ref_meta: dict) -> dict:
+    """Decide the sidecar ``SpatialReference``; never a local path."""
+    explicit = getattr(args, "spatial_reference_uri", None)
+    if explicit:
+        value = require_portable_uri(explicit, "--spatial-reference-uri")
+        return {
+            "value": value,
+            "source": "cli",
+            "derived_from": {"space": ref_meta["space"], "res": ref_meta["res"]},
+            "templateflow_table_verified_utc": None,
+            "grid_verified_against_templateflow": False,
+            "note": (
+                "caller-supplied URI; this tool did not check that it resolves and did not "
+                "check that it describes the grid of the supplied --reference"
+            ),
+        }
+    uri = templateflow_t1w_uri(ref_meta["space"], ref_meta["res"])
+    if uri is None:
+        known = ", ".join(
+            f"{space} res-{'/res-'.join(tokens)}"
+            for space, tokens in sorted(TEMPLATEFLOW_T1W_RESOLUTIONS.items())
+        )
+        raise PackagingRefused(
+            f"no verified TemplateFlow reference exists for space {ref_meta['space']!r} at "
+            f"res-{ref_meta['res']}, so no portable SpatialReference can be written; the tool "
+            "never guesses a template URI. Pass --spatial-reference-uri with the stable URI of "
+            f"the template that defines this grid. Verified pairs: {known}"
+        )
+    return {
+        "value": uri,
+        "source": "templateflow-table",
+        "derived_from": {"space": ref_meta["space"], "res": ref_meta["res"],
+                         "space_source": ref_meta.get("space_source"),
+                         "res_source": ref_meta.get("res_source")},
+        "templateflow_table_verified_utc": TEMPLATEFLOW_TABLE_VERIFIED_UTC,
+        "grid_verified_against_templateflow": False,
+        "note": (
+            "URI names the TemplateFlow template of the declared space at the declared "
+            "resolution; its existence was verified upstream on "
+            f"{TEMPLATEFLOW_TABLE_VERIFIED_UTC}. The grid of the supplied --reference was NOT "
+            "compared against that template, so this is a template identifier, not a "
+            "grid-equality claim"
+        ),
+    }
+
+
+def resolve_sources(args: argparse.Namespace) -> dict:
+    """Decide the sidecar ``Sources``: pack-relative manifest first, then URIs."""
+    upstream: list[str] = []
+    for raw in (getattr(args, "source_uri", None) or []):
+        uri = require_portable_uri(raw, "--source-uri")
+        if uri not in upstream:
+            upstream.append(uri)
+    return {
+        "entries": [MANIFEST_FILENAME, *upstream],
+        "pack_relative": [MANIFEST_FILENAME],
+        "upstream_uris": upstream,
+        "note": (
+            f"{MANIFEST_FILENAME} travels inside the pack and carries the full input paths and "
+            "checksums; upstream URIs are declared by the caller. No entry may be a path that "
+            "only resolves where the pack was produced"
+        ),
+    }
+
+
+def _iter_strings(value: Any, prefix: str = ""):
+    if isinstance(value, str):
+        yield prefix, value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from _iter_strings(item, f"{prefix}.{key}" if prefix else str(key))
+    elif isinstance(value, (list, tuple)):
+        for pos, item in enumerate(value):
+            yield from _iter_strings(item, f"{prefix}[{pos}]")
+
+
+def require_relocation_safe_sidecar(sidecar: dict, local_needles: list[str]) -> None:
+    """Refuse a sidecar that would stop being true once the pack is moved."""
+    spatial = sidecar.get("SpatialReference")
+    if not isinstance(spatial, str):
+        raise PackagingRefused("the sidecar SpatialReference must be a string URI")
+    require_portable_uri(spatial, "sidecar SpatialReference")
+
+    sources = sidecar.get("Sources")
+    if not isinstance(sources, list) or not sources:
+        raise PackagingRefused("the sidecar Sources must be a non-empty list")
+    for entry in sources:
+        if not isinstance(entry, str):
+            raise PackagingRefused(f"sidecar Sources entry {entry!r} is not a string")
+        if entry == MANIFEST_FILENAME:
+            continue
+        require_portable_uri(entry, "sidecar Sources entry")
+
+    for where, value in _iter_strings(sidecar):
+        if contains_local_path(value):
+            raise PackagingRefused(
+                f"sidecar value {where} = {value!r} is or embeds a filesystem path; a packaged "
+                "sidecar must not carry a machine-local path"
+            )
+    text = json.dumps(sidecar, sort_keys=True)
+    for needle in local_needles:
+        if needle and needle in text:
+            raise PackagingRefused(
+                f"the sidecar still contains the machine-local path {needle!r}; a packaged "
+                "sidecar must stay valid when the pack is copied elsewhere"
+            )
+
+
+def local_path_needles(*values: Any) -> list[str]:
+    """Absolute spellings of the machine-local inputs, for the sidecar guard."""
+    needles: list[str] = []
+    for value in values:
+        if value is None:
+            continue
+        text = str(value)
+        if not text:
+            continue
+        candidates = [text]
+        try:
+            candidates.append(str(Path(text).resolve()))
+        except Exception:  # noqa: BLE001 - a needle is best-effort, never fatal
+            pass
+        for candidate in candidates:
+            if candidate and Path(candidate).is_absolute() and candidate not in needles:
+                needles.append(candidate)
+    return needles
 
 
 # --------------------------------------------------------------------------- transform
@@ -1336,6 +1594,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--source-atlas-json", type=Path, default=None,
                    help="JSON list of component source atlases, each with name, license and "
                         "citation (used for composite atlases).")
+    p.add_argument("--spatial-reference-uri", default=None,
+                   help="stable URI written as the sidecar SpatialReference. Default: the "
+                        "TemplateFlow T1w URI of the resolved reference space/resolution, taken "
+                        "from a table whose entries were verified upstream; a pair that is not "
+                        "in that table is refused unless this option supplies the URI. A "
+                        "filesystem path or a file: URI is always refused.")
+    p.add_argument("--source-uri", action="append", default=None, metavar="URI",
+                   help="upstream URI of a source volume, appended to the sidecar Sources after "
+                        f"{MANIFEST_FILENAME}. Repeatable. Must be a URI with an allowed scheme "
+                        f"({', '.join(ALLOWED_URI_SCHEMES)}); a path is refused.")
     return p
 
 
@@ -1486,7 +1754,7 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
     tsv_path = staged_atlas / f"{stem}.tsv"
     json_path = staged_atlas / f"{stem}.json"
     desc_path = staged_atlas / f"atlas-{atlas_id}_description.json"
-    manifest_path = staged_atlas / "packaging_manifest.json"
+    manifest_path = staged_atlas / MANIFEST_FILENAME
 
     xform_code = args.output_xform_code if args.output_xform_code is not None else \
         int(ref_img.header["sform_code"])
@@ -1512,14 +1780,19 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
 
     build_tsv(tsv_path, declared, validation["counts"])
 
+    # ---- portable references (1.0.3) ---------------------------------------
+    # Resolved here, after every other guard, so a refusal still writes nothing.
+    spatial_reference = resolve_spatial_reference(args, ref_meta)
+    sources_record = resolve_sources(args)
+
     sidecar = {
         "Description": args.description
         or f"Discrete parcellation packaged by {SCRIPT_NAME} from {source.name}.",
         "Type": "discrete segmentation",
         "Space": ref_meta["space"],
         "Resolution": ref_meta["res"],
-        "SpatialReference": str(reference),
-        "Sources": [str(source)],
+        "SpatialReference": spatial_reference["value"],
+        "Sources": list(sources_record["entries"]),
         "LabelMap": tsv_path.name,
         "BackgroundValue": 0,
         "License": metadata["license"],
@@ -1530,6 +1803,10 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
             "voxel_count": "Number of voxels carrying this label in the packaged volume.",
         },
     }
+    require_relocation_safe_sidecar(sidecar, local_path_needles(
+        source, reference, args.labels, output_root, final_dir,
+        args.source_atlas_json, args.transform,
+    ))
     json_path.write_text(json.dumps(sidecar, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     atlas_description = {
@@ -1582,11 +1859,28 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
         "reference": {**file_record(reference), **header_facts(ref_img), "header": ref_header},
         "transform": transform_record,
         "ants": ants_record,
+        # Pack-internal paths are relative to the directory that holds this
+        # manifest, so the manifest stays true after the pack is copied (1.0.3).
         "outputs": [
-            {"path": str(final_dir / p.name), "sha256": sha256(p),
+            {"path": p.name, "sha256": sha256(p),
              "size_bytes": p.stat().st_size}
             for p in (dseg_path, tsv_path, json_path, desc_path)
         ],
+        "paths": {
+            "relative_to": "the directory that contains this manifest (the atlas directory)",
+            "outputs": "pack-relative file names of the files written into the atlas directory",
+            "dataset_description": (
+                "'../dataset_description.json', i.e. the dataset root that travels with the pack"
+            ),
+            "inputs": (
+                "source, reference, labels_input, transform, ants and "
+                "metadata.source_atlas_json keep the original machine-local input paths and "
+                "their checksums as provenance; no pack reference resolves them, and the pack "
+                "stays readable without them"
+            ),
+        },
+        "spatial_reference": spatial_reference,
+        "sources": sources_record,
         "output_xform_code": int(xform_code),
         "metadata": {
             "license": metadata["license"],
@@ -1628,7 +1922,9 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
     try:
         ds_record = write_dataset_description(output_root, args.dataset_name, existing_desc)
         manifest["dataset_description"] = {
-            "path": str(ds_record["path"]),
+            # relative to the atlas directory that holds this manifest, so the
+            # record keeps resolving when the dataset root is copied elsewhere
+            "path": "../" + ds_record["path"].name,
             "sha256": sha256(ds_record["path"]),
             "written_by_this_run": ds_record["written"],
         }
@@ -1653,6 +1949,9 @@ def _package(args: argparse.Namespace, staging: Path) -> dict:
         "labels_in_volume": len(validation["labels_in_volume"]),
         "empty_labels": validation["empty_labels"],
         "license_status": metadata["license_status"],
+        "spatial_reference": spatial_reference["value"],
+        "spatial_reference_source": spatial_reference["source"],
+        "sources": list(sources_record["entries"]),
         "nifti_displacement_vector_convention_acknowledged":
             nifti_convention_acknowledgement(transform_record),
         "qsirecon_execution_validated": False,

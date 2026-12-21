@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -345,7 +346,9 @@ def test_metadata_tsv_and_hashes_are_consistent(tmp_path: Path, capsys) -> None:
     manifest = json.loads((atlas_dir / "packaging_manifest.json").read_text())
 
     for record in manifest["outputs"]:
-        path = Path(record["path"])
+        # pack-internal paths are relative to the atlas directory that holds the
+        # manifest (1.0.3), so they keep resolving after the pack is copied
+        path = atlas_dir / record["path"]
         assert path.is_file(), path
         assert sha256(path) == record["sha256"]
         assert path.stat().st_size == record["size_bytes"]
@@ -355,7 +358,8 @@ def test_metadata_tsv_and_hashes_are_consistent(tmp_path: Path, capsys) -> None:
     assert manifest["labels_input"]["sha256"] == sha256(Path(manifest["labels_input"]["path"]))
 
     ds = manifest["dataset_description"]
-    assert sha256(Path(ds["path"])) == ds["sha256"]
+    assert ds["path"] == "../dataset_description.json"
+    assert sha256(atlas_dir / ds["path"]) == ds["sha256"]
 
     sidecar = json.loads(next(atlas_dir.glob("*_dseg.json")).read_text())
     assert sidecar["Space"] == "MNI152NLin6Asym"
@@ -742,8 +746,8 @@ def test_source_atlas_json_without_license_is_refused(tmp_path: Path, capsys) ->
 
 
 # ============================================================ 1.0.1 fail-closed guards
-def test_script_version_is_1_0_2() -> None:
-    assert MODULE.SCRIPT_VERSION == "1.0.2"
+def test_script_version_is_1_0_3() -> None:
+    assert MODULE.SCRIPT_VERSION == "1.0.3"
 
 
 # --------------------------------------------------------------- negative label indices
@@ -1436,3 +1440,398 @@ def test_run_without_a_transform_records_no_acknowledgement(tmp_path: Path, caps
     assert manifest["transform"] is None
     assert manifest["acknowledge_itk_displacement_vector_convention"] is None
     assert "not applicable" in manifest["nifti_displacement_vector_convention_note"]
+
+
+# ============================================================ 1.0.3 relocation-safe sidecars
+TEMPLATEFLOW_URI_6ASYM_RES01 = (
+    "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin6Asym/"
+    "tpl-MNI152NLin6Asym_res-01_T1w.nii.gz"
+)
+
+
+def _atlas_dir(root: Path) -> Path:
+    dirs = sorted(p for p in root.iterdir() if p.is_dir())
+    assert len(dirs) == 1, dirs
+    return dirs[0]
+
+
+def _assert_pack_is_self_consistent(root: Path, built_in: Path | None = None) -> None:
+    """Re-read a pack from disk only, the way a consumer on another machine would.
+
+    Nothing here uses the arguments of the run that produced the pack: every
+    reference is resolved from the files themselves.
+    """
+    dataset_root = root
+    atlas_dir = _atlas_dir(root)
+
+    dataset_description = json.loads((dataset_root / "dataset_description.json").read_text())
+    assert dataset_description["DatasetType"] == "atlas"
+    assert dataset_description["GeneratedBy"][0]["Version"] == MODULE.SCRIPT_VERSION
+
+    sidecar_path = next(atlas_dir.glob("*_dseg.json"))
+    tsv_path = next(atlas_dir.glob("*_dseg.tsv"))
+    dseg_path = next(atlas_dir.glob("*_dseg.nii.gz"))
+    desc_path = next(atlas_dir.glob("*_description.json"))
+    manifest_path = atlas_dir / "packaging_manifest.json"
+    for path in (sidecar_path, tsv_path, dseg_path, desc_path, manifest_path):
+        assert path.is_file(), path
+
+    sidecar = json.loads(sidecar_path.read_text())
+    manifest = json.loads(manifest_path.read_text())
+    atlas_description = json.loads(desc_path.read_text())
+
+    # ---- the sidecar references resolve from anywhere ----------------------
+    assert sidecar["SpatialReference"] == TEMPLATEFLOW_URI_6ASYM_RES01
+    assert sidecar["Sources"][0] == "packaging_manifest.json"
+    assert sidecar["LabelMap"] == tsv_path.name
+    assert (atlas_dir / sidecar["LabelMap"]).is_file()
+    assert sidecar["Space"] == "MNI152NLin6Asym"
+    assert sidecar["Resolution"] == "01"
+    assert sidecar["BackgroundValue"] == 0
+
+    # ---- no machine-local path survives in the sidecar or the description --
+    for document in (sidecar, atlas_description):
+        for where, value in MODULE._iter_strings(document):
+            assert not MODULE.looks_like_local_path(value), (where, value)
+    for path in (sidecar_path, desc_path, tsv_path):
+        text = path.read_text()
+        assert "/home/" not in text, path
+
+    # ---- the manifest resolves every pack-internal reference ---------------
+    for record in manifest["outputs"]:
+        path = atlas_dir / record["path"]
+        assert path.is_file(), path
+        assert sha256(path) == record["sha256"], path
+        assert path.stat().st_size == record["size_bytes"], path
+    ds_record = manifest["dataset_description"]
+    assert ds_record["path"] == "../dataset_description.json"
+    assert sha256((atlas_dir / ds_record["path"]).resolve()) == ds_record["sha256"]
+
+    # ---- input provenance stays truthful, and only in the manifest ---------
+    for key in ("source", "reference", "labels_input"):
+        record = manifest[key]
+        assert Path(record["path"]).is_absolute(), key
+        assert sha256(Path(record["path"])) == record["sha256"], key
+
+    # ---- labels and volume still agree -------------------------------------
+    header, rows = read_tsv(tsv_path)
+    assert header[:2] == ["index", "label"]
+    declared = {int(r[header.index("index")]): r[header.index("label")] for r in rows}
+    assert declared == {1: "one", 2: "two", 3: "three"}
+    values = np.asanyarray(nib.load(str(dseg_path)).dataobj)
+    assert set(int(v) for v in np.unique(values)) - {0} <= set(declared)
+
+    # ---- provenance records are truthful -----------------------------------
+    assert manifest["spatial_reference"]["value"] == sidecar["SpatialReference"]
+    assert manifest["spatial_reference"]["grid_verified_against_templateflow"] is False
+    assert manifest["sources"]["entries"] == sidecar["Sources"]
+    assert manifest["claims"]["qsirecon_execution_validated"] is False
+    assert atlas_description["SourceAtlases"], "SourceAtlases must not be empty"
+    for name, entry in atlas_description["SourceAtlases"].items():
+        assert entry["Name"] == name
+        assert entry["License"] == LICENSE
+
+    # ---- nothing points back at the root the pack was built in -------------
+    if built_in is not None:
+        needle = str(built_in)
+        for path in (sidecar_path, desc_path, tsv_path, manifest_path):
+            assert needle not in path.read_text(), (path, needle)
+
+
+def test_sidecar_spatial_reference_is_the_verified_templateflow_uri(
+        tmp_path: Path, capsys) -> None:
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+    sidecar = json.loads(next((tmp_path / "out" / "atlas-TestAtlas")
+                              .glob("*_dseg.json")).read_text())
+    assert sidecar["SpatialReference"] == TEMPLATEFLOW_URI_6ASYM_RES01
+    assert sidecar["SpatialReference"].startswith("https://templateflow.s3.amazonaws.com/tpl-")
+
+    manifest = json.loads((tmp_path / "out" / "atlas-TestAtlas" /
+                           "packaging_manifest.json").read_text())
+    assert manifest["spatial_reference"]["source"] == "templateflow-table"
+    assert manifest["spatial_reference"]["templateflow_table_verified_utc"] == \
+        MODULE.TEMPLATEFLOW_TABLE_VERIFIED_UTC
+    assert manifest["spatial_reference"]["grid_verified_against_templateflow"] is False
+
+
+def test_sidecar_sources_point_at_files_that_travel_with_the_pack(
+        tmp_path: Path, capsys) -> None:
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+    atlas_dir = tmp_path / "out" / "atlas-TestAtlas"
+    sidecar = json.loads(next(atlas_dir.glob("*_dseg.json")).read_text())
+    assert sidecar["Sources"] == ["packaging_manifest.json"]
+    assert (atlas_dir / sidecar["Sources"][0]).is_file()
+
+
+def test_no_absolute_path_survives_in_the_sidecar(tmp_path: Path, capsys) -> None:
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+    atlas_dir = tmp_path / "out" / "atlas-TestAtlas"
+    sidecar = json.loads(next(atlas_dir.glob("*_dseg.json")).read_text())
+    for where, value in MODULE._iter_strings(sidecar):
+        assert not MODULE.looks_like_local_path(value), (where, value)
+    text = json.dumps(sidecar, sort_keys=True)
+    assert "/home/" not in text
+    assert str(tmp_path) not in text
+
+
+def test_manifest_output_paths_are_pack_relative(tmp_path: Path, capsys) -> None:
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+    atlas_dir = tmp_path / "out" / "atlas-TestAtlas"
+    manifest = json.loads((atlas_dir / "packaging_manifest.json").read_text())
+    for record in manifest["outputs"]:
+        assert not Path(record["path"]).is_absolute(), record
+        assert (atlas_dir / record["path"]).is_file()
+    assert manifest["dataset_description"]["path"] == "../dataset_description.json"
+    assert manifest["paths"]["relative_to"].startswith("the directory that contains")
+    assert str(tmp_path / "out") not in json.dumps(manifest, sort_keys=True)
+
+
+@pytest.mark.parametrize("space,res", [
+    ("MNI152NLin6AsymC", "01"),        # Diedrichsen crop: not a TemplateFlow template
+    ("MNI152NLin6Asym", "91k"),        # not a millimetre token at all
+])
+def test_unverified_space_res_pair_is_refused_unless_a_uri_is_given(
+        tmp_path: Path, capsys, space: str, res: str) -> None:
+    argv = base_args(tmp_path)
+    argv[argv.index("--source-space") + 1] = space
+    argv[argv.index("--reference-space") + 1] = space
+    argv[argv.index("--reference-res") + 1] = res
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert "--spatial-reference-uri" in err
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+    code, err = run(argv + ["--spatial-reference-uri",
+                            "https://example.invalid/tpl-custom_T1w.nii.gz"], capsys)
+    assert code == 0, err
+    sidecar = json.loads(next((tmp_path / "out" / "atlas-TestAtlas")
+                              .glob("*_dseg.json")).read_text())
+    assert sidecar["SpatialReference"] == "https://example.invalid/tpl-custom_T1w.nii.gz"
+    manifest = json.loads((tmp_path / "out" / "atlas-TestAtlas" /
+                           "packaging_manifest.json").read_text())
+    assert manifest["spatial_reference"]["source"] == "cli"
+
+
+@pytest.mark.parametrize("bad", [
+    "/srv/atlas-packs/derivatives/x.nii.gz",
+    "file:///tmp/reference.nii.gz",
+    "../reference.nii.gz",
+    "reference.nii.gz",
+    "C:\\data\\reference.nii.gz",
+    "~/reference.nii.gz",
+])
+def test_local_spatial_reference_uri_is_refused(tmp_path: Path, capsys, bad: str) -> None:
+    argv = base_args(tmp_path) + ["--spatial-reference-uri", bad]
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+
+def test_unverified_res_pair_with_a_matching_grid_is_still_refused(
+        tmp_path: Path, capsys) -> None:
+    """A 2 mm grid is a real grid; it still gets no invented TemplateFlow URI.
+
+    ``tpl-MNI152NLin2009cSym`` has no ``res-02`` T1w upstream, so the pair is not
+    in the verified table even though the reference grid itself is consistent.
+    """
+    src = make_source(tmp_path / "src" / "atlas-src_space-MNI152NLin2009cSym_dseg.nii",
+                      shape=ALT_SHAPE, affine=ALT_AFFINE)
+    ref = make_reference(tmp_path / "ref" / "ref_space-MNI152NLin2009cSym_res-02_dseg.nii.gz",
+                         shape=ALT_SHAPE, affine=ALT_AFFINE)
+    labels = write_labels_tsv(tmp_path / "labels.tsv", [(1, "one"), (2, "two"), (3, "three")])
+    argv = [
+        "--atlas-id", "SymTwo",
+        "--source", str(src),
+        "--labels", str(labels),
+        "--reference", str(ref),
+        "--output-root", str(tmp_path / "out"),
+        "--source-space", "MNI152NLin2009cSym",
+        "--reference-space", "MNI152NLin2009cSym",
+        "--reference-res", "02",
+    ] + meta_args()
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert "--spatial-reference-uri" in err
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+    code, err = run(argv + ["--spatial-reference-uri",
+                            "https://example.invalid/tpl-MNI152NLin2009cSym_res-02_T1w.nii.gz"],
+                    capsys)
+    assert code == 0, err
+
+
+@pytest.mark.parametrize("bad", [
+    "/tmp/opencode/longevity-neuconn-remediation/atlases/src.nii",
+    "file:///tmp/src.nii",
+    "src/atlas.nii",
+])
+def test_local_source_uri_is_refused(tmp_path: Path, capsys, bad: str) -> None:
+    argv = base_args(tmp_path) + ["--source-uri", bad]
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+
+def test_upstream_source_uri_is_recorded_after_the_manifest(
+        tmp_path: Path, capsys) -> None:
+    argv = base_args(tmp_path) + [
+        "--source-uri", "https://example.invalid/atlas-source.nii.gz",
+        "--source-uri", "https://example.invalid/atlas-source.nii.gz",   # duplicate
+        "--source-uri", "doi:10.0000/example",
+    ]
+    code, err = run(argv, capsys)
+    assert code == 0, err
+    atlas_dir = tmp_path / "out" / "atlas-TestAtlas"
+    sidecar = json.loads(next(atlas_dir.glob("*_dseg.json")).read_text())
+    assert sidecar["Sources"] == [
+        "packaging_manifest.json",
+        "https://example.invalid/atlas-source.nii.gz",
+        "doi:10.0000/example",
+    ]
+    manifest = json.loads((atlas_dir / "packaging_manifest.json").read_text())
+    assert manifest["sources"]["pack_relative"] == ["packaging_manifest.json"]
+    assert manifest["sources"]["upstream_uris"] == sidecar["Sources"][1:]
+
+
+def test_sidecar_guard_refuses_a_machine_local_value() -> None:
+    sidecar = {
+        "SpatialReference": "/srv/atlas-packs/reference.nii.gz",
+        "Sources": ["packaging_manifest.json"],
+    }
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE.require_relocation_safe_sidecar(sidecar, [])
+    assert "filesystem path" in str(excinfo.value)
+
+    sidecar = {
+        "SpatialReference": TEMPLATEFLOW_URI_6ASYM_RES01,
+        "Sources": ["/tmp/source.nii"],
+    }
+    with pytest.raises(MODULE.PackagingRefused):
+        MODULE.require_relocation_safe_sidecar(sidecar, [])
+
+    sidecar = {
+        "SpatialReference": TEMPLATEFLOW_URI_6ASYM_RES01,
+        "Sources": ["packaging_manifest.json"],
+        "Description": "built from /srv/atlas-packs/src.nii",
+    }
+    with pytest.raises(MODULE.PackagingRefused):
+        MODULE.require_relocation_safe_sidecar(sidecar, [])
+
+
+def test_sidecar_guard_refuses_a_leaked_input_path() -> None:
+    """Even a value that is not itself a path is refused when it leaks one."""
+    sidecar = {
+        "SpatialReference": TEMPLATEFLOW_URI_6ASYM_RES01,
+        "Sources": ["packaging_manifest.json"],
+        # glued into a word, so only the explicit input-path needle can see it
+        "Description": "packagedfrom/data/inputs/src.nii",
+    }
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE.require_relocation_safe_sidecar(sidecar, ["/data/inputs/src.nii"])
+    assert "machine-local path" in str(excinfo.value)
+
+
+def test_sidecar_guard_refuses_a_path_embedded_in_free_text() -> None:
+    sidecar = {
+        "SpatialReference": TEMPLATEFLOW_URI_6ASYM_RES01,
+        "Sources": ["packaging_manifest.json"],
+        "Description": "packaged from /srv/atlas-packs/src.nii",
+    }
+    with pytest.raises(MODULE.PackagingRefused) as excinfo:
+        MODULE.require_relocation_safe_sidecar(sidecar, [])
+    assert "embeds a filesystem path" in str(excinfo.value)
+
+
+def test_sidecar_guard_accepts_uris_that_merely_contain_a_path_like_segment() -> None:
+    """A URI is not a local path, even when its path looks like one."""
+    sidecar = {
+        "SpatialReference": "https://example.org/var/data/T1w.nii.gz",
+        "Sources": ["packaging_manifest.json", "https://example.org/var/tmp/atlas.nii.gz"],
+        "Description": "Packaged by package_qsirecon_atlas.py from atlas-src_dseg.nii.",
+    }
+    MODULE.require_relocation_safe_sidecar(sidecar, ["/data/inputs/src.nii"])
+
+
+def test_home_directory_path_is_refused_as_a_spatial_reference(
+        tmp_path: Path, capsys) -> None:
+    """The real-world case: a path under the user's home directory."""
+    argv = base_args(tmp_path) + [
+        "--spatial-reference-uri", str(Path.home() / "derivatives" / "reference.nii.gz"),
+    ]
+    code, err = run(argv, capsys)
+    assert code == MODULE.EXIT_REFUSED
+    assert "filesystem path" in err
+    assert not (tmp_path / "out").exists(), "a refusal must not create a partial output"
+
+
+def test_templateflow_table_only_contains_verified_pairs() -> None:
+    """The table is a verified allow-list, never a normaliser."""
+    assert MODULE.templateflow_t1w_uri("MNI152NLin6Asym", "01") == TEMPLATEFLOW_URI_6ASYM_RES01
+    assert MODULE.templateflow_t1w_uri("MNI152NLin2009cAsym", "01") == (
+        "https://templateflow.s3.amazonaws.com/tpl-MNI152NLin2009cAsym/"
+        "tpl-MNI152NLin2009cAsym_res-01_T1w.nii.gz"
+    )
+    # a res token is never normalised into another one
+    assert MODULE.templateflow_t1w_uri("MNI152NLin2009cSym", "01") is None
+    assert MODULE.templateflow_t1w_uri("MNI152NLin6AsymC", "01") is None
+    assert MODULE.templateflow_t1w_uri("MNI152NLin6Asym", "9") is None
+    assert MODULE.templateflow_t1w_uri("fslr", "01") is None
+
+
+def test_pack_relocates_to_a_second_unrelated_root(tmp_path: Path, capsys) -> None:
+    """Generate, copy to an unrelated root, and re-validate in both locations."""
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+
+    original_root = tmp_path / "out"
+    relocated_root = tmp_path / "unrelated" / "deeper" / "second-root"
+    relocated_root.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(original_root, relocated_root)
+
+    # the copy is byte-identical: relocation rewrites nothing
+    original_files = sorted(p.relative_to(original_root)
+                            for p in original_root.rglob("*") if p.is_file())
+    relocated_files = sorted(p.relative_to(relocated_root)
+                             for p in relocated_root.rglob("*") if p.is_file())
+    assert original_files == relocated_files
+    for rel in original_files:
+        assert (original_root / rel).read_bytes() == (relocated_root / rel).read_bytes(), rel
+
+    # both locations validate, sidecars, manifest hashes, labels and references
+    _assert_pack_is_self_consistent(original_root, built_in=original_root)
+    _assert_pack_is_self_consistent(relocated_root, built_in=original_root)
+
+    # and the copy still validates once the original is gone entirely
+    shutil.rmtree(original_root)
+    assert not original_root.exists()
+    _assert_pack_is_self_consistent(relocated_root, built_in=original_root)
+
+
+def test_relocation_does_not_depend_on_the_input_files(tmp_path: Path, capsys) -> None:
+    """A relocated pack keeps reading after its inputs are gone too."""
+    code, err = run(base_args(tmp_path), capsys)
+    assert code == 0, err
+
+    original_root = tmp_path / "out"
+    relocated_root = tmp_path / "elsewhere" / "pack"
+    relocated_root.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(original_root, relocated_root)
+
+    for directory in ("src", "ref", "labels"):
+        shutil.rmtree(tmp_path / directory)
+    shutil.rmtree(original_root)
+
+    atlas_dir = _atlas_dir(relocated_root)
+    sidecar = json.loads(next(atlas_dir.glob("*_dseg.json")).read_text())
+    manifest = json.loads((atlas_dir / "packaging_manifest.json").read_text())
+    assert sidecar["SpatialReference"] == TEMPLATEFLOW_URI_6ASYM_RES01
+    assert (atlas_dir / sidecar["Sources"][0]).is_file()
+    assert (atlas_dir / sidecar["LabelMap"]).is_file()
+    for record in manifest["outputs"]:
+        assert sha256(atlas_dir / record["path"]) == record["sha256"]
+    assert sha256((atlas_dir / manifest["dataset_description"]["path"]).resolve()) == \
+        manifest["dataset_description"]["sha256"]
