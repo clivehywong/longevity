@@ -176,3 +176,84 @@ raises for the refused class.
 * `docs/developer/group-custom-voxel-stage4.md` §3 still describes the residual
   in the present tense. It was left untouched deliberately; adding a forward
   pointer to this document requires reviewer authorisation.
+
+---
+
+## 5. Regenerating the synthetic `fwe_p2z` / `fwe_z2p` R cross-check evidence
+
+A permanent, **synthetic** cross-check of the corrected `fwe_p2z` / `fwe_z2p`
+helpers against the pinned `pTFCE` package lives outside this document's scope
+but is the evidence behind the boundary discussed above:
+
+| artifact | path |
+|---|---|
+| driver | `script/ptfce_fwe_crosscheck.py` |
+| R side | `script/ptfce_fwe_crosscheck.R` |
+| focused tests | `tests/test_group_ptfce_fwe_crosscheck.py` |
+
+It compares scalar cases only — no map, no mask, no subject data, no
+inference, no `smoothest`, no `randomise` — and it makes **no global Python/R
+parity claim**.
+
+### Regenerating the evidence
+
+```bash
+# full run (starts the configured Rscript; writes cases / raw R numbers /
+# provenance / deparsed function bodies / report into --out-dir)
+python script/ptfce_fwe_crosscheck.py --out-dir <evidence-dir>
+
+# Python side only (no R process is started)
+python script/ptfce_fwe_crosscheck.py --out-dir <evidence-dir> --python-only
+```
+
+Tool paths are read from the project configuration
+(`external_tools.ptfce_rscript` / `ptfce_r_library` / `ptfce_smoothest`);
+nothing is defaulted and no path is hardcoded. The configured
+`ptfce_smoothest` is recorded but never executed, because no map is involved.
+
+### Opting in to the live R test
+
+The R-executing test is **opt-in** and is **not** part of CI:
+
+```bash
+NEUCONN_PTFCE_R_CROSSCHECK=1 python -m pytest tests/test_group_ptfce_fwe_crosscheck.py -q
+```
+
+Without that variable the live test skips; every other test in the file runs
+without R. The recorded-evidence test additionally needs the report written by
+the run above (override its location with
+`NEUCONN_PTFCE_R_CROSSCHECK_REPORT=<path>`), and skips when it is absent.
+`.github/workflows/playwright.yml` was deliberately **not** changed, so CI
+never starts an R process for this lane.
+
+### Library-pin reproducibility
+
+Before R starts, the driver **removes the inherited `R_LIBS` and `R_LIBS_SITE`**
+and keeps only `R_LIBS_USER` set to the configured durable library. Both
+variables are prepended to `.libPaths()` and could shadow the pin, so clearing
+them is what makes the recorded numbers reproducible against the pinned
+installation. The evidence has two halves:
+
+* the driver records the library variables it actually handed to the child
+  process (`R_LIBS` / `R_LIBS_SITE` must read `<absent>`, `R_LIBS_USER` must be
+  the configured library) — this is what proves nothing was inherited;
+* the R script records `find.package("pTFCE")`, the loaded namespace path, the
+  actual `.libPaths()` and **its own** startup view of `R_LIBS` / `R_LIBS_SITE`
+  / `R_LIBS_USER`. R repopulates `R_LIBS_SITE` from its Renviron defaults, so
+  that view is provenance only and is deliberately not gated.
+
+The driver gates on the child-environment record and on the resolved package
+paths (pTFCE and its namespace must live under the configured durable library).
+
+### Reading the recorded disagreement
+
+The disagreements are deliberate and are only interpreted when the recorded
+preconditions hold: the deparsed pinned `fwe.p2z` body contains
+`if (p > 0.5)` and `while (u - l > 0.001)`, and R's own target is
+bit-identical to Python's for every `p2z` case. Outside the solvable domain
+(`target > exp(-2) * 3`) R answers — collapsing onto its `Z = 2` search floor
+for a target in `(exp(-2) * 3, 0.5]`, or returning the threshold `0` above
+`0.5` — while `fwe_p2z` refuses. Root comparisons use a `1e-3` tolerance
+(the pinned bisection stops once its bracket is `0.001` wide, so its returned
+`Z` is only guaranteed to lie within that final `<= 0.001`-wide bracket), never
+`1e-6`.
