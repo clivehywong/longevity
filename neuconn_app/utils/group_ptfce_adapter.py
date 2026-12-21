@@ -41,11 +41,54 @@ Containment, resume hashes and tool paths
 * ``PTFCEConfig`` resolves every tool path to an absolute path.  The default
   R script is resolved from this module's location (the repository root), never
   from the current working directory.
+
+Targeted resume refusal (pre-fix ``fwe_p2z`` no-solution band)
+-------------------------------------------------------------
+:data:`PTFCE_ADAPTER_VERSION` is deliberately **not** bumped for the corrected
+:func:`fwe_p2z` no-solution guard, so the version gate alone cannot tell a
+pre-fix directory from a current one.  Instead of a global version
+invalidation, :func:`is_complete` refuses -- read-only, nothing deleted and
+nothing rewritten -- **only** a ``group-ptfce-adapter/2`` directory that would
+otherwise be resumed and whose **recorded** FWER target lies in the band the
+old ``p > 0.5`` guard accepted but the formula cannot reach at or above
+``Z = 2``: ``(FWE_P2Z_MAX_TARGET, PRE_FIX_UNSAFE_TARGET_MAX]`` =
+``(exp(-2) * 3, 0.5]`` (strict lower bound, closed upper bound).
+
+A current-version run can never record such a target, because :func:`fwe_p2z`
+refuses it before any output is written; every other adapter/2 record -- a
+target at or below the boundary, or above ``0.5`` (which the old guard already
+refused, so no pre-fix directory can carry it) -- keeps its resume behaviour.
+The recorded target is recomputed from the recorded ``alpha`` and
+``resel_count`` with exactly the same float64 operations as :func:`fwe_p2z`, so
+the comparison is exact and no tolerance band is applied.  A record whose
+target cannot be determined unambiguously (missing / malformed ``alpha`` or
+``resel_count``, or a contradiction between the recorded witnesses) fails
+closed and is refused as well.
+
+The **primary** fields are ``metadata["alpha"]`` and
+``metadata["resel_count"]``; both must be present and usable.  The **optional
+witnesses** -- ``metadata["config"]["alpha"]``, ``status["resel_count"]`` and
+``metadata["smoothest"]["VOLUME"] / ["RESELS"]`` -- are cross-checked **only
+when present**: an absent witness is tolerated and never makes a record
+undecidable, while a present witness that contradicts a primary field does.
+No writer behaviour changes; this is a pure read.
+
+A **non-object JSON payload** in ``status.json`` or ``metadata.json`` (a list, a
+bare string, a number or ``null``) is treated exactly like unparsable JSON: the
+directory is not a record, :func:`is_complete` returns ``False`` and it takes
+the ordinary re-run path without raising.  Only a refused *unsafe resume*
+raises, and that refusal stays read-only.
+
+``force=True`` skips the resume check and recomputes; the recomputed run is
+itself refused by the corrected :func:`fwe_p2z` guard unless the FWER level or
+the mask changes, so forcing a re-run does not by itself make an unsolvable
+target solvable.  See ``docs/developer/group-ptfce-resume-safety.md``.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import shutil
@@ -71,6 +114,7 @@ __all__ = [
     "FWE_P2Z_Z_MIN",
     "FWE_P2Z_Z_MAX",
     "FWE_P2Z_MAX_TARGET",
+    "PRE_FIX_UNSAFE_TARGET_MAX",
     "PTFCEAdapterError",
     "PTFCEConfig",
     "fwe_z2p",
@@ -79,6 +123,7 @@ __all__ = [
     "check_resel_count",
     "run_ptfce_one_sided",
     "is_complete",
+    "resume_target_refusal",
 ]
 
 #: Version of the adapter contract.
@@ -92,10 +137,15 @@ __all__ = [
 #: :func:`fwe_p2z` no-solution guard (the boundary is now the value the formula
 #: actually reaches at ``Z = 2``, :data:`FWE_P2Z_MAX_TARGET`, instead of the
 #: wrong ``0.5``): bumping it would invalidate every existing pTFCE directory
-#: and change the resume contract.  The residual consequence is documented in
-#: ``docs/developer/group-custom-voxel-stage4.md`` -- a directory written by the
-#: old guard for a target in ``(FWE_P2Z_MAX_TARGET, 0.5]`` can still be resumed
-#: by :func:`is_complete` because the recorded adapter version is unchanged.
+#: and change the resume contract.  The residual consequence -- a directory
+#: written by the old guard for a target in
+#: ``(FWE_P2Z_MAX_TARGET, 0.5]`` still carrying
+#: ``group-ptfce-adapter/2`` -- is closed **without** a global version
+#: invalidation by the targeted, read-only resume refusal in
+#: :func:`resume_target_refusal` / :func:`is_complete`.  Only a record whose
+#: *recorded* target lies in that band (or cannot be determined) is refused;
+#: every other adapter/2 record keeps resuming, and nothing is deleted or
+#: rewritten.
 PTFCE_ADAPTER_VERSION = "group-ptfce-adapter/2"
 
 #: pTFCE R package version the R script is pinned to.
@@ -133,6 +183,21 @@ FWE_P2Z_MAX_TARGET = float(
     np.exp(-0.5 * FWE_P2Z_Z_MIN * FWE_P2Z_Z_MIN)
     * (FWE_P2Z_Z_MIN * FWE_P2Z_Z_MIN - 1.0)
 )
+
+#: Closed upper bound of the band the **pre-fix** no-solution guard accepted.
+#:
+#: The old guard compared the target against ``0.5``, so every target in
+#: ``(FWE_P2Z_MAX_TARGET, 0.5]`` was accepted and silently solved to a threshold
+#: collapsed onto the ``Z = 2`` search floor -- a permissive threshold that is
+#: not a solution at all.  A target strictly above ``0.5`` was already refused
+#: by that old guard, so no pre-fix directory can carry one.
+#:
+#: The demonstrated unsafe band is therefore exactly
+#: ``(FWE_P2Z_MAX_TARGET, PRE_FIX_UNSAFE_TARGET_MAX]``: **strict** lower bound
+#: (a target exactly at ``exp(-2) * 3`` is solvable and is *not* in the band)
+#: and **closed** upper bound (``0.5`` itself was accepted by the old guard and
+#: is in the band).
+PRE_FIX_UNSAFE_TARGET_MAX = 0.5
 
 #: Repository root, resolved from this module's location (never from the cwd).
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -391,6 +456,220 @@ def parse_smoothest(output: str) -> dict[str, float]:
 # ---------------------------------------------------------------------------
 
 
+def _finite_float(value: Any) -> float | None:
+    """A JSON number that is a finite float64, or ``None``.
+
+    ``bool`` is refused on purpose: ``True`` is an ``int`` in Python and would
+    otherwise be read as the FWER level ``1.0``.
+
+    A JSON integer too large for a float64 (``10 ** 400``, say) makes
+    ``float()`` raise :class:`OverflowError`; it is caught here and reported as
+    ``None`` like any other unusable value, so the caller turns it into a
+    bounded :class:`PTFCEAdapterError` instead of leaking an
+    :class:`OverflowError` out of the resume check.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    try:
+        number = float(value)
+    except (OverflowError, ValueError, TypeError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+#: Longest ``repr`` of a recorded value embedded in a refusal message.
+_MAX_REPR_CHARS = 120
+
+
+def _short_repr(value: Any) -> str:
+    """A bounded ``repr`` so a huge recorded number cannot blow up a message."""
+    text = repr(value)
+    if len(text) <= _MAX_REPR_CHARS:
+        return text
+    return f"{text[:_MAX_REPR_CHARS]}... ({len(text)} chars)"
+
+
+def _recorded_resume_target(
+    status: Mapping[str, Any], meta: Mapping[str, Any]
+) -> tuple[float | None, str | None]:
+    """The FWER target the recorded run solved for, or why it is undecidable.
+
+    The target is recomputed exactly as :func:`fwe_p2z` computes it --
+    ``alpha / (resel_count * 0.11694)`` with the same float64 operations in the
+    same order -- so the band comparison below is an exact float64 comparison
+    and no tolerance band is applied.
+
+    Returns ``(target, None)`` when the target is determined unambiguously and
+    ``(None, reason)`` when it is not.
+
+    The **primary** fields are ``metadata["alpha"]`` and
+    ``metadata["resel_count"]``: both must be present and usable, otherwise the
+    target is undecidable.
+
+    The **optional witnesses** are cross-checked **only when they are present**;
+    an absent witness is tolerated and never makes a record undecidable, as long
+    as the primary fields are themselves consistent.  When a witness *is*
+    present and contradicts the primary field, the record is reported as
+    undecidable (fail closed) rather than silently preferring one payload:
+
+    * ``metadata["config"]["alpha"]`` vs ``metadata["alpha"]``;
+    * ``status["resel_count"]`` vs ``metadata["resel_count"]``;
+    * ``metadata["smoothest"]["VOLUME"] / ["RESELS"]`` (the value the runner
+      actually derived) vs ``metadata["resel_count"]``.
+
+    No writer behaviour changes: every record this adapter writes carries all
+    three witnesses consistently, so the cross-check is a pure read.
+    """
+    alpha = _finite_float(meta.get("alpha"))
+    if alpha is None:
+        return None, (
+            f"the recorded alpha {_short_repr(meta.get('alpha'))} is missing or "
+            "is not a finite number"
+        )
+    if not 0.0 < alpha < 1.0:
+        return None, f"the recorded alpha {alpha!r} is outside (0, 1)"
+    resel_count = _finite_float(meta.get("resel_count"))
+    if resel_count is None or resel_count <= 0.0:
+        return None, (
+            f"the recorded resel_count {_short_repr(meta.get('resel_count'))} is "
+            "missing or is not a finite positive number"
+        )
+
+    config = meta.get("config")
+    if isinstance(config, dict) and "alpha" in config:
+        recorded_config_alpha = _finite_float(config.get("alpha"))
+        if recorded_config_alpha is None or recorded_config_alpha != alpha:
+            return None, (
+                f"metadata records alpha {alpha!r} but its own config records "
+                f"{_short_repr(config.get('alpha'))}"
+            )
+    if "resel_count" in status:
+        recorded_status_resel = _finite_float(status.get("resel_count"))
+        if recorded_status_resel is None or recorded_status_resel != resel_count:
+            return None, (
+                f"metadata records resel_count {resel_count!r} but status.json "
+                f"records {_short_repr(status.get('resel_count'))}"
+            )
+    smoothest = meta.get("smoothest")
+    if (
+        isinstance(smoothest, dict)
+        and "VOLUME" in smoothest
+        and "RESELS" in smoothest
+    ):
+        volume = _finite_float(smoothest.get("VOLUME"))
+        resels = _finite_float(smoothest.get("RESELS"))
+        if volume is None or resels is None or resels <= 0.0:
+            return None, (
+                "the recorded smoothest parameters "
+                f"{_short_repr(smoothest)} are not finite positive numbers"
+            )
+        derived = volume / resels
+        if derived != resel_count:
+            return None, (
+                f"metadata records resel_count {resel_count!r} but its own "
+                f"smoothest VOLUME / RESELS is {derived!r}"
+            )
+
+    target = alpha / (resel_count * 0.11694)
+    if not math.isfinite(target) or target <= 0.0:
+        return None, (
+            f"the recorded FWER target {target!r} is degenerate for alpha "
+            f"{alpha!r} / resel count {resel_count!r}"
+        )
+    return target, None
+
+
+def _resume_target_refusal_reason(
+    path: Path, status: Mapping[str, Any], meta: Mapping[str, Any]
+) -> str | None:
+    """Why resuming this record is refused, or ``None`` when it may resume."""
+    target, problem = _recorded_resume_target(status, meta)
+    remedy = (
+        "Use a smaller FWER level or a larger mask so the target is at or below "
+        f"exp(-2) * 3 = {FWE_P2Z_MAX_TARGET!r}: that is the only remedy that "
+        "makes the target solvable. force=True skips this resume check and "
+        "recomputes, but the recomputed run is itself refused by the corrected "
+        "fwe_p2z guard unless the FWER level or the mask changes, so forcing a "
+        "re-run does not by itself turn an unsolvable target into a valid "
+        "threshold. Nothing was deleted and no metadata was rewritten."
+    )
+    if problem is not None:
+        return (
+            f"refusing to resume the pTFCE output directory {path}: its recorded "
+            f"FWER target cannot be determined ({problem}), so the pre-fix "
+            "no-solution band cannot be excluded and the resume-safety check "
+            f"fails closed. {remedy}"
+        )
+    assert target is not None  # narrowed by ``problem is None``
+    if not (FWE_P2Z_MAX_TARGET < target <= PRE_FIX_UNSAFE_TARGET_MAX):
+        return None
+    return (
+        f"refusing to resume the pTFCE output directory {path}: it records "
+        f"adapter_version {PTFCE_ADAPTER_VERSION!r} with FWER target {target!r} "
+        f"(alpha {_short_repr(meta.get('alpha'))}, resel_count "
+        f"{_short_repr(meta.get('resel_count'))}), "
+        f"which lies in the pre-fix unsafe band "
+        f"({FWE_P2Z_MAX_TARGET!r}, {PRE_FIX_UNSAFE_TARGET_MAX!r}]. The old "
+        f"p > {PRE_FIX_UNSAFE_TARGET_MAX} guard accepted that target even "
+        f"though exp(-Z^2 / 2) * (Z^2 - 1) cannot reach it at or above "
+        f"Z = {FWE_P2Z_Z_MIN}, so the recorded threshold was collapsed onto the "
+        "Z = 2 search floor and is not a solution; the corrected fwe_p2z guard "
+        f"refuses it. {remedy}"
+    )
+
+
+def _read_record(path: Path) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    """The parsed ``(status, metadata)`` pair, or ``None`` when unreadable.
+
+    A missing file, unparsable JSON **and a non-object JSON payload** (a list, a
+    bare string, a number or ``null``) all return ``None``.  That is deliberate:
+    a non-object payload is treated exactly like unparsable JSON -- the directory
+    is *not a record*, so it is never resumed and it follows the ordinary re-run
+    path instead of raising.  It is **not** a target-based refusal, so
+    :func:`resume_target_refusal` reports ``None`` for it; only a refused
+    *unsafe resume* raises, and that refusal stays read-only.
+    """
+    status_path = path / "status.json"
+    meta_path = path / "metadata.json"
+    if not status_path.exists() or not meta_path.exists():
+        return None
+    try:
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(status, dict) or not isinstance(meta, dict):
+        return None
+    return status, meta
+
+
+def resume_target_refusal(out_dir: str | os.PathLike[str]) -> str | None:
+    """Read-only: why resuming this directory is refused, or ``None``.
+
+    This inspects the record only; it never writes, never deletes and never
+    launches a tool.  ``None`` means "no target-based refusal" -- it does **not**
+    mean the directory is resumable: the completeness, version and
+    input / model / cohort hash gates in :func:`is_complete` still apply, and a
+    directory that is not a ``group-ptfce-adapter/2`` record at all is reported
+    as ``None`` because the version gate already refuses it.  A directory whose
+    ``status.json`` / ``metadata.json`` is missing, unparsable or a non-object
+    JSON payload is likewise reported as ``None``: it is not a record, so it is
+    never resumed and takes the ordinary re-run path instead of raising.
+    """
+    record = _read_record(Path(out_dir))
+    if record is None:
+        return None
+    status, meta = record
+    for payload in (status, meta):
+        if payload.get("status") != "ok":
+            return None
+        if payload.get("adapter_version") != PTFCE_ADAPTER_VERSION:
+            return None
+        if payload.get("pinned_ptfce_version") != PINNED_PTFCE_VERSION:
+            return None
+    return _resume_target_refusal_reason(Path(out_dir), status, meta)
+
+
 def is_complete(
     out_dir: str | os.PathLike[str],
     *,
@@ -403,6 +682,20 @@ def is_complete(
     All three expected hashes are **required**: a resume is only trusted when
     the caller recomputed the current input / model / cohort identity and it
     matches what the directory was produced from.
+
+    Raises :class:`PTFCEAdapterError` -- **read-only**, before anything is
+    written or deleted -- when the directory would otherwise be resumed but its
+    recorded FWER target lies in the pre-fix unsafe band
+    ``(FWE_P2Z_MAX_TARGET, PRE_FIX_UNSAFE_TARGET_MAX]`` or cannot be determined
+    (see :func:`resume_target_refusal`).  Every other record keeps its previous
+    behaviour: ``False`` for an incomplete, version-mismatched or
+    hash-mismatched directory, ``True`` for a resumable one.
+
+    A **non-object JSON payload** in ``status.json`` or ``metadata.json`` (a
+    list, a bare string, a number or ``null``) returns ``False`` and takes the
+    ordinary re-run path, exactly like unparsable JSON; it is not a refusal and
+    raises nothing.  Only a refused *unsafe resume* raises, and that refusal
+    remains read-only.
     """
     for name, value in (
         ("expected_input_hash", expected_input_hash),
@@ -415,15 +708,10 @@ def is_complete(
                 "non-empty string"
             )
     path = Path(out_dir)
-    status_path = path / "status.json"
-    meta_path = path / "metadata.json"
-    if not status_path.exists() or not meta_path.exists():
+    record = _read_record(path)
+    if record is None:
         return False
-    try:
-        status = json.loads(status_path.read_text(encoding="utf-8"))
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
+    status, meta = record
     if status.get("status") != "ok" or meta.get("status") != "ok":
         return False
     for payload in (status, meta):
@@ -443,7 +731,15 @@ def is_complete(
         return False
     if status.get("cohort_hash") != expected_cohort_hash:
         return False
-    return all((path / name).exists() for name in REQUIRED_OUTPUTS)
+    if not all((path / name).exists() for name in REQUIRED_OUTPUTS):
+        return False
+    # Only a record that every gate above would resume reaches the target
+    # check, so the refusal is scoped to resume and never blocks a re-run of an
+    # incomplete or hash-mismatched directory.
+    reason = _resume_target_refusal_reason(path, status, meta)
+    if reason is not None:
+        raise PTFCEAdapterError(reason)
+    return True
 
 
 def _atomic_write_json(path: Path, payload: Any) -> None:
@@ -530,6 +826,15 @@ def run_ptfce_one_sided(
     output directory must resolve inside the allowed derivatives root, and a
     resume is only trusted when the caller passes the hashes it recomputed for
     the current input map, model and cohort.
+
+    A resume of an existing ``group-ptfce-adapter/2`` directory whose recorded
+    FWER target lies in the pre-fix unsafe band
+    ``(FWE_P2Z_MAX_TARGET, PRE_FIX_UNSAFE_TARGET_MAX]`` -- or whose target
+    cannot be determined -- is **refused** by :func:`is_complete` before
+    anything is written or removed (see :func:`resume_target_refusal`).
+    ``force=True`` skips the resume check and recomputes; the recomputed run is
+    then subject to the corrected :func:`fwe_p2z` guard and is itself refused
+    unless the FWER level or the mask changes.
     """
     import nibabel as nib
 
@@ -575,6 +880,13 @@ def run_ptfce_one_sided(
         expected_cohort_hash=cohort_hash,
     ):
         return {"contrast": contrast, "direction": direction, "status": "exists"}
+    # ``is_complete`` raises -- read-only, before anything below is created,
+    # removed or rewritten -- when the directory would otherwise be resumed but
+    # its recorded FWER target lies in the pre-fix unsafe band (or cannot be
+    # determined).  With ``force=True`` the caller explicitly asked to replace
+    # the directory, so the resume check is skipped; the recomputed run is still
+    # subject to the corrected ``fwe_p2z`` guard below and is refused unless the
+    # FWER level or the mask changes.
 
     # -- validate the inputs before touching anything --------------------
     if not z_file.exists():
