@@ -32,6 +32,10 @@ MEASURE = "pearson"
 CONTRAST = "ses-02_minus_ses-01"
 METHOD = "paired_t_fdr"
 
+#: With no XCP-D outputs on disk the page pre-selects nothing and offers this
+#: manual text input instead of an atlas selectbox.
+MANUAL_ATLAS_LABEL = "Atlas (no XCP-D outputs found on disk, enter manually)"
+
 
 def _page():
     return importlib.import_module("pages_connectivity_submit.04_submit_group_stats")
@@ -70,6 +74,19 @@ def _preview_command(at) -> str:
     return at.session_state["submit_group_last_command"]
 
 
+def _click_preview(at) -> None:
+    """Click the preview button and re-run, without reading the result."""
+    button = next(b for b in at.button if "Build command preview" in b.label)
+    button.click().run()
+    assert not at.exception, [str(e) for e in at.exception]
+
+
+def _enter_manual_atlas(at, value: str = ATLAS) -> None:
+    """Type an atlas ID into the manual (empty-state) Atlas text input."""
+    _widget(at, "text_input", MANUAL_ATLAS_LABEL).set_value(value).run()
+    assert not at.exception, [str(e) for e in at.exception]
+
+
 def test_matrix_contrast_is_restricted_to_the_backend_supported_contrast(tmp_path) -> None:
     at = _app_test(tmp_path, "Matrix")
     options = _widget(at, "selectbox", "Contrast").options
@@ -85,6 +102,7 @@ def test_voxel_contrast_options_are_unchanged(tmp_path) -> None:
 
 def test_matrix_submission_passes_the_canonical_out_path(tmp_path) -> None:
     at = _app_test(tmp_path, "Matrix")
+    _enter_manual_atlas(at)
     _widget(at, "text_input", "Output root").set_value(
         "derivatives/connectivity/group/"
     ).run()
@@ -93,6 +111,7 @@ def test_matrix_submission_passes_the_canonical_out_path(tmp_path) -> None:
 
     assert parts[parts.index("--kind") + 1] == "matrix"
     assert parts[parts.index("--matrix-kind") + 1] == "network"
+    assert parts[parts.index("--atlas") + 1] == ATLAS
     assert parts[parts.index("--out") + 1] == CANONICAL_OUT
 
 
@@ -105,6 +124,7 @@ CANONICAL_OUT = (
 def test_matrix_submission_ignores_a_custom_generic_root(tmp_path) -> None:
     """Network runs always use the canonical location beneath the project."""
     at = _app_test(tmp_path, "Matrix")
+    _enter_manual_atlas(at)
     _widget(at, "text_input", "Output root").set_value("/data/custom_base").run()
     cmd = _preview_command(at)
     parts = shlex.split(cmd)
@@ -114,6 +134,7 @@ def test_matrix_submission_ignores_a_custom_generic_root(tmp_path) -> None:
 
 def test_matrix_submission_ignores_a_custom_relative_root(tmp_path) -> None:
     at = _app_test(tmp_path, "Matrix")
+    _enter_manual_atlas(at)
     _widget(at, "text_input", "Output root").set_value(
         "derivatives/connectivity/alt"
     ).run()
@@ -130,6 +151,7 @@ def test_canonical_out_is_the_location_the_viewer_discovers(tmp_path) -> None:
     from utils.group_matrix_results import canonical_run_relpath, discover_runs
 
     at = _app_test(tmp_path, "Matrix")
+    _enter_manual_atlas(at)
     cmd = _preview_command(at)
     parts = shlex.split(cmd)
     out = parts[parts.index("--out") + 1]
@@ -189,11 +211,60 @@ def test_voxel_submission_out_semantics_are_unchanged(tmp_path) -> None:
 def test_no_job_is_submitted_by_the_submission_tests(tmp_path) -> None:
     """Only the preview button is ever clicked; Submit is never pressed."""
     at = _app_test(tmp_path, "Matrix")
-    _preview_command(at)
+    # A valid atlas, so this exercises a successful preview on purpose rather
+    # than passing by accident through the empty-atlas refusal.
+    _enter_manual_atlas(at)
+    cmd = _preview_command(at)
     state = at.session_state
     assert "submit_group_last_command" in state
+    assert cmd and "--atlas" in shlex.split(cmd)
     # The page never records a submission id in these tests.
     assert "hpc_monitor_job_id" not in state
+
+
+def test_network_matrix_without_an_atlas_refuses_to_build_a_command(tmp_path) -> None:
+    """Fail closed: no usable atlas -> no command, and no stale/new preview.
+
+    With no XCP-D outputs the page pre-selects nothing, so the network-matrix
+    branch must refuse to build a command instead of emitting a generic
+    ``--out`` with no ``--atlas``.  ``submit_group_last_command`` keeps its
+    ``""`` default: nothing new is recorded, and nothing stale survives.
+    """
+    at = _app_test(tmp_path, "Matrix")
+
+    # Nothing is pre-selected when no XCP-D outputs exist.
+    assert _widget(at, "text_input", MANUAL_ATLAS_LABEL).value == ""
+
+    _click_preview(at)
+    assert at.session_state["submit_group_last_command"] == ""
+    assert any("require a non-empty atlas" in str(e.value) for e in at.error)
+
+    # A whitespace-only atlas is blank too and is refused the same way.
+    _enter_manual_atlas(at, "   ")
+    _click_preview(at)
+    assert at.session_state["submit_group_last_command"] == ""
+    assert any("require a non-empty atlas" in str(e.value) for e in at.error)
+
+
+def test_network_matrix_with_an_unsafe_atlas_refuses_to_build_a_command(
+    tmp_path,
+) -> None:
+    """A nonblank but invalid atlas must not fall back to a generic --out.
+
+    The page cannot resolve the canonical run directory for such a value, so
+    without the central guard the preview would silently emit the generic
+    output root.  The refusal must leave ``submit_group_last_command`` at its
+    ``""`` default: no new command, and nothing stale.
+    """
+    for bad_atlas in (" 4S256Parcels", "4S256Parcels ", "sub/dir", "..", "a\x00b"):
+        at = _app_test(tmp_path, "Matrix")
+        _enter_manual_atlas(at, bad_atlas)
+        _click_preview(at)
+
+        assert at.session_state["submit_group_last_command"] == "", bad_atlas
+        assert any(
+            "single safe atlas path component" in str(e.value) for e in at.error
+        ), bad_atlas
 
 
 # ---------------------------------------------------------------------------
@@ -250,11 +321,191 @@ def test_dry_run_group_submission_records_the_out_directory(tmp_path) -> None:
     out = "derivatives/connectivity/fc/group/network/atlas-A/measure-pearson/c/m/"
     submission = manager.submit(
         "group_stats",
-        {"kind": "matrix", "pipeline": "fc", "out": out},
+        # matrix_kind is mandatory since the fail-closed matrix-kind guard: a
+        # network matrix run declares its atlas, a seed matrix run does not.
+        {"kind": "matrix", "matrix_kind": "network", "atlas": "A",
+         "pipeline": "fc", "out": out},
         [],
         dry_run=True,
     )
     assert submission.output_dir == out
+
+
+def test_manager_refuses_a_network_matrix_command_without_an_atlas(tmp_path) -> None:
+    """The guard lives in the builder, so preview, dry-run and submit all fail."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "matrix_kind": "network",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+    }
+
+    for blank in ({}, {"atlas": ""}, {"atlas": "   "}):
+        options = {**base, **blank}
+        with pytest.raises(ValueError, match="require a non-empty atlas"):
+            manager.build_group_level_command(options)
+        with pytest.raises(ValueError, match="require a non-empty atlas"):
+            manager.submit("group_stats", options, [], dry_run=True)
+
+    # A valid atlas is still accepted, and seed-matrix is untouched.
+    cmd = manager.build_group_level_command({**base, "atlas": ATLAS})
+    assert shlex.split(cmd)[shlex.split(cmd).index("--atlas") + 1] == ATLAS
+    seed_cmd = manager.build_group_level_command({**base, "matrix_kind": "seed"})
+    assert "--atlas" not in shlex.split(seed_cmd)
+
+
+def test_manager_refuses_an_unsafe_network_matrix_atlas(tmp_path) -> None:
+    """Nonblank but invalid atlases are refused, never silently normalized.
+
+    Each value below cannot be a single safe path component, so the canonical
+    run directory is unresolvable; emitting the generic ``--out`` instead would
+    hide that.  Valid existing atlas IDs must keep working byte-for-byte.
+    """
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "matrix_kind": "network",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+    }
+
+    unsafe = [
+        " 4S256Parcels",       # leading whitespace
+        "4S256Parcels ",       # trailing whitespace
+        "\t4S256Parcels",      # leading tab
+        "sub/dir",             # path separator
+        "..\\escape",          # backslash separator
+        "..",                  # traversal
+        ".",                   # traversal
+        "a\x00b",              # NUL byte
+        ["4S256Parcels", "Schaefer400"],  # not exactly one atlas
+    ]
+    for atlas in unsafe:
+        options = {**base, "atlas": atlas}
+        with pytest.raises(ValueError, match="atlas"):
+            manager.build_group_level_command(options)
+        with pytest.raises(ValueError, match="atlas"):
+            manager.submit("group_stats", options, [], dry_run=True)
+
+    # Existing atlas IDs are unchanged and are emitted verbatim.
+    for valid in (ATLAS, "Schaefer400", "DiFuMo256", "4S256Parcels+"):
+        parts = shlex.split(manager.build_group_level_command({**base, "atlas": valid}))
+        assert parts[parts.index("--atlas") + 1] == valid
+
+    # Unsafe atlases stay harmless for the seed-matrix and voxel branches.
+    for kind in ({"matrix_kind": "seed"}, {"kind": "voxel", "matrix_kind": None}):
+        options = {**base, "atlas": "sub/dir", **kind}
+        assert manager.build_group_level_command(options)
+
+
+# ---------------------------------------------------------------------------
+# Fail-closed matrix-kind guard
+# ---------------------------------------------------------------------------
+
+
+def test_matrix_command_without_a_matrix_kind_is_refused(tmp_path) -> None:
+    """A direct kind=matrix call must not bypass the network-atlas guard.
+
+    ``_require_network_matrix_atlas`` keys on ``matrix_kind``; without one it
+    returns immediately, so a direct ``build_group_level_command`` /
+    ``submit`` call could emit a matrix command whose branch was never
+    validated.  The builder now refuses instead of defaulting.
+    """
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+    }
+
+    for missing in ({}, {"matrix_kind": None}, {"matrix_kind": ""}):
+        options = {**base, **missing}
+        with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+            manager.build_group_level_command(options)
+        with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+            manager.submit("group_stats", options, [], dry_run=True)
+
+    # A well-formed atlas does not rescue a missing matrix kind: the branch
+    # itself is undetermined, so nothing is emitted.
+    with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+        manager.build_group_level_command({**base, "atlas": ATLAS})
+
+
+def test_matrix_command_with_an_unrecognised_matrix_kind_is_refused(tmp_path) -> None:
+    """The value is forwarded verbatim, so it is never normalized or guessed."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+        "atlas": ATLAS,
+    }
+    for bad in ("Network", " network ", "network ", "seed_", "nbs", "NETWORK"):
+        with pytest.raises(ValueError, match="exactly"):
+            manager.build_group_level_command({**base, "matrix_kind": bad})
+
+    # A non-string value is not a matrix kind at all, so it fails closed on the
+    # "explicit matrix_kind" branch instead of being coerced.
+    for bad in (1, ["network"], {"kind": "network"}, True):
+        with pytest.raises(ValueError, match="require an explicit matrix_kind"):
+            manager.build_group_level_command({**base, "matrix_kind": bad})
+
+
+def test_explicit_matrix_kinds_are_unchanged(tmp_path) -> None:
+    """network still needs a usable atlas; seed keeps its existing behaviour."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    base = {
+        "kind": "matrix",
+        "pipeline": PIPELINE,
+        "measure": MEASURE,
+        "contrast": CONTRAST,
+        "method": METHOD,
+        "out": "derivatives/connectivity/group/",
+    }
+
+    network = manager.build_group_level_command(
+        {**base, "matrix_kind": "network", "atlas": ATLAS})
+    assert shlex.split(network)[shlex.split(network).index("--matrix-kind") + 1] == "network"
+
+    with pytest.raises(ValueError, match="require a non-empty atlas"):
+        manager.build_group_level_command({**base, "matrix_kind": "network"})
+
+    seed = manager.build_group_level_command({**base, "matrix_kind": "seed"})
+    assert shlex.split(seed)[shlex.split(seed).index("--matrix-kind") + 1] == "seed"
+    assert "--atlas" not in shlex.split(seed)
+
+
+def test_voxel_and_legacy_commands_do_not_need_a_matrix_kind(tmp_path) -> None:
+    """The new guard is scoped to kind=matrix only."""
+    manager = ConnectivityWorkflowManager(_config(tmp_path))
+    assert manager.build_group_level_command(
+        {"kind": "voxel", "pipeline": PIPELINE, "measure": MEASURE,
+         "contrast": CONTRAST, "method": METHOD, "out": "results/group_voxel"}
+    )
+    assert manager.build_group_level_command(
+        {"kind": "custom_voxel", "pipeline": PIPELINE, "out": "results/custom"}
+    )
+    assert manager.build_group_level_command({"subject_job_id": "12345"})
+
+
+def test_submit_page_always_supplies_an_explicit_matrix_kind() -> None:
+    """Page 04 is unchanged: it always passes matrix_kind to the builder."""
+    text = (REPO_ROOT / SUBMIT_PAGE).read_text(encoding="utf-8")
+    assert '"matrix_kind": matrix_kind,' in text
+    assert '"kind": "matrix",' in text
 
 
 # ---------------------------------------------------------------------------

@@ -21,7 +21,7 @@
 ### Basic submission (production)
 
 ```bash
-cd /home/clivewong/proj/longevity
+cd "$PROJECT_DIR"   # explicit project root; never a built-in default
 python script/hpc_submit_subject_level.py
 ```
 
@@ -179,9 +179,14 @@ After subject-level jobs complete, use manifest to check readiness:
 python script/hpc_manifest.py --manifest results/.manifest.json \
     check-ready --seed Motor_Cortex --atlas DiFuMo256
 
-# If ready (exit code 0), submit group-level jobs
+# If ready (exit code 0), submit group-level jobs.
+# The legacy route has no default project root: both roots are mandatory and
+# explicit (see docs/HPC_GROUP_LEVEL_SUBMISSION.md, "Prerequisite").
 if [ $? -eq 0 ]; then
-    python script/hpc_submit_group_level.py --seed Motor_Cortex --atlas DiFuMo256
+    python script/hpc_submit_group_level.py \
+        --seed Motor_Cortex --atlas DiFuMo256 \
+        --project-dir "$PROJECT_DIR" \
+        --remote-project-dir "$REMOTE_PROJECT_DIR"
 fi
 ```
 

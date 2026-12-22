@@ -3,3 +3,8 @@ showSidebarNavigation = false
 
 [server]
 maxUploadSize = 500
+# Required so Streamlit serves neuconn_app/static/ at /app/static/. The only
+# files published there are the three generated, synthetic-only task
+# guides (ingest, functional preprocessing, functional analysis). The
+# published set is an exact allowlist; see docs/developer/task-guide-architecture.md.
+enableStaticServing = true

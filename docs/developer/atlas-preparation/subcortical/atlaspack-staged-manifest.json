@@ -1,0 +1,147 @@
+{
+  "doi": "https://doi.org/10.5281/zenodo.24480521",
+  "files": [
+    {
+      "atlaspack_sha256": "5a990c874511126b91869521ab16c372b75bcf6beaede763af201efd68757f31",
+      "bytes": 1963,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-01_dseg.json",
+      "sha256": "5a990c874511126b91869521ab16c372b75bcf6beaede763af201efd68757f31"
+    },
+    {
+      "atlaspack_sha256": "c3bdd65f27080947e6d3bdc8b86a9d874d7dac73ae1334ba6be454ffebaa58b2",
+      "bytes": 681280,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-01_dseg.nii.gz",
+      "sha256": "c3bdd65f27080947e6d3bdc8b86a9d874d7dac73ae1334ba6be454ffebaa58b2"
+    },
+    {
+      "atlaspack_sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9",
+      "bytes": 24761,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-01_dseg.tsv",
+      "sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9"
+    },
+    {
+      "atlaspack_sha256": "045a29f670a884464e6eb4f4a6d3fdbd634d50e3bdafd262d208978028733d57",
+      "bytes": 1967,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S256Parcels_res-01_dseg.json",
+      "sha256": "045a29f670a884464e6eb4f4a6d3fdbd634d50e3bdafd262d208978028733d57"
+    },
+    {
+      "atlaspack_sha256": "f91ae4faad83f24a45191ee619eee5b1eb39864d69b21b2d4d52cd2b581ad166",
+      "bytes": 753943,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S256Parcels_res-01_dseg.nii.gz",
+      "sha256": "f91ae4faad83f24a45191ee619eee5b1eb39864d69b21b2d4d52cd2b581ad166"
+    },
+    {
+      "atlaspack_sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9",
+      "bytes": 24761,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S256Parcels_res-01_dseg.tsv",
+      "sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9"
+    },
+    {
+      "atlaspack_sha256": "33904637a8639ae3d002494da513f57dbeed956064ae322fb803fe6de2913796",
+      "bytes": 1030408,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S256Parcels_den-91k_dseg.dlabel.nii",
+      "sha256": "33904637a8639ae3d002494da513f57dbeed956064ae322fb803fe6de2913796"
+    },
+    {
+      "atlaspack_sha256": "1c5af1d30337692737e537aa5a1c39c72bbefb74b9c7eff73db1d5f68a9a952d",
+      "bytes": 2517,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S256Parcels_den-91k_dseg.json",
+      "sha256": "1c5af1d30337692737e537aa5a1c39c72bbefb74b9c7eff73db1d5f68a9a952d"
+    },
+    {
+      "atlaspack_sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9",
+      "bytes": 24761,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S256Parcels_den-91k_dseg.tsv",
+      "sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9"
+    },
+    {
+      "atlaspack_sha256": "5a990c874511126b91869521ab16c372b75bcf6beaede763af201efd68757f31",
+      "bytes": 1963,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-01_dseg.json",
+      "sha256": "5a990c874511126b91869521ab16c372b75bcf6beaede763af201efd68757f31"
+    },
+    {
+      "atlaspack_sha256": "d5932f7101aa9d4fda22b9b8d42515ea29fef5077502abd44b0eb21c1a542154",
+      "bytes": 726901,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-01_dseg.nii.gz",
+      "sha256": "d5932f7101aa9d4fda22b9b8d42515ea29fef5077502abd44b0eb21c1a542154"
+    },
+    {
+      "atlaspack_sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4",
+      "bytes": 46659,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-01_dseg.tsv",
+      "sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4"
+    },
+    {
+      "atlaspack_sha256": "045a29f670a884464e6eb4f4a6d3fdbd634d50e3bdafd262d208978028733d57",
+      "bytes": 1967,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S456Parcels_res-01_dseg.json",
+      "sha256": "045a29f670a884464e6eb4f4a6d3fdbd634d50e3bdafd262d208978028733d57"
+    },
+    {
+      "atlaspack_sha256": "d04cd505fde8a6f29355a7dc63f7bd90385f053b776c5cb3e38fb98db58a58af",
+      "bytes": 804541,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S456Parcels_res-01_dseg.nii.gz",
+      "sha256": "d04cd505fde8a6f29355a7dc63f7bd90385f053b776c5cb3e38fb98db58a58af"
+    },
+    {
+      "atlaspack_sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4",
+      "bytes": 46659,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S456Parcels_res-01_dseg.tsv",
+      "sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4"
+    },
+    {
+      "atlaspack_sha256": "42757058a70cbcaaafcc1b21bd552b85c2520e811a37e8c0fc4f0aa50ee32a1f",
+      "bytes": 1056264,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S456Parcels_den-91k_dseg.dlabel.nii",
+      "sha256": "42757058a70cbcaaafcc1b21bd552b85c2520e811a37e8c0fc4f0aa50ee32a1f"
+    },
+    {
+      "atlaspack_sha256": "1c5af1d30337692737e537aa5a1c39c72bbefb74b9c7eff73db1d5f68a9a952d",
+      "bytes": 2517,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S456Parcels_den-91k_dseg.json",
+      "sha256": "1c5af1d30337692737e537aa5a1c39c72bbefb74b9c7eff73db1d5f68a9a952d"
+    },
+    {
+      "atlaspack_sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4",
+      "bytes": 46659,
+      "matches_atlaspack_manifest": true,
+      "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S456Parcels_den-91k_dseg.tsv",
+      "sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4"
+    },
+    {
+      "bytes": 350,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/atlaspack/SHA256SUMS",
+      "sha256": "9f43daa87465f3770981f79c3b76eb097dff5919bbd41d1c91e4e346ab25933a"
+    },
+    {
+      "bytes": 14591,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/atlaspack/atlaspack.sha256",
+      "sha256": "12cd351779d9ecbe64023699478897881abaa5db63bbdfa070dc4611fc5c44ef"
+    }
+  ],
+  "n_files": 20,
+  "n_mismatch": 0,
+  "release": "0.2.0 (2026-11-23)",
+  "source": "https://github.com/PennLINC/AtlasPack/releases/download/0.2.0/atlaspack-0.2.0.tar.gz",
+  "tarball_sha256": "c06657d97bfbf26bcb3cf36252c3086bd7441f8e633e1d7b2d8f1fbff1a27719",
+  "tarball_sha256_declared": "c06657d97bfbf26bcb3cf36252c3086bd7441f8e633e1d7b2d8f1fbff1a27719"
+}

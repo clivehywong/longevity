@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from .auth import can_confirm_identity
+from .auth import can_confirm_identity, is_admin, user_role
 from .identity_history import (
     compare_with_history,
     history_path,
@@ -604,11 +604,22 @@ def record_case_decision(
     note: str,
     user: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Validate current evidence before recording an authorized decision."""
+    """Validate current evidence before recording an authorized decision.
+
+    Scope note: the capability and role are evaluated on the ``user`` mapping
+    that the caller supplies. This utility does **not** re-resolve the account
+    from the users file; freshness is the caller's responsibility. The app
+    refreshes ``auth_user`` from the users file on every bootstrap through
+    ``auth.require_login``, so a page-rendered decision is evaluated against a
+    current record, but a direct caller must pass a freshly resolved account.
+    """
 
     actor = str(user.get("username", "unknown"))
-    role = str(user.get("role") or "").strip()
-    if role not in {"admin", "ra"}:
+    # Record the account's real role. An analyst decision must never be
+    # audited as "ra", and an unknown role fails closed instead of being
+    # silently downgraded.
+    role = user_role(user)
+    if not role:
         raise ValueError("An authenticated user with a valid role is required.")
     fresh = next(
         (

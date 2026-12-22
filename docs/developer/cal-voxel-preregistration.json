@@ -1,0 +1,629 @@
+{
+  "code_hashes": {
+    "neuconn_app/utils/group_model_spec.py": "cf6637bce32c9bb34935ff2c0b0edac02bb3fcba69ae7f1788b3abb95da99627",
+    "neuconn_app/utils/group_ptfce_adapter.py": "5c86b66fc1c10eca009902275153989bf99bf3ea6b2f466aa61271f1f9047577",
+    "neuconn_app/utils/group_voxel_fdr.py": "f9f5c8a30316bd3282e8543bf28debe19e6701108b0cfd223a797334a2ec9907",
+    "neuconn_app/utils/group_voxel_model_engine.py": "1b5345e87cbdb8ee059fd39d5b7d87e08d4f2772eb179eb39fb6e416594b063a",
+    "neuconn_app/utils/group_voxel_pipeline.py": "c9d8b411e163fe5531940416ab1ba50bea96bc7d7fad0939c5db256bdf8ebfe8",
+    "neuconn_app/utils/group_voxel_research_gate.py": "b6f3d84c4a17a57f7806ba0dd92b25bc9a827a7ca9e6724eb4793f84f4d24627",
+    "neuconn_app/utils/group_voxel_run.py": "dcd6458499ad1f4796ff21d9da2eda0abd8d7543b8865abc3f121c125943140f",
+    "script/cal_voxel_design.py": "1acc21204c18ee871db94e37c539427c07aced9f38e8c4eb6bf37dbdf3d2fdea",
+    "script/cal_voxel_generate.py": "2de7c30ea518d20b42adf23176f9801b779ca168639d9c11eaf6d0348c268e4c",
+    "script/cal_voxel_harness.py": "87215058696f2b1ff5a013b173b360dc01ca0cdf9e737f36ab86f6b169d8c6b5",
+    "script/group_custom_voxel_stats.py": "6b38ff51e8b2ae064f606fb736a4f3d510528b39e9005c9880b8cc6a8154d529",
+    "script/run_ptfce_map.R": "d43df92f7b65a26a9a281418090917d550633ec121ef2848bf527eabf4e031d2"
+  },
+  "cohort": {
+    "age_independent_of_group": true,
+    "age_mean": 70.0,
+    "age_sd": 6.0,
+    "constant_voxels": 6,
+    "groups": [
+      "Control",
+      "Walking"
+    ],
+    "missing_age_subjects": 2,
+    "missingness_statement": "Subject/session-level missingness (single-wave subjects), covariate-level missingness (missing age -> complete-case exclusion for the models that use age) and voxel-level missingness (non-finite values and constant voxels) are all planted deterministically from the run seed. Nothing is imputed and nothing is zero-substituted.",
+    "n_per_group": 20,
+    "n_subjects": 40,
+    "nonfinite_voxels": 6,
+    "reference_group": "Control",
+    "sessions": [
+      "ses-01",
+      "ses-02"
+    ],
+    "single_wave_subjects": 3
+  },
+  "created_utc": "2026-12-22T02:07:43Z",
+  "criteria": {
+    "C1": {
+      "definition": "null runs with >= 1 FWER-significant voxel in either direction, out of n_seeds_per_estimator",
+      "max_hits": 12
+    },
+    "C2": {
+      "definition": "null runs with >= 1 FWER-significant voxel, per direction, out of n_seeds_per_estimator",
+      "max_hits": 9
+    },
+    "C3": {
+      "applies_to": [
+        "pooled_delta_t"
+      ],
+      "definition": "pooled null: fraction of valid voxels with |Z| > 1.96",
+      "range": [
+        0.045,
+        0.055
+      ]
+    },
+    "C4": {
+      "centroid_tolerance_voxels": 2.0,
+      "definition": "planted effect recovers the correct sign AND location (largest effect at the blob centre) AND a significant cluster whose centroid is within the tolerance of the blob centre",
+      "evaluated_on": "the single pre-registered effect seed"
+    },
+    "n_seeds_per_estimator": 200,
+    "no_tuning_statement": "No criterion, seed, effect size or estimator configuration may be changed after any result exists. A failed criterion is reported as a failure.",
+    "ols_c1_c2": {
+      "evaluable": false,
+      "reason": "the shipped compiler refuses inference='ptfce' for estimator 'ols' (unsupported_inference: supported methods are ['none', 'fdr']), so no ols run can produce an FWER-significant voxel; C1/C2 are structurally not evaluable for ols and no substitute FWER criterion is invented"
+    },
+    "scope": {
+      "C1": "every estimator that can produce FWER significance",
+      "C2": "every estimator that can produce FWER significance",
+      "C3": "pooled_delta_t only",
+      "C4": "every estimator, on the single pre-registered effect seed"
+    },
+    "source": "docs/developer/group-custom-voxel-stage4-evidence.json",
+    "source_sha256": "7747b00387de3d7c8136472d9eaa095375d5a4588c1d6ce52cea045be347ded5"
+  },
+  "estimators": {
+    "order": [
+      "pooled_delta_t",
+      "ancova",
+      "ols",
+      "mixedlm"
+    ],
+    "primary_contrast": {
+      "ancova": "walking_vs_control",
+      "mixedlm": "group_x_session",
+      "ols": "group_x_session",
+      "pooled_delta_t": "walking_vs_control"
+    },
+    "research_acknowledged": [
+      "mixedlm"
+    ],
+    "spec_sha256": {
+      "ancova": "935f9a985dd581fec7660c0938ce84de387039f4a7d0f7e00c2d46290ce76556",
+      "mixedlm": "fc405a314c51c996c9d2f06b65ae0fcbc3f83ae25aae23df5f8c8fbf863799dd",
+      "ols": "82b8572975a33e756c91133240fb00ad4bb22cc8797c198717ba1aacf8c8e34f",
+      "pooled_delta_t": "a9a77bc790457f12a40aca8e39765206a3d47591fd0d42fcaee3a62b71c5745a"
+    },
+    "specs": {
+      "ancova": {
+        "alpha": 0.05,
+        "baseline": {
+          "name": "baseline_score",
+          "standardization": "center"
+        },
+        "continuous_covariates": [
+          {
+            "name": "age",
+            "standardization": "center",
+            "subject_constant": true,
+            "temporal_scope": "subject_mean"
+          }
+        ],
+        "contrasts": [
+          {
+            "cells": [
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Walking"
+                  ]
+                ],
+                "weight": 1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Control"
+                  ]
+                ],
+                "weight": -1.0
+              }
+            ],
+            "kind": "group",
+            "name": "walking_vs_control"
+          }
+        ],
+        "description": "CAL-VOXEL synthetic null/effect calibration (NOT CALIBRATED)",
+        "estimator": "ancova",
+        "grouping": {
+          "levels": [
+            "Control",
+            "Walking"
+          ],
+          "reference": "Control",
+          "variable": "group"
+        },
+        "identifiers": {
+          "map_id": "map_id",
+          "session": "session_id",
+          "session_pair": [
+            "ses-01",
+            "ses-02"
+          ],
+          "subject": "participant_id"
+        },
+        "inference": "ptfce",
+        "main_effects": [
+          "group",
+          "baseline_score",
+          "age"
+        ],
+        "name": "cal_voxel_ancova",
+        "response_unit": "delta",
+        "schema_version": "group-model-spec/1"
+      },
+      "mixedlm": {
+        "alpha": 0.05,
+        "continuous_covariates": [
+          {
+            "name": "age",
+            "standardization": "center",
+            "subject_constant": true,
+            "temporal_scope": "subject_mean"
+          }
+        ],
+        "contrasts": [
+          {
+            "cells": [
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Walking"
+                  ],
+                  [
+                    "session_id",
+                    "ses-02"
+                  ]
+                ],
+                "weight": 1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Walking"
+                  ],
+                  [
+                    "session_id",
+                    "ses-01"
+                  ]
+                ],
+                "weight": -1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Control"
+                  ],
+                  [
+                    "session_id",
+                    "ses-02"
+                  ]
+                ],
+                "weight": -1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Control"
+                  ],
+                  [
+                    "session_id",
+                    "ses-01"
+                  ]
+                ],
+                "weight": 1.0
+              }
+            ],
+            "kind": "interaction",
+            "name": "group_x_session"
+          }
+        ],
+        "description": "CAL-VOXEL synthetic null/effect calibration (NOT CALIBRATED)",
+        "estimator": "mixedlm",
+        "grouping": {
+          "levels": [
+            "Control",
+            "Walking"
+          ],
+          "reference": "Control",
+          "variable": "group"
+        },
+        "identifiers": {
+          "map_id": "map_id",
+          "session": "session_id",
+          "session_pair": [
+            "ses-01",
+            "ses-02"
+          ],
+          "subject": "participant_id"
+        },
+        "inference": "ptfce",
+        "interactions": [
+          {
+            "left": "group",
+            "right": "session_id"
+          }
+        ],
+        "main_effects": [
+          "group",
+          "session_id",
+          "age"
+        ],
+        "name": "cal_voxel_mixedlm",
+        "random_intercept": {
+          "grouping": "participant_id"
+        },
+        "response_unit": "session",
+        "schema_version": "group-model-spec/1"
+      },
+      "ols": {
+        "alpha": 0.05,
+        "continuous_covariates": [
+          {
+            "name": "age",
+            "standardization": "center",
+            "subject_constant": true,
+            "temporal_scope": "subject_mean"
+          }
+        ],
+        "contrasts": [
+          {
+            "cells": [
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Walking"
+                  ],
+                  [
+                    "session_id",
+                    "ses-02"
+                  ]
+                ],
+                "weight": 1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Walking"
+                  ],
+                  [
+                    "session_id",
+                    "ses-01"
+                  ]
+                ],
+                "weight": -1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Control"
+                  ],
+                  [
+                    "session_id",
+                    "ses-02"
+                  ]
+                ],
+                "weight": -1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Control"
+                  ],
+                  [
+                    "session_id",
+                    "ses-01"
+                  ]
+                ],
+                "weight": 1.0
+              }
+            ],
+            "kind": "interaction",
+            "name": "group_x_session"
+          }
+        ],
+        "description": "CAL-VOXEL synthetic null/effect calibration (NOT CALIBRATED)",
+        "estimator": "ols",
+        "grouping": {
+          "levels": [
+            "Control",
+            "Walking"
+          ],
+          "reference": "Control",
+          "variable": "group"
+        },
+        "identifiers": {
+          "map_id": "map_id",
+          "session": "session_id",
+          "session_pair": [
+            "ses-01",
+            "ses-02"
+          ],
+          "subject": "participant_id"
+        },
+        "inference": "none",
+        "interactions": [
+          {
+            "left": "group",
+            "right": "session_id"
+          }
+        ],
+        "main_effects": [
+          "group",
+          "session_id",
+          "age"
+        ],
+        "name": "cal_voxel_ols",
+        "response_unit": "session",
+        "schema_version": "group-model-spec/1"
+      },
+      "pooled_delta_t": {
+        "alpha": 0.05,
+        "contrasts": [
+          {
+            "cells": [
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Walking"
+                  ]
+                ],
+                "weight": 1.0
+              },
+              {
+                "levels": [
+                  [
+                    "group",
+                    "Control"
+                  ]
+                ],
+                "weight": -1.0
+              }
+            ],
+            "kind": "group",
+            "name": "walking_vs_control"
+          }
+        ],
+        "description": "CAL-VOXEL synthetic null/effect calibration (NOT CALIBRATED)",
+        "estimator": "pooled_delta_t",
+        "grouping": {
+          "levels": [
+            "Control",
+            "Walking"
+          ],
+          "reference": "Control",
+          "variable": "group"
+        },
+        "identifiers": {
+          "map_id": "map_id",
+          "session": "session_id",
+          "session_pair": [
+            "ses-01",
+            "ses-02"
+          ],
+          "subject": "participant_id"
+        },
+        "inference": "ptfce",
+        "main_effects": [
+          "group"
+        ],
+        "name": "cal_voxel_pooled_delta_t",
+        "response_unit": "delta",
+        "schema_version": "group-model-spec/1"
+      }
+    }
+  },
+  "evidence_layout": {
+    "logs": "logs/",
+    "per_seed_records": "records/<estimator>.jsonl",
+    "raw_maps": "data/seed-<seed>/",
+    "run_directories": "derivatives/<estimator>-seed-<seed>/"
+  },
+  "execution_policy": {
+    "chunking": "none (the subvolume is small enough to fit in one chunk)",
+    "heavy_helper": "one slot, driver owns the worker pool",
+    "max_parallel_workers": 4,
+    "mixedlm_policy": "default recorded fallback chain, reml, maxiter 200",
+    "nonfinite_policy": "mask",
+    "ptfce_directions": [
+      "positive",
+      "negative"
+    ],
+    "run_is_kept_on_failure": true
+  },
+  "generator": {
+    "age_effect_per_sd": 0.15,
+    "age_pattern_seed": 18999,
+    "model": "y[i,s](v) = SUBJECT_SD*u_i(v) + SESSION_SD*v_{i,s}(v) + WHITE_SD*w_{i,s}(v) + AGE_EFFECT_PER_SD*age_z_i*a(v) + effect(v)",
+    "padding_voxels": 6,
+    "residual_smoothness_statement": "The smoothness the pipeline estimates comes from the fitted model's residuals (session + white components survive the subject-mean removal a group model performs); it is not a smoothness imposed on the raw maps. The regime is synthetic and declared: NO claim is made that it represents the real cohort's residual smoothness.",
+    "session_fwhm_mm": 6.0,
+    "session_sd": 1.2,
+    "standardisation": "every smooth component is generated on a padded grid, Gaussian-smoothed, cropped and standardised to unit standard deviation over the cropped grid before scaling",
+    "subject_fwhm_mm": 8.0,
+    "subject_sd": 0.9,
+    "white_sd": 0.7
+  },
+  "geometry": {
+    "blob_centre_mni_mm": [
+      0.0,
+      -2.0,
+      -14.0
+    ],
+    "blob_centre_voxel_cropped": [
+      9,
+      9,
+      9
+    ],
+    "box_fill_band": [
+      0.9,
+      0.98
+    ],
+    "box_origin_voxels": [
+      36,
+      53,
+      20
+    ],
+    "box_rule": "among all BOX_SIZE**3 voxel boxes of the project dilated 2 mm MNI mask whose in-mask fraction lies in [BOX_FILL_MIN, BOX_FILL_MAX], take the box whose centre is closest (Euclidean distance in voxels) to the centroid of the whole dilated mask; ties are broken by the lowest (i0, j0, k0)",
+    "box_size_voxels": 18,
+    "cropped_affine": [
+      [
+        -2.0,
+        0.0,
+        0.0,
+        18.0
+      ],
+      [
+        0.0,
+        2.0,
+        0.0,
+        -20.0
+      ],
+      [
+        0.0,
+        0.0,
+        2.0,
+        -32.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "in_mask_voxels": 5710,
+    "mask_basename": "MNI152_T1_2mm_brain_mask_dil.nii.gz",
+    "mask_provenance": "project_dilated_mni",
+    "mask_sha256": "342d41e1c445d87a812ca288786a116306e96a5595a198e46ba7e7515d4f221c",
+    "not_whole_brain": "The analysis mask is the project dilated 2 mm MNI mask intersected with the declared bounding box. It is a bounded subvolume, NOT a whole-brain mask, and no whole-brain calibration is claimed or implied.",
+    "voxel_size_mm": 2.0,
+    "whole_mask_in_mask_voxels": 292019
+  },
+  "planted_effect": {
+    "amplitude": 3.0,
+    "centre_voxel_cropped": [
+      9,
+      9,
+      9
+    ],
+    "planted_in": "Walking POST (ses-02) maps only",
+    "shape": "isotropic Gaussian blob",
+    "sigma_voxels": 2.0,
+    "unchanged_from": "Stage 4 pilot (sigma 2.0 voxels, amplitude 3.0)"
+  },
+  "repo_head": "9f3ee5cd850712440c4193ed15a44b1a6ccff388",
+  "seeds": {
+    "effect": {
+      "seed": 21000,
+      "verdict_rests_on_this_run_alone": true
+    },
+    "freshness_statement": "No study seed overlaps any Stage 3 or Stage 4 seed range.",
+    "historical_ranges_not_reused": [
+      {
+        "first": 1000,
+        "label": "stage3_ancova_null",
+        "last": 1059
+      },
+      {
+        "first": 2000,
+        "label": "stage3_mixedlm_null",
+        "last": 2039
+      },
+      {
+        "first": 9000,
+        "label": "stage4_null_all_estimators",
+        "last": 9199
+      },
+      {
+        "first": 9500,
+        "label": "stage4_random_slope_stress",
+        "last": 9519
+      },
+      {
+        "first": 9600,
+        "label": "stage4_supplementary_effect",
+        "last": 9604
+      }
+    ],
+    "null": {
+      "first": 20000,
+      "last": 20199,
+      "n": 200,
+      "sha256_of_seed_list": "0d71d7fd195be310184a147de6f7dfeb917d6f24d81ded76f5eb568106267f8f",
+      "shared_by_every_estimator": true
+    },
+    "pilot_generator_check_only": [
+      19000,
+      19001,
+      19002,
+      19003,
+      19004,
+      19005,
+      19006,
+      19007,
+      19008,
+      19009
+    ],
+    "supplementary_effect_context_only": [
+      21100,
+      21101,
+      21102,
+      21103,
+      21104
+    ]
+  },
+  "status": {
+    "calibration_status": "NOT CALIBRATED",
+    "criteria_relaxed": false,
+    "real_cohort_inference_enabled": false,
+    "real_subject_data_used": false,
+    "statement": "Synthetic simulation only. Every output is NOT CALIBRATED. No real subject data, no real cohort map, no real derivatives and no HPC job is involved, and nothing here enables a real-cohort run.",
+    "use_status": "exploratory",
+    "whole_brain_calibration": false
+  },
+  "study_id": "CAL-VOXEL-2026-12-22",
+  "tools": {
+    "alpha": 0.05,
+    "omp_threads": 1,
+    "pinned_ptfce_version": "0.2.2.1",
+    "r_library": "/home/clivewong/software/Rlibs",
+    "r_script": "script/run_ptfce_map.R",
+    "rscript": "/usr/bin/Rscript",
+    "smoothest": "/home/clivewong/fsl/share/fsl/bin/smoothest"
+  },
+  "versions": {
+    "engine_version": "group-voxel-engine/2",
+    "nibabel": "5.3.3",
+    "numpy": "2.3.5",
+    "pinned_ptfce_version": "0.2.2.1",
+    "pipeline_version": "group-voxel-pipeline/2",
+    "ptfce_adapter_version": "group-ptfce-adapter/2",
+    "python": "3.13.9",
+    "research_gate_version": "group-voxel-research-gate/2",
+    "scipy": "1.16.3"
+  }
+}

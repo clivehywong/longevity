@@ -1,4 +1,9 @@
-"""Tests for the chunked uploader service and signed tokens."""
+"""Tests for the chunked uploader service and signed tokens.
+
+Authorization is re-resolved from the users file on every preflight, init,
+chunk and finish request, so a signed token cannot outlive a disabled,
+deleted, role-invalid or project-revoked account.
+"""
 
 from __future__ import annotations
 
@@ -9,7 +14,13 @@ from pathlib import Path
 import pytest
 
 from neuconn_app import uploader_server
-from utils.auth import create_user
+from utils.auth import (
+    create_user,
+    load_users,
+    save_users,
+    set_disabled,
+    set_projects,
+)
 from utils.projects import auth_settings
 from utils.uploader_auth import create_token, secret_path, verify_token
 
@@ -18,6 +29,12 @@ def _user(temp_project):
     auth = auth_settings()
     create_user(auth, "ra1", "test-password-123", role="ra", projects=["longevity"])
     return auth
+
+
+def _no_jobs(temp_project):
+    from utils.ingest_jobs import list_jobs
+
+    return list_jobs(temp_project, limit=1000)
 
 
 def test_token_roundtrip_and_tamper(temp_project):
@@ -314,3 +331,226 @@ def test_preflight_rejects_malformed_paths_without_jobs(temp_project):
     from utils.ingest_jobs import list_jobs
 
     assert list_jobs(temp_project, limit=1000) == []
+
+
+# ---------------------------------------------------------------------------
+# Fresh account authorization on every request
+# ---------------------------------------------------------------------------
+
+
+def _batch_files():
+    return [{"id": "f000001", "path": "sub-961/ses-01/a.dcm", "size": 4}]
+
+
+def test_unknown_stored_role_is_denied_without_creating_jobs(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    users = load_users(auth)
+    users["ra1"]["role"] = "viewer"
+    save_users(auth, users)
+
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_preflight({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []
+
+
+def test_missing_stored_role_is_denied_without_creating_jobs(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    users = load_users(auth)
+    users["ra1"].pop("role", None)
+    save_users(auth, users)
+
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []
+
+
+def test_malformed_stored_record_is_denied_without_creating_jobs(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    users = load_users(auth)
+    users["ra1"] = "not-a-mapping"
+    save_users(auth, users)
+
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []
+
+
+def test_disabled_account_after_token_is_denied_without_creating_jobs(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    set_disabled(auth, "ra1", True)
+
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []
+
+
+def test_deleted_account_after_token_is_denied_without_creating_jobs(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    users = load_users(auth)
+    users.pop("ra1")
+    save_users(auth, users)
+
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []
+
+
+def test_project_revocation_after_token_is_denied_without_creating_jobs(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    set_projects(auth, "ra1", [])
+
+    with pytest.raises(PermissionError, match="not assigned"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []
+
+
+def test_admin_upload_needs_no_project_assignment(temp_project):
+    auth = auth_settings()
+    create_user(auth, "admin1", "test-password-123", role="admin", projects=[])
+    token = create_token(temp_project, "admin1", batch=True)
+    result = uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert result["group_count"] == 1
+
+
+def test_revocation_after_init_blocks_chunk_and_finish_without_a_worker(
+    temp_project, monkeypatch
+):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    payload = uploader_server.handle_init({"token": token, "files": _batch_files()})
+    upload_id = payload["upload_id"]
+
+    started = []
+    monkeypatch.setattr(
+        uploader_server, "start_worker", lambda job_dir: started.append(job_dir)
+    )
+
+    set_disabled(auth, "ra1", True)
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_chunk(token, upload_id, "f000001", 0, b"1234")
+    with pytest.raises(PermissionError, match="not active"):
+        uploader_server.handle_finish({"upload_id": upload_id, "token": token})
+
+    manifest = uploader_server._load_manifest(temp_project, upload_id)
+    assert manifest["status"] == "uploading"
+    assert manifest["files"]["f000001"]["received"] == 0
+    assert started == []
+    from utils.ingest_jobs import job_paths
+
+    inbox = job_paths(Path(payload["jobs"][0]["job_dir"]))["source"] / "inbox"
+    assert not any(inbox.glob("*.dcm"))
+
+
+def test_project_revocation_after_init_blocks_chunk_and_finish(temp_project):
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    payload = uploader_server.handle_init({"token": token, "files": _batch_files()})
+    upload_id = payload["upload_id"]
+
+    set_projects(auth, "ra1", [])
+    with pytest.raises(PermissionError, match="not assigned"):
+        uploader_server.handle_chunk(token, upload_id, "f000001", 0, b"1234")
+    with pytest.raises(PermissionError, match="not assigned"):
+        uploader_server.handle_finish({"upload_id": upload_id, "token": token})
+
+
+# ---------------------------------------------------------------------------
+# Every handler re-authorizes; a denial changes no byte, worker or manifest
+# ---------------------------------------------------------------------------
+
+
+def _invalidate(auth, kind: str) -> None:
+    users = load_users(auth)
+    if kind == "unknown_role":
+        users["ra1"]["role"] = "viewer"
+    elif kind == "missing_role":
+        users["ra1"].pop("role", None)
+    elif kind == "malformed_record":
+        users["ra1"] = "not-a-mapping"
+    elif kind == "malformed_projects":
+        users["ra1"]["projects"] = "longevity"
+    elif kind == "disabled":
+        users["ra1"]["disabled"] = True
+    elif kind == "deleted":
+        users.pop("ra1", None)
+    elif kind == "project_revoked":
+        users["ra1"]["projects"] = []
+    else:  # pragma: no cover - guard against a typo in the parametrization
+        raise AssertionError(kind)
+    save_users(auth, users)
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "unknown_role",
+        "missing_role",
+        "malformed_record",
+        "malformed_projects",
+        "disabled",
+        "deleted",
+        "project_revoked",
+    ],
+)
+def test_every_handler_denies_an_invalidated_account_without_side_effects(
+    temp_project, monkeypatch, kind
+):
+    from utils.ingest_jobs import job_paths
+
+    auth = _user(temp_project)
+    token = create_token(temp_project, "ra1", batch=True)
+    payload = uploader_server.handle_init({"token": token, "files": _batch_files()})
+    upload_id = payload["upload_id"]
+    job_dir = Path(payload["jobs"][0]["job_dir"])
+
+    started = []
+    monkeypatch.setattr(
+        uploader_server, "start_worker", lambda directory: started.append(directory)
+    )
+
+    _invalidate(auth, kind)
+
+    with pytest.raises(PermissionError):
+        uploader_server.handle_preflight({"token": token, "files": _batch_files()})
+    with pytest.raises(PermissionError):
+        uploader_server.handle_chunk(token, upload_id, "f000001", 0, b"1234")
+    with pytest.raises(PermissionError):
+        uploader_server.handle_finish({"upload_id": upload_id, "token": token})
+
+    manifest = uploader_server._load_manifest(temp_project, upload_id)
+    assert manifest["status"] == "uploading"
+    assert manifest["files"]["f000001"]["received"] == 0
+    assert "finished_at" not in manifest
+    assert started == []
+    inbox = job_paths(job_dir)["source"] / "inbox"
+    assert not any(inbox.glob("*.dcm"))
+    assert len(_no_jobs(temp_project)) == 1
+
+
+def test_analyst_may_upload_for_an_assigned_project(temp_project):
+    auth = auth_settings()
+    create_user(
+        auth, "analyst1", "test-password-123", role="analyst", projects=["longevity"]
+    )
+    token = create_token(temp_project, "analyst1", batch=True)
+    result = uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert result["group_count"] == 1
+    manifest = uploader_server._load_manifest(temp_project, result["upload_id"])
+    assert manifest["username"] == "analyst1"
+
+
+def test_analyst_without_the_project_is_denied(temp_project):
+    auth = auth_settings()
+    create_user(auth, "analyst2", "test-password-123", role="analyst", projects=[])
+    token = create_token(temp_project, "analyst2", batch=True)
+    with pytest.raises(PermissionError, match="not assigned"):
+        uploader_server.handle_init({"token": token, "files": _batch_files()})
+    assert _no_jobs(temp_project) == []

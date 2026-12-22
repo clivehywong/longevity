@@ -314,6 +314,12 @@ def ensure_project_defaults(config: Dict[str, Any]) -> Dict[str, Any]:
     hydrated["external_tools"].setdefault(
         "sdcm_package", "SpectralDynamicCausalModeling"
     )
+    # Custom voxelwise group model (pTFCE correction).  Empty means "not
+    # configured": the builder then refuses to offer a pTFCE run and tells an
+    # administrator which key to set.  No path is ever defaulted here.
+    hydrated["external_tools"].setdefault("ptfce_rscript", "")
+    hydrated["external_tools"].setdefault("ptfce_r_library", "")
+    hydrated["external_tools"].setdefault("ptfce_smoothest", "")
 
     hydrated.setdefault("subject_exclusion", {})
     hydrated["subject_exclusion"].setdefault("mean_fd_threshold", 0.5)
@@ -405,6 +411,30 @@ def ensure_project_defaults(config: Dict[str, Any]) -> Dict[str, Any]:
     _setdefault_nested(hydrated, ["hpc", "slurm", "xcpd_max_cpus"], 15)
     _setdefault_nested(hydrated, ["hpc", "slurm", "xcpd_memory"], "64GB")
     _setdefault_nested(hydrated, ["hpc", "slurm", "xcpd_time"], "12:00:00")
+
+    # hpc.resources: shape only. The pools stay EMPTY unless a project
+    # configures them, so an unconfigured project fails to plan a workload with
+    # an actionable message instead of inventing a partition. No partition,
+    # module or cluster name is ever defaulted here.
+    _setdefault_nested(hydrated, ["hpc", "resources"], {})
+    resources = hydrated["hpc"]["resources"]
+    if not isinstance(resources, dict):
+        resources = {}
+        hydrated["hpc"]["resources"] = resources
+    resources.setdefault("allowed_partitions", [])
+    resources.setdefault("gpu_partitions", [])
+    resources.setdefault("cpu_partitions", [])
+    if not isinstance(resources.get("modules"), dict):
+        resources["modules"] = {}
+    resources["modules"].setdefault("container", "")
+    resources["modules"].setdefault("gpu", "")
+    if not isinstance(resources.get("workloads"), dict):
+        resources["workloads"] = {}
+
+    # fastsurfer: safe default never degrades silently to CPU.
+    _setdefault_nested(hydrated, ["fastsurfer"], {})
+    hydrated["fastsurfer"].setdefault("mode", "gpu")
+    hydrated["fastsurfer"].setdefault("allow_cpu_fallback", False)
 
     # software.singularity_images: local image paths for all tools
     software = hydrated.setdefault("software", {})

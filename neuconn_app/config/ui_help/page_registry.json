@@ -1,8 +1,8 @@
 {
   "counts": {
-    "pages": 34,
+    "pages": 37,
     "reviewed_exclusions": 5,
-    "shared_helpers": 5,
+    "shared_helpers": 8,
     "shared_renderers": 2
   },
   "owner": "builder-reviewer",
@@ -58,6 +58,30 @@
         "retries and cancels ingest jobs"
       ],
       "source_path": "neuconn_app/pages_ingest/00_ingest_dashboard.py"
+    },
+    {
+      "documentation_key": "page.ingest",
+      "family": "data-ingest",
+      "id": "custom/data-ingest/ingest-guide",
+      "inputs": [
+        "generated ingest guide HTML artifact"
+      ],
+      "kind": "custom",
+      "labels": [
+        "📥 Data Ingest",
+        "Ingest Guide"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "task index",
+        "workflow walkthroughs",
+        "detailed reference"
+      ],
+      "purpose": "Show the task-first DICOM ingest help guide inside the app.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_ingest/08_ingest_guide.py"
     },
     {
       "documentation_key": "page.ingest",
@@ -610,6 +634,29 @@
     {
       "documentation_key": "page.preprocessing",
       "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/preprocessing/preprocessing-guide",
+      "inputs": [
+        "generated functional preprocessing guide artifact"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "🔧 Preprocessing",
+        "📖 Preprocessing Guide"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "link to the published static preprocessing guide"
+      ],
+      "purpose": "Open the standalone functional preprocessing guide in a new tab.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py"
+    },
+    {
+      "documentation_key": "page.preprocessing",
+      "family": "fmri-analysis",
       "id": "custom/fmri-analysis/preprocessing/xcp-d-pipeline",
       "inputs": [
         "fMRIPrep derivatives",
@@ -688,6 +735,29 @@
         "none; not implemented"
       ],
       "source_path": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py"
+    },
+    {
+      "documentation_key": "page.analysis",
+      "family": "fmri-analysis",
+      "id": "custom/fmri-analysis/subject-level/functional-analysis-guide",
+      "inputs": [
+        "generated functional analysis guide artifact"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🧠 fMRI Analysis",
+        "👤 Subject-Level",
+        "📖 Functional Analysis Guide"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "link to the published static analysis guide"
+      ],
+      "purpose": "Open the standalone functional analysis guide in a new tab.",
+      "side_effects": [
+        "none; read-only"
+      ],
+      "source_path": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py"
     },
     {
       "documentation_key": "page.analysis",
@@ -915,11 +985,42 @@
     },
     {
       "documentation_key": "page.shared_helper",
+      "id": "shared-helper:group_custom_run_results",
+      "imported_by": [
+        "neuconn_app/pages_connectivity/04_Group_Results_Summary.py"
+      ],
+      "review": "Renders the read-only custom voxel run panel: a run selector plus metadata display (statistic, df, cohort counts, failure counts, correction scope). Reviewed: display-only; the module reads run metadata and writes nothing.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/group_custom_run_results.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
       "id": "shared-helper:group_stats_ui",
       "imported_by": [],
       "review": "Renders the native group-statistics explorer: correction method, effect direction, voxel / cluster / p / q thresholds, sort order and two browser export buttons. Reviewed: the exports are browser downloads; nothing is written to disk or to the cluster.",
       "role": "page-internal-helper",
       "source_path": "neuconn_app/utils/group_stats_ui.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:group_voxel_builder_ui",
+      "imported_by": [
+        "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py"
+      ],
+      "review": "Renders the structured custom voxelwise group-model builder: map family / pipeline / seed selection, participant metadata path, response unit, estimator, inference, group factor, ordered session pair, fixed main effects, per-covariate temporal scope and constancy, baseline covariate, named contrasts, output directory, read-only allowed derivatives root, mask, non-finite policy, the 'Replace an existing run' checkbox, voxel chunk size, pTFCE directions, the 'Validate and preview' button and the 'Run locally' button. Reviewed: 'Replace an existing run' deletes the run's own known artifacts inside the confined run directory and 'Run locally' writes a run directory and starts the configured external programs; both are registered as high-risk actions with an always-visible consequence / recovery caption.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/group_voxel_builder_ui.py"
+    },
+    {
+      "documentation_key": "page.shared_helper",
+      "id": "shared-helper:guide_launcher",
+      "imported_by": [
+        "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
+        "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py"
+      ],
+      "review": "Renders the read-only launcher for the two published functional guides: an 'About this helper' expander, a missing-artifact error and one link_button that opens the static guide in a new browser tab. Reviewed: the caller passes a guide id that is resolved through an exact registry, so no path, query parameter or session value can select an arbitrary file; the module reads no project data and writes nothing, and the link is built from st.context.url so a configured baseUrlPath is preserved.",
+      "role": "page-internal-helper",
+      "source_path": "neuconn_app/utils/guide_launcher.py"
     },
     {
       "documentation_key": "page.shared_helper",

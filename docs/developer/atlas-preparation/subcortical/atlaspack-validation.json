@@ -1,0 +1,751 @@
+{
+  "atlases": {
+    "4s256parcels": {
+      "cifti": {
+        "label_keys": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "n_elements": 91282,
+        "n_labels_in_label_table": 257,
+        "n_maps": 1,
+        "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S256Parcels_den-91k_dseg.dlabel.nii",
+        "sha256": "33904637a8639ae3d002494da513f57dbeed956064ae322fb803fe6de2913796",
+        "structures": [
+          {
+            "n_elements": 29696,
+            "structure": "CIFTI_STRUCTURE_CORTEX_LEFT"
+          },
+          {
+            "n_elements": 29716,
+            "structure": "CIFTI_STRUCTURE_CORTEX_RIGHT"
+          },
+          {
+            "n_elements": 135,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_LEFT"
+          },
+          {
+            "n_elements": 140,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_RIGHT"
+          },
+          {
+            "n_elements": 315,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_LEFT"
+          },
+          {
+            "n_elements": 332,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_RIGHT"
+          },
+          {
+            "n_elements": 3472,
+            "structure": "CIFTI_STRUCTURE_BRAIN_STEM"
+          },
+          {
+            "n_elements": 728,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_LEFT"
+          },
+          {
+            "n_elements": 755,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_RIGHT"
+          },
+          {
+            "n_elements": 8709,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_LEFT"
+          },
+          {
+            "n_elements": 9144,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_RIGHT"
+          },
+          {
+            "n_elements": 706,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_LEFT"
+          },
+          {
+            "n_elements": 712,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_RIGHT"
+          },
+          {
+            "n_elements": 764,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_LEFT"
+          },
+          {
+            "n_elements": 795,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_RIGHT"
+          },
+          {
+            "n_elements": 297,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_LEFT"
+          },
+          {
+            "n_elements": 260,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_RIGHT"
+          },
+          {
+            "n_elements": 1060,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_LEFT"
+          },
+          {
+            "n_elements": 1010,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_RIGHT"
+          },
+          {
+            "n_elements": 1288,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_LEFT"
+          },
+          {
+            "n_elements": 1248,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_RIGHT"
+          }
+        ],
+        "tsv_rows": 256
+      },
+      "expected_total": 256,
+      "non_cortical_56": {
+        "tpl-MNI152NLin2009cAsym": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256
+        ],
+        "tpl-MNI152NLin6Asym": [
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          238,
+          239,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256
+        ]
+      },
+      "volumes": {
+        "tpl-MNI152NLin2009cAsym": {
+          "axcodes": "RAS",
+          "min_voxels": 59,
+          "missing_labels": [],
+          "n_labels": 256,
+          "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S256Parcels_res-01_dseg.nii.gz",
+          "qc_bytes": 68749,
+          "qc_png": "atlases/subcortical/4s256parcels/qc/atlaspack_4S256Parcels_res-01_tpl-MNI152NLin2009cAsym_noncortical56_ortho.png",
+          "sha256": "f91ae4faad83f24a45191ee619eee5b1eb39864d69b21b2d4d52cd2b581ad166",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "tiny_labels_1mm": [
+            {
+              "index": 211,
+              "name": "LH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 66
+            },
+            {
+              "index": 225,
+              "name": "RH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 59
+            }
+          ],
+          "tsv_rows": 256,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "tpl-MNI152NLin6Asym": {
+          "axcodes": "RAS",
+          "min_voxels": 61,
+          "missing_labels": [],
+          "n_labels": 256,
+          "path": "atlases/subcortical/4s256parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-01_dseg.nii.gz",
+          "qc_bytes": 64534,
+          "qc_png": "atlases/subcortical/4s256parcels/qc/atlaspack_4S256Parcels_res-01_tpl-MNI152NLin6Asym_noncortical56_ortho.png",
+          "sha256": "c3bdd65f27080947e6d3bdc8b86a9d874d7dac73ae1334ba6be454ffebaa58b2",
+          "shape": [
+            182,
+            218,
+            182
+          ],
+          "tiny_labels_1mm": [
+            {
+              "index": 211,
+              "name": "LH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 61
+            },
+            {
+              "index": 213,
+              "name": "LH-MN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 83
+            },
+            {
+              "index": 225,
+              "name": "RH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 68
+            }
+          ],
+          "tsv_rows": 256,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    "4s456parcels": {
+      "cifti": {
+        "label_keys": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "n_elements": 91282,
+        "n_labels_in_label_table": 457,
+        "n_maps": 1,
+        "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-fsLR/tpl-fsLR_atlas-4S456Parcels_den-91k_dseg.dlabel.nii",
+        "sha256": "42757058a70cbcaaafcc1b21bd552b85c2520e811a37e8c0fc4f0aa50ee32a1f",
+        "structures": [
+          {
+            "n_elements": 29696,
+            "structure": "CIFTI_STRUCTURE_CORTEX_LEFT"
+          },
+          {
+            "n_elements": 29716,
+            "structure": "CIFTI_STRUCTURE_CORTEX_RIGHT"
+          },
+          {
+            "n_elements": 135,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_LEFT"
+          },
+          {
+            "n_elements": 140,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_RIGHT"
+          },
+          {
+            "n_elements": 315,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_LEFT"
+          },
+          {
+            "n_elements": 332,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_RIGHT"
+          },
+          {
+            "n_elements": 3472,
+            "structure": "CIFTI_STRUCTURE_BRAIN_STEM"
+          },
+          {
+            "n_elements": 728,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_LEFT"
+          },
+          {
+            "n_elements": 755,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_RIGHT"
+          },
+          {
+            "n_elements": 8709,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_LEFT"
+          },
+          {
+            "n_elements": 9144,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_RIGHT"
+          },
+          {
+            "n_elements": 706,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_LEFT"
+          },
+          {
+            "n_elements": 712,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_RIGHT"
+          },
+          {
+            "n_elements": 764,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_LEFT"
+          },
+          {
+            "n_elements": 795,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_RIGHT"
+          },
+          {
+            "n_elements": 297,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_LEFT"
+          },
+          {
+            "n_elements": 260,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_RIGHT"
+          },
+          {
+            "n_elements": 1060,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_LEFT"
+          },
+          {
+            "n_elements": 1010,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_RIGHT"
+          },
+          {
+            "n_elements": 1288,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_LEFT"
+          },
+          {
+            "n_elements": 1248,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_RIGHT"
+          }
+        ],
+        "tsv_rows": 456
+      },
+      "expected_total": 456,
+      "non_cortical_56": {
+        "tpl-MNI152NLin2009cAsym": [
+          401,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          410,
+          411,
+          412,
+          413,
+          414,
+          415,
+          416,
+          417,
+          418,
+          419,
+          420,
+          421,
+          422,
+          423,
+          424,
+          425,
+          426,
+          427,
+          428,
+          429,
+          430,
+          431,
+          432,
+          433,
+          434,
+          435,
+          436,
+          437,
+          438,
+          439,
+          440,
+          441,
+          442,
+          443,
+          444,
+          445,
+          446,
+          447,
+          448,
+          449,
+          450,
+          451,
+          452,
+          453,
+          454,
+          455,
+          456
+        ],
+        "tpl-MNI152NLin6Asym": [
+          401,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          410,
+          411,
+          412,
+          413,
+          414,
+          415,
+          416,
+          417,
+          418,
+          419,
+          420,
+          421,
+          422,
+          423,
+          424,
+          425,
+          426,
+          427,
+          428,
+          429,
+          430,
+          431,
+          432,
+          433,
+          434,
+          435,
+          436,
+          437,
+          438,
+          439,
+          440,
+          441,
+          442,
+          443,
+          444,
+          445,
+          446,
+          447,
+          448,
+          449,
+          450,
+          451,
+          452,
+          453,
+          454,
+          455,
+          456
+        ]
+      },
+      "volumes": {
+        "tpl-MNI152NLin2009cAsym": {
+          "axcodes": "RAS",
+          "min_voxels": 59,
+          "missing_labels": [],
+          "n_labels": 456,
+          "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-4S456Parcels_res-01_dseg.nii.gz",
+          "qc_bytes": 68913,
+          "qc_png": "atlases/subcortical/4s456parcels/qc/atlaspack_4S456Parcels_res-01_tpl-MNI152NLin2009cAsym_noncortical56_ortho.png",
+          "sha256": "d04cd505fde8a6f29355a7dc63f7bd90385f053b776c5cb3e38fb98db58a58af",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "tiny_labels_1mm": [
+            {
+              "index": 411,
+              "name": "LH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 66
+            },
+            {
+              "index": 425,
+              "name": "RH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 59
+            }
+          ],
+          "tsv_rows": 456,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "tpl-MNI152NLin6Asym": {
+          "axcodes": "RAS",
+          "min_voxels": 61,
+          "missing_labels": [],
+          "n_labels": 456,
+          "path": "atlases/subcortical/4s456parcels/atlaspack-0.2.0/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-01_dseg.nii.gz",
+          "qc_bytes": 64870,
+          "qc_png": "atlases/subcortical/4s456parcels/qc/atlaspack_4S456Parcels_res-01_tpl-MNI152NLin6Asym_noncortical56_ortho.png",
+          "sha256": "d5932f7101aa9d4fda22b9b8d42515ea29fef5077502abd44b0eb21c1a542154",
+          "shape": [
+            182,
+            218,
+            182
+          ],
+          "tiny_labels_1mm": [
+            {
+              "index": 411,
+              "name": "LH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 61
+            },
+            {
+              "index": 413,
+              "name": "LH-MN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 83
+            },
+            {
+              "index": 425,
+              "name": "RH-HN",
+              "source_atlas": "CIT168Subcortical",
+              "voxels_1mm": 68
+            }
+          ],
+          "tsv_rows": 456,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "staged AtlasPack files match the release atlaspack.sha256 manifest",
+      "detail": {
+        "mismatches": 0,
+        "n_files": 20,
+        "tarball_sha256": "c06657d97bfbf26bcb3cf36252c3086bd7441f8e633e1d7b2d8f1fbff1a27719"
+      },
+      "ok": true
+    },
+    {
+      "check": "4s256parcels tpl-MNI152NLin6Asym res-01: 256 labels, all TSV indices present",
+      "detail": {
+        "missing": [],
+        "n_labels": 256,
+        "tsv": 256
+      },
+      "ok": true
+    },
+    {
+      "check": "4s256parcels tpl-MNI152NLin2009cAsym res-01: 256 labels, all TSV indices present",
+      "detail": {
+        "missing": [],
+        "n_labels": 256,
+        "tsv": 256
+      },
+      "ok": true
+    },
+    {
+      "check": "4s256parcels fsLR den-91k dlabel: label table and TSV agree",
+      "detail": {
+        "expected": 256,
+        "label_table": 256,
+        "tsv": 256
+      },
+      "ok": true
+    },
+    {
+      "check": "4s456parcels tpl-MNI152NLin6Asym res-01: 456 labels, all TSV indices present",
+      "detail": {
+        "missing": [],
+        "n_labels": 456,
+        "tsv": 456
+      },
+      "ok": true
+    },
+    {
+      "check": "4s456parcels tpl-MNI152NLin2009cAsym res-01: 456 labels, all TSV indices present",
+      "detail": {
+        "missing": [],
+        "n_labels": 456,
+        "tsv": 456
+      },
+      "ok": true
+    },
+    {
+      "check": "4s456parcels fsLR den-91k dlabel: label table and TSV agree",
+      "detail": {
+        "expected": 456,
+        "label_table": 456,
+        "tsv": 456
+      },
+      "ok": true
+    },
+    {
+      "check": "AtlasPack 4S256 vs 4S456 share identical 56 non-cortical labels in tpl-MNI152NLin6Asym",
+      "detail": {
+        "diffs": 0,
+        "pairs": 56
+      },
+      "ok": true
+    },
+    {
+      "check": "AtlasPack 4S256 vs 4S456 share identical 56 non-cortical labels in tpl-MNI152NLin2009cAsym",
+      "detail": {
+        "diffs": 9,
+        "pairs": 56
+      },
+      "ok": false
+    }
+  ],
+  "n_checks": 9,
+  "n_failed": 1,
+  "non_cortical_identity_256_vs_456": {
+    "tpl-MNI152NLin2009cAsym": {
+      "differences": [
+        {
+          "name": "LH-Ca",
+          "symmetric_difference": 1
+        },
+        {
+          "name": "RH_Hippocampus",
+          "symmetric_difference": 3
+        },
+        {
+          "name": "RH_Amygdala",
+          "symmetric_difference": 3
+        },
+        {
+          "name": "Cerebellar_Region1",
+          "symmetric_difference": 1
+        },
+        {
+          "name": "Cerebellar_Region2",
+          "symmetric_difference": 7
+        },
+        {
+          "name": "Cerebellar_Region3",
+          "symmetric_difference": 4
+        },
+        {
+          "name": "Cerebellar_Region4",
+          "symmetric_difference": 2
+        },
+        {
+          "name": "Cerebellar_Region7",
+          "symmetric_difference": 2
+        },
+        {
+          "name": "Cerebellar_Region8",
+          "symmetric_difference": 1
+        }
+      ],
+      "n_pairs": 56
+    },
+    "tpl-MNI152NLin6Asym": {
+      "differences": [],
+      "n_pairs": 56
+    }
+  },
+  "release": "AtlasPack 0.2.0",
+  "xcpd_res2_vs_atlaspack_res01": {
+    "atlaspack_res01_nonzero": 1304660,
+    "atlaspack_res01_shape": [
+      182,
+      218,
+      182
+    ],
+    "note": "XCP-D ships a 2 mm copy of the same label set; AtlasPack releases ship the 1 mm originals",
+    "voxel_ratio": 7.987,
+    "xcpd_res2_nonzero": 163348,
+    "xcpd_res2_shape": [
+      91,
+      109,
+      91
+    ]
+  }
+}

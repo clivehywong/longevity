@@ -1,0 +1,252 @@
+{
+  "files": [
+    {
+      "bytes": 59537,
+      "live_mtime": 1770256847,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "live_sha256": "474accdd951ecf80624cd445a1cb07a3caf93bb581bf55588da6f6e63189f2e7",
+      "path": "atlases/cortical/schaefer2018-200/reused/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "sha256": "474accdd951ecf80624cd445a1cb07a3caf93bb581bf55588da6f6e63189f2e7",
+      "status": "copied"
+    },
+    {
+      "bytes": 8482,
+      "live_mtime": 1770256847,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_200Parcels_7Networks_order.txt",
+      "live_sha256": "42927810db2d272189c63c08927f8b2b4c9eac402f26e08e80d5ce70e7dd29f9",
+      "path": "atlases/cortical/schaefer2018-200/reused/Schaefer2018_200Parcels_7Networks_order.txt",
+      "sha256": "42927810db2d272189c63c08927f8b2b4c9eac402f26e08e80d5ce70e7dd29f9",
+      "status": "copied"
+    },
+    {
+      "bytes": 78799,
+      "live_mtime": 1794132278,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_200Parcels_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "live_sha256": "2b5aedeab604c372423b17a8662dfbc32f0df60cd0c028b68b33195b0f5886e8",
+      "path": "atlases/cortical/schaefer2018-200/reused/Schaefer2018_200Parcels_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "2b5aedeab604c372423b17a8662dfbc32f0df60cd0c028b68b33195b0f5886e8",
+      "status": "copied"
+    },
+    {
+      "bytes": 7268,
+      "live_mtime": 1794132294,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_200Parcels_7Networks_MNI152NLin6Asym_2mm_validation.json",
+      "live_sha256": "311995e2ff0d851fba1e5f170c74fb8d1511a70cac962dbe2cc9e438e54c0e2a",
+      "path": "atlases/cortical/schaefer2018-200/reused/Schaefer2018_200Parcels_7Networks_MNI152NLin6Asym_2mm_validation.json",
+      "sha256": "311995e2ff0d851fba1e5f170c74fb8d1511a70cac962dbe2cc9e438e54c0e2a",
+      "status": "copied"
+    },
+    {
+      "bytes": 69474,
+      "live_mtime": 1770256847,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "live_sha256": "359da271b5d569ae76112693ef4f303cb744c5e060306ca45eca40bddacc85ac",
+      "path": "atlases/cortical/schaefer2018-400/reused/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "sha256": "359da271b5d569ae76112693ef4f303cb744c5e060306ca45eca40bddacc85ac",
+      "status": "copied"
+    },
+    {
+      "bytes": 17152,
+      "live_mtime": 1770256847,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_400Parcels_7Networks_order.txt",
+      "live_sha256": "f62cdc9de9696e11bda9fe1cd51fc013b1da27ba180d2dcead8f3fd94bf3cbc1",
+      "path": "atlases/cortical/schaefer2018-400/reused/Schaefer2018_400Parcels_7Networks_order.txt",
+      "sha256": "f62cdc9de9696e11bda9fe1cd51fc013b1da27ba180d2dcead8f3fd94bf3cbc1",
+      "status": "copied"
+    },
+    {
+      "bytes": 87629,
+      "live_mtime": 1794132246,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_400Parcels_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "live_sha256": "5942c07bd2162ba76b4515e14a8db431c9a75ab21a9ec365723adedd78c3026d",
+      "path": "atlases/cortical/schaefer2018-400/reused/Schaefer2018_400Parcels_7Networks_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "5942c07bd2162ba76b4515e14a8db431c9a75ab21a9ec365723adedd78c3026d",
+      "status": "copied"
+    },
+    {
+      "bytes": 12820,
+      "live_mtime": 1794132278,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/Schaefer2018_400Parcels_7Networks_MNI152NLin6Asym_2mm_validation.json",
+      "live_sha256": "a50e8ff8c41407ee0c3b555e95530f71e08ef7dd9c52e66a3256709766a940e0",
+      "path": "atlases/cortical/schaefer2018-400/reused/Schaefer2018_400Parcels_7Networks_MNI152NLin6Asym_2mm_validation.json",
+      "sha256": "a50e8ff8c41407ee0c3b555e95530f71e08ef7dd9c52e66a3256709766a940e0",
+      "status": "copied"
+    },
+    {
+      "bytes": 1320939,
+      "live_mtime": 1787533209,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/fsaverage_label/lh.Schaefer2018_400Parcels_7Networks_order.annot",
+      "live_sha256": "351848da486c2b178ef825640c076fcbcf054095bed0c91d5854d2c593e5c1ee",
+      "path": "atlases/cortical/schaefer2018-400/reused/fsaverage/lh.Schaefer2018_400Parcels_7Networks_order.annot",
+      "sha256": "351848da486c2b178ef825640c076fcbcf054095bed0c91d5854d2c593e5c1ee",
+      "status": "copied"
+    },
+    {
+      "bytes": 1321004,
+      "live_mtime": 1787533210,
+      "live_path": "$LIVE_CHECKOUT/atlases/schaefer_2018/fsaverage_label/rh.Schaefer2018_400Parcels_7Networks_order.annot",
+      "live_sha256": "595444aecc3b59a8a6838b2e5c7f2052e88e25b1c5f833c5a6bdb984e3fa978f",
+      "path": "atlases/cortical/schaefer2018-400/reused/fsaverage/rh.Schaefer2018_400Parcels_7Networks_order.annot",
+      "sha256": "595444aecc3b59a8a6838b2e5c7f2052e88e25b1c5f833c5a6bdb984e3fa978f",
+      "status": "copied"
+    },
+    {
+      "bytes": 146384,
+      "live_mtime": 1777941727,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.nii.gz",
+      "live_sha256": "abbc2267cf0c02c18ecd36dd1ab4e189884f69a13ba4c9b8f5bd886043d3ca5b",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.nii.gz",
+      "sha256": "abbc2267cf0c02c18ecd36dd1ab4e189884f69a13ba4c9b8f5bd886043d3ca5b",
+      "status": "copied"
+    },
+    {
+      "bytes": 21296,
+      "live_mtime": 1777941717,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.tsv",
+      "live_sha256": "545b3450edd9f3914e4ec10389f941b856733b59ad2398f7946e8266f5df6b1f",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.tsv",
+      "sha256": "545b3450edd9f3914e4ec10389f941b856733b59ad2398f7946e8266f5df6b1f",
+      "status": "copied"
+    },
+    {
+      "bytes": 2192,
+      "live_mtime": 1777941741,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.json",
+      "live_sha256": "db4e2d74b89ce5eb4ebe01a9a3cd743c17d3f9b1fe7f6b19c2e6008520b1d58d",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/tpl-MNI152NLin6Asym_atlas-Glasser_res-2_dseg.json",
+      "sha256": "db4e2d74b89ce5eb4ebe01a9a3cd743c17d3f9b1fe7f6b19c2e6008520b1d58d",
+      "status": "copied"
+    },
+    {
+      "bytes": 78859,
+      "live_mtime": 1794132316,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/Glasser360_MNI152NLin6Asym_2mm.nii.gz",
+      "live_sha256": "14d5c0fbc8f9e6044ce6e364646e2985dfdddd531b50f38dd8f6056a95075d90",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/Glasser360_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "14d5c0fbc8f9e6044ce6e364646e2985dfdddd531b50f38dd8f6056a95075d90",
+      "status": "copied"
+    },
+    {
+      "bytes": 10199,
+      "live_mtime": 1794132341,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/Glasser360_MNI152NLin6Asym_2mm_validation.json",
+      "live_sha256": "9826a06c0ee66eb3ee989a0b43745107521b8e3426cfd2ea43614e01cc439767",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/Glasser360_MNI152NLin6Asym_2mm_validation.json",
+      "sha256": "9826a06c0ee66eb3ee989a0b43745107521b8e3426cfd2ea43614e01cc439767",
+      "status": "copied"
+    },
+    {
+      "bytes": 200,
+      "live_mtime": 1777941700,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/atlas-Glasser_description.json",
+      "live_sha256": "ef588dfa98655b16835bc6c7e68462f7e7b8e5d5f8ead0d305c273444121ab28",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/atlas-Glasser_description.json",
+      "sha256": "ef588dfa98655b16835bc6c7e68462f7e7b8e5d5f8ead0d305c273444121ab28",
+      "status": "copied"
+    },
+    {
+      "bytes": 340,
+      "live_mtime": 1777943591,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/dataset_description.json",
+      "live_sha256": "0a7fb7eb23d4b78d22fc2896ecf5c909521028e44c81d6b7bef51ec4a69a9e51",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/xcpd_atlases_dataset_description.json",
+      "sha256": "0a7fb7eb23d4b78d22fc2896ecf5c909521028e44c81d6b7bef51ec4a69a9e51",
+      "status": "copied"
+    },
+    {
+      "bytes": 1316983,
+      "live_mtime": 1790255026,
+      "live_path": "$LIVE_CHECKOUT/atlases/hcp_mmp1/fsaverage_label/lh.HCPMMP1.annot",
+      "live_sha256": "d4da634644b4c595dbda23963e01752059f0e7714be70169eb84e25e09ba2b44",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/fsaverage/lh.HCPMMP1.annot",
+      "sha256": "d4da634644b4c595dbda23963e01752059f0e7714be70169eb84e25e09ba2b44",
+      "status": "copied"
+    },
+    {
+      "bytes": 1316984,
+      "live_mtime": 1790255026,
+      "live_path": "$LIVE_CHECKOUT/atlases/hcp_mmp1/fsaverage_label/rh.HCPMMP1.annot",
+      "live_sha256": "744eff4e57ce8121c43851eea425475baf92d9ba8686299a7435517ab972e9a2",
+      "path": "atlases/cortical/glasser-hcpmmp1-360/reused/fsaverage/rh.HCPMMP1.annot",
+      "sha256": "744eff4e57ce8121c43851eea425475baf92d9ba8686299a7435517ab972e9a2",
+      "status": "copied"
+    },
+    {
+      "bytes": 127525,
+      "live_mtime": 1777941727,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.nii.gz",
+      "live_sha256": "31027b3b8c5c754dc6fc225b71030b0ba2e2429ab4ac6aa52b8c8783eb125e74",
+      "path": "atlases/cortical/gordon-333/reused/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.nii.gz",
+      "sha256": "31027b3b8c5c754dc6fc225b71030b0ba2e2429ab4ac6aa52b8c8783eb125e74",
+      "status": "copied"
+    },
+    {
+      "bytes": 12585,
+      "live_mtime": 1777941717,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.tsv",
+      "live_sha256": "866ddea6b894a31562ffd3452f4918027bbe817bd4da5f1ec708138baa9536ad",
+      "path": "atlases/cortical/gordon-333/reused/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.tsv",
+      "sha256": "866ddea6b894a31562ffd3452f4918027bbe817bd4da5f1ec708138baa9536ad",
+      "status": "copied"
+    },
+    {
+      "bytes": 490,
+      "live_mtime": 1777941741,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.json",
+      "live_sha256": "9cef11157bffbf81032663932df6110f267b56e9d350aebeb4bf553186f14f94",
+      "path": "atlases/cortical/gordon-333/reused/tpl-MNI152NLin6Asym_atlas-Gordon_res-2_dseg.json",
+      "sha256": "9cef11157bffbf81032663932df6110f267b56e9d350aebeb4bf553186f14f94",
+      "status": "copied"
+    },
+    {
+      "bytes": 65401,
+      "live_mtime": 1794132294,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/Gordon333_MNI152NLin6Asym_2mm.nii.gz",
+      "live_sha256": "8277b18bf11dfa1d7e2555c326092554966284d2100dbd1311e9e784a158cd99",
+      "path": "atlases/cortical/gordon-333/reused/Gordon333_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "8277b18bf11dfa1d7e2555c326092554966284d2100dbd1311e9e784a158cd99",
+      "status": "copied"
+    },
+    {
+      "bytes": 9633,
+      "live_mtime": 1794132316,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/Gordon333_MNI152NLin6Asym_2mm_validation.json",
+      "live_sha256": "e98f40d29188542ee90ff19698e4b610b2fba70758af80d753f375ffa33ef79b",
+      "path": "atlases/cortical/gordon-333/reused/Gordon333_MNI152NLin6Asym_2mm_validation.json",
+      "sha256": "e98f40d29188542ee90ff19698e4b610b2fba70758af80d753f375ffa33ef79b",
+      "status": "copied"
+    },
+    {
+      "bytes": 192,
+      "live_mtime": 1777941701,
+      "live_path": "$LIVE_CHECKOUT/atlases/xcpd_atlases/atlas-Gordon_description.json",
+      "live_sha256": "1645e523523922ecdbf5373321a59d26e81b616bbc796925634d4619597d1083",
+      "path": "atlases/cortical/gordon-333/reused/atlas-Gordon_description.json",
+      "sha256": "1645e523523922ecdbf5373321a59d26e81b616bbc796925634d4619597d1083",
+      "status": "copied"
+    },
+    {
+      "bytes": 1412252,
+      "live_mtime": 1794127511,
+      "live_path": "$LIVE_CHECKOUT/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+      "live_sha256": "2a814da50173599a857d96246dc057d548072bd6dffa499f75724dbad20792b1",
+      "path": "atlases/cortical/_shared/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+      "sha256": "2a814da50173599a857d96246dc057d548072bd6dffa499f75724dbad20792b1",
+      "status": "copied"
+    },
+    {
+      "bytes": 11132,
+      "live_mtime": 1777748867,
+      "live_path": "$LIVE_CHECKOUT/atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz",
+      "live_sha256": "342d41e1c445d87a812ca288786a116306e96a5595a198e46ba7e7515d4f221c",
+      "path": "atlases/cortical/_shared/MNI152_T1_2mm_brain_mask_dil.nii.gz",
+      "sha256": "342d41e1c445d87a812ca288786a116306e96a5595a198e46ba7e7515d4f221c",
+      "status": "copied"
+    }
+  ],
+  "generated_by": "tmp/scripts/cortical_pack/stage_reused.py",
+  "live_checkout": "/home/clivewong/proj/longevity",
+  "n_jobs": 27,
+  "n_missing": 0,
+  "read_only": true
+}

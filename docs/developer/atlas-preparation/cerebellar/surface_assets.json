@@ -1,0 +1,133 @@
+{
+  "mesh": {
+    "file": "templates/tpl-SUIT_flat.surf.gii",
+    "n_vertices": 28935,
+    "n_triangles": 56588,
+    "metadata": {
+      "Caret-Version": "5.65",
+      "Date": "2015-06-10T11:27:33",
+      "configuration_id": "FLAT",
+      "coordframe_id": "CN",
+      "encoding": "XML_BASE64_GZIP",
+      "structure": "cerebellum",
+      "topo_file": "CUT.topo"
+    },
+    "mesh_identity": "SUIT cerebellar flat map (Caret FLAT configuration, structure=cerebellum)",
+    "is_mni_cortical_surface": false,
+    "note": "this is the Diedrichsen SUIT flat map, an outer-hull representation of the cerebellum for display only; it is NOT an MNI cortical surface and it is not a complete unfolding"
+  },
+  "label_files": [
+    {
+      "file": "buckner2011-17net/atl-Buckner17_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 17,
+      "min_value": 0,
+      "max_value": 17,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "buckner2011-7net/atl-Buckner7_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 8,
+      "min_value": 0,
+      "max_value": 7,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "diedrichsen2009-anatom/atl-Anatom_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 28,
+      "min_value": 0,
+      "max_value": 28,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "ji2019-cabnp10/atl-Ji10_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 11,
+      "min_value": 0,
+      "max_value": 10,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "king2019-mdtb10/atl-MDTB10_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 11,
+      "min_value": 0,
+      "max_value": 10,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "nettekoven2024-asym32/atl-NettekovenAsym32_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 32,
+      "min_value": 1,
+      "max_value": 32,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "nettekoven2024-asym68/atl-NettekovenAsym68_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 63,
+      "min_value": 1,
+      "max_value": 68,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    },
+    {
+      "file": "nettekoven2024-sym32/atl-NettekovenSym32_dseg.label.gii",
+      "intent": 1002,
+      "n_vertices": 28935,
+      "dtype": "uint8",
+      "n_distinct_values": 32,
+      "min_value": 1,
+      "max_value": 32,
+      "matches_suit_mesh_vertex_count": true,
+      "anatomical_structure_metadata": {
+        "AnatomicalStructurePrimary": "Cerebellum",
+        "encoding": "XML_BASE64_GZIP"
+      }
+    }
+  ]
+}

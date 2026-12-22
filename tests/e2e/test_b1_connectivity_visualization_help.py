@@ -31,7 +31,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from utils import ui_help  # noqa: E402
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 pytestmark = pytest.mark.slow
@@ -275,87 +274,73 @@ def _expand_summary(page, text: str) -> None:
     raise AssertionError(f"no visible expander summary containing {text!r}")
 
 
-def _page_factory(browser):
-    session = probe.BrowserSession.from_browser(browser)
-    context = session.ensure()
-    return session, context.new_page()
-
-
-def test_group_results_deletion_and_regeneration_show_guidance(browser, connvis_app) -> None:
+def test_group_results_deletion_and_regeneration_show_guidance(probe_page, connvis_app) -> None:
     """Results Summary: per-card delete/confirm, bulk delete and the two autorun
     controls, plus the page documentation caption."""
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, connvis_app)
-        _open(page, "fMRI Analysis", "Group-Level", "Results Summary")
-        _open_about(page)
-        expect(page.get_by_text(PAGE_DOC, exact=False).first).to_be_visible(
-            timeout=60_000
-        )
+    session, page = probe_page()
+    _sign_in(page, connvis_app)
+    _open(page, "fMRI Analysis", "Group-Level", "Results Summary")
+    _open_about(page)
+    expect(page.get_by_text(PAGE_DOC, exact=False).first).to_be_visible(
+        timeout=60_000
+    )
 
 
-        # The per-row result card is inside a collapsed expander.
-        _expand_summary(page, "ALFF")
+    # The per-row result card is inside a collapsed expander.
+    _expand_summary(page, "ALFF")
 
-        delete = page.get_by_role("button", name="Delete this analysis")
-        expect(delete).to_be_visible(timeout=60_000)
+    delete = page.get_by_role("button", name="Delete this analysis")
+    expect(delete).to_be_visible(timeout=60_000)
+    _assert_guidance(page, DELETE_KEY)
+
+    # Opens the confirmation panel only; nothing is deleted. The rerun
+    # collapses the expander again, so re-open it before asserting.
+    delete.click()
+    page.wait_for_timeout(5_000)
+    _expand_summary(page, "ALFF")
+
+    confirm = page.get_by_role("button", name="Confirm delete")
+    expect(confirm).to_be_visible(timeout=60_000)
+    _assert_guidance(page, DELETE_KEY)
+
+    generate_missing = page.get_by_role("button", name="Generate missing")
+    expect(generate_missing).to_be_visible(timeout=60_000)
+    _assert_guidance(page, RUN_KEY)
+
+    regenerate = page.get_by_role("button", name="Regenerate all")
+    expect(regenerate).to_be_visible(timeout=60_000)
+    _assert_guidance(page, REGEN_KEY)
+
+    bulk = page.get_by_role("button", name="selected analysis result")
+    if bulk.count():
+        expect(bulk.first).to_be_visible(timeout=60_000)
         _assert_guidance(page, DELETE_KEY)
 
-        # Opens the confirmation panel only; nothing is deleted. The rerun
-        # collapses the expander again, so re-open it before asserting.
-        delete.click()
-        page.wait_for_timeout(5_000)
-        _expand_summary(page, "ALFF")
-
-        confirm = page.get_by_role("button", name="Confirm delete")
-        expect(confirm).to_be_visible(timeout=60_000)
-        _assert_guidance(page, DELETE_KEY)
-
-        generate_missing = page.get_by_role("button", name="Generate missing")
-        expect(generate_missing).to_be_visible(timeout=60_000)
-        _assert_guidance(page, RUN_KEY)
-
-        regenerate = page.get_by_role("button", name="Regenerate all")
-        expect(regenerate).to_be_visible(timeout=60_000)
-        _assert_guidance(page, REGEN_KEY)
-
-        bulk = page.get_by_role("button", name="selected analysis result")
-        if bulk.count():
-            expect(bulk.first).to_be_visible(timeout=60_000)
-            _assert_guidance(page, DELETE_KEY)
-
-        assert "Deleted." not in page.content()
-    finally:
-        page.close()
-        session.close()
+    assert "Deleted." not in page.content()
 
 
-def test_xcpd_qc_gate_and_downloads_show_guidance(browser, connvis_app) -> None:
+def test_xcpd_qc_gate_and_downloads_show_guidance(probe_page, connvis_app) -> None:
     """utils/xcpd_qc.py: Approve and Proceed and the HPC download controls.
 
     Reached through the preprocessing route that renders this reviewed shared
     helper. No preprocessing file is edited, nothing is approved and no
     download is started.
     """
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, connvis_app)
-        _open(page, "fMRI Analysis", "Preprocessing", "XCP-D Pipeline")
+    session, page = probe_page()
+    _sign_in(page, connvis_app)
+    _open(page, "fMRI Analysis", "Preprocessing", "XCP-D Pipeline")
 
-        page.get_by_role("tab", name="Post-XCP-D QC").click()
-        page.wait_for_timeout(6_000)
+    page.get_by_role("tab", name="Post-XCP-D QC").click()
+    page.wait_for_timeout(6_000)
 
-        approve = page.get_by_role("button", name="Approve and Proceed")
-        expect(approve.first).to_be_visible(timeout=60_000)
-        _assert_guidance(page, GATE_KEY)
+    approve = page.get_by_role("button", name="Approve and Proceed")
+    expect(approve.first).to_be_visible(timeout=60_000)
+    _assert_guidance(page, GATE_KEY)
 
-        _expand_summary(page, "Download XCP-D outputs from HPC")
+    _expand_summary(page, "Download XCP-D outputs from HPC")
 
-        download_fc = page.get_by_role("button", name="Download FC outputs")
-        expect(download_fc.first).to_be_visible(timeout=60_000)
-        _assert_guidance(page, HPC_DL_KEY)
+    download_fc = page.get_by_role("button", name="Download FC outputs")
+    expect(download_fc.first).to_be_visible(timeout=60_000)
+    _assert_guidance(page, HPC_DL_KEY)
 
-        assert "QC approved" not in page.content()
-    finally:
-        page.close()
-        session.close()
+    assert "QC approved" not in page.content()

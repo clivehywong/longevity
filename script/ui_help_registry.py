@@ -160,6 +160,65 @@ A3_SHARED_HELPER_SOURCES: tuple[dict[str, Any], ...] = (
         ),
     },
     {
+        "id": "shared-helper:group_voxel_builder_ui",
+        "source_path": "neuconn_app/utils/group_voxel_builder_ui.py",
+        "role": "page-internal-helper",
+        "documentation_key": "page.shared_helper",
+        "imported_by": [
+            "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        ],
+        "review": (
+            "Renders the structured custom voxelwise group-model builder: map "
+            "family / pipeline / seed selection, participant metadata path, "
+            "response unit, estimator, inference, group factor, ordered session "
+            "pair, fixed main effects, per-covariate temporal scope and "
+            "constancy, baseline covariate, named contrasts, output directory, "
+            "read-only allowed derivatives root, mask, non-finite policy, the "
+            "'Replace an existing run' checkbox, voxel chunk size, pTFCE "
+            "directions, the 'Validate and preview' button and the 'Run "
+            "locally' button. Reviewed: 'Replace an existing run' deletes the "
+            "run's own known artifacts inside the confined run directory and "
+            "'Run locally' writes a run directory and starts the configured "
+            "external programs; both are registered as high-risk actions with "
+            "an always-visible consequence / recovery caption."
+        ),
+    },
+    {
+        "id": "shared-helper:group_custom_run_results",
+        "source_path": "neuconn_app/utils/group_custom_run_results.py",
+        "role": "page-internal-helper",
+        "documentation_key": "page.shared_helper",
+        "imported_by": [
+            "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        ],
+        "review": (
+            "Renders the read-only custom voxel run panel: a run selector plus "
+            "metadata display (statistic, df, cohort counts, failure counts, "
+            "correction scope). Reviewed: display-only; the module reads run "
+            "metadata and writes nothing."
+        ),
+    },
+    {
+        "id": "shared-helper:guide_launcher",
+        "source_path": "neuconn_app/utils/guide_launcher.py",
+        "role": "page-internal-helper",
+        "documentation_key": "page.shared_helper",
+        "imported_by": [
+            "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
+            "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py",
+        ],
+        "review": (
+            "Renders the read-only launcher for the two published functional "
+            "guides: an 'About this helper' expander, a missing-artifact error "
+            "and one link_button that opens the static guide in a new browser "
+            "tab. Reviewed: the caller passes a guide id that is resolved "
+            "through an exact registry, so no path, query parameter or session "
+            "value can select an arbitrary file; the module reads no project "
+            "data and writes nothing, and the link is built from "
+            "st.context.url so a configured baseUrlPath is preserved."
+        ),
+    },
+    {
         "id": "shared-helper:group_stats_ui",
         "source_path": "neuconn_app/utils/group_stats_ui.py",
         "role": "page-internal-helper",
@@ -448,6 +507,12 @@ RISK_PATTERNS: dict[str, tuple[str, ...]] = {
         r"(?<![\w-])stop\b[^.]{0,40}\bxcp-?d\b",
         # A re-run that overwrites existing outputs destroys them.
         r"(?<![\w-])overwrit(e|es|ing)\b[^.]{0,60}\b(outputs?|results?)\b",
+        # --- A3 Stage 3 registration -------------------------------------
+        # The custom voxel builder's "Replace an existing run" checkbox
+        # deletes the run's own known artifacts inside the confined run
+        # directory. Anchored on the exact phrase, which occurs nowhere else
+        # in the A3 scope (verified by the registry check).
+        r"(?<![\w-])replace an existing run\b",
     ),
     "gating": (
         r"\ballow replacing\b",
@@ -520,6 +585,23 @@ RISK_PATTERNS: dict[str, tuple[str, ...]] = {
         # scoped to XCP-D so that a generic "start" word on a benign control
         # (for example a progress bar or a timer) is never classified.
         r"(?<![\w-])(start|re-?run|launch)\b[^.]{0,40}\bxcp-?d\b",
+        # --- A3 Stage 3 registration -------------------------------------
+        # The custom voxel builder's "Run locally" button writes a run
+        # directory and starts the configured external programs. Anchored on
+        # the exact phrase. The seed-connectivity page builds a *dynamic*
+        # label "Run locally (serial)" whose evidence never starts with this
+        # phrase, so that control keeps its existing classification (verified
+        # by the registry check).
+        r"(?<![\w-])run locally\b",
+        # --- HPC resource discovery registration -------------------------
+        # The Settings "Discover Partitions" button performs a read-only remote
+        # scheduler query, so it is an external side effect. Deliberately
+        # anchored on the exact opening phrase of that one label: the existing
+        # "Fetch Partitions" / "Fetch" controls on the fMRIPrep and XCP-D pages
+        # must keep their current classification, and no other control may be
+        # swept in. Verified by the registry check and by
+        # tests/test_ui_help_registries.py.
+        r"^discover partitions\b",
     ),
 }
 
@@ -644,6 +726,11 @@ KEY_RULES: tuple[tuple[str, str], ...] = (
     (r"\breason\b", "gating.provide_decision_reason"),
     (r"\bconfirm\b.*\b(remove|clean|delete)\b", "gating.confirm_destructive_action"),
     (r"^select\b.*\bto (kill|delete|remove)\b", "gating.confirm_destructive_action"),
+    # --- A3 Stage 3 registration: the two custom voxel builder controls ----
+    # Anchored at the start of the primary text so they cannot leak onto a
+    # control whose evidence merely mentions the phrase.
+    (r"^replace an existing run\b", "destructive.replace_existing_run"),
+    (r"^run locally\b", "side_effect.run_local_voxel_model"),
     # Panel-close must win over the "uncommit" keyword in its label.
     (r"\bclose\b.*\bpanel\b", "control.close_panel"),
     # --- destructive, most specific first ----------------------------------
@@ -739,6 +826,10 @@ KEY_RULES: tuple[tuple[str, str], ...] = (
     (r"^\W*generate missing \(", "side_effect.run_local_analysis"),
     (r"^\W*regenerate all \(", "side_effect.regenerate_analysis_results"),
     # --- side effects ------------------------------------------------------
+    # HPC resource discovery: read-only remote scheduler query. Anchored on the
+    # exact opening phrase of the Settings "Discover Partitions" label so the
+    # fMRIPrep / XCP-D "Fetch Partitions" controls are unaffected.
+    (r"^discover partitions\b", "side_effect.query_remote_partitions"),
     # Pipeline start / re-run must beat every generic submit/download rule.
     (
         r"(?<![\w-])(start|re-?run|launch)\b[^.]{0,40}\bxcp-?d\b",
@@ -920,6 +1011,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         "side_effects": ["retries the conversion worker", "cancels a job"],
         "documentation_key": "page.ingest",
     },
+    "custom/data-ingest/ingest-guide": {
+        "purpose": "Show the task-first DICOM ingest help guide inside the app.",
+        "inputs": ["generated ingest guide HTML artifact"],
+        "outputs": ["task index", "workflow walkthroughs", "detailed reference"],
+        "side_effects": ["none; read-only"],
+        "documentation_key": "page.ingest",
+    },
     # --- Data QC ----------------------------------------------------------
     "custom/data-qc/dataset-overview": {
         "purpose": "Summarise the BIDS dataset and manage the QC image cache.",
@@ -1055,6 +1153,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         ],
         "documentation_key": "page.preprocessing",
     },
+    "custom/fmri-analysis/preprocessing/preprocessing-guide": {
+        "purpose": "Open the standalone functional preprocessing guide in a new tab.",
+        "inputs": ["generated functional preprocessing guide artifact"],
+        "outputs": ["link to the published static preprocessing guide"],
+        "side_effects": ["none; read-only"],
+        "documentation_key": "page.preprocessing",
+    },
     # --- fMRI subject level ----------------------------------------------
     "custom/fmri-analysis/subject-level/local-measures-viewer": {
         "purpose": "Browse subject-level local measures (fALFF/ReHo).",
@@ -1108,6 +1213,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         "inputs": ["none; not implemented"],
         "outputs": ["placeholder message"],
         "side_effects": ["none; not implemented"],
+        "documentation_key": "page.analysis",
+    },
+    "custom/fmri-analysis/subject-level/functional-analysis-guide": {
+        "purpose": "Open the standalone functional analysis guide in a new tab.",
+        "inputs": ["generated functional analysis guide artifact"],
+        "outputs": ["link to the published static analysis guide"],
+        "side_effects": ["none; read-only"],
         "documentation_key": "page.analysis",
     },
     # --- fMRI group level -------------------------------------------------

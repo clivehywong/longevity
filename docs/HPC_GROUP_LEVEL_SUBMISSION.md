@@ -54,12 +54,35 @@ The job array is parallelized across three dimensions:
 
 ## Usage
 
+### Prerequisite — explicit project roots (read first)
+
+The legacy template route has **no default project root** — neither local nor
+remote. `--project-dir` and `--remote-project-dir` are **mandatory and
+explicit**; every legacy example in this document passes them. An unusable value
+— missing, blank, relative, an unexpanded `${...}` variable, a documentation
+placeholder (including this project's own example root under the home directory)
+or a `..` segment in the remote root — is refused **before** anything is logged,
+written, connected or submitted.
+
+```bash
+# Set once per shell; substitute the real roots for your installation.
+export PROJECT_DIR="/srv/studies/longevity"               # project root where the wrapper runs
+export REMOTE_PROJECT_DIR="/cluster/projects/longevity"   # project root on the HPC
+```
+
+`script/integration_hpc_submit_all_levels.sh` is **outside** this wrapper change:
+it keeps its own env-overridable legacy defaults (`PROJECT_DIR` /
+`REMOTE_PROJECT_DIR`) and already passes both roots explicitly to the wrapper.
+That script is unchanged.
+
 ### Basic Submission
 
 ```bash
 # Submit group-level jobs with dependency on subject-level job
 python script/hpc_submit_group_level.py \
     --subject-job-id 12345 \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --correction-method grf \
     --n-permutations 1000
 ```
@@ -70,6 +93,8 @@ python script/hpc_submit_group_level.py \
 # Test mode: submit 1 job per analysis type (3 total)
 python script/hpc_submit_group_level.py \
     --subject-job-id 12345 \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --test-mode
 ```
 
@@ -79,6 +104,8 @@ python script/hpc_submit_group_level.py \
 # Dry run: show what would be submitted without actually submitting
 python script/hpc_submit_group_level.py \
     --subject-job-id 12345 \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --dry-run
 ```
 
@@ -89,6 +116,8 @@ python script/hpc_submit_group_level.py \
 python script/hpc_submit_group_level.py \
     --subject-job-id 12345 \
     --config .github/connectivity_config.yaml \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --correction-method tfce \
     --n-permutations 5000
 ```
@@ -96,7 +125,9 @@ python script/hpc_submit_group_level.py \
 ### Integration with Subject-Level
 
 ```bash
-# Chain subject-level and group-level submissions
+# Chain subject-level and group-level submissions.
+# This driver has its own env-overridable legacy root defaults; see the
+# prerequisite block above.
 bash script/integration_hpc_submit_all_levels.sh --wait --test-mode
 ```
 
@@ -111,8 +142,12 @@ bash script/integration_hpc_submit_all_levels.sh --wait --test-mode
 | `--test-mode` | No | flag | False | Test mode: 1 job per analysis type |
 | `--dry-run` | No | flag | False | Dry run: show without submitting |
 | `--log-dir` | No | str | logs/ | Directory for logs |
-| `--project-dir` | No | str | /home/clivewong/proj/longevity | Local project directory |
-| `--remote-project-dir` | No | str | /home/clivewong/proj/long | Remote project directory (HPC) |
+| `--project-dir` | Yes (legacy flow) | str | — | Local project directory. No default: must be supplied explicitly |
+| `--remote-project-dir` | Yes (legacy flow) | str | — | Remote project directory (HPC). No default: must be supplied explicitly |
+
+Both roots are validated before any connection, log/script write or submission.
+A missing, blank, relative, unexpanded `${...}`, placeholder or (remote-only)
+`..`-traversing value is refused. See the prerequisite block under **Usage**.
 
 ## Multiple Comparison Correction Methods
 
@@ -264,6 +299,8 @@ echo "Subject-level job: $SUBJECT_JOB"
 # 2. Submit group-level analysis with dependency
 GROUP_JOB=$(python script/hpc_submit_group_level.py \
     --subject-job-id $SUBJECT_JOB \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --correction-method tfce \
     --n-permutations 5000 \
     --test-mode)
@@ -279,6 +316,8 @@ watch -n 30 'squeue -j $GROUP_JOB && echo "---" && sacct -j $GROUP_JOB --format=
 # Quick test with minimal data
 python script/hpc_submit_group_level.py \
     --subject-job-id 12345 \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --test-mode \
     --correction-method grf
 ```
@@ -289,6 +328,8 @@ python script/hpc_submit_group_level.py \
 # Full production run with TFCE correction
 python script/hpc_submit_group_level.py \
     --subject-job-id 12345 \
+    --project-dir "$PROJECT_DIR" \
+    --remote-project-dir "$REMOTE_PROJECT_DIR" \
     --correction-method tfce \
     --n-permutations 10000 \
     --log-dir logs/group_analysis_20260429
@@ -341,7 +382,7 @@ python script/hpc_submit_group_level.py \
 ```python
 from script.hpc_job_manager import HpcJobManager
 
-manager = HpcJobManager("/home/clivewong/proj/longevity")
+manager = HpcJobManager(project_root)  # explicit project root, never a built-in default
 
 # Submit group-level with manager's submission tracking
 group_job_id = manager.submit_group_level_jobs(

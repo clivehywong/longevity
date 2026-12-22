@@ -1,0 +1,116 @@
+{
+  "atlaspack_vs_cbig": {
+    "4S256Parcels_vs_schaefer200": {
+      "differing_voxels_vs_cbig_x_flipped": 0,
+      "label_17network_mismatches_via_index_17network": 0,
+      "label_7network_mismatches": 0,
+      "labelled_voxels": 132032,
+      "live_tsv": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.tsv",
+      "live_volume": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.nii.gz",
+      "note": "Observed agreement between these specific files at these specific pins. Not a general AtlasPack/CBIG equivalence claim; per-file column order must still be checked.",
+      "voxel_identical_to_cbig_x_flipped": true,
+      "voxel_identical_to_project_derivative": true
+    },
+    "4S456Parcels_vs_schaefer400": {
+      "differing_voxels_vs_cbig_x_flipped": 0,
+      "label_17network_mismatches_via_index_17network": 0,
+      "label_7network_mismatches": 0,
+      "labelled_voxels": 132032,
+      "live_tsv": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.tsv",
+      "live_volume": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.nii.gz",
+      "note": "Observed agreement between these specific files at these specific pins. Not a general AtlasPack/CBIG equivalence claim; per-file column order must still be checked.",
+      "voxel_identical_to_cbig_x_flipped": true,
+      "voxel_identical_to_project_derivative": true
+    }
+  },
+  "generated_by": "tmp/scripts/cortical_pack/provenance_observations.py",
+  "live_checkout": "$LIVE_CHECKOUT",
+  "longevity_schaefer200_template": {
+    "affine": [
+      [
+        -2.0,
+        0.0,
+        0.0,
+        90.0
+      ],
+      [
+        0.0,
+        2.0,
+        0.0,
+        -126.0
+      ],
+      [
+        0.0,
+        0.0,
+        2.0,
+        -72.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "axcodes": "LAS",
+    "checked": true,
+    "grid": [
+      91,
+      109,
+      91
+    ],
+    "identical_to_cbig_schaefer200": true,
+    "n_name_mismatches": 0,
+    "name_order_matches_cbig_7networks_prefix_stripped": true,
+    "note": "The volume sits in a tpl-MNI152NLin2009cAsym directory but its grid/affine are the MNI152NLin6Asym (FSL MNI152) 2 mm grid, which is a different shape from the project's MNI152NLin2009cAsym res-02 template. Observation only; nothing was changed.",
+    "tpl_MNI152NLin2009cAsym_res02_shape": [
+      97,
+      115,
+      97
+    ],
+    "tpl_MNI152NLin6Asym_res02_shape": [
+      91,
+      109,
+      91
+    ],
+    "volume": "/home/clivewong/proj/longevity/atlases/xcpd_project_atlases/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_atlas-LongevitySchaefer200_res-02_dseg.nii.gz"
+  },
+  "read_only": true,
+  "xcpd_mean_timeseries_coverage": {
+    "ec": {
+      "4S256Parcels": 76,
+      "4S456Parcels": 76,
+      "Glasser": 76,
+      "Gordon": 76,
+      "LongevitySchaefer200": 57,
+      "Tian": 127
+    },
+    "fc": {
+      "4S256Parcels": 80,
+      "4S456Parcels": 80,
+      "Glasser": 80,
+      "Gordon": 80,
+      "LongevitySchaefer200": 54,
+      "Tian": 128
+    },
+    "fc_gsr": {
+      "4S256Parcels": 76,
+      "4S456Parcels": 76,
+      "Glasser": 76,
+      "Gordon": 76,
+      "LongevitySchaefer200": 54,
+      "Tian": 124
+    }
+  },
+  "xcpd_timeseries_column_order": {
+    "checked": true,
+    "column_400": "RH_Default_pCunPCC_9",
+    "column_401": "LH-Pu",
+    "example_file": "/home/clivewong/proj/longevity/derivatives/preprocessing/xcpd/fc/sub-033/ses-01/func/sub-033_ses-01_task-rest_space-MNI152NLin6Asym_atlas-4S456Parcels_stat-mean_timeseries.tsv",
+    "first_column": "LH_Vis_1",
+    "header_matches_atlas_name_column_in_order": true,
+    "n_columns": 456,
+    "n_timepoints": 471,
+    "note": "Column order verified on this example only. Verify per file before subsetting."
+  }
+}

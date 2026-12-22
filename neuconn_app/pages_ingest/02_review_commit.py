@@ -8,7 +8,13 @@ from typing import Any, Dict, List, Optional
 
 import streamlit as st
 
-from utils.auth import audit_event, can_confirm_identity, is_admin
+from utils.auth import (
+    audit_event,
+    can_access_project,
+    can_confirm_identity,
+    current_account,
+    is_admin,
+)
 from utils.bids_commit import CommitError, commit_job
 from utils.bids_history import committed_bids_history
 from utils.bids_recovery import RecoveryError, apply_bids_recovery, plan_bids_recovery
@@ -51,6 +57,7 @@ from utils.ingest_jobs import (
     update_job,
 )
 from utils.paths import PathSafetyError, atomic_write_json, ensure_within
+from utils.projects import auth_settings
 from utils.subject_admin import (
     ReassignError,
     _refresh_data_checks,
@@ -170,12 +177,18 @@ def _render_identity_key_update(
     identity: Dict[str, Any],
     user: Dict[str, Any],
 ) -> None:
-    """Authorized reviewer action: adopt this job's DICOM identity key.
+    """Authorized identity-reviewer action: adopt this job's DICOM identity key.
 
     Older registry entries used a name-inclusive key, so a legitimate spelling
-    change shows up as a key mismatch even when the T1 image check passes. An
-    administrator or delegated identity reviewer confirms once per subject and
-    the registry is rewritten; the decision is recorded in the job directory.
+    change (LIANG vs KIANG) shows up as a key mismatch even when the T1 image
+    check passes. An administrator or delegated identity reviewer — a valid,
+    enabled account explicitly granted the ``identity_confirm`` capability —
+    confirms once per subject and the registry is rewritten; the decision is
+    recorded in the job directory.
+
+    The capability is re-checked against a freshly resolved account record
+    immediately before the registry write, so a revoked or disabled account
+    cannot mutate a stored identity key from a stale session.
     """
 
     subject = str(job.get("subject", ""))
@@ -221,15 +234,36 @@ def _render_identity_key_update(
             key=f"identity_key_button_{key_suffix}",
             help=ui_help.resolve_tooltip("admin.update_identity_key"),
         ):
-            if not can_confirm_identity(user):
-                st.error(
-                    "Administrator or authorized identity reviewer access is required."
-                )
-                return
             try:
                 validate_review_note(reason, job_dir)
             except ValueError as exc:
                 st.error(str(exc))
+                return
+            # Re-authorize immediately before the stored identity key changes.
+            # Rendering the panel is not proof of authority: the account may
+            # have been disabled, deleted, stripped of identity_confirm or
+            # removed from this project since this page was drawn.
+            account = current_account(
+                auth_settings(), str(user.get("username", ""))
+            )
+            if (
+                account is None
+                or not can_access_project(account, project.id)
+                or not can_confirm_identity(account)
+            ):
+                st.error(
+                    "Your account is no longer authorized to update a stored "
+                    "identity key in this project. Sign in again or ask an "
+                    "administrator."
+                )
+                return
+            # Session-level guard kept as a second, independent check: the
+            # freshly resolved account above is authoritative, and the session
+            # record must still carry the capability this panel was drawn with.
+            if not can_confirm_identity(user):
+                st.error(
+                    "Administrator or authorized identity reviewer access is required."
+                )
                 return
             new_hash = hashes.pop()
             registry_path = Path(project.identity_dir) / f"{subject}.json"
@@ -241,7 +275,8 @@ def _render_identity_key_update(
                 job_dir / "identity_key_update.json",
                 {
                     "subject": subject,
-                    "actor": str(user.get("username", "unknown")),
+                    "actor": account["username"],
+                    "role": account["role"],
                     "reason": reason.strip(),
                     "old_hash": old_hash,
                     "new_hash": new_hash,
@@ -256,7 +291,7 @@ def _render_identity_key_update(
             )
             identity["status"] = resolved
             identity["reason"] = (
-                f"Identity key updated by {user.get('username', 'admin')}: "
+                f"Identity key updated by {account['username']}: "
                 f"{reason.strip()} "
                 f"Best NMI {float(identity.get('best_score') or 0):.3f}."
             )

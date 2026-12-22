@@ -244,6 +244,184 @@ def test_hook_escalates_even_if_test_had_not_failed(tmp_path: Path, monkeypatch)
 
 
 # ---------------------------------------------------------------------------
+# Registration of caller-created pages
+# ---------------------------------------------------------------------------
+
+
+def test_register_active_page_makes_the_hook_capture(tmp_path: Path, monkeypatch) -> None:
+    """A page created outside the ``page`` fixture must still be screenshotted."""
+    monkeypatch.setattr(cf, "SCREENSHOT_DIR", tmp_path / "images")
+    nodeid = "tests/e2e/test_x.py::test_registered"
+    page = _PageWritingFile(b"x" * 32)
+    cf.register_active_page(nodeid, page)
+    try:
+        assert cf._ACTIVE_PAGES[nodeid] is page
+        _drive_hook(_FakeItem(nodeid), _FakeReport("call", True))
+    finally:
+        cf.unregister_active_page(nodeid)
+    assert (tmp_path / "images" / f"{cf.sanitize_node_id(nodeid)}.png").is_file()
+    assert nodeid not in cf._ACTIVE_PAGES
+
+
+def test_unregister_active_page_is_safe_when_nothing_is_registered() -> None:
+    cf.unregister_active_page("tests/e2e/test_x.py::never-registered")
+
+
+# --- shared probe_page fixture (browser-free) ------------------------------
+
+
+class _FakeProbePage:
+    def __init__(self, viewport: dict[str, int] | None = None) -> None:
+        self.viewport_size = viewport if viewport is not None else dict(cf.VIEWPORT)
+        self.handlers: list[tuple[str, object]] = []
+        self.closed = False
+
+    def on(self, event, handler) -> None:  # noqa: D102 - test double
+        self.handlers.append((event, handler))
+
+    def close(self) -> None:  # noqa: D102 - test double
+        self.closed = True
+
+
+class _FakeProbeContext:
+    def __init__(self, page) -> None:
+        self._page = page
+        self.closed = False
+
+    def new_page(self):  # noqa: D102 - test double
+        return self._page
+
+    def close(self) -> None:  # noqa: D102 - test double
+        self.closed = True
+
+
+class _FakeProbeBrowser:
+    def __init__(self, page) -> None:
+        self._page = page
+        self.context_kwargs: dict[str, object] | None = None
+
+    def is_connected(self) -> bool:  # noqa: D102 - test double
+        return True
+
+    def new_context(self, **kwargs):  # noqa: D102 - test double
+        self.context_kwargs = kwargs
+        return _FakeProbeContext(self._page)
+
+
+class _FakeNode:
+    def __init__(self, nodeid: str) -> None:
+        self.nodeid = nodeid
+
+
+class _FakeRequest:
+    def __init__(self, nodeid: str) -> None:
+        self.node = _FakeNode(nodeid)
+
+
+def _probe_page_factory(browser, nodeid: str):
+    """Drive the ``probe_page`` fixture generator by hand (no pytest runtime)."""
+    gen = cf.probe_page.__wrapped__(browser, _FakeRequest(nodeid))
+    return gen, next(gen)
+
+
+def test_probe_page_registers_and_cleans_up() -> None:
+    """A probe-owned page must reach the failure-screenshot hook."""
+    page = _FakeProbePage()
+    browser = _FakeProbeBrowser(page)
+    nodeid = "tests/e2e/test_x.py::test_y[chromium]"
+
+    gen, factory = _probe_page_factory(browser, nodeid)
+    try:
+        session, created = factory()
+        assert created is page
+        assert cf._ACTIVE_PAGES.get(nodeid) is page
+        # The probe session must build its context at the mandated viewport.
+        assert browser.context_kwargs is not None
+        assert browser.context_kwargs["viewport"] == dict(cf.VIEWPORT)
+    finally:
+        with pytest.raises(StopIteration):
+            next(gen)
+
+    assert nodeid not in cf._ACTIVE_PAGES
+    assert page.closed is True
+
+
+def test_probe_page_runs_the_setup_callback_before_registration() -> None:
+    page = _FakeProbePage()
+    browser = _FakeProbeBrowser(page)
+    nodeid = "tests/e2e/test_x.py::test_setup"
+    seen: dict[str, object] = {}
+
+    def setup(created) -> None:
+        seen["page"] = created
+        seen["already_registered"] = nodeid in cf._ACTIVE_PAGES
+
+    gen, factory = _probe_page_factory(browser, nodeid)
+    try:
+        factory(setup)
+        assert seen["page"] is page
+        assert seen["already_registered"] is False
+        assert cf._ACTIVE_PAGES.get(nodeid) is page
+    finally:
+        with pytest.raises(StopIteration):
+            next(gen)
+
+
+def test_probe_page_rejects_a_non_mandated_viewport() -> None:
+    """A failure screenshot is only evidence at 1920x1080, so refuse anything else."""
+    page = _FakeProbePage(viewport={"width": 1280, "height": 720})
+    browser = _FakeProbeBrowser(page)
+    nodeid = "tests/e2e/test_x.py::test_bad_viewport"
+
+    gen, factory = _probe_page_factory(browser, nodeid)
+    try:
+        with pytest.raises(AssertionError):
+            factory()
+        assert nodeid not in cf._ACTIVE_PAGES
+    finally:
+        with pytest.raises(StopIteration):
+            next(gen)
+
+
+def test_no_custom_page_factory_remains_in_the_e2e_lane() -> None:
+    """Every probe-owned page must go through the registered shared fixture."""
+    offenders: list[str] = []
+    for path in sorted((cf.REPO_ROOT / "tests" / "e2e").glob("test_*.py")):
+        if path.name == Path(__file__).name:
+            continue  # this scanner names the patterns it looks for
+        source = path.read_text(encoding="utf-8")
+        if "def _page_factory" in source:
+            offenders.append(f"{path.name}: still defines a custom _page_factory")
+        if "probe_page" in source and "BrowserSession.from_browser" in source:
+            offenders.append(
+                f"{path.name}: uses probe_page but also builds a probe session itself"
+            )
+    assert offenders == [], offenders
+
+
+def test_no_inline_unregistered_probe_page_creation_remains() -> None:
+    """No test module may build a probe session/page outside ``probe_page``.
+
+    ``probe_page`` is the only registered path for probe-owned pages. A module
+    that calls ``BrowserSession.from_browser`` itself bypasses
+    ``_ACTIVE_PAGES``, so the failure hook finds no page for the node and
+    silently skips the screenshot.
+
+    ``conftest.py`` legitimately calls it inside the shared fixture, but it does
+    not match ``test_*.py`` and is therefore not scanned. This file is skipped
+    because it names the pattern it looks for.
+    """
+    offenders: list[str] = []
+    for path in sorted((cf.REPO_ROOT / "tests" / "e2e").glob("test_*.py")):
+        if path.name == Path(__file__).name:
+            continue
+        source = path.read_text(encoding="utf-8")
+        if "BrowserSession.from_browser" in source:
+            offenders.append(path.name)
+    assert offenders == [], offenders
+
+
+# ---------------------------------------------------------------------------
 # Quarantine
 # ---------------------------------------------------------------------------
 

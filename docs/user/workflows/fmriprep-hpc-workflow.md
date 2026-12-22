@@ -1,17 +1,47 @@
 # fMRIPrep HPC Workflow
 
-This repository uses `script/batch_fmriprep.sh` as the main preprocessing entrypoint. The script is designed around storage-constrained HPC processing: upload a batch, run fMRIPrep remotely, download selected outputs, then clean the remote workspace.
+fMRIPrep runs on the cluster and its outputs are downloaded back to the project.
+There are two entry points: the batch script `script/batch_fmriprep.sh` and the
+**fMRI Analysis → fMRIPrep Submit** page in the NeuConn app. Both upload, submit,
+wait, download and clean up.
+
+## Where the paths come from
+
+Nothing in this workflow is hardcoded. Every host, port, remote path and image
+comes from the project configuration (`neuconn_app/config/longevity_config.yaml`
+over `neuconn_app/config/default_config.yaml`):
+
+| Value | Config key |
+|---|---|
+| Local BIDS | `paths.bids_dir` |
+| Local fMRIPrep output | `paths.fmriprep_dir` (legacy fallback `paths.legacy_fmriprep_dir`) |
+| HPC host / port / user | `hpc.host` / `hpc.port` / `hpc.user` |
+| Remote project base | `hpc.remote_paths.base` |
+| Remote fMRIPrep output | `hpc.remote_paths.fmriprep` |
+| Remote work directory | `hpc.remote_paths.work` |
+| fMRIPrep image | `software.singularity_images.fmriprep` |
+| SLURM account / partition | `hpc.slurm.account` / `hpc.slurm.partition` |
+| Modalities to transfer | `hpc.transfer.modalities` |
+
+The app **renders the configured modality list** on the submit page; read it there
+instead of assuming a fixed set. If a value is wrong, that is a **Settings**
+change — ask an administrator. Never hardcode a host, user or path in a script or
+notebook.
+
+### SSH tunnel
+
+The app connects **through an SSH tunnel you already have open**; it does not
+create or manage one. Start the tunnel in a terminal and leave it running, then
+point **Settings → HPC Connection Settings** at its local end (host and forwarded
+port). Use **Test HPC Connection** on the submit page to confirm it works.
 
 ## Step-by-step
 
 ### Step 1: Confirm path assumptions
 
-Review `script/batch_fmriprep.sh` before first use. The current script assumes:
-
-- local BIDS: `/home/clivewong/proj/longevity/bids`
-- local output: `/home/clivewong/proj/longevity/fmriprep`
-- remote host: `clivewong@hpclogin1.eduhk.hk`
-- remote project: `/home/clivewong/proj/long`
+Read `script/batch_fmriprep.sh` before first use and check it against the config
+keys above. If the script and the configuration disagree, fix the configuration
+through Settings rather than patching one call site.
 
 ### Step 2: Run the batch workflow
 
@@ -47,7 +77,7 @@ It explicitly excludes `*_space-fsnative_*` files during download to reduce stor
 
 ## NeuConn app submission (alternative to script)
 
-The **fMRI Analysis → fMRIPrep Submit** page in the NeuConn app provides an HPC submission UI:
+The **fMRI Analysis → fMRIPrep Submit** page provides an HPC submission UI:
 
 1. Open the page and expand **Test HPC Connection** to confirm the SSH tunnel is working.
 2. Under **Subject Selection**, choose a session filter and a selection method:
@@ -60,10 +90,23 @@ The **fMRI Analysis → fMRIPrep Submit** page in the NeuConn app provides an HP
 
 ## After preprocessing
 
-Once `fmriprep/` is populated locally, move on to [`connectivity-analysis.md`](connectivity-analysis.md).
+fMRIPrep is the **first** stage of a gated chain. Do not jump straight to
+connectivity:
+
+```
+fMRIPrep → fMRIPrep QC Reports → FD Inspection → [FD Gate] → XCP-D → Post-XCP-D QC → [QC Gate] → connectivity
+```
+
+Read the per-subject fMRIPrep QC reports before moving on, then continue with
+[`neuconn-app.md`](neuconn-app.md) for the gated XCP-D workflow and
+[`connectivity-analysis.md`](connectivity-analysis.md) for the analysis stage.
 
 ## Things to watch
 
-- Remote cleanup is part of the normal workflow, not an exceptional step.
+- Remote cleanup is part of the normal workflow, not an exceptional step, and it
+  is **irreversible** — download before you clean up.
 - If you change path handling, update connected scripts together rather than patching one call site.
-- The subject list is hardcoded in the script, so check it before starting a new run.
+- The subject list is hardcoded in the batch script, so check it before starting a new run.
+- An XCP-D run cannot start until the FD gate is approved; that block is enforced
+  by the app. The other stages are review obligations, not hard blocks — do not
+  treat a missing review as if it were impossible to bypass.

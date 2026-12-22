@@ -23,6 +23,14 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from utils import ui_help
 
+from utils.brain_mask_policy import (
+    COMPLIANT_LABEL,
+    NONCOMPLIANT_LABEL,
+    SOURCE_FSL_FALLBACK,
+    SOURCE_NONE,
+    SOURCE_PROJECT,
+    read_brain_mask_provenance,
+)
 from utils.connectivity_viewer import (
     pipeline_picker,
     subject_session_pickers,
@@ -30,6 +38,7 @@ from utils.connectivity_viewer import (
     list_available_measures_seed,
     load_seed_to_parcel,
     seed_dir,
+    resolve_project_root,
 )
 
 PAGE_KEY = "seed_conn"
@@ -169,6 +178,70 @@ def _build_seed_selector(
 
 
 # ============================================================================
+# Brain-mask provenance read-back
+# ============================================================================
+
+
+def _render_mask_provenance(prov) -> None:
+    """Render the recorded brain-mask provenance of a seed-to-voxel map.
+
+    Only the project dilated MNI mask satisfies project policy.  The legacy FSL
+    fallback shares the same file name, so a basename can never tell the two
+    apart: a fallback-masked map is labelled NONCOMPLIANT and is never shown
+    with the "brain mask applied" success banner.
+    """
+
+    if prov.source == SOURCE_PROJECT:
+        mask_label = Path(prov.path).name if prov.path else "—"
+        st.success(
+            f"✅ Brain mask applied: `{mask_label}` — "
+            f"{prov.n_voxels:,} voxels" if prov.n_voxels
+            else f"✅ Brain mask applied: `{mask_label}`"
+        )
+        st.caption(
+            f"{COMPLIANT_LABEL} — project dilated MNI mask: `{prov.path}`"
+        )
+        return
+
+    if prov.source == SOURCE_FSL_FALLBACK:
+        st.error(
+            f"❌ {NONCOMPLIANT_LABEL}: this map was masked with the legacy FSL "
+            f"fallback `{prov.path}`, not the project dilated MNI mask. It does "
+            "not satisfy the project whole-brain mask policy and must not be "
+            "reported as a policy-compliant whole-brain result."
+        )
+        return
+
+    if prov.source == SOURCE_NONE:
+        st.warning(
+            "⚠️ Brain mask provenance not recorded — "
+            "this output may have been generated without masking."
+        )
+        return
+
+    st.warning(
+        f"⚠️ {NONCOMPLIANT_LABEL}: the recorded brain mask `{prov.path}` cannot "
+        "be proven to be the project dilated MNI mask, so this map is not a "
+        "policy-compliant whole-brain result."
+    )
+
+
+def _render_mask_policy_banner(sdir: Path, prefix: str) -> None:
+    """Show a NONCOMPLIANT mask above the map, not only inside a collapsed expander."""
+
+    meta_path = sdir / f"{prefix}_meta.json"
+    if not meta_path.exists():
+        return
+    meta = _load_meta(str(meta_path), meta_path.stat().st_mtime)
+    if not meta:
+        return
+    prov = read_brain_mask_provenance(meta)
+    if prov.policy_compliant:
+        return
+    _render_mask_provenance(prov)
+
+
+# ============================================================================
 # Quality metrics panel
 # ============================================================================
 
@@ -193,19 +266,7 @@ def _render_quality_metrics(sdir: Path, prefix: str) -> None:
                 c3.metric("TR (s)", meta.get("tr", "—"))
                 c4.metric("Timepoints", meta.get("n_timepoints") or "—")
 
-                mask_path = meta.get("brain_mask_path")
-                n_bvox = meta.get("n_brain_voxels")
-                if mask_path:
-                    mask_label = Path(mask_path).name
-                    st.success(
-                        f"✅ Brain mask applied: `{mask_label}` — "
-                        f"{n_bvox:,} voxels" if n_bvox else f"✅ Brain mask applied: `{mask_label}`"
-                    )
-                else:
-                    st.warning(
-                        "⚠️ Brain mask provenance not recorded — "
-                        "this output may have been generated without masking."
-                    )
+                _render_mask_provenance(read_brain_mask_provenance(meta))
 
                 zmap_shape = meta.get("zmap_shape")
                 expected = [91, 109, 91]
@@ -387,6 +448,11 @@ def _render_zmap(
 
     zmap_path = zmaps[0]
 
+    # A fallback-masked map must never read back as a policy-compliant
+    # whole-brain result, so the label sits above the map, not only inside the
+    # collapsed provenance expander.
+    _render_mask_policy_banner(sdir, prefix)
+
     # ── Controls ─────────────────────────────────────────────────────────
     stats = _compute_zmap_stats(str(zmap_path), zmap_path.stat().st_mtime)
     col_thr, col_vmax = st.columns(2)
@@ -532,18 +598,11 @@ def render() -> None:
     """Main page render function."""
     st.header("🔗 Seed-Based Connectivity")
 
-    config = st.session_state.get("config", {})
-    bids_root_value = (
-        config.get("project_root")
-        or config.get("paths", {}).get("project_root")
-        or config.get("paths", {}).get("bids_root")
-        or config.get("paths", {}).get("bids_dir")
-    )
-    bids_root = (
-        Path(bids_root_value).expanduser()
-        if bids_root_value and "${" not in str(bids_root_value)
-        else Path(__file__).resolve().parents[2]
-    )
+    # Every helper below resolves ``<root>/derivatives/...``, so this must be
+    # the project root. ``paths.bids_dir`` is the BIDS subdirectory and has no
+    # derivatives of its own, so it must never be used as the derivatives
+    # root. ``resolve_project_root`` is the single canonical source.
+    bids_root = resolve_project_root(st.session_state.get("config"))
 
     # ── Pipeline picker (shared across both tabs) ─────────────────────────
     pipeline = pipeline_picker(PAGE_KEY)

@@ -1,0 +1,509 @@
+# Selected-atlas registration for the XCP-D side of the app.
+#
+# THIS FILE REGISTERS AVAILABILITY ONLY.  It does not select, recommend or
+# default any atlas, it does not change `xcpd.*.atlases` in
+# `longevity_config.yaml`, and it does not claim that any registered resource
+# has been validated on the study cohort.
+#
+# Every path below is relative to `paths.atlases_dir` (the project `atlases/`
+# directory).  No absolute or user path appears here.
+#
+# Protocol, roles and caveats: docs/developer/atlas-selection-protocol.md
+# Loader: neuconn_app/utils/xcpd_atlases.py
+
+schema_version: 1
+
+status:
+  registration: availability_only
+  defaults_changed: false
+  prepared: "2026-12-19"
+
+claims:
+  cohort_validation: none          # no real cohort validation was run
+  activation: none                 # nothing was activated in any pipeline
+  qsirecon_ready: false            # no XCP-D-side registration claims QSIRecon readiness
+  cifti_activation: false          # no CIFTI/surface analytics were activated
+  xcpd_run_performed: false        # no XCP-D run used any of these registrations
+  qsirecon_packaging: completed_by_another_lane
+  qsirecon_packaging_note: >-
+    A separate lane packaged BIDS-Atlas datasets for `LongevitySchaefer400TianCer`
+    and `NettekovenSym32` under `atlases/qsirecon/` (gitignored) with
+    `qsirecon_execution_validated: false`; see
+    docs/developer/atlas-preparation/qsirecon-packaging.md.  That packaging is a
+    format/grid/label validation, not a QSIRecon run, and it does not make any
+    registration in this file QSIRecon-ready.
+  note: >-
+    Registration makes a resource selectable and stageable.  It is not a
+    statement that the resource is correct, appropriate, or validated for this
+    study.
+
+# ---------------------------------------------------------------------------
+# User-approved selection roles (recorded, not applied).
+# ---------------------------------------------------------------------------
+roles:
+  longevity442:
+    atlas: LongevitySchaefer400TianCer (442 parcels)
+    role: confirmatory_frozen
+    note: >-
+      Confirmatory / frozen atlas.  No default selection change.  Registered
+      under the XCP-D-side ID `Longevity442` from the header-validated
+      derivative only.
+  schaefer400:
+    atlas: Schaefer 2018 400 parcels
+    role: cortical_primary_candidate
+    note: >-
+      Cortical surface / FC primary candidate, both Yeo 7-network and
+      Yeo 17-network orders.  Served by the XCP-D built-in 4S family and the
+      existing built-in surface path; no custom registration is added here.
+  schaefer200:
+    atlas: Schaefer 2018 200 parcels
+    role: scale_sensitivity
+    note: Scale sensitivity analysis only; not registered as a new custom atlas.
+  glasser360:
+    atlas: Glasser HCP-MMP1 360
+    role: alternative_cortical_sensitivity
+    note: >-
+      Alternative cortical sensitivity.  The native BALSA asset and the XCP-D
+      redistribution are kept distinct; neither replaces the XCP-D built-in
+      `Glasser` entry.
+  gordon333:
+    atlas: Gordon 333
+    role: alternative_cortical_sensitivity
+    note: >-
+      Alternative cortical sensitivity.  Native BALSA asset and XCP-D
+      redistribution kept distinct; the XCP-D built-in `Gordon` entry stands.
+  yan2023_400:
+    atlas: Yan 2023 homotopic 400
+    role: homotopic_lateralization_only
+    note: >-
+      Registered for homotopic / lateralisation analyses only.  Not a general
+      cortical replacement.
+  tian_3t_s2:
+    atlas: Tian 3T Scale II (32 regions)
+    role: subcortical_primary
+    note: >-
+      Primary subcortical scale.  Already inside the frozen 442 atlas and the
+      XCP-D built-in `Tian`; no new registration is added here.
+  tian_3t_s3_s4:
+    atlas: Tian 3T Scales III / IV (50 / 54 regions)
+    role: targeted_followup_only
+    note: Registered for targeted follow-up only, never as a primary scale.
+  four_s_cit168_hcp:
+    atlas: 4S CIT168 / HCP thalamus-hippocampus-amygdala components
+    role: targeted_nuclei
+    note: Targeted nuclei analyses; served by the XCP-D built-in 4S family.
+  four_s_456:
+    atlas: 4S456Parcels
+    role: cross_modal_sensitivity_low_friction
+    note: >-
+      Low-friction cross-modal sensitivity.  XCP-D built-in; nothing new is
+      registered.
+  king10:
+    atlas: King 2019 MDTB-10
+    role: frozen_cerebellar
+    note: >-
+      Frozen cerebellar labels, already embedded in the 4S family and in the
+      442 atlas; no new registration.
+  nettekoven_sym32:
+    atlas: Nettekoven 2024 Sym32
+    role: new_functional_sensitivity
+    note: New functional cerebellar sensitivity; registered, not selected.
+  buckner17:
+    atlas: Buckner 2011 17-network
+    role: blocked_pending_space_verification
+    note: >-
+      Network sensitivity remains blocked pending space verification; not
+      registered.
+  suit_diedrichsen:
+    atlas: SUIT / Diedrichsen 2009 anatomical
+    role: anatomical
+    note: Anatomical reference; not registered as an XCP-D custom atlas.
+
+# ---------------------------------------------------------------------------
+# Registered custom resources (space-validated, present in the prepared packs).
+# ---------------------------------------------------------------------------
+registered_custom_atlases:
+
+  - atlas_id: Longevity442
+    label: "Longevity 442 (Schaefer400 + Tian S2 + King-10)"
+    description: >-
+      Project 442-parcel atlas (Tian S2 1-32, Schaefer-400 33-432, King-10
+      433-442) in MNI152NLin6Asym 2 mm, staged from the header-normalized
+      derivative.  The original source volume stays blocked / provenance-only.
+    source_relpath: "subcortical/longevity442/normalized/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_normalized.nii.gz"
+    label_relpath: "subcortical/longevity442/labels/LongevitySchaefer400TianCer_label.txt"
+    label_format: index_name
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 442
+    space_status: validated_transformed
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [-2.0, 0.0, 0.0, 90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: confirmatory_frozen
+    provenance:
+      pack: atlases/subcortical/longevity442
+      validation: atlases/subcortical/longevity442/validation.json
+      grid_report: docs/developer/atlas-preparation/subcortical/grid-validation.json
+      header_manifest: docs/developer/atlas-preparation/subcortical/header-normalization-manifest.json
+      source_sha256: 33a0a3e7a3884096b664d6eb4821e78f4b6d397146f7b39ab1d769945abb8b81
+      label_sha256: 9ecee80ef3be3d53bf47da25a71991c60b3ccbafac3957a84193375bec3e7717
+      label_origin: >-
+        read-only copy of the live checkout label table
+        (atlases/tian/LongevitySchaefer400TianCer_label.txt); the live file was
+        not modified
+      derived_from: atlases/subcortical/longevity442/source/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm.nii.gz
+    caveats: >-
+      Availability only; the confirmatory default selection is unchanged.  Not
+      QSIRecon-ready.  Label names are the project's own; no independent
+      re-derivation of the 442 label names was performed.  The embedded King
+      2019 MDTB cerebellar component (parcels 433-442) has an **unresolved
+      licence conflict**: the upstream collection README at the pinned commit
+      says CC BY, while the 4S/AtlasPack metadata used when the block was
+      packaged says CC BY-ND.  CC BY permits redistribution with attribution;
+      CC BY-ND does not permit distribution of derivatives, so this atlas must
+      not be redistributed or shared until that conflict is resolved with the
+      upstream authors.  The conflict is recorded, not resolved.
+
+  - atlas_id: Yan2023Yeo7
+    label: "Yan 2023 homotopic 400 (Yeo 7 networks)"
+    description: >-
+      Yan et al. 2023 homotopic local-global cortical parcellation, 400 parcels,
+      Yeo 2011 7-network order, official MNI 2 mm volume.
+    source_relpath: "cortical/yan2023-homotopic-400/source/mni/yeo7_400Parcels_Yeo2011_7Networks_FSLMNI152_2mm.nii.gz"
+    label_relpath: "cortical/yan2023-homotopic-400/labels/labels.tsv"
+    label_format: tsv
+    label_index_column: index
+    label_name_column: name
+    label_variant_column: variant
+    label_variant_value: yeo7
+    label_min_index: 1
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 400
+    space_status: validated_native
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [-2.0, 0.0, 0.0, 90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: homotopic_lateralization_only
+    provenance:
+      pack: atlases/cortical/yan2023-homotopic-400
+      manifest: atlases/cortical/yan2023-homotopic-400/manifest.json
+      validation_report: docs/developer/atlas-preparation/cortical/validation-report.json
+      source_sha256: e239631ffef276de587ef4f8891e02a77097324665a733781eef757cae18257c
+      label_sha256: 5665097376a333878b0b2a80613f237bffa7e5e28156ec8ccafbb6c7fa53ab89
+      upstream: "ThomasYeoLab/CBIG, release v0.29.5-Yan2023-add-centroids (MIT)"
+    caveats: >-
+      Homotopic / lateralisation use only.  Not all parcel names join to the
+      official Yeo 2011 glossary; unmatched names are kept verbatim with no
+      inferred mapping.  Surface (fsLR 32k / fsaverage) assets are staged but
+      no CIFTI analytics are activated.
+
+  - atlas_id: Yan2023Yeo17
+    label: "Yan 2023 homotopic 400 (Yeo 17 networks)"
+    description: >-
+      Yan et al. 2023 homotopic cortical parcellation, 400 parcels, Yeo 2011
+      17-network order, official MNI 2 mm volume.
+    source_relpath: "cortical/yan2023-homotopic-400/source/mni/yeo17_400Parcels_Yeo2011_17Networks_FSLMNI152_2mm.nii.gz"
+    label_relpath: "cortical/yan2023-homotopic-400/labels/labels.tsv"
+    label_format: tsv
+    label_index_column: index
+    label_name_column: name
+    label_variant_column: variant
+    label_variant_value: yeo17
+    label_min_index: 1
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 400
+    space_status: validated_native
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [-2.0, 0.0, 0.0, 90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: homotopic_lateralization_only
+    provenance:
+      pack: atlases/cortical/yan2023-homotopic-400
+      manifest: atlases/cortical/yan2023-homotopic-400/manifest.json
+      validation_report: docs/developer/atlas-preparation/cortical/validation-report.json
+      source_sha256: aa7597f435e7c7b43089dc2183e53c7c8a65d2a4383fdc3a771a584fde2d460c
+      label_sha256: 5665097376a333878b0b2a80613f237bffa7e5e28156ec8ccafbb6c7fa53ab89
+      upstream: "ThomasYeoLab/CBIG, release v0.29.5-Yan2023-add-centroids (MIT)"
+    caveats: >-
+      Homotopic / lateralisation use only.  The three released network orders
+      cover identical parcel geometry and differ only in naming.
+
+  - atlas_id: Yan2023Kong17
+    label: "Yan 2023 homotopic 400 (Kong 17 networks)"
+    description: >-
+      Yan et al. 2023 homotopic cortical parcellation, 400 parcels, Kong 2022
+      17-network order, official MNI 2 mm volume.
+    source_relpath: "cortical/yan2023-homotopic-400/source/mni/kong17_400Parcels_Kong2022_17Networks_FSLMNI152_2mm.nii.gz"
+    label_relpath: "cortical/yan2023-homotopic-400/labels/labels.tsv"
+    label_format: tsv
+    label_index_column: index
+    label_name_column: name
+    label_variant_column: variant
+    label_variant_value: kong17
+    label_min_index: 1
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 400
+    space_status: validated_native
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [-2.0, 0.0, 0.0, 90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: homotopic_lateralization_only
+    provenance:
+      pack: atlases/cortical/yan2023-homotopic-400
+      manifest: atlases/cortical/yan2023-homotopic-400/manifest.json
+      validation_report: docs/developer/atlas-preparation/cortical/validation-report.json
+      source_sha256: 38409e14f5e47ea7b428ac3dc7677c54436b9ef8f760dc1e6d8364afc1027e06
+      label_sha256: 5665097376a333878b0b2a80613f237bffa7e5e28156ec8ccafbb6c7fa53ab89
+      upstream: "ThomasYeoLab/CBIG, release v0.29.5-Yan2023-add-centroids (MIT)"
+    caveats: Homotopic / lateralisation use only.
+
+  - atlas_id: NettekovenSym32
+    label: "Nettekoven 2024 Sym32 (cerebellar, functional)"
+    description: >-
+      Nettekoven et al. 2024 symmetric 32-region functional cerebellar
+      parcellation, discrete volume in MNI (tpl-MNI152NLin6AsymC) space.
+    source_relpath: "cerebellum/nettekoven2024-sym32/atl-NettekovenSym32_space-MNI_dseg.nii"
+    label_relpath: "cerebellum/nettekoven2024-sym32/labels_from_official_lut.tsv"
+    label_format: tsv
+    label_index_column: index
+    label_name_column: lut_name
+    label_min_index: 1
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "01"
+    n_parcels: 32
+    space_status: validated_native
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [153, 103, 84]
+      affine:
+        - [-1.0, 0.0, 0.0, 76.0]
+        - [0.0, 1.0, 0.0, -108.0]
+        - [0.0, 0.0, 1.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: new_functional_sensitivity
+    provenance:
+      pack: atlases/cerebellum/nettekoven2024-sym32
+      validation: atlases/cerebellum/nettekoven2024-sym32/validation.json
+      grid_report: docs/developer/atlas-preparation/cerebellar/grid_verification.json
+      selection_pack: docs/developer/atlas-preparation/cerebellar/selection-pack.md
+      source_sha256: e386e18fa619ed979b89ad4d2193e699e141f0da9e14e75706b3e42be0a51743
+      label_sha256: ff978168d6396fc00fb91a4fea2c3a836c0a26acf6f012a78397808db4177edc
+      upstream: "DiedrichsenLab/cerebellar_atlases @ 6857dfa732de6dd60c94da2f84d0b15ccf316618 (CC BY)"
+    caveats: >-
+      The on-disk grid is the cerebellum crop tpl-MNI152NLin6AsymC
+      (153x103x84, 1 mm), verified by the pack as a voxel-aligned crop of the
+      full-brain MNI152NLin6Asym 1 mm grid; it is NOT the full-brain grid, so
+      the declared template is the world space, not the voxel grid.  XCP-D
+      resampling of this crop onto the BOLD grid has not been exercised.  In
+      asymmetric MNI anatomy the symmetric solution is only ~75 % mirrored; use
+      space-MNISym for genuinely symmetric lateralisation work.  The background
+      row (index 0) of the official LUT table is excluded.
+
+  - atlas_id: LongevitySchaefer400TianS3
+    label: "Schaefer 400 + Tian 3T Scale III (450)"
+    description: >-
+      Combined Schaefer-400 cortical + Tian 3T Scale III (50 regions)
+      subcortical volume in MNI152NLin6Asym 2 mm, header-normalized derivative.
+    source_relpath: "subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz"
+    label_relpath: "subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_label.txt"
+    label_format: pairs
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 450
+    space_status: validated_transformed
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [-2.0, 0.0, 0.0, 90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: targeted_followup_only
+    provenance:
+      pack: atlases/subcortical/tian-3t-s3
+      validation: atlases/subcortical/tian-3t-s3/validation.json
+      grid_report: docs/developer/atlas-preparation/subcortical/grid-validation.json
+      header_manifest: docs/developer/atlas-preparation/subcortical/header-normalization-manifest.json
+      source_sha256: 9acc8231515a726704b6e2e97374539031bbf030bf6b1c4d511c57954b895967
+      label_sha256: 98653ec054aacf4513fa828e49c9e22991b2d15f4200ecf134ba31c7e5af6869
+      derived_from: atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz
+    caveats: >-
+      Targeted follow-up only; Tian Scale II remains the primary subcortical
+      scale.  The un-normalized original stays blocked / provenance-only.
+
+  - atlas_id: LongevitySchaefer400TianS4
+    label: "Schaefer 400 + Tian 3T Scale IV (454)"
+    description: >-
+      Combined Schaefer-400 cortical + Tian 3T Scale IV (54 regions)
+      subcortical volume in MNI152NLin6Asym 2 mm, header-normalized derivative.
+    source_relpath: "subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz"
+    label_relpath: "subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_label.txt"
+    label_format: pairs
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 454
+    space_status: validated_transformed
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [-2.0, 0.0, 0.0, 90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: targeted_followup_only
+    provenance:
+      pack: atlases/subcortical/tian-3t-s4
+      validation: atlases/subcortical/tian-3t-s4/validation.json
+      grid_report: docs/developer/atlas-preparation/subcortical/grid-validation.json
+      header_manifest: docs/developer/atlas-preparation/subcortical/header-normalization-manifest.json
+      source_sha256: 297433f04ff3958349d7387a864377fb25b19893f47cb9560b93beb4b020e297
+      label_sha256: 0a7b8932e11687889d4230224b611dd6d856ff7a53315b6f6f3898cd95a04c88
+      derived_from: atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz
+    caveats: >-
+      Targeted follow-up only; Tian Scale II remains the primary subcortical
+      scale.  The un-normalized original stays blocked / provenance-only.
+
+  - atlas_id: Brainnetome246
+    label: "Brainnetome 246 (210 cortical + 36 subcortical)"
+    description: >-
+      Brainnetome 2016 246-region atlas, project copy reoriented onto the
+      MNI152NLin6Asym 2 mm grid.
+    source_relpath: "subcortical/brainnetome246/project/BN_Atlas_246_MNI152NLin6Asym_2mm.nii.gz"
+    label_relpath: "subcortical/brainnetome246/project/BN_Atlas_246_labels.tsv"
+    label_format: tsv
+    label_index_column: index
+    label_name_column: name
+    label_min_index: 1
+    image_suffix: dseg
+    template: MNI152NLin6Asym
+    resolution: "02"
+    n_parcels: 246
+    space_status: validated_transformed
+    require_consistent_header: true
+    grid_fingerprint:
+      shape: [91, 109, 91]
+      affine:
+        - [2.0, 0.0, 0.0, -90.0]
+        - [0.0, 2.0, 0.0, -126.0]
+        - [0.0, 0.0, 2.0, -72.0]
+        - [0.0, 0.0, 0.0, 1.0]
+    role: alternative_cortical_sensitivity
+    provenance:
+      pack: atlases/subcortical/brainnetome246
+      validation: atlases/subcortical/brainnetome246/validation.json
+      grid_report: docs/developer/atlas-preparation/subcortical/grid-validation.json
+      reuse_manifest: docs/developer/atlas-preparation/subcortical/local-reuse-manifest.json
+      source_sha256: fa505178494c0b1c0f25d7aa0eea4a69816bb293e56335db86a92018af8fcfd8
+      label_sha256: a4ea0411d8b65876b66d02eacaa1d83ddf4225c8bd26a80704b649b47c4de345
+    caveats: >-
+      The project volume is a reorientation of the official 2 mm volume onto the
+      NLin6 res-02 grid; the header is qform_code 0 / sform_code 2 with
+      qform == sform.  This is distinct from the QSIRecon `Brainnetome246Ext`
+      option and from any QSIRecon-ready packaging.
+
+# ---------------------------------------------------------------------------
+# Deliberately NOT registered.
+# ---------------------------------------------------------------------------
+not_registered:
+
+  - id: Buckner17
+    resource: atl-Buckner17_space-MNI_dseg.nii
+    reason: >-
+      Blocked: the declared MNI152NLin6Asym anatomy cannot be verified; the only
+      candidate independent rendering disagrees on 13.6 % of overlapping voxels
+      and the masks differ by ~6 %.  Network sensitivity stays blocked pending
+      space verification.
+    evidence: docs/developer/atlas-preparation/cerebellar/selection-pack.md
+
+  - id: Buckner7Confid
+    resource: atl-Buckner7_desc_confid_space-MNI.nii / _space-SUIT.nii
+    reason: >-
+      Blocked: the two space tokens are byte-identical, so at least one is
+      wrong, and the map type is undeclared upstream.
+    evidence: docs/developer/atlas-preparation/cerebellar/grid_verification.json
+
+  - id: Ji2019
+    resource: atl-Ji10_space-MNI_dseg.nii
+    reason: >-
+      Blocked (declared anatomy unverifiable) and the CAB-NP licence is
+      non-commercial with reproduction/transfer restrictions; not registered.
+    evidence: docs/developer/atlas-preparation/cerebellar/sources-and-licenses.md
+
+  - id: GlasserNativeBalsa
+    resource: atlases/cortical/glasser-hcpmmp1-360/source/balsa-fslr32k/*
+    reason: >-
+      The native BALSA asset and the XCP-D redistribution are kept distinct.
+      Neither is registered as a custom atlas because the XCP-D built-in
+      `Glasser` entry already exists and a custom entry could be mistaken for a
+      replacement.
+    evidence: docs/developer/atlas-preparation/cortical/blockers.md
+
+  - id: LongevitySchaefer200Quarantined
+    resource: atlases/cortical/_quarantine/longevity-schaefer200/*
+    reason: >-
+      Space status `requires_transform`: the volume is the official CBIG
+      Schaefer-200 file on the 91x109x91 grid while the project declares
+      MNI152NLin2009cAsym res-02.  Quarantined; not registered.
+    evidence: docs/developer/atlas-preparation/cortical/space-validation.md
+
+  - id: BlockedOriginals
+    resource: >-
+      the 20 blocked Tian combined cortex-subcortex originals and the
+      Longevity442 source copy
+    reason: >-
+      Ambiguous headers (qform contradicts sform).  Only the header-normalized
+      derivatives are registered; the originals stay blocked / provenance-only.
+    evidence: docs/developer/atlas-preparation/subcortical/header-normalization-manifest.json
+
+  - id: SurfaceAssets
+    resource: fsLR 32k / fsaverage / dlabel / annot assets in the cortical pack
+    reason: >-
+      Staged for provenance only.  No CIFTI or surface analytics are activated,
+      and the current pipeline consumes volumetric MNI XCP-D outputs.
+    evidence: docs/developer/atlas-preparation/cortical/selection-matrix.md
+
+  - id: QSIReconPackaging
+    resource: >-
+      `atlases/qsirecon/` BIDS-Atlas datasets written by
+      `script/atlas_preparation/package_qsirecon_atlas.py`
+    reason: >-
+      Out of scope for this lane.  A separate lane packaged
+      `LongevitySchaefer400TianCer` and `NettekovenSym32` onto the QSIRecon atlas
+      grid with format/grid/label validation only; QSIRecon itself was never run
+      and `qsirecon_execution_validated` is false in every manifest.  Nothing in
+      this file claims QSIRecon readiness, and no registered resource is
+      QSIRecon-ready in its own pack report.
+    evidence: docs/developer/atlas-preparation/qsirecon-packaging.md

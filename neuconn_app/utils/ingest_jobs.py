@@ -12,12 +12,13 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 from .paths import (
     atomic_write_json,
     ensure_within,
     file_lock,
+    json_payload_bytes,
     read_json,
 )
 from .ingest_validation import validate_upload_target
@@ -105,12 +106,30 @@ def load_job(job_dir: Path) -> Dict[str, Any]:
     return job
 
 
-def save_job(job_dir: Path, job: Dict[str, Any]) -> None:
+def save_job(
+    job_dir: Path,
+    job: Dict[str, Any],
+    before_write: Optional[Callable[[Path, bytes], None]] = None,
+) -> None:
+    """Persist *job*.
+
+    ``before_write`` is an optional journal hook called with the exact bytes
+    the replacement will install, immediately before the atomic write. It
+    defaults to ``None``, so every existing caller is unchanged.
+    """
+
     job["updated_at"] = _now_iso()
-    atomic_write_json(Path(job_dir) / "job.json", job, mode=0o664)
+    path = Path(job_dir) / "job.json"
+    if before_write is not None:
+        before_write(path, json_payload_bytes(job))
+    atomic_write_json(path, job, mode=0o664)
 
 
-def update_job(job_dir: Path, **fields: Any) -> Dict[str, Any]:
+def update_job(
+    job_dir: Path,
+    before_write: Optional[Callable[[Path, bytes], None]] = None,
+    **fields: Any,
+) -> Dict[str, Any]:
     expected_statuses = fields.pop("expected_statuses", None)
     job_dir = Path(job_dir)
     with file_lock(job_dir / "job.lock"):
@@ -121,7 +140,7 @@ def update_job(job_dir: Path, **fields: Any) -> Dict[str, Any]:
                 f"{sorted(expected_statuses)}."
             )
         job.update(fields)
-        save_job(job_dir, job)
+        save_job(job_dir, job, before_write=before_write)
         return job
 
 

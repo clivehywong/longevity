@@ -205,7 +205,7 @@ def test_page_registry_covers_exactly_a1_routes() -> None:
 
     assert len(actual) == len(set(actual)), "duplicate page ids"
     assert set(actual) == expected
-    assert len(actual) == 34
+    assert len(actual) == 37
 
 
 def test_page_registry_source_paths_match_a1() -> None:
@@ -329,7 +329,7 @@ def test_discovery_follows_column_and_container_receivers(controls) -> None:
     ) in hits
     assert (
         "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        1651,
+        1645,
         "\u2705 Confirm delete all selected",
     ) in hits
 
@@ -415,12 +415,15 @@ def test_shared_helpers_are_registered_and_not_pages() -> None:
     assert not (page_ids & helper_ids)
     assert not (renderer_ids & helper_ids)
     assert all(entry["id"].startswith("shared-helper:") for entry in document["shared_helpers"])
-    assert len(helper_ids) == 5
+    assert len(helper_ids) == 8
 
     helper_sources = {entry["source_path"] for entry in document["shared_helpers"]}
     assert helper_sources == {
         "neuconn_app/utils/connectivity_viewer.py",
+        "neuconn_app/utils/group_custom_run_results.py",
         "neuconn_app/utils/group_stats_ui.py",
+        "neuconn_app/utils/group_voxel_builder_ui.py",
+        "neuconn_app/utils/guide_launcher.py",
         "neuconn_app/utils/matrix_renderer.py",
         "neuconn_app/utils/papaya_wrapper.py",
         "neuconn_app/utils/xcpd_qc.py",
@@ -451,7 +454,10 @@ def test_helper_module_widgets_are_discovered(controls) -> None:
     sources = {control.source for control in controls}
     for helper in (
         "neuconn_app/utils/connectivity_viewer.py",
+        "neuconn_app/utils/group_custom_run_results.py",
         "neuconn_app/utils/group_stats_ui.py",
+        "neuconn_app/utils/group_voxel_builder_ui.py",
+        "neuconn_app/utils/guide_launcher.py",
         "neuconn_app/utils/matrix_renderer.py",
         "neuconn_app/utils/papaya_wrapper.py",
         "neuconn_app/utils/xcpd_qc.py",
@@ -1557,7 +1563,20 @@ def test_approve_threshold_recovery_does_not_invent_a_revoke() -> None:
     # "Reopen the gate page to revoke the approval" was an invented control.
     assert "reopen the gate page" not in recovery.lower(), recovery
     assert "no revoke control" in recovery.lower(), recovery
-    assert "re-running the pipeline invalidates" in recovery.lower(), recovery
+    # A rerun invalidates the XCP-D QC approval, never the FD gate itself.
+    assert "re-running the pipeline invalidates" not in recovery.lower(), recovery
+    assert "qc approval" in recovery.lower(), recovery
+    assert "stale" in recovery.lower(), recovery
+
+
+def test_approve_threshold_discloses_its_limited_scope() -> None:
+    consequence = ui_help.resolve_consequence("gating.approve_threshold")
+    lowered = consequence.lower()
+    assert "minimum time" in lowered, consequence
+    assert "subject_exclusion" in lowered, consequence
+    assert "does not cover" in lowered, consequence
+    for setting in ("nuisance", "bandpass", "smoothing", "atlases"):
+        assert setting in lowered, (setting, consequence)
 
 
 def test_remove_remote_files_recovery_does_not_promise_restored_outputs() -> None:
@@ -1857,6 +1876,7 @@ def test_no_blanket_bids_write_claim_for_every_ingest_page() -> None:
 PLACEHOLDER_ROUTE_IDS: set[str] = set()
 
 READ_ONLY_ROUTES = {
+    "custom/data-ingest/ingest-guide",
     "custom/data-qc/anatomical/dimension-table",
     "custom/data-qc/functional/dimension-table",
     "custom/data-qc/diffusion/visual-check",
@@ -1865,6 +1885,8 @@ READ_ONLY_ROUTES = {
     "custom/fmri-analysis/subject-level/seed-connectivity-viewer",
     "custom/fmri-analysis/subject-level/network-viewer",
     "custom/fmri-analysis/subject-level/local-measures-coverage",
+    "custom/fmri-analysis/preprocessing/preprocessing-guide",
+    "custom/fmri-analysis/subject-level/functional-analysis-guide",
 }
 
 
@@ -2376,7 +2398,7 @@ def test_scanner_scope_excludes_retired_native_pages() -> None:
     sources = scanner.canonical_sources(baseline)
     assert not any(source.startswith("neuconn_app/pages/") for source in sources)
     assert not any("legacy_pages" in source for source in sources)
-    assert len(sources) == 34
+    assert len(sources) == 37
 
 
 def test_scanner_fails_closed_on_syntax_error(tmp_path: Path) -> None:

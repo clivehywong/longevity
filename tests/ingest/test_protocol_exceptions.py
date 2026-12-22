@@ -181,7 +181,7 @@ def test_invalid_target_actor_role_and_reason_are_rejected(temp_project):
         accept_protocol_missing(project, issue, "", "ra1", "ra")
     with pytest.raises(ProtocolExceptionError, match="authenticated actor"):
         accept_protocol_missing(project, issue, "Reason", "", "ra")
-    with pytest.raises(ProtocolExceptionError, match="RA or admin role"):
+    with pytest.raises(ProtocolExceptionError, match="analyst or admin role"):
         accept_protocol_missing(project, issue, "Reason", "user", "viewer")
     assert not protocol_exception_path(project).exists()
 

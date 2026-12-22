@@ -11,9 +11,11 @@ import pytest
 from pydicom.dataset import FileDataset, FileMetaDataset
 from pydicom.uid import ExplicitVRLittleEndian
 
+from utils.auth import create_user
 from utils.bids_commit import commit_job
 from utils.bids_recovery import RecoveryError, apply_bids_recovery, plan_bids_recovery
 from utils.ingest_jobs import load_job
+from utils.projects import auth_settings
 from utils.session_keys import SessionKey
 from utils.subject_admin import reassign_job_subject
 from utils.uncommit import apply_uncommit, plan_uncommit
@@ -55,6 +57,9 @@ def _committed_session(project):
 
 
 def test_recover_uncommit_reassign_and_recommit(temp_project):
+    create_user(
+        auth_settings(), "admin", "recovery-password-1", role="admin", projects=[]
+    )
     nifti, dicom = _committed_session(temp_project)
     original_nifti = nifti.read_bytes()
     original_dicom = dicom.read_bytes()
@@ -80,7 +85,7 @@ def test_recover_uncommit_reassign_and_recommit(temp_project):
 
     uncommit_plan = plan_uncommit(temp_project, record["job_id"])
     assert uncommit_plan["can_apply"]
-    apply_uncommit(temp_project, uncommit_plan, "admin", is_admin=True)
+    apply_uncommit(temp_project, uncommit_plan, "admin")
     assert load_job(job_dir)["status"] == "review_ready"
     reassign_job_subject(temp_project, job_dir, "sub-903", "ses-01", "admin")
     manifest = commit_job(

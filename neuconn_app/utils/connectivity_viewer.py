@@ -48,6 +48,32 @@ CONNECTIVITY_ROOT = Path("derivatives") / "connectivity"
 
 
 # ---------------------------------------------------------------------------
+# Project-root resolution
+# ---------------------------------------------------------------------------
+
+
+def resolve_project_root(config: Optional[dict] = None) -> Path:
+    """Return the **project root** every helper in this module must read from.
+
+    ``connectivity_dir`` / ``network_dir`` / ``seed_dir`` build
+    ``<root>/derivatives/connectivity/...`` and ``XcpdDiscovery`` builds
+    ``<root>/derivatives/preprocessing/xcpd/...``, so the argument those helpers
+    take is the project root — never ``paths.bids_dir`` (the BIDS
+    subdirectory, which has no ``derivatives/`` of its own) and never the
+    current working directory.
+
+    The value comes from the single canonical resolver,
+    ``neuconn_app/config.py::get_project_root``. That module is reached through
+    ``utils.config.project_config``, which loads it by file path precisely
+    because ``neuconn_app.config`` cannot be imported by name: the
+    ``neuconn_app/config/`` directory of YAML files shares that name.
+    """
+    from utils.config import project_config
+
+    return project_config.get_project_root(config if isinstance(config, dict) else None)
+
+
+# ---------------------------------------------------------------------------
 # Helpers that do NOT touch Streamlit
 # ---------------------------------------------------------------------------
 

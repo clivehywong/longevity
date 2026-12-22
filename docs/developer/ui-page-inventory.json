@@ -26,7 +26,11 @@
     },
     {
       "path": "neuconn_app/app.py",
-      "sha256": "c62976fd905b347f64361dd96887ce690e40218f0d283ecaff7aeb99345856f0"
+      "sha256": "dda07cefa2c4452f866f152a52df86caaec9f7f611f521546c12f9847e3af9c2"
+    },
+    {
+      "path": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
+      "sha256": "e6e6bb6b08021d5be59ef91d54b037a277ddb4b2604916384d323a73af07df76"
     },
     {
       "path": "neuconn_app/pages_connectivity/01_fALFF_ReHo.py",
@@ -34,7 +38,7 @@
     },
     {
       "path": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py",
-      "sha256": "c64358c6c95e132ea9400e69b109f2fb0a1a6e338dc83234d42bf978a7a0f4b1"
+      "sha256": "e83f70af8f4729471d2332381bf5c4bc50415df4832949ec4e28f81b357827ab"
     },
     {
       "path": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
@@ -42,11 +46,11 @@
     },
     {
       "path": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-      "sha256": "40ca8f1edd7496b69931d1abe953f46286361dd343e664419d72133a1b3c4ded"
+      "sha256": "0d6704330623d79e664bbeffcab75b77bb0922c8a7d8e6422aa8349c76485633"
     },
     {
       "path": "neuconn_app/pages_connectivity/network_connectivity.py",
-      "sha256": "7ed4e3ca28aeaeaccaf7a7e20edf3e667017046125a20c327a5eab27f60ddd2b"
+      "sha256": "225d4fa25c28a3f262e23e713dfeb4c210e5f2483eb9c5955165e3beffd16a33"
     },
     {
       "path": "neuconn_app/pages_connectivity_submit/01_local_measures_coverage.py",
@@ -58,11 +62,11 @@
     },
     {
       "path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
-      "sha256": "e4d3596ae1b7a02abe12a8d9ba854231f68e102c9029cb566fe124aa107a14f4"
+      "sha256": "2453045e3b2a58b69b65001c1172f18ca7be40ff5f1b8508ef1663453fb867bf"
     },
     {
       "path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-      "sha256": "920dcaf5ca5eba066dd0d0ee111d3f37c2f052462c942d08fa26e0561b8fbab5"
+      "sha256": "2e930b656f7e523e715fc26539da2169c930dfbde6ed67a527cafd042182b3ea"
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py",
@@ -70,7 +74,7 @@
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/01_hpc_submit.py",
-      "sha256": "854cc18ceb31acf4d07857dbe78f4d28099d028774ff195e31c3c40d32210c0d"
+      "sha256": "e9f1b13e4ba7417476cb943526932573e7290c286282e366744d4c7f1852ce47"
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/02_qc_reports.py",
@@ -78,11 +82,15 @@
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-      "sha256": "0fc605273a676aef3b2df9460824525d6aa024ef415e33a5b8245a2f481d9153"
+      "sha256": "8457b3829685641df8d1acc5b533f56297c5322041c4f7eeec2cc675238db001"
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py",
       "sha256": "a051d4ca875460f77d1cca4a1f047a648dc2a2aeae07459ca617abd82e94564b"
+    },
+    {
+      "path": "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py",
+      "sha256": "a588a9b09964f4493947817e3562b4dea60d86234e0d4f82b793cd4874ed4692"
     },
     {
       "path": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py",
@@ -122,7 +130,7 @@
     },
     {
       "path": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
-      "sha256": "d7949a67180dbb593c63190806dcf97da4da642ceb40579f0b73d6f9437f6fba"
+      "sha256": "363582d83f0fbaa7f9c1c472a8ba973d1d5ad6cb1077f8e50bee76848d6a0199"
     },
     {
       "path": "neuconn_app/pages_ingest/01_upload.py",
@@ -130,7 +138,7 @@
     },
     {
       "path": "neuconn_app/pages_ingest/02_review_commit.py",
-      "sha256": "d5ffb18119d11ab91d44bdb7ae3b26645894b863e00561c83c927c5211f9178d"
+      "sha256": "ab895523488eef4ed051459be608a595011e9f2bd281caab7aeda266a90dbeb7"
     },
     {
       "path": "neuconn_app/pages_ingest/03_jobs.py",
@@ -146,19 +154,23 @@
     },
     {
       "path": "neuconn_app/pages_ingest/06_verify_identity.py",
-      "sha256": "495e2de942bd4b84e2a5f26fb913c895dd547d390a4fdd4a32b6dfb92c9c01e9"
+      "sha256": "2c5edcfcc5a46692235b3b3a67558322811eddf9c6ebe308f2bb9cb596a35d00"
     },
     {
       "path": "neuconn_app/pages_ingest/07_compare_series.py",
       "sha256": "767e772a99bc6cfabfe1ced9e841d969c6999bd3db91125f1014a6d822243010"
     },
     {
+      "path": "neuconn_app/pages_ingest/08_ingest_guide.py",
+      "sha256": "c115fd4a5cee1958a60ced3a97873fedb729780fba796627c86c1295880dcd3f"
+    },
+    {
       "path": "neuconn_app/pages_settings/settings_page.py",
-      "sha256": "0e7a4327c1077b7fdbe347f6d1baa9fc828ade5575998af847962182069d0f79"
+      "sha256": "e1de06363b4f582b4ed92fa910c744495c44e5862484591faa9a53acf061ea2c"
     },
     {
       "path": "neuconn_app/utils/auth.py",
-      "sha256": "408e820b36a93187926234c788e86d2b8dd68f8caec108365ae93ebe27a90657"
+      "sha256": "cc738da48393511f09ebfb00208d00bca3700396f901db14ccea02d90f0b26ba"
     },
     {
       "path": "script/generate_ui_page_inventory.py",
@@ -167,9 +179,9 @@
   ],
   "inventory": {
     "counts": {
-      "custom_routes": 34,
-      "custom_unique_source_files": 32,
-      "dispatch_sites": 21,
+      "custom_routes": 37,
+      "custom_unique_source_files": 35,
+      "dispatch_sites": 22,
       "native_routes": 0,
       "placeholder_routes": 19,
       "retired_native_page_modules": 8,
@@ -188,7 +200,7 @@
           "📥 Data Ingest",
           "Compare Series"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_compare_series",
         "source_path": "neuconn_app/pages_ingest/07_compare_series.py"
       },
@@ -203,9 +215,24 @@
           "📥 Data Ingest",
           "Dashboard"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_dashboard",
         "source_path": "neuconn_app/pages_ingest/00_ingest_dashboard.py"
+      },
+      {
+        "category": "📥 Data Ingest",
+        "dispatch_function": "render_data_ingest",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/data-ingest/ingest-guide",
+        "kind": "custom",
+        "label": "Ingest Guide",
+        "labels": [
+          "📥 Data Ingest",
+          "Ingest Guide"
+        ],
+        "load_site_line": 241,
+        "module_name": "ingest_guide",
+        "source_path": "neuconn_app/pages_ingest/08_ingest_guide.py"
       },
       {
         "category": "📥 Data Ingest",
@@ -218,7 +245,7 @@
           "📥 Data Ingest",
           "Jobs & History"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_jobs_page",
         "source_path": "neuconn_app/pages_ingest/03_jobs.py"
       },
@@ -233,7 +260,7 @@
           "📥 Data Ingest",
           "MRI Protocol"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_mri_protocol",
         "source_path": "neuconn_app/pages_ingest/05_mri_protocol.py"
       },
@@ -248,7 +275,7 @@
           "📥 Data Ingest",
           "Participants"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_participants",
         "source_path": "neuconn_app/pages_ingest/04_participants.py"
       },
@@ -263,7 +290,7 @@
           "📥 Data Ingest",
           "Review & Commit"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_review",
         "source_path": "neuconn_app/pages_ingest/02_review_commit.py"
       },
@@ -278,7 +305,7 @@
           "📥 Data Ingest",
           "Upload DICOM"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_upload",
         "source_path": "neuconn_app/pages_ingest/01_upload.py"
       },
@@ -293,7 +320,7 @@
           "📥 Data Ingest",
           "Verify Identity"
         ],
-        "load_site_line": 213,
+        "load_site_line": 241,
         "module_name": "ingest_verify_identity",
         "source_path": "neuconn_app/pages_ingest/06_verify_identity.py"
       },
@@ -309,7 +336,7 @@
           "🧠 Anatomical",
           "Dimension Table"
         ],
-        "load_site_line": 286,
+        "load_site_line": 314,
         "module_name": "dimension_table",
         "source_path": "neuconn_app/pages_general_qc/03_dimension_table.py"
       },
@@ -325,7 +352,7 @@
           "🧠 Anatomical",
           "Mark/Exclude"
         ],
-        "load_site_line": 295,
+        "load_site_line": 323,
         "module_name": "exclusion_manager",
         "source_path": "neuconn_app/pages_general_qc/04_exclusion_manager.py"
       },
@@ -341,7 +368,7 @@
           "🧠 Anatomical",
           "Visual Check"
         ],
-        "load_site_line": 275,
+        "load_site_line": 303,
         "module_name": "anat_visual_check",
         "source_path": "neuconn_app/pages_general_qc/01_anat_visual_check.py"
       },
@@ -356,7 +383,7 @@
           "🔍 Data QC",
           "📊 Dataset Overview"
         ],
-        "load_site_line": 237,
+        "load_site_line": 265,
         "module_name": "dataset_overview",
         "source_path": "neuconn_app/pages_general_qc/00_dataset_overview.py"
       },
@@ -372,7 +399,7 @@
           "🔗 Diffusion",
           "Visual Check"
         ],
-        "load_site_line": 335,
+        "load_site_line": 363,
         "module_name": "dwi_visual_check",
         "source_path": "neuconn_app/pages_general_qc/06_dwi_visual_check.py"
       },
@@ -388,7 +415,7 @@
           "🗺️ Field Maps",
           "Visual Check"
         ],
-        "load_site_line": 348,
+        "load_site_line": 376,
         "module_name": "fmap_visual_check",
         "source_path": "neuconn_app/pages_general_qc/07_fmap_visual_check.py"
       },
@@ -404,7 +431,7 @@
           "🎯 Functional",
           "Dimension Table"
         ],
-        "load_site_line": 315,
+        "load_site_line": 343,
         "module_name": "dimension_table",
         "source_path": "neuconn_app/pages_general_qc/03_dimension_table.py"
       },
@@ -420,7 +447,7 @@
           "🎯 Functional",
           "Mark/Exclude"
         ],
-        "load_site_line": 322,
+        "load_site_line": 350,
         "module_name": "exclusion_manager",
         "source_path": "neuconn_app/pages_general_qc/04_exclusion_manager.py"
       },
@@ -436,7 +463,7 @@
           "🎯 Functional",
           "Visual Check"
         ],
-        "load_site_line": 308,
+        "load_site_line": 336,
         "module_name": "func_visual_check",
         "source_path": "neuconn_app/pages_general_qc/05_func_visual_check.py"
       },
@@ -451,7 +478,7 @@
           "🔍 Data QC",
           "📋 Subject Data"
         ],
-        "load_site_line": 258,
+        "load_site_line": 286,
         "module_name": "subject_data",
         "source_path": "neuconn_app/pages_general_qc/08_subject_data.py"
       },
@@ -467,7 +494,7 @@
           "👥 Group-Level",
           "🗺️ Group Results Viewer"
         ],
-        "load_site_line": 504,
+        "load_site_line": 546,
         "module_name": "conn_group_seed_viewer",
         "source_path": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py"
       },
@@ -483,7 +510,7 @@
           "👥 Group-Level",
           "📊 Results Summary"
         ],
-        "load_site_line": 511,
+        "load_site_line": 553,
         "module_name": "conn_group_results_summary",
         "source_path": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py"
       },
@@ -499,7 +526,7 @@
           "👥 Group-Level",
           "📤 Submit Group Statistics"
         ],
-        "load_site_line": 497,
+        "load_site_line": 539,
         "module_name": "conn_submit_group_stats",
         "source_path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py"
       },
@@ -515,7 +542,7 @@
           "🔧 Preprocessing",
           "📊 fMRI Dashboard"
         ],
-        "load_site_line": 387,
+        "load_site_line": 416,
         "module_name": "fmri_dashboard",
         "source_path": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py"
       },
@@ -531,7 +558,7 @@
           "🔧 Preprocessing",
           "fMRIPrep QC Reports"
         ],
-        "load_site_line": 405,
+        "load_site_line": 434,
         "module_name": "fmriprep_qc_reports",
         "source_path": "neuconn_app/pages_fmri/preprocessing/02_qc_reports.py"
       },
@@ -547,9 +574,25 @@
           "🔧 Preprocessing",
           "fMRIPrep Submit"
         ],
-        "load_site_line": 396,
+        "load_site_line": 425,
         "module_name": "hpc_submit",
         "source_path": "neuconn_app/pages_fmri/preprocessing/01_hpc_submit.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "inline_constant",
+        "id": "custom/fmri-analysis/preprocessing/preprocessing-guide",
+        "kind": "custom",
+        "label": "📖 Preprocessing Guide",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "🔧 Preprocessing",
+          "📖 Preprocessing Guide"
+        ],
+        "load_site_line": 461,
+        "module_name": "preprocessing_guide",
+        "source_path": "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py"
       },
       {
         "category": "🧠 fMRI Analysis",
@@ -563,7 +606,7 @@
           "🔧 Preprocessing",
           "XCP-D Pipeline"
         ],
-        "load_site_line": 414,
+        "load_site_line": 443,
         "module_name": "xcpd_pipeline",
         "source_path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py"
       },
@@ -579,7 +622,7 @@
           "🔧 Preprocessing",
           "XCP-D QC Reports"
         ],
-        "load_site_line": 423,
+        "load_site_line": 452,
         "module_name": "xcpd_qc_reports",
         "source_path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py"
       },
@@ -595,9 +638,25 @@
           "👤 Subject-Level",
           "Effective Connectivity"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "fmri_subject_effective_connectivity",
         "source_path": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py"
+      },
+      {
+        "category": "🧠 fMRI Analysis",
+        "dispatch_function": "render_fmri_analysis",
+        "dispatch_pattern": "branch_assignment",
+        "id": "custom/fmri-analysis/subject-level/functional-analysis-guide",
+        "kind": "custom",
+        "label": "📖 Functional Analysis Guide",
+        "labels": [
+          "🧠 fMRI Analysis",
+          "👤 Subject-Level",
+          "📖 Functional Analysis Guide"
+        ],
+        "load_site_line": 519,
+        "module_name": "conn_functional_analysis_guide",
+        "source_path": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py"
       },
       {
         "category": "🧠 fMRI Analysis",
@@ -611,7 +670,7 @@
           "👤 Subject-Level",
           "📊 Local Measures Coverage"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "conn_local_measures_coverage",
         "source_path": "neuconn_app/pages_connectivity_submit/01_local_measures_coverage.py"
       },
@@ -627,7 +686,7 @@
           "👤 Subject-Level",
           "📊 Local Measures Viewer"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "conn_falff_reho_viewer",
         "source_path": "neuconn_app/pages_connectivity/01_fALFF_ReHo.py"
       },
@@ -643,7 +702,7 @@
           "👤 Subject-Level",
           "🕸️ Network Viewer"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "network_connectivity",
         "source_path": "neuconn_app/pages_connectivity/network_connectivity.py"
       },
@@ -659,7 +718,7 @@
           "👤 Subject-Level",
           "🎯 Seed Connectivity Viewer"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "conn_seed_connectivity_viewer",
         "source_path": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py"
       },
@@ -675,7 +734,7 @@
           "👤 Subject-Level",
           "📤 Submit Network Connectivity"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "conn_submit_network_connectivity",
         "source_path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py"
       },
@@ -691,7 +750,7 @@
           "👤 Subject-Level",
           "📤 Submit Seed Connectivity"
         ],
-        "load_site_line": 477,
+        "load_site_line": 519,
         "module_name": "conn_submit_seed_connectivity",
         "source_path": "neuconn_app/pages_connectivity_submit/02_submit_seed_connectivity.py"
       },
@@ -705,7 +764,7 @@
         "labels": [
           "⚙️ Settings"
         ],
-        "load_site_line": 543,
+        "load_site_line": 585,
         "module_name": "settings_page",
         "source_path": "neuconn_app/pages_settings/settings_page.py"
       }
@@ -728,27 +787,15 @@
     },
     "load_sites": [
       {
-        "expanded_routes": 8,
+        "expanded_routes": 9,
         "function": "render_data_ingest",
-        "line": 213,
+        "line": 241,
         "pattern": "dict_dispatch"
       },
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 237,
-        "pattern": "inline_constant"
-      },
-      {
-        "expanded_routes": 1,
-        "function": "render_data_qc",
-        "line": 258,
-        "pattern": "inline_constant"
-      },
-      {
-        "expanded_routes": 1,
-        "function": "render_data_qc",
-        "line": 275,
+        "line": 265,
         "pattern": "inline_constant"
       },
       {
@@ -760,97 +807,115 @@
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 295,
+        "line": 303,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 308,
+        "line": 314,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 315,
+        "line": 323,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 322,
+        "line": 336,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 335,
+        "line": 343,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_data_qc",
-        "line": 348,
+        "line": 350,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 363,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 1,
+        "function": "render_data_qc",
+        "line": 376,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 387,
+        "line": 416,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 396,
+        "line": 425,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 405,
+        "line": 434,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 414,
+        "line": 443,
         "pattern": "inline_constant"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 423,
+        "line": 452,
         "pattern": "inline_constant"
       },
       {
-        "expanded_routes": 7,
+        "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 477,
+        "line": 461,
+        "pattern": "inline_constant"
+      },
+      {
+        "expanded_routes": 8,
+        "function": "render_fmri_analysis",
+        "line": 519,
         "pattern": "branch_assignment"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 497,
+        "line": 539,
         "pattern": "branch_assignment"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 504,
+        "line": 546,
         "pattern": "branch_assignment"
       },
       {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
-        "line": 511,
+        "line": 553,
         "pattern": "branch_assignment"
       },
       {
         "expanded_routes": 1,
         "function": "render_settings",
-        "line": 543,
+        "line": 585,
         "pattern": "inline_constant"
       }
     ],
@@ -1180,11 +1245,11 @@
     "shared_renderers": [
       {
         "call_sites": [
-          131
+          137
         ],
         "defined_in": "neuconn_app/utils/auth.py",
         "id": "shared:render_logout_button",
-        "import_line": 39,
+        "import_line": 44,
         "name": "render_logout_button",
         "reachable_as_route": false,
         "review": "Imported from utils.auth and called only from _bootstrap. Identified by reviewing app.py's import list and call sites; neuconn_app/utils/ is deliberately not globbed for renderers.",
@@ -1192,10 +1257,10 @@
       },
       {
         "call_sites": [
-          130
+          136
         ],
         "defined_in": "neuconn_app/app.py",
-        "definition_line": 556,
+        "definition_line": 627,
         "id": "shared:render_pipeline_gate_summary",
         "name": "render_pipeline_gate_summary",
         "reachable_as_route": false,
@@ -1232,7 +1297,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "13e39f4c996c85562a043238b55860f6bac10dead58649c2d2d16f41cf83e698",
+  "payload_sha256": "aec178a3c5b93d2394389e194fe239b0905d46d5e223ebea4a93d975ac685ee9",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

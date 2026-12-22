@@ -178,6 +178,7 @@ def _reference_offenders(root: Path) -> list[str]:
 EXPECTED_CUSTOM_ROUTES = {
     "custom/data-ingest/compare-series": "neuconn_app/pages_ingest/07_compare_series.py",
     "custom/data-ingest/dashboard": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+    "custom/data-ingest/ingest-guide": "neuconn_app/pages_ingest/08_ingest_guide.py",
     "custom/data-ingest/jobs-history": "neuconn_app/pages_ingest/03_jobs.py",
     "custom/data-ingest/mri-protocol": "neuconn_app/pages_ingest/05_mri_protocol.py",
     "custom/data-ingest/participants": "neuconn_app/pages_ingest/04_participants.py",
@@ -200,9 +201,11 @@ EXPECTED_CUSTOM_ROUTES = {
     "custom/fmri-analysis/preprocessing/fmri-dashboard": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py",
     "custom/fmri-analysis/preprocessing/fmriprep-qc-reports": "neuconn_app/pages_fmri/preprocessing/02_qc_reports.py",
     "custom/fmri-analysis/preprocessing/fmriprep-submit": "neuconn_app/pages_fmri/preprocessing/01_hpc_submit.py",
+    "custom/fmri-analysis/preprocessing/preprocessing-guide": "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py",
     "custom/fmri-analysis/preprocessing/xcp-d-pipeline": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
     "custom/fmri-analysis/preprocessing/xcp-d-qc-reports": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py",
     "custom/fmri-analysis/subject-level/effective-connectivity": "neuconn_app/pages_fmri/subject_level/03_effective_connectivity.py",
+    "custom/fmri-analysis/subject-level/functional-analysis-guide": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
     "custom/fmri-analysis/subject-level/local-measures-coverage": "neuconn_app/pages_connectivity_submit/01_local_measures_coverage.py",
     "custom/fmri-analysis/subject-level/local-measures-viewer": "neuconn_app/pages_connectivity/01_fALFF_ReHo.py",
     "custom/fmri-analysis/subject-level/network-viewer": "neuconn_app/pages_connectivity/network_connectivity.py",
@@ -251,9 +254,9 @@ EXPECTED_SHARED_RENDERERS = (
 )
 
 EXPECTED_COUNTS = {
-    "custom_routes": 34,
-    "custom_unique_source_files": 32,
-    "dispatch_sites": 21,
+    "custom_routes": 37,
+    "custom_unique_source_files": 35,
+    "dispatch_sites": 22,
     "native_routes": 0,
     "retired_native_page_modules": 8,
     "placeholder_routes": 19,

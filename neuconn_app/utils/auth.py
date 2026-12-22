@@ -28,6 +28,23 @@ from .paths import atomic_write_text, file_lock
 PBKDF2_ITERATIONS = 600_000
 PASSWORD_ALGORITHM = "pbkdf2_sha256"
 
+#: Bounded wait for the audit lock, in seconds. An audit write must never block
+#: a page indefinitely; a caller that cannot wait passes a shorter timeout.
+DEFAULT_AUDIT_LOCK_TIMEOUT = 10.0
+
+#: Every role an account may carry.
+#:
+#: ``admin``    — full access, including Settings, user management and every
+#:                administrator-only override.
+#: ``ra``       — project-scoped Data Ingest + Data QC only. No analysis.
+#: ``analyst``  — project-scoped Data Ingest + Data QC **plus** the analysis
+#:                categories a project actually exposes. It is an RA-level role
+#:                for ingest/QC: it grants no administrator-only privilege.
+VALID_ROLES: Tuple[str, ...] = ("admin", "ra", "analyst")
+
+#: Roles that may open the analysis categories of a project that exposes them.
+ANALYSIS_ROLES: Tuple[str, ...] = ("admin", "analyst")
+
 
 def hash_password(password: str, iterations: int = PBKDF2_ITERATIONS) -> str:
     if not password:
@@ -92,24 +109,97 @@ def save_users(auth: Dict[str, Any], users: Dict[str, Dict[str, Any]]) -> None:
     atomic_write_text(path, payload, mode=0o600)
 
 
+def _stored_role(record: Dict[str, Any]) -> str:
+    """Return the stored role verbatim (normalised), never a default.
+
+    A missing or unknown role must stay visible to the authorization layer so
+    callers fail closed. Silently defaulting to ``ra`` would turn a malformed
+    account into a working, project-scoped account.
+    """
+
+    return str((record or {}).get("role") or "").strip()
+
+
+def _stored_projects(record: Dict[str, Any]) -> Optional[list[str]]:
+    """Return the stored project list, or ``None`` when it is malformed."""
+
+    raw = (record or {}).get("projects")
+    if raw is None:
+        return []
+    if not isinstance(raw, (list, tuple, set)):
+        return None
+    return [str(item) for item in raw]
+
+
 def public_user(username: str, record: Dict[str, Any]) -> Dict[str, Any]:
+    """Return the session-safe view of a stored account.
+
+    The role is copied verbatim and is never defaulted: an account with a
+    missing or unknown role must not be presented as a working ``ra``.
+    """
+
+    projects = _stored_projects(record)
     return {
         "username": username,
         "display_name": record.get("display_name", username),
-        "role": record.get("role", "ra"),
-        "projects": list(record.get("projects", [])),
+        "role": _stored_role(record),
+        "projects": list(projects) if projects is not None else [],
         "disabled": bool(record.get("disabled", False)),
         "permissions": list(user_permissions(record)),
     }
 
 
-def audit_event(auth: Dict[str, Any], event: str, **fields: Any) -> None:
+def current_account(auth: Dict[str, Any], username: str) -> Optional[Dict[str, Any]]:
+    """Resolve a currently valid account from the users file.
+
+    This is the single fresh-account loader for authorization decisions. It
+    rejects an account that is missing, deleted, disabled, malformed, or that
+    carries a role outside :data:`VALID_ROLES`, and returns the normalized
+    public user otherwise. ``None`` means "deny"; callers must fail closed and
+    must never fall back to a cached session value.
+    """
+
+    name = str(username or "").strip()
+    if not name:
+        return None
+    try:
+        users = load_users(auth)
+    except Exception:
+        return None
+    record = users.get(name)
+    if not isinstance(record, dict):
+        return None
+    if record.get("disabled"):
+        return None
+    if _stored_role(record) not in VALID_ROLES:
+        return None
+    if _stored_projects(record) is None:
+        return None
+    return public_user(name, record)
+
+
+def audit_event(
+    auth: Dict[str, Any],
+    event: str,
+    *,
+    timeout: Optional[float] = DEFAULT_AUDIT_LOCK_TIMEOUT,
+    **fields: Any,
+) -> None:
+    """Append one audit record.
+
+    The audit lock is bounded: a stuck or very slow writer makes this call fail
+    with ``TimeoutError`` instead of blocking the caller indefinitely. Callers
+    that must not block at all pass a short ``timeout``; callers that treat a
+    failed audit write as fatal (the FD-gate approval does) let the error
+    propagate.
+    """
+
     path = _audit_path(auth)
     path.parent.mkdir(parents=True, exist_ok=True)
     record = {"timestamp": _iso(_now()), "event": event}
     record.update(fields)
     line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
-    with file_lock(path.with_suffix(".lock")):
+    with file_lock(path.with_suffix(".lock"), timeout_seconds=timeout):
         with open(path, "a", encoding="utf-8") as handle:
             handle.write(line)
             handle.flush()
@@ -136,7 +226,8 @@ def authenticate(
         now = _now()
 
         # To avoid username enumeration, run a dummy hash even for unknown users.
-        if record is None:
+        # A malformed (non-mapping) entry is treated exactly like an unknown user.
+        if not isinstance(record, dict):
             verify_password(password, hash_password("dummy", iterations=1000))
             return None, "Invalid username or password."
 
@@ -164,6 +255,23 @@ def authenticate(
             audit_event(auth, "login_failed", username=username)
             return None, "Invalid username or password."
 
+        # The stored role and project list are validated before any
+        # successful-login metadata or audit record is written. An account that
+        # current_account() would reject must never produce a session, and must
+        # not be silently relabelled as a working account.
+        if _stored_role(record) not in VALID_ROLES:
+            audit_event(auth, "login_denied", username=username, reason="invalid_role")
+            return None, "This account has no valid role. Ask an administrator to fix it."
+
+        if _stored_projects(record) is None:
+            audit_event(
+                auth, "login_denied", username=username, reason="malformed_projects"
+            )
+            return None, (
+                "This account has an invalid project assignment. "
+                "Ask an administrator to fix it."
+            )
+
         record["failed_attempts"] = 0
         record["locked_until"] = None
         record["last_login_at"] = _iso(now)
@@ -185,8 +293,8 @@ def create_user(
     username = str(username).strip()
     if not username or not username.replace("_", "").replace("-", "").isalnum():
         raise ValueError("Username may contain letters, digits, underscores and hyphens.")
-    if role not in ("admin", "ra"):
-        raise ValueError("Role must be 'admin' or 'ra'.")
+    if role not in VALID_ROLES:
+        raise ValueError("Role must be one of: " + ", ".join(VALID_ROLES) + ".")
     min_length = int(auth.get("min_password_length", 10))
     if len(password) < min_length:
         raise ValueError(f"Password must be at least {min_length} characters.")
@@ -263,49 +371,6 @@ def set_disabled(auth: Dict[str, Any], username: str, disabled: bool) -> None:
         users[username]["disabled"] = bool(disabled)
         save_users(auth, users)
     audit_event(auth, "user_disabled" if disabled else "user_enabled", username=username)
-
-
-VALID_PERMISSIONS: Tuple[str, ...] = ("identity_confirm",)
-
-
-def user_permissions(user: Optional[Dict[str, Any]]) -> Tuple[str, ...]:
-    """Return recognized optional capabilities, ignoring malformed entries."""
-
-    raw = (user or {}).get("permissions") or []
-    if not isinstance(raw, (list, tuple, set)):
-        return ()
-    values = {str(item).strip() for item in raw}
-    return tuple(permission for permission in VALID_PERMISSIONS if permission in values)
-
-
-def set_permissions(
-    auth: Dict[str, Any], username: str, permissions: list[str]
-) -> None:
-    """Replace an account's optional capabilities without changing its role."""
-
-    normalized: list[str] = []
-    for item in permissions:
-        permission = str(item).strip()
-        if not permission:
-            continue
-        if permission not in VALID_PERMISSIONS:
-            raise ValueError(
-                f"Unknown permission: {permission}. "
-                "Valid permissions: " + ", ".join(VALID_PERMISSIONS) + "."
-            )
-        if permission not in normalized:
-            normalized.append(permission)
-
-    path = _users_path(auth)
-    with file_lock(path.with_suffix(".lock")):
-        users = load_users(auth)
-        if username not in users:
-            raise KeyError(f"Unknown user: {username}")
-        users[username]["permissions"] = normalized
-        save_users(auth, users)
-    audit_event(
-        auth, "user_permissions_updated", username=username, permissions=normalized
-    )
 
 
 def init_admin(
@@ -478,39 +543,121 @@ def render_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]] 
     st.stop()
 
 
+def _session_denial_reason(auth: Dict[str, Any], username: str) -> str:
+    """Classify why a cached session no longer resolves to a valid account."""
+
+    name = str(username or "").strip()
+    try:
+        users = load_users(auth)
+    except Exception:
+        return "users_unreadable"
+    record = users.get(name)
+    if record is None:
+        return "account_missing"
+    if not isinstance(record, dict):
+        return "malformed_record"
+    if record.get("disabled"):
+        return "account_disabled"
+    if _stored_role(record) not in VALID_ROLES:
+        return "invalid_role"
+    if _stored_projects(record) is None:
+        return "malformed_projects"
+    return "invalid_account"
+
+
 def require_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]] = None) -> Dict[str, Any]:
+    """Return the signed-in account, refreshed from the users file.
+
+    The cached session username is re-resolved on every full bootstrap so a
+    deleted, disabled, malformed or role-invalid account is denied immediately
+    instead of keeping a stale session. The refreshed account replaces
+    ``auth_user`` **without** extending ``auth_expires_at``; expiry handling
+    stays entirely in :func:`current_user`.
+
+    A dropped session is audited as ``session_denied`` with the reason before
+    the session state is cleared. The audit write is best effort: it must never
+    keep a stale session alive.
+    """
+
+    import streamlit as st
+
     user = current_user()
     if not user:
         render_login(auth, project_labels)
         raise RuntimeError("unreachable")
-    return user
+
+    username = str(user.get("username", ""))
+    fresh = current_account(auth, username)
+    if fresh is None:
+        # The cached session no longer matches a valid account: deny and log out.
+        try:
+            audit_event(
+                auth,
+                "session_denied",
+                username=username,
+                reason=_session_denial_reason(auth, username),
+            )
+        except Exception:
+            pass
+        logout()
+        render_login(auth, project_labels)
+        raise RuntimeError("unreachable")
+
+    st.session_state["auth_user"] = fresh
+    return fresh
 
 
 def can_access_project(user: Optional[Dict[str, Any]], project_id: str) -> bool:
-    if not user:
-        return False
-    if user.get("role") == "admin":
-        return True
-    return project_id in user.get("projects", [])
+    """True when a currently valid account may act inside *project_id*.
 
-
-def is_admin(user: Optional[Dict[str, Any]]) -> bool:
-    return bool(user and user.get("role") == "admin")
-
-
-def can_confirm_identity(user: Optional[Dict[str, Any]]) -> bool:
-    """Whether this enabled account may confirm a strong identity conflict.
-
-    Administrators always may. Other recognized ingest roles need the explicit
-    ``identity_confirm`` capability; it grants no other administrator privilege.
+    A disabled account, a missing account and an unknown role are always
+    denied. A valid ``admin`` keeps global access; ``ra`` and ``analyst``
+    require an explicit project assignment.
     """
 
     if not user or user.get("disabled"):
         return False
-    role = str(user.get("role") or "").strip()
+    role = user_role(user)
+    if not role:
+        return False
     if role == "admin":
         return True
-    return role == "ra" and "identity_confirm" in user_permissions(user)
+    projects = user.get("projects")
+    if not isinstance(projects, (list, tuple, set)):
+        return False
+    return str(project_id) in {str(item) for item in projects}
+
+
+def user_role(user: Optional[Dict[str, Any]]) -> str:
+    """Return the account role for authorization and audit records.
+
+    Returns ``""`` when the role is missing or is not a known role, so callers
+    can fail closed instead of silently recording a different role. An analyst
+    action must never be audited as ``ra``.
+    """
+
+    role = str((user or {}).get("role") or "").strip()
+    return role if role in VALID_ROLES else ""
+
+
+def is_admin(user: Optional[Dict[str, Any]]) -> bool:
+    """Exact administrator check. ``analyst`` and ``ra`` are never admins."""
+
+    return bool(user and user.get("role") == "admin")
+
+
+def is_analyst(user: Optional[Dict[str, Any]]) -> bool:
+    return bool(user and user.get("role") == "analyst")
+
+
+def can_analyze(user: Optional[Dict[str, Any]]) -> bool:
+    """True when the account may open a project's analysis categories.
+
+    Only the account role is considered here. Whether a project actually
+    exposes analysis is a project-configuration decision made by the caller.
+    """
+
+    return bool(user and user.get("role") in ANALYSIS_ROLES)
 
 
 def require_admin(user: Optional[Dict[str, Any]]) -> None:
@@ -536,3 +683,77 @@ def render_logout_button(auth: Dict[str, Any]) -> None:
     ):
         logout()
         st.rerun()
+
+
+# ---------------------------------------------------------------------------
+# Scoped per-user capabilities
+# ---------------------------------------------------------------------------
+
+#: Optional capabilities layered on top of the three account roles.
+#:
+#: ``identity_confirm`` — may confirm a strong identity conflict in Data Ingest
+#:                        and update a subject's stored DICOM identity key.
+#:                        It never implies ``admin``: Settings, user management,
+#:                        BIDS recovery, ingest-job cancel/re-ingest/retry and
+#:                        every other administrator-only override stay with the
+#:                        ``admin`` role. The capability is re-checked against a
+#:                        fresh account record immediately before the mutation.
+VALID_PERMISSIONS: Tuple[str, ...] = ("identity_confirm",)
+
+
+def user_permissions(user: Optional[Dict[str, Any]]) -> Tuple[str, ...]:
+    """Return the optional capabilities granted to an account.
+
+    Unknown or malformed entries are ignored so a stale value never grants a
+    capability that is not defined in ``VALID_PERMISSIONS``.
+    """
+
+    raw = (user or {}).get("permissions") or []
+    if not isinstance(raw, (list, tuple, set)):
+        return ()
+    values = {str(item).strip() for item in raw}
+    return tuple(perm for perm in VALID_PERMISSIONS if perm in values)
+
+
+def can_confirm_identity(user: Optional[Dict[str, Any]]) -> bool:
+    """True when the account may resolve a strong identity conflict.
+
+    Administrators always may. Every other role needs the explicit
+    ``identity_confirm`` capability and a valid, enabled account.
+    """
+
+    if not user or user.get("disabled"):
+        return False
+    if not user_role(user):
+        return False
+    return is_admin(user) or "identity_confirm" in user_permissions(user)
+
+
+def set_permissions(
+    auth: Dict[str, Any], username: str, permissions: list[str]
+) -> None:
+    """Replace a user's optional capabilities (for example ``identity_confirm``)."""
+
+    normalized: list[str] = []
+    for item in permissions:
+        permission = str(item).strip()
+        if not permission:
+            continue
+        if permission not in VALID_PERMISSIONS:
+            raise ValueError(
+                "Unknown permission: "
+                + permission
+                + ". Valid permissions: "
+                + ", ".join(VALID_PERMISSIONS)
+                + "."
+            )
+        if permission not in normalized:
+            normalized.append(permission)
+    path = _users_path(auth)
+    with file_lock(path.with_suffix(".lock")):
+        users = load_users(auth)
+        if username not in users:
+            raise KeyError(f"Unknown user: {username}")
+        users[username]["permissions"] = normalized
+        save_users(auth, users)
+    audit_event(auth, "user_permissions_updated", username=username, permissions=normalized)
