@@ -1035,6 +1035,15 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "See docs/developer/ui-help-registries.md for control conventions.",
         ),
         _entry(
+            "control.open_guide_in_new_tab",
+            "Opens the guide in a new browser tab.",
+            "A new browser tab opens with the read-only guide; this page "
+            "stays open and no project data is read or changed.",
+            "Close the new tab to return to this page.",
+            "See docs/developer/task-guide-architecture.md for the standalone "
+            "guides and their static routes.",
+        ),
+        _entry(
             "control.set_mapping",
             "Sets how this series is mapped into BIDS.",
             "The chosen mapping is recorded on the job and used when the job is committed.",
@@ -1147,7 +1156,9 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "DICOM ingest pages.",
             "Not an action; documentation only.",
             "Not applicable.",
-            "Ingest workflow documentation: docs/user/workflows/dicom-ingest.md",
+            "In-app guide: Data Ingest then Ingest Guide. Source documents: "
+            "docs/user/workflows/dicom-ingest-workflows.md and "
+            "docs/user/workflows/dicom-ingest.md",
         ),
         _entry(
             "page.qc",
@@ -1162,16 +1173,21 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "Preprocessing submission pages.",
             "Not an action; documentation only.",
             "Not applicable.",
-            "Preprocessing workflow documentation: "
-            "docs/user/workflows/fmriprep-hpc-workflow.md",
+            "In-app guide: fMRI Analysis then Preprocessing then "
+            "📖 Preprocessing Guide. Source documents: "
+            "docs/user/workflows/functional-preprocessing-workflows.md and "
+            "docs/user/workflows/functional-preprocessing.md",
         ),
         _entry(
             "page.analysis",
             "Analysis and results pages.",
             "Not an action; documentation only.",
             "Not applicable.",
-            "Analysis workflow documentation: "
-            "docs/user/workflows/connectivity-analysis.md",
+            "In-app guide: fMRI Analysis then Subject-Level then "
+            "📖 Functional Analysis Guide (it also covers group-level "
+            "analysis). Source documents: "
+            "docs/user/workflows/functional-analysis-workflows.md and "
+            "docs/user/workflows/functional-analysis.md",
         ),
         _entry(
             "page.settings",

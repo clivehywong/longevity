@@ -205,7 +205,7 @@ def test_page_registry_covers_exactly_a1_routes() -> None:
 
     assert len(actual) == len(set(actual)), "duplicate page ids"
     assert set(actual) == expected
-    assert len(actual) == 34
+    assert len(actual) == 37
 
 
 def test_page_registry_source_paths_match_a1() -> None:
@@ -415,7 +415,7 @@ def test_shared_helpers_are_registered_and_not_pages() -> None:
     assert not (page_ids & helper_ids)
     assert not (renderer_ids & helper_ids)
     assert all(entry["id"].startswith("shared-helper:") for entry in document["shared_helpers"])
-    assert len(helper_ids) == 7
+    assert len(helper_ids) == 8
 
     helper_sources = {entry["source_path"] for entry in document["shared_helpers"]}
     assert helper_sources == {
@@ -423,6 +423,7 @@ def test_shared_helpers_are_registered_and_not_pages() -> None:
         "neuconn_app/utils/group_custom_run_results.py",
         "neuconn_app/utils/group_stats_ui.py",
         "neuconn_app/utils/group_voxel_builder_ui.py",
+        "neuconn_app/utils/guide_launcher.py",
         "neuconn_app/utils/matrix_renderer.py",
         "neuconn_app/utils/papaya_wrapper.py",
         "neuconn_app/utils/xcpd_qc.py",
@@ -456,6 +457,7 @@ def test_helper_module_widgets_are_discovered(controls) -> None:
         "neuconn_app/utils/group_custom_run_results.py",
         "neuconn_app/utils/group_stats_ui.py",
         "neuconn_app/utils/group_voxel_builder_ui.py",
+        "neuconn_app/utils/guide_launcher.py",
         "neuconn_app/utils/matrix_renderer.py",
         "neuconn_app/utils/papaya_wrapper.py",
         "neuconn_app/utils/xcpd_qc.py",
@@ -1874,6 +1876,7 @@ def test_no_blanket_bids_write_claim_for_every_ingest_page() -> None:
 PLACEHOLDER_ROUTE_IDS: set[str] = set()
 
 READ_ONLY_ROUTES = {
+    "custom/data-ingest/ingest-guide",
     "custom/data-qc/anatomical/dimension-table",
     "custom/data-qc/functional/dimension-table",
     "custom/data-qc/diffusion/visual-check",
@@ -1882,6 +1885,8 @@ READ_ONLY_ROUTES = {
     "custom/fmri-analysis/subject-level/seed-connectivity-viewer",
     "custom/fmri-analysis/subject-level/network-viewer",
     "custom/fmri-analysis/subject-level/local-measures-coverage",
+    "custom/fmri-analysis/preprocessing/preprocessing-guide",
+    "custom/fmri-analysis/subject-level/functional-analysis-guide",
 }
 
 
@@ -2393,7 +2398,7 @@ def test_scanner_scope_excludes_retired_native_pages() -> None:
     sources = scanner.canonical_sources(baseline)
     assert not any(source.startswith("neuconn_app/pages/") for source in sources)
     assert not any("legacy_pages" in source for source in sources)
-    assert len(sources) == 34
+    assert len(sources) == 37
 
 
 def test_scanner_fails_closed_on_syntax_error(tmp_path: Path) -> None:

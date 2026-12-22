@@ -36,6 +36,7 @@ INGEST_PAGES = (
     "neuconn_app/pages_ingest/05_mri_protocol.py",
     "neuconn_app/pages_ingest/06_verify_identity.py",
     "neuconn_app/pages_ingest/07_compare_series.py",
+    "neuconn_app/pages_ingest/08_ingest_guide.py",
 )
 
 

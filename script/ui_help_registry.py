@@ -199,6 +199,26 @@ A3_SHARED_HELPER_SOURCES: tuple[dict[str, Any], ...] = (
         ),
     },
     {
+        "id": "shared-helper:guide_launcher",
+        "source_path": "neuconn_app/utils/guide_launcher.py",
+        "role": "page-internal-helper",
+        "documentation_key": "page.shared_helper",
+        "imported_by": [
+            "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
+            "neuconn_app/pages_fmri/preprocessing/08_preprocessing_guide.py",
+        ],
+        "review": (
+            "Renders the read-only launcher for the two published functional "
+            "guides: an 'About this helper' expander, a missing-artifact error "
+            "and one link_button that opens the static guide in a new browser "
+            "tab. Reviewed: the caller passes a guide id that is resolved "
+            "through an exact registry, so no path, query parameter or session "
+            "value can select an arbitrary file; the module reads no project "
+            "data and writes nothing, and the link is built from "
+            "st.context.url so a configured baseUrlPath is preserved."
+        ),
+    },
+    {
         "id": "shared-helper:group_stats_ui",
         "source_path": "neuconn_app/utils/group_stats_ui.py",
         "role": "page-internal-helper",
@@ -991,6 +1011,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         "side_effects": ["retries the conversion worker", "cancels a job"],
         "documentation_key": "page.ingest",
     },
+    "custom/data-ingest/ingest-guide": {
+        "purpose": "Show the task-first DICOM ingest help guide inside the app.",
+        "inputs": ["generated ingest guide HTML artifact"],
+        "outputs": ["task index", "workflow walkthroughs", "detailed reference"],
+        "side_effects": ["none; read-only"],
+        "documentation_key": "page.ingest",
+    },
     # --- Data QC ----------------------------------------------------------
     "custom/data-qc/dataset-overview": {
         "purpose": "Summarise the BIDS dataset and manage the QC image cache.",
@@ -1126,6 +1153,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         ],
         "documentation_key": "page.preprocessing",
     },
+    "custom/fmri-analysis/preprocessing/preprocessing-guide": {
+        "purpose": "Open the standalone functional preprocessing guide in a new tab.",
+        "inputs": ["generated functional preprocessing guide artifact"],
+        "outputs": ["link to the published static preprocessing guide"],
+        "side_effects": ["none; read-only"],
+        "documentation_key": "page.preprocessing",
+    },
     # --- fMRI subject level ----------------------------------------------
     "custom/fmri-analysis/subject-level/local-measures-viewer": {
         "purpose": "Browse subject-level local measures (fALFF/ReHo).",
@@ -1179,6 +1213,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         "inputs": ["none; not implemented"],
         "outputs": ["placeholder message"],
         "side_effects": ["none; not implemented"],
+        "documentation_key": "page.analysis",
+    },
+    "custom/fmri-analysis/subject-level/functional-analysis-guide": {
+        "purpose": "Open the standalone functional analysis guide in a new tab.",
+        "inputs": ["generated functional analysis guide artifact"],
+        "outputs": ["link to the published static analysis guide"],
+        "side_effects": ["none; read-only"],
         "documentation_key": "page.analysis",
     },
     # --- fMRI group level -------------------------------------------------

@@ -135,9 +135,9 @@ APPROVAL_KEY = "fd_gate"
 #: approval and fails closed.
 APPROVAL_SCHEMA_VERSION = 1
 
-#: Roles that may approve the FD gate. This tuple is the source of truth for
-#: the delegated analyst responsibility; an ``ra`` account may review but never
-#: approve.
+#: Roles that may approve the FD gate. This is the documented delegated
+#: analyst responsibility (see docs/user/workflows/functional-preprocessing-
+#: workflows.md); an ``ra`` account may review but never approve.
 APPROVING_ROLES: Tuple[str, ...] = ("admin", "analyst")
 
 #: Every value execution reads from the configuration for this gate.

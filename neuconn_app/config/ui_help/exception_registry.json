@@ -9,22 +9,6 @@
   "exceptions": [
     {
       "anchor": {
-        "control_id": "ctl_06de8d0d759d1923",
-        "key": null,
-        "kind": "control",
-        "label": "QC Tool:",
-        "line": 294,
-        "occurrence": 1,
-        "source": "neuconn_app/app.py",
-        "widget": "selectbox"
-      },
-      "family": "actionable_control_help",
-      "id": "exc_help_ctl_06de8d0d759d1923",
-      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
-      "reviewer": "builder-reviewer"
-    },
-    {
-      "anchor": {
         "control_id": "ctl_1d1b73438c4c95bb",
         "key": "project_selector",
         "kind": "control",
@@ -36,22 +20,6 @@
       },
       "family": "actionable_control_help",
       "id": "exc_help_ctl_1d1b73438c4c95bb",
-      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
-      "reviewer": "builder-reviewer"
-    },
-    {
-      "anchor": {
-        "control_id": "ctl_2dc14f6b607c3b9b",
-        "key": "ingest_page",
-        "kind": "control",
-        "label": "Ingest:",
-        "line": 222,
-        "occurrence": 1,
-        "source": "neuconn_app/app.py",
-        "widget": "selectbox"
-      },
-      "family": "actionable_control_help",
-      "id": "exc_help_ctl_2dc14f6b607c3b9b",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
@@ -73,49 +41,81 @@
     },
     {
       "anchor": {
-        "control_id": "ctl_42c1bc61e2b66cb7",
+        "control_id": "ctl_3495f56ff8a91d69",
         "key": null,
         "kind": "control",
-        "label": "Analysis:",
-        "line": 513,
+        "label": "QC Tool:",
+        "line": 332,
         "occurrence": 2,
         "source": "neuconn_app/app.py",
         "widget": "selectbox"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_42c1bc61e2b66cb7",
+      "id": "exc_help_ctl_3495f56ff8a91d69",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
     {
       "anchor": {
-        "control_id": "ctl_4790f761b9806f83",
+        "control_id": "ctl_4de8f0632109d0af",
+        "key": null,
+        "kind": "control",
+        "label": "QC Tool:",
+        "line": 359,
+        "occurrence": 3,
+        "source": "neuconn_app/app.py",
+        "widget": "selectbox"
+      },
+      "family": "actionable_control_help",
+      "id": "exc_help_ctl_4de8f0632109d0af",
+      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
+      "reviewer": "builder-reviewer"
+    },
+    {
+      "anchor": {
+        "control_id": "ctl_4feee7b3e4d54e19",
+        "key": "fmri_stage",
+        "kind": "control",
+        "label": "Pipeline Stage:",
+        "line": 391,
+        "occurrence": 1,
+        "source": "neuconn_app/app.py",
+        "widget": "radio"
+      },
+      "family": "actionable_control_help",
+      "id": "exc_help_ctl_4feee7b3e4d54e19",
+      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
+      "reviewer": "builder-reviewer"
+    },
+    {
+      "anchor": {
+        "control_id": "ctl_5566351656c03087",
         "key": null,
         "kind": "control",
         "label": "Preprocessing:",
-        "line": 397,
+        "line": 399,
         "occurrence": 1,
         "source": "neuconn_app/app.py",
         "widget": "selectbox"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_4790f761b9806f83",
+      "id": "exc_help_ctl_5566351656c03087",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
     {
       "anchor": {
-        "control_id": "ctl_505989c1c4ade173",
+        "control_id": "ctl_62ca3196ead5d1a0",
         "key": null,
         "kind": "control",
-        "label": "Analysis:",
-        "line": 466,
+        "label": "QC Tool:",
+        "line": 296,
         "occurrence": 1,
         "source": "neuconn_app/app.py",
         "widget": "selectbox"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_505989c1c4ade173",
+      "id": "exc_help_ctl_62ca3196ead5d1a0",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
@@ -137,17 +137,17 @@
     },
     {
       "anchor": {
-        "control_id": "ctl_86ca9327ef5afffb",
-        "key": "fmri_stage",
+        "control_id": "ctl_877592c56c48f2c8",
+        "key": "dmri_stage",
         "kind": "control",
         "label": "Pipeline Stage:",
-        "line": 389,
+        "line": 572,
         "occurrence": 1,
         "source": "neuconn_app/app.py",
         "widget": "radio"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_86ca9327ef5afffb",
+      "id": "exc_help_ctl_877592c56c48f2c8",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
@@ -185,81 +185,81 @@
     },
     {
       "anchor": {
-        "control_id": "ctl_9294aca70d2f71a6",
-        "key": null,
-        "kind": "control",
-        "label": "QC Tool:",
-        "line": 370,
-        "occurrence": 4,
-        "source": "neuconn_app/app.py",
-        "widget": "selectbox"
-      },
-      "family": "actionable_control_help",
-      "id": "exc_help_ctl_9294aca70d2f71a6",
-      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
-      "reviewer": "builder-reviewer"
-    },
-    {
-      "anchor": {
-        "control_id": "ctl_a9277def58c85129",
+        "control_id": "ctl_b6f2a8cfa6e9cfa0",
         "key": "qc_modality",
         "kind": "control",
         "label": "Select Modality:",
-        "line": 253,
+        "line": 255,
         "occurrence": 1,
         "source": "neuconn_app/app.py",
         "widget": "radio"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_a9277def58c85129",
+      "id": "exc_help_ctl_b6f2a8cfa6e9cfa0",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
     {
       "anchor": {
-        "control_id": "ctl_af121fe4a9d23c1f",
-        "key": "dmri_stage",
-        "kind": "control",
-        "label": "Pipeline Stage:",
-        "line": 556,
-        "occurrence": 1,
-        "source": "neuconn_app/app.py",
-        "widget": "radio"
-      },
-      "family": "actionable_control_help",
-      "id": "exc_help_ctl_af121fe4a9d23c1f",
-      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
-      "reviewer": "builder-reviewer"
-    },
-    {
-      "anchor": {
-        "control_id": "ctl_b788cb5598e8bc85",
+        "control_id": "ctl_c967eb5ebc469561",
         "key": null,
         "kind": "control",
-        "label": "QC Tool:",
-        "line": 357,
-        "occurrence": 3,
+        "label": "Analysis:",
+        "line": 478,
+        "occurrence": 1,
         "source": "neuconn_app/app.py",
         "widget": "selectbox"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_b788cb5598e8bc85",
+      "id": "exc_help_ctl_c967eb5ebc469561",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },
     {
       "anchor": {
-        "control_id": "ctl_e533fb9fa091a82a",
+        "control_id": "ctl_d5d6b9518430fcb8",
+        "key": "ingest_page",
+        "kind": "control",
+        "label": "Ingest:",
+        "line": 223,
+        "occurrence": 1,
+        "source": "neuconn_app/app.py",
+        "widget": "selectbox"
+      },
+      "family": "actionable_control_help",
+      "id": "exc_help_ctl_d5d6b9518430fcb8",
+      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
+      "reviewer": "builder-reviewer"
+    },
+    {
+      "anchor": {
+        "control_id": "ctl_efb1f0856eae843a",
         "key": null,
         "kind": "control",
-        "label": "QC Tool:",
-        "line": 330,
+        "label": "Analysis:",
+        "line": 529,
         "occurrence": 2,
         "source": "neuconn_app/app.py",
         "widget": "selectbox"
       },
       "family": "actionable_control_help",
-      "id": "exc_help_ctl_e533fb9fa091a82a",
+      "id": "exc_help_ctl_efb1f0856eae843a",
+      "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
+      "reviewer": "builder-reviewer"
+    },
+    {
+      "anchor": {
+        "control_id": "ctl_fb4a603a6831e177",
+        "key": null,
+        "kind": "control",
+        "label": "QC Tool:",
+        "line": 372,
+        "occurrence": 4,
+        "source": "neuconn_app/app.py",
+        "widget": "selectbox"
+      },
+      "family": "actionable_control_help",
+      "id": "exc_help_ctl_fb4a603a6831e177",
       "reason": "App-level navigation selector or login field without attached help; retained as an exact reviewed exception.",
       "reviewer": "builder-reviewer"
     },

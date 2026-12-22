@@ -213,6 +213,7 @@ def render_data_ingest():
     options = [
         "Dashboard", "Participants", "Upload DICOM", "Review & Commit",
         "Verify Identity", "MRI Protocol", "Compare Series", "Jobs & History",
+        "Ingest Guide",
     ]
     requested_page = st.query_params.get("ingest_page", "")
     if requested_page in options:
@@ -234,6 +235,7 @@ def render_data_ingest():
         "MRI Protocol": ("ingest_mri_protocol", "05_mri_protocol.py"),
         "Verify Identity": ("ingest_verify_identity", "06_verify_identity.py"),
         "Compare Series": ("ingest_compare_series", "07_compare_series.py"),
+        "Ingest Guide": ("ingest_guide", "08_ingest_guide.py"),
     }
     module_name, filename = modules[page]
     spec = importlib.util.spec_from_file_location(
@@ -405,6 +407,7 @@ def render_fmri_analysis():
                 "FSL FIX",
                 "fMRIPost-AROMA",
                 "Denoising Comparison",
+                "📖 Preprocessing Guide",
             ]
         )
 
@@ -453,6 +456,15 @@ def render_fmri_analysis():
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             module.render()
+        elif tool == "📖 Preprocessing Guide":
+            import importlib.util
+            spec = importlib.util.spec_from_file_location(
+                "preprocessing_guide",
+                Path(__file__).parent / "pages_fmri" / "preprocessing" / "08_preprocessing_guide.py"
+            )
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            module.render()
         else:
             st.title(f"🔧 fMRI Preprocessing - {tool}")
             st.info("🚧 Implementation coming in future phases")
@@ -473,6 +485,7 @@ def render_fmri_analysis():
                 "📊 Local Measures Coverage",
                 "📤 Submit Seed Connectivity",
                 "📤 Submit Network Connectivity",
+                "📖 Functional Analysis Guide",
             ]
         )
 
@@ -496,6 +509,9 @@ def render_fmri_analysis():
         elif analysis == "📤 Submit Network Connectivity":
             page_path = Path(__file__).parent / "pages_connectivity_submit" / "03_submit_network_connectivity.py"
             module_name = "conn_submit_network_connectivity"
+        elif analysis == "📖 Functional Analysis Guide":
+            page_path = Path(__file__).parent / "pages_connectivity" / "00_Functional_Analysis_Guide.py"
+            module_name = "conn_functional_analysis_guide"
         else:
             page_path = Path(__file__).parent / "pages_fmri" / "subject_level" / "03_effective_connectivity.py"
             module_name = "fmri_subject_effective_connectivity"

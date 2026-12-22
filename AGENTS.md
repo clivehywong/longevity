@@ -18,8 +18,11 @@ Only these files may exist at the repository root:
 | `QUICK_START.md` | User-facing navigation entry point |
 | `pytest.ini` | Pytest configuration |
 | `.gitignore` | Git ignore rules |
+| `.streamlit/config.toml` | Intentional static-guide configuration: `enableStaticServing` so Streamlit serves `neuconn_app/static/` at `/app/static/` when the app is launched from the repository root (the E2E lane and CI use this form). The published set is an exact allowlist of the three generated, synthetic-only task guides; see `docs/developer/task-guide-architecture.md`. |
 
 **Note**: Study metadata is in `bids/participants.tsv` (BIDS standard). Root files `.coverage` and `qc_status.json` are gitignored.
+
+`.streamlit/` is the **only** root directory permitted by this whitelist, and it exists solely to carry that one file.
 
 ### Hard rules
 
@@ -291,6 +294,7 @@ longevity/
 ├── QUICK_START.md         # User navigation entry point
 ├── group.csv              # Study design metadata
 ├── pytest.ini             # Test configuration
+├── .streamlit/            # Intentional static-guide configuration (config.toml only)
 │
 ├── bids/                  # BIDS raw data (sub-033 to sub-082)
 ├── derivatives/           # All analysis outputs

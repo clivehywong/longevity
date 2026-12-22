@@ -1,0 +1,2952 @@
+{
+  "schema_version": 1,
+  "guide": "docs/user/workflows/dicom-ingest.md",
+  "generated_by": "tests/e2e/ingest_doc_capture.py",
+  "harness_sha256": "7f993e59654ed8a39148093e9f1efcb0c9cd1343b721419f91b73ba6ef429619",
+  "provenance_note": "Staged synthetic demo: the harness drives the real app on an isolated synthetic project. No real conversion, registration or quarantine review ran.",
+  "coverage_rules": {
+    "dispositions": [
+      "documented",
+      "shared",
+      "reference",
+      "internal",
+      "not-screenshotable"
+    ],
+    "actionable_dispositions": [
+      "documented",
+      "shared",
+      "not-screenshotable"
+    ],
+    "rule": "An actionable row must resolve to a guide procedure that uses the five required headings, and must either name at least one capture or carry a non-empty rationale. reference and internal rows must carry a rationale. The inventory is an auditable review of the messages this module raises today; it claims no mathematical proof of completeness."
+  },
+  "budgets": {
+    "max_bytes_per_image": 300000,
+    "max_total_bytes": 12000000,
+    "target_max_width_px": 900
+  },
+  "synthetic_cast": {
+    "subjects": [
+      "sub-901",
+      "sub-902",
+      "sub-957"
+    ],
+    "sessions": [
+      "ses-01",
+      "ses-02"
+    ],
+    "dicom_patient_names": [
+      "SYNTHETIC^PATIENT^A",
+      "SYNTHETIC^PATIENT^B"
+    ],
+    "project_label": "Longevity (synthetic demo)"
+  },
+  "captures": [
+    {
+      "filename": "01-login-project.png",
+      "guide_anchor": "#sign-in-and-project-access",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_01_login_project",
+      "focus": "Sign-in form with the project explicitly chosen.",
+      "alt_text": "Sign-in form with the project chosen and a username entered",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "215ca5fc4f8b61db7baedd3080c72c17a3e9824aeb9ae5d4d16a1656e5880ea4",
+      "bytes": 14465,
+      "width": 1120,
+      "height": 362,
+      "width_exception_reason": "The sign-in form is centred in a wider column and its inline guidance caption wraps past 900px.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. The capture is wider than the 900px target and is scaled down by the documentation renderer; the body text remained legible at that scale. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "02-dashboard-header.png",
+      "guide_anchor": "#2-check-the-dashboard",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_02_dashboard_header",
+      "focus": "Dashboard header, caption and Rescan all checks.",
+      "alt_text": "Dashboard header for the Longevity project with the page caption and the Rescan all checks button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "a33966397df111af39120eb3ec7ac9502c2b10791b93d71426ccb2bd363d2910",
+      "bytes": 18130,
+      "width": 900,
+      "height": 153,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "03-dashboard-metrics.png",
+      "guide_anchor": "#2-check-the-dashboard",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_03_dashboard_metrics",
+      "focus": "First two of the four dashboard summary tiles.",
+      "alt_text": "First two dashboard summary tiles, Subjects with BIDS and BIDS sessions",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "4b3c1f5144b300ae19ff955053f76185a4c5a9306d2afd3bf3128d8434f3e0c0",
+      "bytes": 3080,
+      "width": 744,
+      "height": 76,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "04-dashboard-missing-session.png",
+      "guide_anchor": "#missing-session-and-dropout",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_04_dashboard_missing_session",
+      "focus": "Evidence column of the session_missing row for sub-902 / ses-02.",
+      "alt_text": "Dashboard missing-session row showing the subject/session, severity, code, message and expected/observed values",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "18129b6777535169932868524c89f4851c49e6870dc8b60520d9a3caef26e1e6",
+      "bytes": 12497,
+      "width": 900,
+      "height": 246,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "05-dashboard-missing-session-actions.png",
+      "guide_anchor": "#missing-session-and-dropout",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_05_dashboard_missing_session_actions",
+      "focus": "Action column of the same missing-session row.",
+      "alt_text": "Action column of the same missing-session row with Prepare upload and Not expected (dropout)",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "08ce4d332199733c040feb3513667718311d81c4fc2d8b81a6af53887e292bf0",
+      "bytes": 11030,
+      "width": 237,
+      "height": 246,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "06-dashboard-identity-issue.png",
+      "guide_anchor": "#identity-metadata-mismatch",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_06_dashboard_identity_issue",
+      "focus": "Evidence column of the identity_t1_warn row for committed sub-901 / ses-01.",
+      "alt_text": "Identity dashboard row for a committed session with the severity, code, message, per-session names and observed score",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "ea9f5994b6259563cb75c61eff4cd19cbd8153656337798835797044a3c214d3",
+      "bytes": 18303,
+      "width": 900,
+      "height": 575,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "07-dashboard-identity-actions.png",
+      "guide_anchor": "#remove-and-upload-again",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_07_dashboard_identity_actions",
+      "focus": "Action column of the same identity row (Uncommit, Remove & upload again, Open Identity Review, Compare T1w, Copy session link).",
+      "alt_text": "Action column of an identity row with Uncommit, Remove & upload again, Open Identity Review, Compare T1w and Copy session link",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "2fee2d4441ebc35d12ab6113895a3ff071839bbfc0ccbcec8605e02dc519bba7",
+      "bytes": 27403,
+      "width": 237,
+      "height": 575,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "08a-participants-import-diff-left.png",
+      "guide_anchor": "#participant-table-changed-after-the-preview",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_08a_participants_import_diff_left",
+      "focus": "Import preview heading and the left half of the diff table (participant_id, Action, Field).",
+      "alt_text": "Import preview diff table that has to be regenerated after a concurrent change",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "e3be3cb631cbf663d20b869aab4ac36a608239690264973bd9e1f4c0332028cb",
+      "bytes": 17017,
+      "width": 752,
+      "height": 308,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "08b-participants-import-diff-right.png",
+      "guide_anchor": "#participant-import-and-edit-errors",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_08b_participants_import_diff_right",
+      "focus": "Right half of the same diff table (Old and New columns).",
+      "alt_text": "Right half of the same diff table showing the Old and New columns",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "638329f7d0079ff474e52e79a55312fff420a84fa1edac93a28b0f8e2bbe7b17",
+      "bytes": 3929,
+      "width": 752,
+      "height": 247,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "08c-participants-import-confirm.png",
+      "guide_anchor": "#participant-table-changed-after-the-preview",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_08c_participants_import_confirm",
+      "focus": "Confirmation checkbox required before the participant update is applied.",
+      "alt_text": "Confirmation checkbox that must be ticked before the participant update can be applied to participants.tsv",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "acc563759c7a54454d8b46f9b2b8131a434b9b42f2aaef9bd4d476c329b41a95",
+      "bytes": 3384,
+      "width": 402,
+      "height": 24,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "09-upload-session-buttons.png",
+      "guide_anchor": "#4-choose-the-subject-and-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_09_upload_session_buttons",
+      "focus": "Two participant panels with their session buttons and status icons.",
+      "alt_text": "Upload page with two participant panels, each showing its two session buttons with status icons",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "04c64eb2dd1b161968bbf17c90d23840dafd08fb28cbb000467614cd0a36d554",
+      "bytes": 4858,
+      "width": 560,
+      "height": 81,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "10a-upload-status-legend-not-uploaded.png",
+      "guide_anchor": "#4-choose-the-subject-and-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_10a_upload_status_legend_not_uploaded",
+      "focus": "First legend column: Not uploaded and Processing.",
+      "alt_text": "First legend column: Not uploaded and Processing",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "e66a2159ac7549f1a22a751d6a212055e2900f4f956fcaff90308f8636b948cf",
+      "bytes": 5829,
+      "width": 479,
+      "height": 108,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "10b-upload-status-legend-review.png",
+      "guide_anchor": "#4-choose-the-subject-and-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_10b_upload_status_legend_review",
+      "focus": "Second legend column: Awaiting Review & Commit and Committed in BIDS.",
+      "alt_text": "Second legend column: Awaiting Review & Commit and Committed in BIDS",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "c0a0b63a1ce75b37a2d7f40b5de2c177e5e48f7a6cfadb8abe5f25e3601da4f3",
+      "bytes": 7606,
+      "width": 479,
+      "height": 108,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "10c-upload-status-legend-blocked.png",
+      "guide_anchor": "#session-marked-not-expected",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_10c_upload_status_legend_blocked",
+      "focus": "Third legend column: Latest attempt failed, Not expected / withdrawn and BIDS session missing.",
+      "alt_text": "Third legend column showing that the Not expected / withdrawn icon means upload disabled",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "f88ceaf7693c8fdff790a6b8e798f80341eda16b7e9a5cf1a08c5d54ee89f35f",
+      "bytes": 10267,
+      "width": 479,
+      "height": 108,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "11-upload-data-source.png",
+      "guide_anchor": "#upload-source-problems",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_11_upload_data_source",
+      "focus": "Data source radio, browser drop zone and the disabled Start ingest button.",
+      "alt_text": "Data source radio, browser drop zone and the disabled Start ingest button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "f0376a91d219818839d73c46befb7da8a4a505b6bf31d787b0951c8e477110e5",
+      "bytes": 22517,
+      "width": 960,
+      "height": 339,
+      "width_exception_reason": "The drop zone is a full-width widget whose own text ends past 900px.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. The capture is wider than the 900px target and is scaled down by the documentation renderer; the body text remained legible at that scale. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "12-batch-preflight.png",
+      "guide_anchor": "#duplicate-or-already-uploaded-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_12_batch_preflight",
+      "focus": "Standalone uploader preflight table with two blocked groups and their reasons.",
+      "alt_text": "Batch preflight rows blocked as already uploaded",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "4502e55219322a586ff8817c9dbd7ef48a681da613015f3f0704f8e2ffc2119e",
+      "bytes": 42373,
+      "width": 900,
+      "height": 216,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "13-review-pair-attempt.png",
+      "guide_anchor": "#review-navigation-and-attempts",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_13_review_pair_attempt",
+      "focus": "Queue filter, subject/session selector, navigation and attempt selector.",
+      "alt_text": "Pair and attempt selectors in Review & Commit",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "2c55e6baad445d7bf10bd8317ea1084f7f01536afbe0950baa077d32afe48c3b",
+      "bytes": 26930,
+      "width": 900,
+      "height": 371,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "14-review-identity-evidence.png",
+      "guide_anchor": "#t1-identity-score",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_14_review_identity_evidence",
+      "focus": "DICOM data checks and the T1 identity warning band with thresholds.",
+      "alt_text": "T1 identity check panel showing a warning-band score with its thresholds",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "e33d3ba31125f11689e391be1f3977da491b1fede158e5234910ca56161264c5",
+      "bytes": 17621,
+      "width": 900,
+      "height": 267,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "15-review-series-mapping.png",
+      "guide_anchor": "#exclusion-rules-and-unsupported-series",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_15_review_series_mapping",
+      "focus": "Series mapping with one collapsed included series and one expanded unresolved series.",
+      "alt_text": "Series mapping section with the Show excluded / unsupported series toggle",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "d823bfc45b676213064a24346f2e800e92f7a3e84b43ff9218596fbc3dc1ab58",
+      "bytes": 60050,
+      "width": 960,
+      "height": 767,
+      "width_exception_reason": "The BIDS mapping caption inside the expanded row ends past 900px.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. The capture is wider than the 900px target and is scaled down by the documentation renderer; the body text remained legible at that scale. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "16-review-commit-gates.png",
+      "guide_anchor": "#conversion-and-data-integrity",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_16_review_commit_gates",
+      "focus": "Commit gates, replacement checkbox, open identity case and the disabled Commit button.",
+      "alt_text": "Commit gates showing the unresolved-series warning and the disabled commit button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "e8237fabf4e87b97f4e42a960c1b53696b8479e095899ab3e1922a65cc26550d",
+      "bytes": 52174,
+      "width": 1100,
+      "height": 745,
+      "width_exception_reason": "The gate list is preceded by guidance captions that wrap past 900px.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. The capture is wider than the 900px target and is scaled down by the documentation renderer; the body text remained legible at that scale. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "17-committed-queue.png",
+      "guide_anchor": "#12-confirm-the-committed-state",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_17_committed_queue",
+      "focus": "Committed queue with the committed sub-901 / ses-01 pair and its committed attempt.",
+      "alt_text": "Review and Commit queue filtered to Committed, showing the committed subject/session pair and its committed attempt",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "6ce6797b115ace505b38045af56863f0059009e1cc367aa7b7d494302a1886f2",
+      "bytes": 18593,
+      "width": 900,
+      "height": 292,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "18-issue-mixed-patients.png",
+      "guide_anchor": "#mixed-participants-in-one-upload",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_18_issue_mixed_patients",
+      "focus": "Subject/session caption, recorded names and the multiple-PatientName alert.",
+      "alt_text": "Dashboard identity row for the mixed-participant upload showing the subject and session, the fail severity, the identity_mixed_patients code and both recorded patient names",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "21bc40cf91714e1a01d5ed27d6442d90e3a22decc21788ed59013a1416472b3a",
+      "bytes": 18352,
+      "width": 900,
+      "height": 391,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "19a-issue-foreign-series-row.png",
+      "guide_anchor": "#reassign-swap-and-migrate",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_19a_issue_foreign_series_row",
+      "focus": "Foreign series row header with the mixed-in marker and the proposed BIDS target.",
+      "alt_text": "Foreign series row header in Review & Commit",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "aa040c88fe66450f43f444782e0097f38febb6c460adbabd3266cf3f8418d860",
+      "bytes": 5563,
+      "width": 900,
+      "height": 38,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "19b-issue-foreign-series-action.png",
+      "guide_anchor": "#mixed-participants-in-one-upload",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_19b_issue_foreign_series_action",
+      "focus": "Review action control of the foreign series row.",
+      "alt_text": "Review action control of the foreign series row, still set to Include",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "7ce66d3a9cf0314b07cccdf0e3b17278a05b4354d4e4140b5b83dffbc816131b",
+      "bytes": 3195,
+      "width": 900,
+      "height": 68,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "19c-issue-foreign-series-mapping.png",
+      "guide_anchor": "#mixed-participants-in-one-upload",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_19c_issue_foreign_series_mapping",
+      "focus": "Reason field and BIDS mapping controls of the same row.",
+      "alt_text": "Reason field and BIDS mapping controls of the same foreign series row",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "448a41f7a5c637239e7f975da6e30a820e48b9df7d088bd38ed16198e2eb7b3c",
+      "bytes": 19254,
+      "width": 900,
+      "height": 354,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "20a-issue-protocol-finding.png",
+      "guide_anchor": "#protocol-dwi-gradients",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_20a_issue_protocol_finding",
+      "focus": "Dashboard protocol row for a committed session with the sequence, code and expected/observed counts.",
+      "alt_text": "Dashboard protocol row for the sequence and code under review",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "d76e4423a3533762bfe8ce048cf06dcd130bbc25974b004b6ff10fc7ddd75827",
+      "bytes": 13201,
+      "width": 900,
+      "height": 358,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "21a-issue-not-expected-header.png",
+      "guide_anchor": "#missing-session-and-dropout",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_21a_issue_not_expected_header",
+      "focus": "Not-expected panel header naming the subject/session and the no-data-change statement.",
+      "alt_text": "Not-expected panel header naming the subject and session and explaining that BIDS and DICOM files are not changed",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "c7a342a30cb338a6e6164e71041fdeedbea12f4fbcab188dbec29a7eb1a3ed09",
+      "bytes": 10773,
+      "width": 900,
+      "height": 75,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "21b-issue-not-expected-controls.png",
+      "guide_anchor": "#missing-session-and-dropout",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_21b_issue_not_expected_controls",
+      "focus": "Reason category, required reason field and the disabled apply control.",
+      "alt_text": "Not-expected panel controls: reason category, required reason and the disabled apply button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "9b99789a812e0972b056ed0c9f385f02040fba8095f587268b5c4a3d0b2e69ec",
+      "bytes": 17303,
+      "width": 900,
+      "height": 300,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "22-issue-identity-case-header.png",
+      "guide_anchor": "#identity-metadata-mismatch",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_22_issue_identity_case_header",
+      "focus": "Open-case switcher, case title, question, per-session names and attempt/evidence caption.",
+      "alt_text": "Identity case header with the open-case switcher, the case question, per-session names and the attempt/evidence caption",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "038900b62ba06398727bcd6722d08373d4551ac50bdb565dbb1a2409f38f9742",
+      "bytes": 33985,
+      "width": 900,
+      "height": 451,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "23a-issue-identity-case-outcomes.png",
+      "guide_anchor": "#identity-case-still-open-at-commit",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_23a_issue_identity_case_outcomes",
+      "focus": "Outcome radio with the three decision options.",
+      "alt_text": "Outcome radio with Keep / confirm same participant, Set flagged series aside and Escalate / ask a senior",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "5279799acf208a43f61a2010e30618410725662637409b1b105ca9376bece69e",
+      "bytes": 7111,
+      "width": 264,
+      "height": 104,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "23b-issue-identity-case-note.png",
+      "guide_anchor": "#identity-case-still-open-at-commit",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_23b_issue_identity_case_note",
+      "focus": "Evidence note filled with a short reason and the still-disabled Save decision.",
+      "alt_text": "Evidence note filled with a short reason and the still-disabled Save decision button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "55457b31d08f43060b24aed6d2e1f5ab897ec675e0373e12f3205c7fc376c6d9",
+      "bytes": 13523,
+      "width": 900,
+      "height": 216,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "24a-issue-recovery-session.png",
+      "guide_anchor": "#recover-a-historical-committed-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_24a_issue_recovery_session",
+      "focus": "BIDS-only session selector and the Preview recovery button.",
+      "alt_text": "BIDS-only session selector and the Preview recovery button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "fecb4f1116f3ede052e1e7c4f5d48b0c7019c41424246d693d9373162d2fcc46",
+      "bytes": 6261,
+      "width": 900,
+      "height": 124,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "24b-issue-recovery-sources.png",
+      "guide_anchor": "#recover-a-historical-committed-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_24b_issue_recovery_sources",
+      "focus": "Recovery preview metrics for NIfTI series and DICOM source.",
+      "alt_text": "Recovery preview metrics for NIfTI series and DICOM source",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "1310eddadfecd09f624bc57e0e9fbcb46c360b61e04d984d2a116fad894f3602",
+      "bytes": 4575,
+      "width": 727,
+      "height": 76,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "24c-issue-recovery-guards.png",
+      "guide_anchor": "#recover-a-historical-committed-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_24c_issue_recovery_guards",
+      "focus": "Recovery preview metrics for derivative references and the active HPC reference.",
+      "alt_text": "Recovery preview metrics for derivative references and the active HPC reference",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "ce5b639c9c068648462143cab626e3e36a7c228357d90bdd4342732097a4c5e5",
+      "bytes": 3832,
+      "width": 727,
+      "height": 76,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "24d-issue-recovery-confirm.png",
+      "guide_anchor": "#recover-a-historical-committed-session",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_24d_issue_recovery_confirm",
+      "focus": "Recovery warning, its caption and the typed RECOVER confirmation field.",
+      "alt_text": "Recovery warning, its caption and the RECOVER confirmation field",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "150b0748780f3e3bdc69ad0b6f50d5fdc11e474b6a8945b4c594534035dca840",
+      "bytes": 13465,
+      "width": 900,
+      "height": 178,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "25-issue-uncommit-blocked.png",
+      "guide_anchor": "#uncommit-and-replacement-guards",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_25_issue_uncommit_blocked",
+      "focus": "Uncommit panel with the backup path and the derivative block.",
+      "alt_text": "Uncommit panel showing the session, the file count, the timestamped backup path and the derivatives block",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "09c51458b9e4d031ed4141143af0e532f3a0f77ec47813718158e06dac787e30",
+      "bytes": 28229,
+      "width": 1400,
+      "height": 297,
+      "width_exception_reason": "The uncommit panel caption, the timestamped backup path and the blocking derivative reference are all longer than 900px, and the panel spans the full main column.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-22",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Recaptured at the guide re-derivation and opened and read in the image viewer at native size. The caption now reads 'project-authorized RAs, analysts and admins' and adds the re-checked account wording; the crop was widened to 1400px so no visible text is cut. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "26-issue-compare-same-session.png",
+      "guide_anchor": "#compare-series-warnings",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_26_issue_compare_same_session",
+      "focus": "Compare series with both sources on the same series and the trivial-comparison warning.",
+      "alt_text": "Compare series page with both sources set to the same series, the DICOM identifier table and the same-file warning",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "ee9b99b74a80001752c2fd5afc3d4d0c60af025d2c18e12517b1748729d44d49",
+      "bytes": 46720,
+      "width": 1120,
+      "height": 835,
+      "width_exception_reason": "The two source columns and the warning are side by side.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. The capture is wider than the 900px target and is scaled down by the documentation renderer; the body text remained legible at that scale. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "27-issue-accept-not-acquired.png",
+      "guide_anchor": "#accept-a-genuinely-missing-acquisition",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_27_issue_accept_not_acquired",
+      "focus": "Action column of a committed protocol row including Accept as not acquired.",
+      "alt_text": "Action column of a committed protocol row with Review & resolve protocol, Open Protocol Rules and Accept as not acquired",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "902576f7c3d0401397f02c071df4510d8502028b0592a88d2a73ace935c2901a",
+      "bytes": 16111,
+      "width": 237,
+      "height": 358,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "28a-issue-bids-without-source-sessions.png",
+      "guide_anchor": "#committed-without-bids-or-bids-without-a-source",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_28a_issue_bids_without_source_sessions",
+      "focus": "Expander header and the left half of its table (Subject, Session).",
+      "alt_text": "BIDS sessions without a DICOM source expander with the left half of its table, showing Subject and Session",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "ed8f3bab73d2af3ee5ba54e0f79c08622f46e76c9dd7fa26e3e5c58836b409ba",
+      "bytes": 8820,
+      "width": 752,
+      "height": 187,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "28b-issue-bids-without-source-status.png",
+      "guide_anchor": "#committed-without-bids-or-bids-without-a-source",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_28b_issue_bids_without_source_status",
+      "focus": "Right half of the same table with the Status column.",
+      "alt_text": "Right half of the same table showing the Status column",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "2837c37b892edc1d8005da9168e16bccf10941fd0c991595e42bad5d537673bb",
+      "bytes": 7176,
+      "width": 752,
+      "height": 187,
+      "width_exception_reason": "",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read in the image viewer at native size. No real subject ID, patient name, birth date, token or scanner filename is present. Absolute paths, where shown, belong to the harness staging root."
+      }
+    },
+    {
+      "filename": "29-issue-rerun-t1-check.png",
+      "guide_anchor": "#reassign-swap-and-migrate",
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_29_issue_rerun_t1_check",
+      "focus": "Longitudinal T1 comparison block with the reference selector and the Run T1 identity check button.",
+      "alt_text": "Longitudinal T1 comparison block with the reference selector and the Run T1 identity check button",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "sha256": "5d497c16bbfe8a280b2ac799bee9a2cdfe29c4dcd879c977714edccc175c4b18",
+      "bytes": 17986,
+      "width": 916,
+      "height": 223,
+      "width_exception_reason": "The crop is padded 16px to the left so the heading is not flush against the image border; that padding takes the width just past the 900px target.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Re-captured with a 16px left margin so the 'Longitudinal T1 comparison' heading is no longer flush against the image border, and re-read at native size and after downscaling to 900px. The heading, the reference selector and the Run T1 identity check button remained legible. No subject, session, patient name, birth date, token, e-mail or absolute user path is present; the reference label counts T1w files only."
+      }
+    },
+    {
+      "filename": "30-workflow-reassign-pending.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/dicom-ingest-workflows.md",
+          "anchor": "#6-correct-a-pending-upload-assigned-to-the-wrong-subject-or-session"
+        }
+      ],
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_30_workflow_reassign_pending",
+      "focus": "Pending job reassignment panel with the destination subject and session typed and the confirmation ticked.",
+      "alt_text": "Reassign panel of a pending job with the destination subject and session typed and the confirmation ticked",
+      "provenance": "driven",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "width_exception_reason": "The reassignment panel prints two inline consequence captions that wrap past 900px; 1120px keeps the destination fields, the confirmation and the Reassign job button intact.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read at native size and again after downscaling to 900px, the documentation target width. The panel text, both typed values, the ticked confirmation and the enabled Reassign job button remained legible. Only the synthetic identifiers sub-902 and ses-02 appear; no patient name, birth date, token, e-mail or absolute user path is present. The panel shows a prepared reassignment, not an applied one: the harness fills the fields and ticks the confirmation but never clicks Reassign job."
+      },
+      "sha256": "2b2a0d7294c6a3caa05e686896b9f41cb5d9ac98cd60ff9de156406590d01ab6",
+      "bytes": 31237,
+      "width": 1120,
+      "height": 436
+    },
+    {
+      "filename": "31-workflow-swap-preview.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/dicom-ingest-workflows.md",
+          "anchor": "#6-correct-a-pending-upload-assigned-to-the-wrong-subject-or-session"
+        }
+      ],
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_31_workflow_swap_preview",
+      "focus": "Previewed swap of two clean pending jobs, each with a single recorded patient name, and the before/after assignments.",
+      "alt_text": "Swap preview listing both pending jobs with their recorded patient names and the before and after subject assignments, above the typed SWAP confirmation field",
+      "provenance": "driven",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "width_exception_reason": "The swap preview block spans the full review column, and the crop is padded 16px to the left so the warning text is not flush against the image border; 1136px keeps both job lines and the typed SWAP field readable.",
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Re-captured with a 16px left margin so the leading warning text is no longer flush against the image border, and re-read at native size and after downscaling to 900px. Both job lines, the arrow notation and the Type SWAP to confirm field remained legible. Each job lists exactly one recorded name (SYNTHETIC^PATIENT^A and SYNTHETIC^PATIENT^B), so the preview is a clean two-pending-job swap; the harness stages a temporary single-identity partner for this capture and removes it afterwards. Only synthetic identifiers appear: sub-901, sub-902, ses-02 and the two synthetic names. No birth date, token, e-mail or absolute user path is present, and the swap was never applied."
+      },
+      "sha256": "0d99b16ec29146f16d37d1cc0de04266599b96afd597613e2c681b247f81e726",
+      "bytes": 19558,
+      "width": 1136,
+      "height": 312
+    },
+    {
+      "filename": "32-workflow-ses02-missing.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/dicom-ingest-workflows.md",
+          "anchor": "#2-add-ses-02-for-an-existing-participant"
+        }
+      ],
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_32_workflow_ses02_missing",
+      "focus": "Missing-session dashboard row for the expected follow-up session of an already committed subject.",
+      "alt_text": "Dashboard missing-session row for the expected follow-up session showing the subject/session, severity, code, message and expected/observed values",
+      "provenance": "driven",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read at native size; the crop is already 900px wide. The row shows sub-901 / ses-02 with the session_missing code and the expected/observed values. The state is staged: the harness moves the pending ses-02 job aside so the session is genuinely absent, and no DICOM, BIDS or identity data is involved. No patient name, birth date, token or absolute user path is present."
+      },
+      "sha256": "bd81ef9cc26c1c5f2f84972e8275959099a75dcb4ce046745d87b661973cd443",
+      "bytes": 12591,
+      "width": 900,
+      "height": 246,
+      "width_exception_reason": ""
+    },
+    {
+      "filename": "33-workflow-ses02-upload-target.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/dicom-ingest-workflows.md",
+          "anchor": "#2-add-ses-02-for-an-existing-participant"
+        }
+      ],
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_33_workflow_ses02_upload_target",
+      "focus": "Upload page with the follow-up session selected as the target and the confirmation banner.",
+      "alt_text": "Upload page with the follow-up session selected as the target and the confirmation banner naming the subject and session",
+      "provenance": "driven",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read at native size; the crop is already 900px wide. The sub-901 panel shows ses-01 committed and ses-02 not uploaded and highlighted as the selected target, with the Selected sub-901 / ses-02 banner below. Only synthetic subject and session identifiers appear; no patient name, birth date, token or absolute user path is present. The capture shows target selection only: no file was uploaded and no job was created."
+      },
+      "sha256": "2e51a97f18f5b39b73dd30c1991856e348b43be2f2c4e34770b472d1d7e1530d",
+      "bytes": 15529,
+      "width": 900,
+      "height": 225,
+      "width_exception_reason": ""
+    },
+    {
+      "filename": "34-workflow-both-sessions-final.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/dicom-ingest-workflows.md",
+          "anchor": "#2-add-ses-02-for-an-existing-participant"
+        }
+      ],
+      "scenario_source": "tests/e2e/ingest_doc_capture.py::test_capture_34_workflow_both_sessions_final",
+      "focus": "One participant panel with both sessions committed in BIDS.",
+      "alt_text": "Upload page panel for one participant showing both session buttons committed in BIDS",
+      "provenance": "staged",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [
+          "SYNTHETIC^PATIENT^A",
+          "SYNTHETIC^PATIENT^B"
+        ],
+        "birth_dates": []
+      },
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-12",
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Opened and read at native size; the crop is 249px wide and is not scaled. The panel shows sub-901 with ses-01 and ses-02 both marked committed. This state is staged, not produced by a real commit: the harness restores the pending job, marks it committed and writes a synthetic BIDS directory, exactly as it stages the committed ses-01 session. No patient name, birth date, token or absolute user path is present."
+      },
+      "sha256": "eea59e1cf74b6fb12d32936752a3f8578d784b4198e8c2c1bd4f62d8421cb2b4",
+      "bytes": 3411,
+      "width": 249,
+      "height": 81,
+      "width_exception_reason": ""
+    }
+  ],
+  "issue_coverage": [
+    {
+      "id": "AUTH-001",
+      "area": "login",
+      "source": "neuconn_app/utils/auth.py::render_login",
+      "symptoms": [
+        "Choose a project before signing in."
+      ],
+      "disposition": "documented",
+      "role": "any user",
+      "block_effect": "none (sign-in happens before any ingest state)",
+      "guide_anchor": "#sign-in-and-project-access",
+      "capture_ids": [
+        "01-login-project"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "AUTH-002",
+      "area": "login",
+      "source": "neuconn_app/utils/auth.py::render_login",
+      "symptoms": [
+        "Your account does not have access to that project."
+      ],
+      "disposition": "shared",
+      "role": "any user",
+      "block_effect": "none",
+      "guide_anchor": "#sign-in-and-project-access",
+      "capture_ids": [
+        "01-login-project"
+      ],
+      "rationale": "Same sign-in form; only the accepted project list differs."
+    },
+    {
+      "id": "AUTH-003",
+      "area": "login",
+      "source": "neuconn_app/utils/auth.py::authenticate",
+      "symptoms": [
+        "Invalid username or password.",
+        "Enter both username and password.",
+        "This account is disabled.",
+        "Too many failed attempts. Try again later."
+      ],
+      "disposition": "shared",
+      "role": "any user",
+      "block_effect": "none",
+      "guide_anchor": "#sign-in-and-project-access",
+      "capture_ids": [
+        "01-login-project"
+      ],
+      "rationale": "All four are post-submission messages on the same sign-in form."
+    },
+    {
+      "id": "AUTH-004",
+      "area": "login",
+      "source": "neuconn_app/utils/auth.py::render_login",
+      "symptoms": [
+        "No user accounts are configured yet.",
+        "No projects are configured. Ask an administrator to check projects.yaml."
+      ],
+      "disposition": "not-screenshotable",
+      "role": "administrator",
+      "block_effect": "none",
+      "guide_anchor": "#no-accounts-or-projects-configured",
+      "capture_ids": [],
+      "rationale": "The state needs a project without accounts or without a registry entry; the capture harness cannot stage it without removing the accounts every other capture depends on."
+    },
+    {
+      "id": "PART-001",
+      "area": "participants",
+      "source": "neuconn_app/pages_ingest/04_participants.py + utils/participants.py",
+      "symptoms": [
+        "Resolve these errors before applying:",
+        "Missing required participant_id column (or subject/subject_id alias).",
+        "Missing required group column (or grouping/arm/condition alias).",
+        "Row N: duplicate participant <id>.",
+        "Row N: group is required for <id>.",
+        "Row N: invalid Age <value>.",
+        "Row N: Gender/Sex must be M, F, or Other; got <value>.",
+        "Invalid column name <name>; use letters, digits, and underscores.",
+        "Duplicate column after normalization: <name>",
+        "Column N has an empty header.",
+        "The file must be UTF-8 encoded CSV or TSV.",
+        "The uploaded file is empty.",
+        "The uploaded file has no rows.",
+        "The current participants.tsv has no participant_id column.",
+        "Paste a table with a header row first."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks the participant apply; an unregistered participant blocks upload, preflight, inbox import, reassignment and commit",
+      "guide_anchor": "#participant-import-and-edit-errors",
+      "capture_ids": [
+        "08a-participants-import-diff-left",
+        "08b-participants-import-diff-right",
+        "08c-participants-import-confirm"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PART-002",
+      "area": "participants",
+      "source": "neuconn_app/utils/participant_editor.py",
+      "symptoms": [
+        "Row deletion is not allowed. Restore all original participant rows …",
+        "Existing participant ID <id> is locked. Restore it; …",
+        "New columns must be added through Paste table, not the grid: …"
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "blocks the grid apply",
+      "guide_anchor": "#participant-import-and-edit-errors",
+      "capture_ids": [
+        "08a-participants-import-diff-left",
+        "08b-participants-import-diff-right",
+        "08c-participants-import-confirm"
+      ],
+      "rationale": "Same preview/apply surface; only the editor differs."
+    },
+    {
+      "id": "PART-003",
+      "area": "participants",
+      "source": "neuconn_app/utils/participants.py",
+      "symptoms": [
+        "participants.tsv changed after the preview. Upload and preview again."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks the participant apply",
+      "guide_anchor": "#participant-table-changed-after-the-preview",
+      "capture_ids": [
+        "08a-participants-import-diff-left",
+        "08c-participants-import-confirm"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PART-004",
+      "area": "participants",
+      "source": "neuconn_app/pages_ingest/04_participants.py",
+      "symptoms": [
+        "The pasted content changed. Preview it again."
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "blocks the paste apply",
+      "guide_anchor": "#participant-table-changed-after-the-preview",
+      "capture_ids": [
+        "08a-participants-import-diff-left",
+        "08c-participants-import-confirm"
+      ],
+      "rationale": "Same stale-preview guard on the paste editor."
+    },
+    {
+      "id": "PART-005",
+      "area": "participants",
+      "source": "neuconn_app/pages_ingest/04_participants.py",
+      "symptoms": [
+        "The edit would not change the participant table.",
+        "New columns will be appended in this order: …",
+        "No participants are available for group counts.",
+        "The participant table is empty.",
+        "No participants have not expected / withdrawn sessions."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#participant-import-and-edit-errors",
+      "capture_ids": [],
+      "rationale": "Informational or empty-state text on read-only participant views; no action beyond noticing the state is required."
+    },
+    {
+      "id": "PART-006",
+      "area": "participants",
+      "source": "neuconn_app/pages_ingest/04_participants.py",
+      "symptoms": [
+        "Session expectations could not be loaded: <error>"
+      ],
+      "disposition": "reference",
+      "role": "administrator",
+      "block_effect": "none",
+      "guide_anchor": "#missing-session-and-dropout",
+      "capture_ids": [],
+      "rationale": "A read-only loading failure of the session-expectation table; the fix is project configuration, described in the reference sections."
+    },
+    {
+      "id": "PART-007",
+      "area": "all pages",
+      "source": "neuconn_app/pages_ingest/*",
+      "symptoms": [
+        "No active project."
+      ],
+      "disposition": "internal",
+      "role": "n/a",
+      "block_effect": "none",
+      "guide_anchor": "#unexpected-errors-and-tracebacks",
+      "capture_ids": [],
+      "rationale": "Session-state guard: the page cannot render without an active project, so no user action on the page can change it. The response (reload and report) is documented in the unexpected-errors procedure."
+    },
+    {
+      "id": "UPL-001",
+      "area": "upload",
+      "source": "neuconn_app/utils/ingest_validation.py",
+      "symptoms": [
+        "<subject> is not registered in <bids>/participants.tsv. Open Participants and add the participant before uploading.",
+        "<session> is not configured for project <id>. Expected sessions: …",
+        "Project <id> has no expected_sessions configured. Define the session list in projects.yaml before uploading."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks job creation",
+      "guide_anchor": "#unregistered-subject-or-undefined-session",
+      "capture_ids": [
+        "12-batch-preflight"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "UPL-002",
+      "area": "upload",
+      "source": "neuconn_app/utils/ingest_validation.py + pages_ingest/01_upload.py",
+      "symptoms": [
+        "<subject> / <session> is marked <status>. It is not available for upload.",
+        "<subject> / <session> is marked <status>; upload is disabled until an administrator restores the session."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator to restore)",
+      "block_effect": "blocks job creation",
+      "guide_anchor": "#session-marked-not-expected",
+      "capture_ids": [
+        "10c-upload-status-legend-blocked"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "UPL-003",
+      "area": "upload",
+      "source": "neuconn_app/pages_ingest/01_upload.py + utils/ingest_jobs.py",
+      "symptoms": [
+        "Browser uploads are limited to 500 MB total. Use the shared DICOM inbox for full sessions.",
+        "Large browser upload detected. For full sessions, use the shared DICOM inbox; the browser may time out or fail.",
+        "No files were selected.",
+        "Upload either one ZIP or individual DICOM files, not both.",
+        "Unsafe uploaded filename: <name>",
+        "No usable DICOM files were received.",
+        "Inbox upload target already exists: <path>",
+        "No items found in `<dicom_dir>`."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks job creation",
+      "guide_anchor": "#upload-source-problems",
+      "capture_ids": [
+        "11-upload-data-source"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "UPL-004",
+      "area": "upload",
+      "source": "neuconn_app/utils/dicom_ingest.py",
+      "symptoms": [
+        "ZIP has N entries; limit is M.",
+        "Unsafe absolute path in ZIP: <name>",
+        "Unsafe path in ZIP: <name>",
+        "Symlink entry not allowed in ZIP: <name>",
+        "ZIP expands beyond the N GB limit."
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "blocks job creation",
+      "guide_anchor": "#upload-source-problems",
+      "capture_ids": [
+        "11-upload-data-source"
+      ],
+      "rationale": "Same upload source surface; the archive is rejected before any job is created."
+    },
+    {
+      "id": "UPL-005",
+      "area": "upload",
+      "source": "neuconn_app/pages_ingest/01_upload.py",
+      "symptoms": [
+        "No participants are registered. Add participants before uploading DICOMs."
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "blocks job creation",
+      "guide_anchor": "#unregistered-subject-or-undefined-session",
+      "capture_ids": [
+        "12-batch-preflight"
+      ],
+      "rationale": "The same registration rule, shown as an empty participant grid."
+    },
+    {
+      "id": "UPL-006",
+      "area": "upload",
+      "source": "neuconn_app/pages_ingest/01_upload.py",
+      "symptoms": [
+        "No registered subjects match the current filter.",
+        "Every registered subject has committed BIDS or an explicit not-expected override for each configured session.",
+        "Recorded DICOM PatientName: …",
+        "Choose one of the predefined sessions above.",
+        "Selected <subject> / <session>. Next, choose the DICOM data source below."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#normal-ingest-path",
+      "capture_ids": [],
+      "rationale": "Filter empty states and normal-path confirmations; they describe what the page already did rather than a problem."
+    },
+    {
+      "id": "UPL-007",
+      "area": "upload",
+      "source": "neuconn_app/pages_ingest/01_upload.py + utils/ingest_jobs.py",
+      "symptoms": [
+        "The worker failed. Open Jobs & History to inspect the log.",
+        "Could not read job status: <error>",
+        "Cannot start a worker for job status <status>.",
+        "A worker is already running for this job."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin to read logs; administrator to cancel, re-ingest or retry the worker",
+      "block_effect": "no commit is possible from a failed attempt",
+      "guide_anchor": "#jobs-logs-and-cancellation",
+      "capture_ids": [
+        "13-review-pair-attempt"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "UPL-008",
+      "area": "upload",
+      "source": "neuconn_app/pages_ingest/01_upload.py",
+      "symptoms": [
+        "Worker is running. This panel refreshes automatically.",
+        "Conversion and mapping are ready for review.",
+        "This job has been committed."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#normal-ingest-path",
+      "capture_ids": [],
+      "rationale": "Job-status panel text describing a normal transition."
+    },
+    {
+      "id": "UPL-009",
+      "area": "upload",
+      "source": "neuconn_app/uploader_server.py",
+      "symptoms": [
+        "❌ Blocked / ✅ Eligible per preflight group",
+        "Already uploaded: committed BIDS session exists at <path>.",
+        "Already uploaded: ingest job <id> is <status>. Open Jobs & History or Review & Commit instead of creating a duplicate.",
+        "Batch uploads require a sub-*/ses-* path. Extra folder text such as 'sub-002 dicom' is allowed. N file(s) did not match…",
+        "Resolve all preflight errors",
+        "Missing or invalid upload link. Generate a new link from the NeuConn app."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks the whole batch",
+      "guide_anchor": "#batch-preflight-blocked",
+      "capture_ids": [
+        "12-batch-preflight"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "UPL-010",
+      "area": "upload",
+      "source": "neuconn_app/utils/uploader_auth.py",
+      "symptoms": [
+        "Missing upload token.",
+        "Invalid upload token.",
+        "Malformed upload token.",
+        "Upload token belongs to a different project.",
+        "Upload token has expired; generate a new link."
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "blocks the batch uploader",
+      "guide_anchor": "#batch-preflight-blocked",
+      "capture_ids": [
+        "12-batch-preflight"
+      ],
+      "rationale": "Same uploader page; the fix is Refresh batch upload link."
+    },
+    {
+      "id": "UPL-011",
+      "area": "upload",
+      "source": "neuconn_app/utils/dicom_ingest.py",
+      "symptoms": [
+        "dcm2niix path is not configured.",
+        "dcm2niix not found: <path>",
+        "dcm2niix timed out after N s for series <name>",
+        "dcm2niix failed for series <name>: <stderr>"
+      ],
+      "disposition": "not-screenshotable",
+      "role": "administrator",
+      "block_effect": "no NIfTI is produced, so nothing can be committed",
+      "guide_anchor": "#conversion-and-data-integrity",
+      "capture_ids": [],
+      "rationale": "Requires a real converter failure; the synthetic lane uses a deterministic fake dcm2niix and the real converter path stays quarantined."
+    },
+    {
+      "id": "DASH-001",
+      "area": "dashboard",
+      "source": "neuconn_app/utils/ingest_summary.py",
+      "symptoms": [
+        "session_missing — Expected session has not been uploaded or committed.",
+        "session_not_queued"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (coverage finding)",
+      "guide_anchor": "#missing-session-and-dropout",
+      "capture_ids": [
+        "04-dashboard-missing-session",
+        "05-dashboard-missing-session-actions"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "DASH-002",
+      "area": "dashboard",
+      "source": "neuconn_app/utils/ingest_summary.py",
+      "symptoms": [
+        "committed_without_bids — BIDS session missing despite a committed job record",
+        "Committed BIDS session is missing: <path>",
+        "BIDS sessions without a DICOM source (N)"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator for recovery)",
+      "block_effect": "none",
+      "guide_anchor": "#committed-without-bids-or-bids-without-a-source",
+      "capture_ids": [
+        "28a-issue-bids-without-source-sessions",
+        "28b-issue-bids-without-source-status"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "DASH-003",
+      "area": "dashboard",
+      "source": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+      "symptoms": [
+        "No items in this category for the current filters.",
+        "No session-coverage items for the current view.",
+        "No ingest jobs yet.",
+        "No protocol deviations have been accepted.",
+        "Every committed BIDS session has an available DICOM source.",
+        "Project metadata changed during this scan. The findings are usable, but reload or Rescan to reconcile the latest changes.",
+        "A metadata refresh is already running. The current snapshot remains usable; try Rescan again shortly.",
+        "The disposable metadata index was rebuilt successfully."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#missing-session-and-dropout",
+      "capture_ids": [],
+      "rationale": "Empty states and scan-state information; the Rescan control that answers them is described in the dashboard reference section."
+    },
+    {
+      "id": "DASH-004",
+      "area": "dashboard",
+      "source": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+      "symptoms": [
+        "Administrator access is required to change session expectations."
+      ],
+      "disposition": "documented",
+      "role": "administrator",
+      "block_effect": "none",
+      "guide_anchor": "#missing-session-and-dropout",
+      "capture_ids": [
+        "21a-issue-not-expected-header",
+        "21b-issue-not-expected-controls"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "DASH-005",
+      "area": "dashboard",
+      "source": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+      "symptoms": [
+        "The selected ingest job no longer exists."
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#review-navigation-and-attempts",
+      "capture_ids": [
+        "13-review-pair-attempt"
+      ],
+      "rationale": "A stale job reference; the recovery is to reselect the attempt."
+    },
+    {
+      "id": "DASH-006",
+      "area": "dashboard",
+      "source": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+      "symptoms": [
+        "You are not authorized to review protocol deviations in this project."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#accept-a-genuinely-missing-acquisition",
+      "capture_ids": [],
+      "rationale": "Role restriction shown to an unauthorized user; the action itself and its role rule are documented in the acceptance procedure."
+    },
+    {
+      "id": "ID-001",
+      "area": "identity",
+      "source": "neuconn_app/utils/ingest_summary.py + pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "identity_mixed_patients — The upload contains more than one DICOM patient identity. Exclude the foreign series before commit.",
+        "This upload contains multiple PatientName values. Verify the study record and exclude any series belonging to another participant.",
+        "These series belong to a different DICOM patient identity than the rest of this job: …",
+        "Series N (…) carries a different DICOM patient identity than the rest of this job (N DICOMs).",
+        "This job does not have exactly one DICOM patient identity. Exclude the foreign series first."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "a failed DICOM identity/data check blocks commit",
+      "guide_anchor": "#mixed-participants-in-one-upload",
+      "capture_ids": [
+        "18-issue-mixed-patients",
+        "19a-issue-foreign-series-row",
+        "19b-issue-foreign-series-action",
+        "19c-issue-foreign-series-mapping"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "ID-002",
+      "area": "identity",
+      "source": "neuconn_app/utils/ingest_summary.py + utils/identity_history.py",
+      "symptoms": [
+        "identity_patient_id_mismatch — DICOM PatientID does not match the target subject ID.",
+        "identity_name_mismatch",
+        "identity_name_not_checked — Not checked, not a match",
+        "identity_birth_date_mismatch",
+        "identity_history_mismatch"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "an open identity case blocks commit",
+      "guide_anchor": "#identity-metadata-mismatch",
+      "capture_ids": [
+        "06-dashboard-identity-issue",
+        "22-issue-identity-case-header"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "ID-003",
+      "area": "identity",
+      "source": "neuconn_app/utils/ingest_summary.py + pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "identity_stored_key_mismatch",
+        "identity_dicom_key_mismatch",
+        "DICOM identity hash differs from the stored key"
+      ],
+      "disposition": "documented",
+      "role": "administrator for the key update",
+      "block_effect": "an open identity case blocks commit",
+      "guide_anchor": "#identity-metadata-mismatch",
+      "capture_ids": [
+        "22-issue-identity-case-header"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "ID-004",
+      "area": "identity",
+      "source": "neuconn_app/utils/ingest_summary.py + utils/t1_identity.py",
+      "symptoms": [
+        "identity_t1_low",
+        "identity_t1_warn",
+        "identity_t1_unavailable",
+        "identity_duplicate_session",
+        "T1 identity is in the warning band. Inspect the overlay before importing.",
+        "T1 identity could not be computed. Administrator review is required.",
+        "T1 identity failed. Import is blocked unless an administrator overrides it.",
+        "T1 identity failed. Commit is blocked.",
+        "T1 identity is unavailable.",
+        "T1 identity is in the warning band. Confirm that you inspected the overlay."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator for the override)",
+      "block_effect": "a failed or unavailable T1 identity blocks commit",
+      "guide_anchor": "#t1-identity-score",
+      "capture_ids": [
+        "14-review-identity-evidence",
+        "16-review-commit-gates"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "ID-010",
+      "area": "identity",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "🔁 Run T1 identity check",
+        "No included T1w series is available for the check."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "reassignment and swap reset the T1 checks, so commit is blocked again until this control is re-run",
+      "guide_anchor": "#reassign-swap-and-migrate",
+      "capture_ids": [
+        "29-issue-rerun-t1-check"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "ID-005",
+      "area": "identity",
+      "source": "neuconn_app/utils/identity_cases.py + utils/identity_ledger.py",
+      "symptoms": [
+        "N identity case(s) still require a decision. Open **Verify Identity** before committing.",
+        "Evidence changed since this case was opened. Rescan before deciding.",
+        "A strong identity conflict requires an administrator decision.",
+        "This case has a strong identity conflict; an administrator must confirm it.",
+        "A review note of at least 10 characters is required.",
+        "Do not enter PatientName in the audit note; describe the evidence instead.",
+        "Do not enter PatientID, birth dates, or other numeric identifiers.",
+        "Do not enter PatientID or other participant identifiers in the audit note.",
+        "Committed sessions are read-only; request an admin quarantine review.",
+        "No specific series can be set aside for this case. Choose another outcome.",
+        "The flagged series changed before the decision. Rescan the case.",
+        "Cannot set aside a series with an empty SeriesInstanceUID."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator for strong conflicts)",
+      "block_effect": "an open case blocks commit",
+      "guide_anchor": "#identity-case-still-open-at-commit",
+      "capture_ids": [
+        "23a-issue-identity-case-outcomes",
+        "23b-issue-identity-case-note",
+        "16-review-commit-gates"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "ID-006",
+      "area": "identity",
+      "source": "neuconn_app/utils/interactive_identity.py + utils/t1_identity.py",
+      "symptoms": [
+        "Interactive viewer unavailable: <error>",
+        "Could not compute cross-session T1w similarity: <error>",
+        "Could not compute within-session similarity: <error>",
+        "Configured DeepBet executable is not available: <path>",
+        "FSL FLIRT is not available.",
+        "Neither DeepBet nor FSL BET is available for brain extraction.",
+        "The configured ITK-Elastix Python interpreter is not available.",
+        "Unsupported registration engine: <engine>",
+        "The registration transform is missing; register again.",
+        "The registered overlay/mask shape does not match the reference …"
+      ],
+      "disposition": "not-screenshotable",
+      "role": "administrator for tool configuration",
+      "block_effect": "none (supporting evidence only)",
+      "guide_anchor": "#overlay-registration-and-similarity-evidence",
+      "capture_ids": [],
+      "rationale": "The interactive overlay and the registration engines are quarantined in the synthetic E2E lane, so the harness cannot stage a real failure."
+    },
+    {
+      "id": "ID-007",
+      "area": "identity",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py + 06_verify_identity.py",
+      "symptoms": [
+        "Within-session similarity has not been computed for this older job. New ingest jobs compute it before review.",
+        "No eligible within-session comparisons were found.",
+        "No saved image-similarity score is available. Use the compute buttons below.",
+        "No acquisition timestamps are available. Timeline evidence is Not checked.",
+        "No readable PatientName is available for comparison.",
+        "No DICOM consistency report is available for this job.",
+        "Cross-session T1w result: <status>",
+        "Within-session result: <status>",
+        "Identity key updated. T1 status is now <status>.",
+        "Resolved by <actor> at <timestamp>: <decision>",
+        "Prepared correction: <note>",
+        "No identity cases match the current filters.",
+        "Verification recorded. No imaging data was changed."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#overlay-registration-and-similarity-evidence",
+      "capture_ids": [],
+      "rationale": "Informational evidence states; the reference sections explain what each one means and which compute button answers it."
+    },
+    {
+      "id": "ID-008",
+      "area": "identity",
+      "source": "neuconn_app/utils/identity_cases.py",
+      "symptoms": [
+        "Unsupported identity decision: <value>"
+      ],
+      "disposition": "internal",
+      "role": "n/a",
+      "block_effect": "none",
+      "guide_anchor": "#unexpected-errors-and-tracebacks",
+      "capture_ids": [],
+      "rationale": "A programmer error for an unknown decision value; no user action can produce or resolve it."
+    },
+    {
+      "id": "ID-009",
+      "area": "identity",
+      "source": "neuconn_app/pages_ingest/06_verify_identity.py + utils/identity_cases.py",
+      "symptoms": [
+        "<error>. The invalid identity link was cleared; select a case manually.",
+        "Identity case project <id> does not match active project <id>",
+        "Identity case <id> was not found in the requested session",
+        "Identity attempt <id> was not found in the requested session",
+        "Identity issue <code> was not found in the requested case selection",
+        "No identity cases match the requested session"
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#review-navigation-and-attempts",
+      "capture_ids": [
+        "13-review-pair-attempt"
+      ],
+      "rationale": "The same ownership guard as the review deep links; the fix is to reselect the case manually."
+    },
+    {
+      "id": "PRO-001",
+      "area": "protocol",
+      "source": "neuconn_app/utils/protocol_checks.py",
+      "symptoms": [
+        "protocol_series_missing",
+        "protocol_series_extra",
+        "Missing expected series: …",
+        "Extra series: …",
+        "Protocol finding focus: `<sequence>` (`<code>`)"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (review finding)",
+      "guide_anchor": "#protocol-series-count",
+      "capture_ids": [
+        "20a-issue-protocol-finding"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PRO-002",
+      "area": "protocol",
+      "source": "neuconn_app/utils/protocol_checks.py",
+      "symptoms": [
+        "sequence_volume_mismatch",
+        "sequence_geometry_mismatch",
+        "sequence_voxel_size_mismatch",
+        "sequence_tr_mismatch",
+        "sequence_phase_encoding_mismatch"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (review finding)",
+      "guide_anchor": "#protocol-sequence-parameters",
+      "capture_ids": [
+        "20a-issue-protocol-finding"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PRO-003",
+      "area": "protocol",
+      "source": "neuconn_app/utils/protocol_checks.py",
+      "symptoms": [
+        "dwi_gradient_missing",
+        "dwi_gradient_count_mismatch"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (review finding)",
+      "guide_anchor": "#protocol-dwi-gradients",
+      "capture_ids": [
+        "20a-issue-protocol-finding"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PRO-004",
+      "area": "protocol",
+      "source": "neuconn_app/utils/protocol_exceptions.py",
+      "symptoms": [
+        "Only a protocol_series_missing finding can be accepted with this action.",
+        "The protocol finding changed after the preview. Rescan and review it again.",
+        "Acceptance currently requires a committed physical BIDS session.",
+        "The protocol finding belongs to another project.",
+        "Acceptance requires a committed/completed protocol finding.",
+        "An authenticated actor is required.",
+        "Protocol acceptance requires an RA, analyst or admin role.",
+        "A documented reason is required.",
+        "Duplicate protocol exception target in <path>: <key>"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (acceptance does not weaken any gate)",
+      "guide_anchor": "#accept-a-genuinely-missing-acquisition",
+      "capture_ids": [
+        "27-issue-accept-not-acquired"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PRO-005",
+      "area": "protocol",
+      "source": "neuconn_app/utils/exclusion_rules.py + pages_ingest/05_mri_protocol.py",
+      "symptoms": [
+        "SeriesDescription regex is required.",
+        "Invalid regular expression: <error>",
+        "This exclusion pattern already exists.",
+        "Excluded N series in M pending jobs.",
+        "All series are excluded or unsupported. Enable the toggle above to inspect them.",
+        "Show excluded / unsupported series (scouts, reports, derived maps)"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator for rule changes)",
+      "block_effect": "none",
+      "guide_anchor": "#exclusion-rules-and-unsupported-series",
+      "capture_ids": [
+        "15-review-series-mapping"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "PRO-006",
+      "area": "protocol",
+      "source": "neuconn_app/pages_ingest/05_mri_protocol.py",
+      "symptoms": [
+        "No expected-session schedule is configured.",
+        "No expected sequences are configured."
+      ],
+      "disposition": "reference",
+      "role": "administrator",
+      "block_effect": "none",
+      "guide_anchor": "#unregistered-subject-or-undefined-session",
+      "capture_ids": [],
+      "rationale": "Read-only reference page empty states; the fix is project configuration."
+    },
+    {
+      "id": "MAP-001",
+      "area": "mapping",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py + utils/bids_commit.py",
+      "symptoms": [
+        "N series still need a decision before commit.",
+        "N series still need review/exclusion before commit.",
+        "Series N: enter a target filename.",
+        "Series N: the filename must not contain path separators.",
+        "Series N: the filename must start with `sub-<id>_ses-<session>_`.",
+        "Series N: <path safety error>",
+        "Mapping has an empty target path.",
+        "Duplicate target in commit plan: <target>",
+        "Unsafe target path for <subject>/<session>: <rel>",
+        "Target already exists and will not be overwritten: <candidate>"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks commit",
+      "guide_anchor": "#mapping-and-target-errors",
+      "capture_ids": [
+        "15-review-series-mapping",
+        "16-review-commit-gates"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "MAP-002",
+      "area": "mapping",
+      "source": "neuconn_app/utils/bids_commit.py",
+      "symptoms": [
+        "Job <id> is <status>; only review-ready ingest attempts can be committed.",
+        "Attempt ownership changed before commit: <error>",
+        "A newer ingest attempt exists for <subject>/<session>: <id>.",
+        "Newer attempt <id> is active for this session. Review it first or explicitly cancel/supersede it before committing this older attempt."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "blocks commit of the older attempt",
+      "guide_anchor": "#duplicate-or-already-uploaded-session",
+      "capture_ids": [
+        "12-batch-preflight"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "MAP-003",
+      "area": "mapping",
+      "source": "neuconn_app/utils/bids_commit.py",
+      "symptoms": [
+        "T1 identity check failed; administrator override required.",
+        "T1 identity check unavailable; administrator override required.",
+        "DICOM identity check failed; administrator override required.",
+        "DICOM identity/data checks failed. Commit is blocked.",
+        "Cannot register multiple DICOM patient identities for one subject. Resolve the identity review before committing."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator for the override)",
+      "block_effect": "blocks commit",
+      "guide_anchor": "#t1-identity-score",
+      "capture_ids": [
+        "16-review-commit-gates"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "MAP-004",
+      "area": "mapping",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "Committed N files for <subject> / <session>.",
+        "No preview available for this series."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#normal-ingest-path",
+      "capture_ids": [],
+      "rationale": "Normal-path confirmations and a preview empty state."
+    },
+    {
+      "id": "MAP-005",
+      "area": "mapping",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "Committed, but raw DICOM archive could not be moved: <error>"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (the commit already happened)",
+      "guide_anchor": "#conversion-and-data-integrity",
+      "capture_ids": [
+        "16-review-commit-gates"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "INT-001",
+      "area": "integrity",
+      "source": "neuconn_app/utils/ingest_summary.py",
+      "symptoms": [
+        "integrity_conversion_failed — Series N (…) could not be converted.",
+        "integrity_instance_gap — Series N (…) has M missing DICOM instance(s).",
+        "integrity_multiple_studies — The upload contains N different studies.",
+        "integrity_dicom_failure",
+        "Series N (…) could not be converted."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "unresolved mappings and failed DICOM checks block commit",
+      "guide_anchor": "#conversion-and-data-integrity",
+      "capture_ids": [
+        "16-review-commit-gates"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "INT-002",
+      "area": "integrity",
+      "source": "neuconn_app/utils/ingest_summary.py",
+      "symptoms": [
+        "integrity_mapping_unresolved — Series N (…) still needs a mapping decision."
+      ],
+      "disposition": "shared",
+      "role": "RA or admin",
+      "block_effect": "blocks commit",
+      "guide_anchor": "#mapping-and-target-errors",
+      "capture_ids": [
+        "16-review-commit-gates"
+      ],
+      "rationale": "The same unresolved-series gate, reported as a dashboard finding."
+    },
+    {
+      "id": "INT-003",
+      "area": "integrity",
+      "source": "neuconn_app/utils/ingest_summary.py",
+      "symptoms": [
+        "integrity_worker_failed — The ingest worker failed. Open the job log for details."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin to read logs; administrator to cancel, re-ingest or retry the worker",
+      "block_effect": "no commit is possible from a failed attempt",
+      "guide_anchor": "#jobs-logs-and-cancellation",
+      "capture_ids": [
+        "13-review-pair-attempt"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "INT-004",
+      "area": "jobs",
+      "source": "neuconn_app/pages_ingest/03_jobs.py",
+      "symptoms": [
+        "No log yet.",
+        "No ingest jobs yet."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#jobs-logs-and-cancellation",
+      "capture_ids": [],
+      "rationale": "Empty states of the read-only job log view."
+    },
+    {
+      "id": "NAV-001",
+      "area": "review",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py + utils/review_navigation.py",
+      "symptoms": [
+        "Attempt <id> is not available for <subject> / <session>. The invalid attempt link was cleared; select an attempt manually.",
+        "The selected attempt changed or no longer belongs to this project/subject/session. Reload the session before taking any action.",
+        "<error>. The invalid link was cleared; select a subject/session manually.",
+        "No visible ingest attempt is available for this session.",
+        "This job has no series summary yet. Check Jobs & History for errors.",
+        "This historical session has no ingest-job attempt.",
+        "Review session project <id> does not match the active project <id>",
+        "Attempt <id> does not belong to <key>"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "actions on a mismatched attempt are refused",
+      "guide_anchor": "#review-navigation-and-attempts",
+      "capture_ids": [
+        "13-review-pair-attempt"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "REC-001",
+      "area": "recovery",
+      "source": "neuconn_app/utils/uncommit.py + pages_ingest/00_ingest_dashboard.py",
+      "symptoms": [
+        "Uncommit is blocked because derivatives reference this session. Invalidate or review them first.",
+        "Uncommit is blocked by an active HPC workflow reference.",
+        "Replacement is blocked because derivatives reference this session.",
+        "Replacement is blocked by an active HPC workflow.",
+        "The job state changed after the preview. Preview again.",
+        "Derivatives appeared after the preview; uncommit is blocked.",
+        "An active HPC workflow appeared after the preview; uncommit is blocked.",
+        "The backup destination already exists; preview again.",
+        "Uncommit is blocked because derivatives or an active HPC workflow reference this session."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "the session stays committed",
+      "guide_anchor": "#uncommit-and-replacement-guards",
+      "capture_ids": [
+        "25-issue-uncommit-blocked"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "REC-002",
+      "area": "recovery",
+      "source": "neuconn_app/utils/bids_recovery.py + pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "No DICOM source was found. Recovery is still possible, but identity verification will be limited.",
+        "Recovery itself is allowed, but uncommit/migration remains blocked until the derivative or active-HPC references are cleared.",
+        "An ingest job already exists for <subject>/<session>; recovery is not needed.",
+        "Committed BIDS session is missing: <path>",
+        "No NIfTI files were found in <path>",
+        "The BIDS session changed after the preview. Preview again.",
+        "The DICOM source changed after the preview. Preview again.",
+        "Administrator access is required to recover a committed session.",
+        "No recoverable NIfTI series were found."
+      ],
+      "disposition": "documented",
+      "role": "administrator",
+      "block_effect": "none (the recovered job is already committed)",
+      "guide_anchor": "#recover-a-historical-committed-session",
+      "capture_ids": [
+        "24a-issue-recovery-session",
+        "24b-issue-recovery-sources",
+        "24c-issue-recovery-guards",
+        "24d-issue-recovery-confirm"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "REC-003",
+      "area": "recovery",
+      "source": "neuconn_app/utils/subject_admin.py + utils/subject_swap.py",
+      "symptoms": [
+        "This job is already committed. Use the committed-subject migration tool instead.",
+        "Cannot reassign a job with status <status>.",
+        "Choose two different ingest jobs.",
+        "The two jobs already have the same subject assignment.",
+        "Job <id> changed after the preview. Preview again.",
+        "Job <id> series mappings changed after the preview. Preview again.",
+        "Source and target subject IDs are identical.",
+        "Source BIDS subject does not exist: <src>",
+        "Target subject already exists: <dst>. Merging is not supported.",
+        "Target file already exists: <target>",
+        "<to_sub> already exists in participants.tsv.",
+        "Target QC key already exists: <key>",
+        "Target identity registry already exists: <path>",
+        "Derivative files still reference the old subject ID. Move/rename or re-run preprocessing before migrating raw BIDS.",
+        "Apply is blocked because derivative files still reference the old subject ID."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "reassign and swap reset the T1 identity checks, so commit is blocked again",
+      "guide_anchor": "#reassign-swap-and-migrate",
+      "capture_ids": [
+        "19a-issue-foreign-series-row"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "REC-004",
+      "area": "recovery",
+      "source": "neuconn_app/pages_ingest/02_review_commit.py",
+      "symptoms": [
+        "Reassigned to <subject> / <session>. Data check: <status>.",
+        "Swapped both pending job subjects. Backup: <path>",
+        "Migrated <from> → <to>. Backup: <path>",
+        "This rewrites the committed BIDS subject folder, filenames, participants.tsv, QC keys, and identity registry. A backup is created first.",
+        "Verify both identities and destinations. Applying exchanges the subjects on both jobs and resets their T1 identity checks.",
+        "No other pending job is available for a subject swap."
+      ],
+      "disposition": "reference",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#reassign-swap-and-migrate",
+      "capture_ids": [],
+      "rationale": "Success confirmations and pre-action warnings; the action itself and its guards are documented in the procedure."
+    },
+    {
+      "id": "REC-005",
+      "area": "recovery",
+      "source": "neuconn_app/pages_ingest/00_ingest_dashboard.py",
+      "symptoms": [
+        "Remove & upload again",
+        "Source unavailable; use Remove & upload again instead.",
+        "Re-ingest (admin required)"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin (administrator for re-ingest)",
+      "block_effect": "the session must pass the commit gates again",
+      "guide_anchor": "#remove-and-upload-again",
+      "capture_ids": [
+        "07-dashboard-identity-actions"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "CMP-001",
+      "area": "comparison",
+      "source": "neuconn_app/pages_ingest/07_compare_series.py + 06_verify_identity.py",
+      "symptoms": [
+        "The same file is selected twice; the comparison would be trivial.",
+        "A and B are from the same subject and session. For a cross-session identity check, select a different session…",
+        "Select two available imaging series to begin.",
+        "No visible ingest attempts for <key>",
+        "Verification recorded. No imaging data was changed."
+      ],
+      "disposition": "documented",
+      "role": "RA or admin",
+      "block_effect": "none (read-only tool)",
+      "guide_anchor": "#compare-series-warnings",
+      "capture_ids": [
+        "26-issue-compare-same-session"
+      ],
+      "rationale": ""
+    },
+    {
+      "id": "CMP-002",
+      "area": "comparison",
+      "source": "neuconn_app/utils/series_verification.py (pair errors and warnings)",
+      "symptoms": [
+        "pair error / pair warning returned by the comparison"
+      ],
+      "disposition": "not-screenshotable",
+      "role": "RA or admin",
+      "block_effect": "none",
+      "guide_anchor": "#compare-series-warnings",
+      "capture_ids": [],
+      "rationale": "A registration pair result requires the quarantined FSL/Elastix engines, which the synthetic lane cannot run."
+    },
+    {
+      "id": "BULK-001",
+      "area": "cli",
+      "source": "script/import_inbox_batch.py",
+      "symptoms": [
+        "preview line per session with the skip reason",
+        "skips unregistered participants, undefined sessions, sessions already in BIDS and sessions that already have a job",
+        "refuses a session whose DICOM PatientID disagrees with the folder subject",
+        "--include-identity-mismatch"
+      ],
+      "disposition": "documented",
+      "role": "RA or admin with shell access",
+      "block_effect": "the imported job must pass the normal commit gates",
+      "guide_anchor": "#bulk-inbox-import",
+      "capture_ids": [],
+      "rationale": "Command-line output rather than a browser state; the equivalent browser evidence for the same rules is the batch preflight capture (12-batch-preflight)."
+    },
+    {
+      "id": "ERR-001",
+      "area": "unexpected",
+      "source": "neuconn_app/pages_ingest/*",
+      "symptoms": [
+        "st.exception traceback",
+        "unexpected error banner"
+      ],
+      "disposition": "documented",
+      "role": "any user",
+      "block_effect": "none by itself",
+      "guide_anchor": "#unexpected-errors-and-tracebacks",
+      "capture_ids": [],
+      "rationale": "A traceback cannot be staged deterministically; the response is procedural (reload, note the message, report it)."
+    }
+  ],
+  "documents": [
+    "docs/user/workflows/dicom-ingest.md",
+    "docs/user/workflows/dicom-ingest-workflows.md"
+  ],
+  "capture_document_rule": "A capture row without a 'documents' list belongs to the primary guide ('guide') at 'guide_anchor'. A row that declares 'documents' lists every Markdown document and anchor that uses it, and its 'guide_anchor' is null. Every row must be referenced by at least one of the declared documents.",
+  "harness_note": "Every capture in this manifest was regenerated by the current opt-in harness against the current application at the guide re-derivation (2026-12-22). Only capture 25 was promoted from that run: its uncommit panel caption changed with the analyst role and the re-checked account wording, and its crop was widened from 1120px to 1400px so the text-cut guard no longer refuses it. Captures 01-24 and 26-34 are intentionally reused from the promoted set: a fresh full run reproduced their scenario and their rendered content, and the only byte differences were the generated attempt ids and timestamps, which the harness regenerates on every run. A fresh full run therefore reproduces every scenario but not every byte."
+}

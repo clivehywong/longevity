@@ -1,0 +1,1009 @@
+{
+  "schema_version": 2,
+  "guide": "docs/user/workflows/functional-analysis.md",
+  "documents": [
+    "docs/user/workflows/functional-analysis-workflows.md",
+    "docs/user/workflows/functional-analysis.md"
+  ],
+  "capture_document_rule": "Each capture row lists every document that embeds it, with the anchor of the section that embeds it. A capture that no document embeds is an orphan and must not be promoted.",
+  "generated_by": "tests/e2e/functional_doc_capture.py",
+  "harness_sha256": "af1deff6cb6af7a92dde1b8ed0eab1585e33b9438656bf8d619fb2887ede8330",
+  "harness_note": "The harness reuses the pure capture-safety helpers of tests/e2e/ingest_doc_capture.py (identifier scan, controlled environment guard, region measurement, text-cut guard and screenshot writer). It never clicks Submit, Run, Approve, Cancel, Delete, Cleanup, Upload, Download or the FD approval control; success states that would need one of those are staged on disk and recorded as 'staged' provenance. On 2026-12-22 every capture in this manifest was re-verified against HEAD d44161410777bb36db64ab7b7223f7fe5e734688 by a fresh opt-in harness run at the canonical default staging root; only a20-custom-run-calibration.png was promoted, and every other capture was intentionally reused after a pixel comparison.",
+  "provenance_note": "Staged synthetic demo: the harness drives the real app on an isolated synthetic project. No real project, cluster, cohort, job or analysis is involved.",
+  "capture_layout": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "content_column_px": 900,
+    "exceptions": {
+      "p15-xcpd-variants.png": 1450
+    },
+    "note": "The app is configured with layout='wide', which on a 1920x1080 viewport gives a main column of about 1500px. A capture that wide is scaled to 45% in the guide's 672px column, which makes 13px UI text about 6px. The harness therefore constrains the main content column to the guide's own presentation width before measuring, so the page re-wraps at that width exactly as it does for a reader on a narrower screen, and the text in the screenshot is the size the reader actually sees. The viewport itself stays 1920x1080. Each capture is then cropped to the right edge of its visible content, so an image is usually narrower than the column."
+  },
+  "coverage_rules": {
+    "dispositions": [
+      "driven",
+      "staged"
+    ],
+    "rule": "A capture is 'driven' when the app computed the state it shows from the staged synthetic inputs, and 'staged' when the state was written to disk because producing it would need a control this harness must never click. The manifest is an auditable review of the states this module can produce; it claims no mathematical proof of completeness.",
+    "issue_coverage": "Issue-procedure coverage is validated from the Markdown itself: every procedure under '## Issue procedures' must use the five required headings, state the role, the gate and the data consequences, and be reachable from the Quick issue index."
+  },
+  "budgets": {
+    "max_bytes_per_image": 300000,
+    "max_total_bytes": 12000000,
+    "target_presentation_width_px": 900,
+    "narrow_review_width_px": 672,
+    "max_native_width_px": 900,
+    "note": "The guide is read in a content column of about 900px on a normal desktop and about 672px on a narrow one. A capture whose native width exceeds the presentation width would be scaled down, so the budget caps the native width at the presentation width; every capture here is at or below 740px, which is a 0.91 scale at 672px. Not every image is the same width: a crop is only as wide as its content."
+  },
+  "synthetic_cast": {
+    "subjects": [
+      "sub-901",
+      "sub-902",
+      "sub-957"
+    ],
+    "sessions": [
+      "ses-01",
+      "ses-02"
+    ],
+    "project_label": "Longevity (synthetic demo)"
+  },
+  "captures": [
+    {
+      "filename": "a01-local-coverage.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#before-you-start"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a01_local_coverage",
+      "focus": "Local measures coverage header, pipeline selector and metrics.",
+      "alt_text": "Local Measures Coverage dashboard with the pipeline selector and the coverage metrics",
+      "provenance": "driven",
+      "layout_reason": "The coverage header and metric row, cropped to the widest metric label.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "2fd629a2ba1525b52361b821577982f1fbc8bc996614c54bc60f39359bf6c9ef",
+      "bytes": 22354,
+      "width": 740,
+      "height": 396,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. No identifier beyond the synthetic cast appears."
+      }
+    },
+    {
+      "filename": "a02-local-coverage-table.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#before-you-start"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a02_local_coverage_table",
+      "focus": "Per-subject ALFF and ReHo coverage with the atlases present.",
+      "alt_text": "Coverage table listing subject, session, ALFF, ReHo and the atlases present",
+      "provenance": "driven",
+      "layout_reason": "The coverage table element, cropped to the table rather than the page.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "bdb64ede2ec3b31e885a400da429cf930e4a2a532ac6d8f44cf81f752a12592b",
+      "bytes": 14413,
+      "width": 740,
+      "height": 177,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Canvas dataframe reviewed by hand at native, 900px and 672px. Only sub-901 and sub-902 with ses-01/ses-02 appear."
+      }
+    },
+    {
+      "filename": "a03-seed-builder.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#2-build-seeds-and-run-seed-connectivity"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a03_seed_builder",
+      "focus": "Seed builder with the atlas parcel source selected.",
+      "alt_text": "Seed builder with the atlas parcel source selected",
+      "provenance": "driven",
+      "layout_reason": "The seed builder panel, cropped to the width of the parcel selector.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "f2f7af620f3b0e9fa68a5a187ea57729c591115d10fa7b86cb4a32890e778ca4",
+      "bytes": 21388,
+      "width": 740,
+      "height": 369,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The empty parcel selector is the real state for this selection; no seed was added and nothing was submitted."
+      }
+    },
+    {
+      "filename": "a04-seed-preflight-count.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#2-build-seeds-and-run-seed-connectivity"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a04_seed_preflight_count",
+      "focus": "Preflight arithmetic for the current seed selection.",
+      "alt_text": "Preflight arithmetic for the current selection",
+      "provenance": "driven",
+      "layout_reason": "The preflight line only. The generated command is one long unwrapped line that cannot be cropped without cutting text, so the arithmetic is shown instead.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "22139e501a308db5a3574c9b3c6be0ed5dda48538dbf20a52652d527983208fe",
+      "bytes": 5145,
+      "width": 470,
+      "height": 56,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The arithmetic stays legible at both widths."
+      }
+    },
+    {
+      "filename": "a05-seed-preflight-missing-mask.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#2-build-seeds-and-run-seed-connectivity"
+        },
+        {
+          "path": "docs/user/workflows/functional-analysis.md",
+          "anchor": "#pre-flight-checks-fail"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a05_seed_preflight_missing_mask",
+      "focus": "Pre-flight checks failing because the brain mask is missing.",
+      "alt_text": "Pre-flight checks with a missing brain mask",
+      "provenance": "driven",
+      "layout_reason": "The check list, cropped to the width of the longest check detail, which contains a staging path.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "e1c434d0c38ecb0fe33ef6cb6321010506317cea2fd80f01d00f8f2275f11255",
+      "bytes": 40863,
+      "width": 740,
+      "height": 400,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The mask was moved aside for this capture only and restored afterwards; the check itself is the real page behaviour."
+      }
+    },
+    {
+      "filename": "a06-seed-preflight-pass.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#2-build-seeds-and-run-seed-connectivity"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a06_seed_preflight_pass",
+      "focus": "Pre-flight checks passing.",
+      "alt_text": "Pre-flight checks passing with the local brain mask and XCP-D outputs found",
+      "provenance": "driven",
+      "layout_reason": "The same check list as a05, cropped the same way.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "b7f288fa2b9310b6f1ba112bf5825c6d5ecf9b8e4cc4b15d04f5db14498fac30",
+      "bytes": 38289,
+      "width": 737,
+      "height": 375,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Every path is the staging root. The local pre-flight is read-only."
+      }
+    },
+    {
+      "filename": "a07-seed-monitor-empty.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#3-monitor-recover-download-and-view-seed-results"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a07_seed_monitor_empty",
+      "focus": "Seed monitor tab with no recorded submissions.",
+      "alt_text": "Seed monitor tab with no submissions",
+      "provenance": "driven",
+      "layout_reason": "The refresh control, the status filter and the empty-state note.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "e1d2970442184cdb747cb49cd8c1897485758b2002db37a951100ab675f12c35",
+      "bytes": 9537,
+      "width": 740,
+      "height": 140,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. No submission exists, so no job id can appear."
+      }
+    },
+    {
+      "filename": "a08-seed-viewer-dashboard.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#3-monitor-recover-download-and-view-seed-results"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a08_seed_viewer_dashboard",
+      "focus": "Seed connectivity viewer completion dashboard and seed selection.",
+      "alt_text": "Seed connectivity viewer completion dashboard and seed selection",
+      "provenance": "driven",
+      "layout_reason": "The dashboard tab, cropped to the width of the completion table.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "32b3d473afc348c43088c94f0e45e6436765077f93b0bc41addb8fbfe97cf1d8",
+      "bytes": 34656,
+      "width": 740,
+      "height": 560,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Canvas dataframe reviewed by hand at native, 900px and 672px. Only the synthetic seed and subject appear."
+      }
+    },
+    {
+      "filename": "a09-network-preflight.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#4-run-network-connectivity-and-interpret-the-matrix"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a09_network_preflight",
+      "focus": "Network submit page with the discovered atlas and the preflight count.",
+      "alt_text": "Network submit page with the discovered atlas and the preflight arithmetic",
+      "provenance": "driven",
+      "layout_reason": "The whole submit panel, cropped to the widest selector row. Nothing was submitted; the page state is the default selection.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "f4e6b9b6a1230e59450de01f442b42a77de0a0e76adfdf2ef40e42e2c4a02c29",
+      "bytes": 49105,
+      "width": 740,
+      "height": 872,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The measure chips are truncated by the multiselect's own chip rendering, not by the crop."
+      }
+    },
+    {
+      "filename": "a10-network-viewer-no-subjects.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#4-run-network-connectivity-and-interpret-the-matrix"
+        },
+        {
+          "path": "docs/user/workflows/functional-analysis.md",
+          "anchor": "#missing-matrix-outputs"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a10_network_viewer_no_subjects",
+      "focus": "Network viewer reporting no preprocessed subjects.",
+      "alt_text": "Network viewer reporting no preprocessed subjects",
+      "provenance": "driven",
+      "layout_reason": "The viewer header, the pipeline picker and the warning; the picker spans the column, so the crop is column-width.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "875f60330a2a60d42bd789360b0f584250b72b58741c19786163b46139285d4b",
+      "bytes": 15797,
+      "width": 740,
+      "height": 271,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size (the guide's 900px column shows it unscaled) and again at 672px. The staged XCP-D tree was moved aside for the duration of this capture and restored afterwards, so the state is the app's own computation on a project root that genuinely has no XCP-D output; no symlink and no misconfigured path key was used. No identifier beyond the synthetic cast appears."
+      }
+    },
+    {
+      "filename": "a11-network-matrix-heatmap.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#4-run-network-connectivity-and-interpret-the-matrix"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a11_network_matrix_heatmap",
+      "focus": "Parcel by parcel heatmap for one subject and session.",
+      "alt_text": "Network matrix heatmap for one subject and session",
+      "provenance": "driven",
+      "layout_reason": "The caption and the plot element together; the matrix view is reached on the staged project as it stands, because the picker's default pipeline has XCP-D output.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "9a12b50e1aa9d176d451fa3e38c9fab5f6ed3e4a508342d378cc2ca73efb2653",
+      "bytes": 26587,
+      "width": 740,
+      "height": 538,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 672px. The parcel labels on both axes and the caption stay legible at both widths. The matrix is synthetic and is reached on the staged project as it stands; no symlink and no other staged path was used."
+      }
+    },
+    {
+      "filename": "a12-group-voxel-settings.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#5-run-the-standard-voxel-or-matrix-group-analysis"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a12_group_voxel_settings",
+      "focus": "Voxel branch settings for measure, contrast, correction and mask.",
+      "alt_text": "Voxel branch settings for measure, contrast, correction and mask",
+      "provenance": "driven",
+      "layout_reason": "The voxel settings panel, cropped to the width of the mask path input.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "7a1548a262b2175db71f57f116ca5f01caebf2bf1946c90f8d771b92608614ae",
+      "bytes": 22028,
+      "width": 740,
+      "height": 381,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Every settings row stays legible at both widths."
+      }
+    },
+    {
+      "filename": "a12b-group-voxel-preflight.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#5-run-the-standard-voxel-or-matrix-group-analysis"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a12b_group_voxel_preflight",
+      "focus": "Voxel manifest preflight reporting no matching input files.",
+      "alt_text": "Voxel manifest preflight reporting no matching input files",
+      "provenance": "driven",
+      "layout_reason": "The manifest preflight heading and its warning only.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "8e9111a9cd7a1afdfd9f55e7d65d6ecfe3f9deb665232591cf22c2ebfd906a9a",
+      "bytes": 9618,
+      "width": 500,
+      "height": 117,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The warning is the real page state for this selection; nothing was submitted."
+      }
+    },
+    {
+      "filename": "a13-group-matrix-settings.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#5-run-the-standard-voxel-or-matrix-group-analysis"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a13_group_matrix_settings",
+      "focus": "Matrix branch settings for kind, atlas, measure, contrast and method.",
+      "alt_text": "Matrix branch settings for kind, atlas, measure, contrast and method",
+      "provenance": "driven",
+      "layout_reason": "The matrix settings panel, cropped to the width of the widest selector row.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "c5cdc8ee38d95707b5288210ae3ade296dd104af0c60cf845c627c081d8f6241",
+      "bytes": 27956,
+      "width": 740,
+      "height": 633,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Every settings row stays legible at both widths."
+      }
+    },
+    {
+      "filename": "a13b-group-matrix-preflight.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#5-run-the-standard-voxel-or-matrix-group-analysis"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a13b_group_matrix_preflight",
+      "focus": "Matrix manifest preflight reporting the files it found.",
+      "alt_text": "Matrix manifest preflight reporting the files it found",
+      "provenance": "driven",
+      "layout_reason": "The manifest preflight heading and its result line only.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "d764d138827c62b11aa301982ec5f9e6a29b59ab6dd426ea924cb0afe0c389d7",
+      "bytes": 7561,
+      "width": 279,
+      "height": 117,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Nothing was submitted."
+      }
+    },
+    {
+      "filename": "a14-group-mixed-design.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#6-choose-between-the-mixed-design-and-the-delta-contrast"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a14_group_mixed_design",
+      "focus": "Mixed-design setup section with the analysis description.",
+      "alt_text": "Mixed-design setup section with the analysis description",
+      "provenance": "driven",
+      "layout_reason": "The section heading and description, cropped to the description width.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "89bfe84146579c3d44b1ff1adea99aabc666e60f829ac7d5ae89288320da6b63",
+      "bytes": 30062,
+      "width": 596,
+      "height": 239,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. No validation or submission control was clicked."
+      }
+    },
+    {
+      "filename": "a15-group-results-summary.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#5-run-the-standard-voxel-or-matrix-group-analysis"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a15_group_results_summary",
+      "focus": "Group results summary with the analysis counts.",
+      "alt_text": "Group results summary with the analysis counts",
+      "provenance": "staged",
+      "layout_reason": "The header, the scan controls and the metric row.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "c570f558519ac3d55df88d22e97707f990b94e048ca40b01087757fa12043ec3",
+      "bytes": 25150,
+      "width": 740,
+      "height": 360,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The single result row comes from staged group outputs; no analysis was run to produce it."
+      }
+    },
+    {
+      "filename": "a16-custom-voxel-research-gate.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#7-construct-and-inspect-a-custom-voxel-specification"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a16_custom_voxel_research_gate",
+      "focus": "Default-off research acknowledgement and the refusal it produces.",
+      "alt_text": "Default-off research acknowledgement and the refusal it produces",
+      "provenance": "driven",
+      "layout_reason": "The acknowledgement caption, the paragraph stating that ticking the box does not authorise real use, the unchecked checkbox and the refusal message; the refusal spans the column, so the crop is column-width.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "c0fc35022cac31e4ae9d4e96ff50f6cd7bd0777f8f17e875fe2da6cda7b67ba6",
+      "bytes": 57315,
+      "width": 740,
+      "height": 406,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 672px. The checkbox is unchecked and the refusal is the real builder behaviour; the capture also carries the paragraph stating that ticking the box does not authorise real use and that the cluster route stays a dry-run planner with execution disabled. No approval control was clicked."
+      }
+    },
+    {
+      "filename": "a17-custom-voxel-valid-preview.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#7-construct-and-inspect-a-custom-voxel-specification"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a17_custom_voxel_valid_preview",
+      "focus": "Validated preview showing the cohort counts.",
+      "alt_text": "Validated preview showing the cohort counts",
+      "provenance": "driven",
+      "layout_reason": "The cohort JSON block, which is much narrower than the column.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "9cf3d71c596fcf5e06b03f1a83c768a081aa8c90a80ceb48517fc84a19347b1c",
+      "bytes": 36576,
+      "width": 384,
+      "height": 809,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The JSON keys and counts stay legible at both widths. The acknowledgement checkbox was ticked because the builder refuses a MixedLM plan without it; that is not an approval and the run control was never clicked."
+      }
+    },
+    {
+      "filename": "a18-custom-voxel-stale.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#7-construct-and-inspect-a-custom-voxel-specification"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a18_custom_voxel_stale",
+      "focus": "Stale-preview warning with the run control disabled.",
+      "alt_text": "Stale-preview warning with the run control disabled",
+      "provenance": "driven",
+      "layout_reason": "The stale warning, the local-run warning and the disabled run control.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "a33ba5e15380c88d8ae9a890ec0861aefed9d8bc16647fd43487f0f7263079c2",
+      "bytes": 36311,
+      "width": 740,
+      "height": 359,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 672px. A field was changed after validating, which is what re-gates the run; nothing was run. The consequence text now states that a run too large for one session cannot be handed to the cluster route, that the route is a dry-run planner whose execution is disabled and that it has never been exercised live."
+      }
+    },
+    {
+      "filename": "a19-custom-voxel-missing-tools.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#7-construct-and-inspect-a-custom-voxel-specification"
+        },
+        {
+          "path": "docs/user/workflows/functional-analysis.md",
+          "anchor": "#a-required-external-tool-is-not-configured"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a19_custom_voxel_missing_tools",
+      "focus": "pTFCE refused because the external tool keys are empty.",
+      "alt_text": "pTFCE refused because the external tool keys are empty",
+      "provenance": "driven",
+      "layout_reason": "The caption and the refusal only. The tool display above it shows a repository path and is deliberately outside the crop.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "6d4b749ea12b82b6cc2d8ca3ded93e1ed8ce6ba9f07b54bef9b67c8d249ec3a9",
+      "bytes": 15956,
+      "width": 731,
+      "height": 142,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The refusal text stays legible at both widths."
+      }
+    },
+    {
+      "filename": "a20-custom-run-calibration.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#7-construct-and-inspect-a-custom-voxel-specification"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a20_custom_run_calibration",
+      "focus": "Read-only custom run panel showing the NOT CALIBRATED status.",
+      "alt_text": "Read-only custom run panel showing the NOT CALIBRATED status",
+      "provenance": "staged",
+      "layout_reason": "The run JSON block only, which is narrower than the column.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "3ecc70b3099db8a93a4c78fefe246616796e8df74c019681bc17cb9f97c8b1f2",
+      "bytes": 55555,
+      "width": 635,
+      "height": 673,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-22",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Recaptured at the guide re-derivation and read at native, 900px and 672px. The read-only run panel now also reports the truthful run-lifecycle fields lifecycle_classified and completion_confirmed, so the block is taller than the previously promoted capture. The run directory is a staged artefact; no custom voxel run was executed. The panel still states NOT CALIBRATED and the between-within approximate degrees of freedom."
+      }
+    },
+    {
+      "filename": "a20b-custom-run-voxel-coverage.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-analysis-workflows.md",
+          "anchor": "#7-construct-and-inspect-a-custom-voxel-specification"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_a20b_custom_run_voxel_coverage",
+      "focus": "Read-only custom run panel showing the voxel coverage and exclusions.",
+      "alt_text": "Read-only custom run panel showing the voxel coverage and exclusions",
+      "provenance": "staged",
+      "layout_reason": "The voxel-coverage JSON block only.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "70d097863e220858854cdd336e4d7a6f554f467a7276cbf9ded5361b6f0e214e",
+      "bytes": 8378,
+      "width": 287,
+      "height": 237,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The excluded-voxel counts stay legible at both widths."
+      }
+    }
+  ]
+}

@@ -48,6 +48,17 @@ docs/test-results/**/*FINAL_*
 # Loose session screenshots
 *.png
 *.jpg
+# Illustrated user-workflow documentation assets are tracked on purpose
+!docs/user/workflows/assets/
+!docs/user/workflows/assets/dicom-ingest/
+!docs/user/workflows/assets/dicom-ingest/*.png
+!docs/user/workflows/assets/dicom-ingest/capture-manifest.json
+!docs/user/workflows/assets/functional-preprocessing/
+!docs/user/workflows/assets/functional-preprocessing/*.png
+!docs/user/workflows/assets/functional-preprocessing/capture-manifest.json
+!docs/user/workflows/assets/functional-analysis/
+!docs/user/workflows/assets/functional-analysis/*.png
+!docs/user/workflows/assets/functional-analysis/capture-manifest.json
 
 # Playwright (Node.js scaffolding — we use Python Playwright only)
 node_modules/

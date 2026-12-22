@@ -71,6 +71,14 @@ administrator-only.
 `analyst` or `admin` may uncommit after the preview and typed confirmation. The
 account and its project assignment are re-checked when the action is applied.
 
+For the full analyst workflow, read
+[`analyst-data-analysis.md`](analyst-data-analysis.md). For illustrated,
+task-oriented procedures, use **fMRI Analysis → Preprocessing → 📖
+Preprocessing Guide** or **fMRI Analysis → Subject-Level → 📖 Functional
+Analysis Guide**. Each launcher opens a full-height guide in a separate browser
+tab; the functional analysis guide covers both subject-level and group-level
+work.
+
 ### Data QC category
 
 | Page | Purpose |
@@ -91,9 +99,11 @@ account and its project assignment are re-checked when the action is applied.
 | fMRIPrep QC Reports | Inline HTML viewer for fMRIPrep reports with dropdown + prev/next navigation |
 | XCP-D Pipeline | FD gating, XCP-D runs, post-QC, per-subject status |
 | XCP-D QC Reports | QC metrics table + inline HTML viewer for per-session XCP-D reports (FC / FC+GSR / EC tabs) |
+| Preprocessing → 📖 Preprocessing Guide | Read-only launcher: opens the standalone functional preprocessing guide in a new browser tab |
 | Subject Level → 📊 Local Measures Coverage | Read-only dashboard — ALFF / ReHo / fALFF coverage per subject/session (XCP-D outputs) |
 | Subject Level → 📤 Submit Seed Connectivity | Submit seed-based maps; pipeline selector + atlas + seed multi-select; 8 connectivity measures |
 | Subject Level → 📤 Submit Network Connectivity | Submit parcel × parcel relmat; pipeline selector + atlas + 8 measures |
+| Subject Level → 📖 Functional Analysis Guide | Read-only launcher: opens the standalone functional analysis guide in a new browser tab. It is the **only** route to that guide and also covers group-level analysis |
 | Group Level → 📤 Submit Group Stats | Submit group stats — **Voxel** kind (GRF/TFCE/FDR) or **Matrix** kind (paired_t_fdr/NBS/TF-NBS) |
 
 ## Subject Data page
@@ -346,7 +356,8 @@ After QC approval, open **fMRI Analysis → Subject Level**.
 
 Every path above is derived from the project configuration. Do not hardcode one in
 a script or notebook. For the analysis-stage details see
-[`connectivity-analysis.md`](connectivity-analysis.md).
+[`connectivity-analysis.md`](connectivity-analysis.md) and
+[`analyst-data-analysis.md`](analyst-data-analysis.md).
 
 ## What the smoke test covers
 

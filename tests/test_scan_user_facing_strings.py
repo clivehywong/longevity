@@ -137,14 +137,14 @@ def test_report_covers_a1_canonical_sources(scanner) -> None:
     a1_expected |= {entry["defined_in"] for entry in inventory["shared_renderers"]}
 
     helpers = set(scanner.a3_shared_helper_sources(REPO_ROOT))
-    assert len(helpers) == 7, sorted(helpers)
+    assert len(helpers) == 8, sorted(helpers)
 
     assert set(report["scope"]["a1_canonical_sources"]) == a1_expected
     assert set(report["scope"]["a3_shared_helper_sources"]) == helpers
     assert set(report["scope"]["canonical_sources"]) == (a1_expected | helpers)
     assert set(report["scope"]["scanned_sources"]) == (a1_expected | helpers)
-    assert len(a1_expected) == 34
-    assert len(report["scope"]["canonical_sources"]) == 41
+    assert len(a1_expected) == 37
+    assert len(report["scope"]["canonical_sources"]) == 45
     assert report["scope"]["includes_native_pages"] is True
     assert report["scope"]["includes_a3_shared_helpers"] is True
     assert report["policy"]["allowlist_applied"] is False
