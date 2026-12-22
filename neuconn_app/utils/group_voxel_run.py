@@ -23,7 +23,11 @@ Run layout
         design.tsv               the named fixed-effect design
         contrasts.tsv            the named contrasts and their weight vectors
         validation.json          errors / warnings / diagnostics / hashes
-        status.json              run status (atomic)
+        status.json              run lifecycle (atomic): `running` while the
+                                 model outputs are being written and until the
+                                 inference step records a terminal outcome,
+                                 then exactly one of `success` / `partial` /
+                                 `failed` / `refused`
         model_outputs/<contrast>/
             effect.nii.gz        contrast effect (beta)
             se.nii.gz            standard error of the contrast
@@ -78,14 +82,26 @@ from .group_voxel_model_engine import (
     run_estimator,
 )
 from .group_voxel_research_gate import CALIBRATION_STATUS, calibration_stamp
+from .run_fault_injection import fault_point
 
 __all__ = [
     "RUN_LAYOUT_VERSION",
+    "RUN_LIFECYCLE_VERSION",
     "RESERVED_RUN_DIR_NAMES",
     "KNOWN_RUN_FILES",
     "KNOWN_CONTRAST_FILES",
     "MODEL_OUTPUTS_DIR",
     "PTFCE_OUTPUTS_DIR",
+    "LIFECYCLE_RUNNING",
+    "LIFECYCLE_SUCCESS",
+    "LIFECYCLE_PARTIAL",
+    "LIFECYCLE_FAILED",
+    "LIFECYCLE_REFUSED",
+    "LIFECYCLE_SUMMARY_FAILED",
+    "LIFECYCLE_INCOMPLETE",
+    "LIFECYCLE_UNKNOWN",
+    "LEGACY_AMBIGUOUS_STATUS",
+    "WRITTEN_LIFECYCLES",
     "VoxelRunError",
     "VoxelInputs",
     "require_contained",
@@ -98,10 +114,67 @@ __all__ = [
     "load_voxel_inputs",
     "run_voxel_model",
     "write_run_outputs",
+    "classify_run_lifecycle",
+    "run_resume_refusal",
 ]
 
 #: Version of the on-disk run layout.
 RUN_LAYOUT_VERSION = "group-voxel-run/1"
+
+#: Version of the explicit run **lifecycle** contract written inside
+#: ``status.json``.  A record that does not declare it is a historical record
+#: and is read with the historical (weaker) evidence rule -- see
+#: :func:`classify_run_lifecycle`.  Nothing historical is ever rewritten.
+RUN_LIFECYCLE_VERSION = "group-voxel-run-lifecycle/1"
+
+#: The run has written (or is writing) its model outputs and has **not** yet
+#: recorded a terminal inference outcome.  This is what a hard kill leaves.
+LIFECYCLE_RUNNING = "running"
+
+#: The model outputs **and** the inference metadata are complete.
+LIFECYCLE_SUCCESS = "success"
+
+#: The model outputs are complete and at least one contrast's inference
+#: finished, but the inference step did not finish for every contrast.
+LIFECYCLE_PARTIAL = "partial"
+
+#: The inference step raised before any contrast's inference completed.
+LIFECYCLE_FAILED = "failed"
+
+#: Every contrast's inference completed, but the run's own completion record
+#: (``execution_summary.json``) could not be written.  This is deliberately a
+#: **distinct** state from :data:`LIFECYCLE_FAILED`: nothing failed during
+#: inference, and ``inference_status`` stays truthful.
+LIFECYCLE_SUMMARY_FAILED = "summary_failed"
+
+#: A guard refused the inference step (the failure-fraction policy, or a
+#: pTFCE target / resel guard).  Nothing was inferred.
+LIFECYCLE_REFUSED = "refused"
+
+#: Read-back only: the record claims completion but the evidence that would
+#: confirm it is missing or contradicts it.  Never written.
+LIFECYCLE_INCOMPLETE = "incomplete"
+
+#: Read-back only: no usable ``status.json`` at all.  Never written.
+LIFECYCLE_UNKNOWN = "unknown"
+
+#: The value the pre-lifecycle writer put in ``status.json`` as soon as the
+#: **model** outputs were written, i.e. before any inference step ran.  On its
+#: own it was never a completion claim for the whole run, and it is exactly the
+#: ambiguous record this module now refuses to resume as complete.
+LEGACY_AMBIGUOUS_STATUS = "ok"
+
+#: Every lifecycle token this module (or the Stage 3 pipeline) may write.
+WRITTEN_LIFECYCLES = frozenset(
+    {
+        LIFECYCLE_RUNNING,
+        LIFECYCLE_SUCCESS,
+        LIFECYCLE_PARTIAL,
+        LIFECYCLE_FAILED,
+        LIFECYCLE_REFUSED,
+        LIFECYCLE_SUMMARY_FAILED,
+    }
+)
 
 #: Directory names a custom model run must never write into.
 RESERVED_RUN_DIR_NAMES = ("randomise_outputs", "lmm_outputs", "randomise_logs")
@@ -581,6 +654,241 @@ atomic_save_nifti = _atomic_save_nifti
 volume_from_masked = _volume_from_masked
 
 
+# ---------------------------------------------------------------------------
+# Run lifecycle: read-only classification and resume gate
+# ---------------------------------------------------------------------------
+
+
+def _read_json_object(path: Path) -> dict[str, Any] | None:
+    """A parsed JSON **object**, or ``None``.
+
+    A missing file, unreadable file, unparsable payload **and** a non-object
+    payload (a list, a bare string, a number or ``null``) all return ``None``.
+    A non-object payload is never coerced into a mapping: a record that cannot
+    be read as an object carries no completion claim.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _contrast_dirs(run_path: Path, validation: dict[str, Any]) -> list[Path]:
+    """Contrast output directories, discovered from the run itself."""
+    model_outputs = run_path / MODEL_OUTPUTS_DIR
+    if model_outputs.is_dir():
+        return sorted(entry for entry in model_outputs.iterdir() if entry.is_dir())
+    names: list[str] = []
+    for relative in validation.get("model_output_dirs") or []:
+        parts = Path(str(relative)).parts
+        if parts:
+            names.append(parts[-1])
+    return [model_outputs / name for name in sorted(set(names))]
+
+
+def classify_run_lifecycle(run_dir: str | os.PathLike[str]) -> dict[str, Any]:
+    """Classify one run directory from its own metadata.  **Read-only.**
+
+    The returned mapping always carries:
+
+    ``lifecycle``
+        one of :data:`LIFECYCLE_RUNNING`, :data:`LIFECYCLE_SUCCESS`,
+        :data:`LIFECYCLE_PARTIAL`, :data:`LIFECYCLE_FAILED`,
+        :data:`LIFECYCLE_REFUSED`, :data:`LIFECYCLE_INCOMPLETE` or
+        :data:`LIFECYCLE_UNKNOWN`;
+    ``complete``
+        ``True`` **only** for a run whose completion is confirmed by its own
+        records.  Every other lifecycle -- including a legacy ``ok`` record
+        without the completion records -- is ``False``;
+    ``ambiguous_ok``
+        ``True`` for the historical signature this lane exists to stop: a
+        ``status.json`` that says ``ok`` while ``execution_summary.json`` and /
+        or ``inference_status`` is missing;
+    ``missing_completion_records``
+        the precise missing records, in the wording the read-only panel uses;
+    ``reasons``
+        every reason the run is not a confirmed complete run.
+
+    Nothing is written, deleted or repaired, and no historical file is touched.
+    """
+    run_path = Path(str(run_dir)).expanduser()
+    reasons: list[str] = []
+    missing: list[str] = []
+    status = _read_json_object(run_path / "status.json")
+    if status is None:
+        return {
+            "run_dir": str(run_path),
+            "lifecycle": LIFECYCLE_UNKNOWN,
+            "complete": False,
+            "ambiguous_ok": False,
+            "missing_completion_records": [],
+            "reasons": [
+                "`status.json` is missing, unreadable or not a JSON object, so "
+                "this directory carries no completion claim at all"
+            ],
+            "status": None,
+            "lifecycle_version": None,
+        }
+
+    raw = status.get("status")
+    declared = status.get("lifecycle_version")
+    execution = _read_json_object(run_path / "execution_summary.json")
+    inference_status = status.get("inference_status")
+
+    def _result(lifecycle: str, *, complete: bool, ambiguous_ok: bool = False) -> dict[str, Any]:
+        return {
+            "run_dir": str(run_path),
+            "lifecycle": lifecycle,
+            "complete": complete,
+            "ambiguous_ok": ambiguous_ok,
+            "missing_completion_records": list(missing),
+            "reasons": list(reasons),
+            "status": status,
+            "lifecycle_version": declared if isinstance(declared, str) else None,
+        }
+
+    if raw in (None, ""):
+        reasons.append(
+            "`status.json` records no `status` value, so the run's completion "
+            "cannot be determined from its own metadata"
+        )
+        return _result(LIFECYCLE_UNKNOWN, complete=False)
+
+    if raw == LIFECYCLE_RUNNING:
+        reasons.append(
+            "the run was still `running` when it was last written: the model "
+            "outputs may be present but the inference step never recorded a "
+            "terminal outcome"
+        )
+        return _result(LIFECYCLE_RUNNING, complete=False)
+
+    if raw in (
+        LIFECYCLE_PARTIAL,
+        LIFECYCLE_FAILED,
+        LIFECYCLE_REFUSED,
+        LIFECYCLE_SUMMARY_FAILED,
+    ):
+        detail = status.get("inference_failure_reason")
+        reasons.append(
+            f"the run recorded lifecycle `{raw}`"
+            + (f" with inference status `{inference_status}`" if inference_status else "")
+            + (f": {detail}" if detail else "")
+            + "; it must not be read as a completed result"
+        )
+        return _result(str(raw), complete=False)
+
+    if raw not in (LIFECYCLE_SUCCESS, LEGACY_AMBIGUOUS_STATUS):
+        reasons.append(
+            f"`status.json` records the unrecognised status {raw!r}; no "
+            "completion can be confirmed from it"
+        )
+        return _result(LIFECYCLE_UNKNOWN, complete=False)
+
+    # -- a record that claims completion -----------------------------------
+    if execution is None:
+        missing.append("the execution summary (`execution_summary.json`) is missing")
+    if not inference_status:
+        missing.append("the inference status was never recorded in `status.json`")
+
+    ambiguous_ok = raw == LEGACY_AMBIGUOUS_STATUS
+
+    if raw == LIFECYCLE_SUCCESS:
+        if inference_status != "ok":
+            reasons.append(
+                "`status.json` records lifecycle `success` but its "
+                f"`inference_status` is {inference_status!r}; a confirmed "
+                "success requires `inference_status` of `ok`"
+            )
+        # A record written by the lifecycle writer is verified strictly.
+        if declared == RUN_LIFECYCLE_VERSION:
+            reasons.extend(_strict_output_reasons(run_path, status, execution))
+    elif ambiguous_ok:
+        # A historical record keeps the historical evidence rule: `ok` plus an
+        # execution summary plus a recorded `inference_status` is what the
+        # pre-lifecycle writer and pipeline produced for a finished run.  The
+        # output tree is deliberately not re-verified for a record that does
+        # not declare the lifecycle version.
+        if inference_status not in (None, "", "ok"):
+            reasons.append(
+                "`status.json` says `ok` but its `inference_status` is "
+                f"{inference_status!r}; that is a failed inference step"
+            )
+
+    if reasons:
+        return _result(LIFECYCLE_INCOMPLETE, complete=False, ambiguous_ok=ambiguous_ok)
+
+    if missing:
+        if ambiguous_ok:
+            reasons.append(
+                "`status.json` says `ok` but " + "; ".join(missing) + ". That is "
+                "the signature of a run that was interrupted before the "
+                "inference step finished recording, or of a status write that "
+                "did not finish. This is not a statement that the run failed "
+                "-- read the outputs and the per-contrast metadata before "
+                "using it."
+            )
+        else:
+            reasons.append(
+                "`status.json` records lifecycle `success` but " + "; ".join(missing)
+            )
+        return _result(LIFECYCLE_INCOMPLETE, complete=False, ambiguous_ok=ambiguous_ok)
+
+    return _result(LIFECYCLE_SUCCESS, complete=True, ambiguous_ok=ambiguous_ok)
+
+
+def _strict_output_reasons(
+    run_path: Path,
+    status: dict[str, Any],
+    execution: dict[str, Any] | None,
+) -> list[str]:
+    """Why a lifecycle-versioned `success` record is not actually complete."""
+    reasons: list[str] = []
+    validation = _read_json_object(run_path / "validation.json")
+    if validation is None:
+        return ["`validation.json` is missing, unreadable or not a JSON object"]
+    inference = status.get("inference") or (execution or {}).get("inference")
+    if isinstance(inference, dict):
+        inference = inference.get("method") or inference.get("inference")
+    contrast_dirs = _contrast_dirs(run_path, validation)
+    if not contrast_dirs:
+        reasons.append("no contrast output directory is present under `model_outputs/`")
+    for contrast_dir in contrast_dirs:
+        for name in ("zstat.nii.gz", "contrast_metadata.json"):
+            if not (contrast_dir / name).exists():
+                reasons.append(f"`{contrast_dir.name}/{name}` is missing")
+        if inference not in (None, "", "none") and not (
+            contrast_dir / "inference_metadata.json"
+        ).exists():
+            reasons.append(
+                f"`{contrast_dir.name}/inference_metadata.json` is missing for "
+                f"inference {inference!r}"
+            )
+    return reasons
+
+
+def run_resume_refusal(run_dir: str | os.PathLike[str]) -> str | None:
+    """Read-only: why this directory must **not** be resumed as a complete run.
+
+    ``None`` means the run's own records confirm that it completed.  Anything
+    else -- an interrupted run, a failed or refused inference step, a directory
+    with no usable ``status.json``, or the ambiguous legacy ``ok`` record --
+    returns an actionable reason.  Nothing is written or repaired.
+    """
+    classification = classify_run_lifecycle(run_dir)
+    if classification["complete"]:
+        return None
+    lifecycle = classification["lifecycle"]
+    reasons = classification["reasons"] or ["the run's completion is not confirmed"]
+    return (
+        f"run directory {classification['run_dir']} must not be resumed as a "
+        f"completed run (lifecycle `{lifecycle}`): " + " ".join(reasons)
+        + " Re-run the model with `overwrite=True` to replace this directory, "
+        "or read the per-contrast metadata before using any output."
+    )
+
+
+
 def _reject_reserved_path(run_path: Path) -> None:
     """Refuse a run directory whose ANY path component is a legacy output dir.
 
@@ -682,13 +990,101 @@ def _clean_artifact_tree(parent: Path, known: tuple[str, ...], *, label: str) ->
             ) from exc
 
 
-def _replace_existing_run(run_path: Path) -> None:
+def _validate_replaceable_run(run_path: Path) -> None:
+    """Read-only pre-flight for ``overwrite=True``.  **Writes nothing.**
+
+    Every entry the replacement sweep would later delete is checked here, so a
+    refusal happens **before** the ``running`` marker is written and before
+    anything is removed.  A valid, completed run that carries an unrelated file
+    (``NOTES.txt``) or a symlink therefore stays byte-identical and
+    status-identical when the replacement is refused.
+
+    The checks mirror :func:`_replace_existing_run` exactly:
+
+    * the run directory contains only this module's own known top-level files
+      and the two known artifact directories;
+    * no entry anywhere is a symlink;
+    * every artifact directory contains only directories whose names are safe
+      single path components, and each of those contains only that tree's known
+      files, with no sub-directory and no symlink.
+    """
+    for entry in sorted(run_path.iterdir()):
+        if entry.is_symlink():
+            raise VoxelRunError(
+                f"run directory contains a symlink {entry}; refusing to replace it"
+            )
+        if entry.is_dir():
+            if entry.name == MODEL_OUTPUTS_DIR:
+                _validate_artifact_tree(
+                    entry, KNOWN_CONTRAST_FILES, label=MODEL_OUTPUTS_DIR
+                )
+            elif entry.name == PTFCE_OUTPUTS_DIR:
+                _validate_artifact_tree(
+                    entry, KNOWN_PTFCE_FILES, label=PTFCE_OUTPUTS_DIR
+                )
+            else:
+                raise VoxelRunError(
+                    f"run directory contains an unexpected sub-directory "
+                    f"{entry.name!r}; refusing to delete unrelated content"
+                )
+            continue
+        if entry.name not in KNOWN_RUN_FILES:
+            raise VoxelRunError(
+                f"run directory contains an unexpected file {entry.name!r}; "
+                "refusing to delete unrelated content"
+            )
+
+
+def _validate_artifact_tree(
+    parent: Path, known: tuple[str, ...], *, label: str
+) -> None:
+    """Read-only mirror of :func:`_clean_artifact_tree`.  Writes nothing."""
+    for entry in sorted(parent.iterdir()):
+        if entry.is_symlink():
+            raise VoxelRunError(
+                f"{label}: {entry} is a symlink; refusing to replace the run"
+            )
+        if not entry.is_dir():
+            raise VoxelRunError(
+                f"{label}: unexpected file {entry.name!r} in {parent.name!r}; "
+                "refusing to delete unrelated content"
+            )
+        try:
+            validate_safe_name(entry.name, f"{label}.{entry.name}")
+        except ValueError as exc:
+            raise VoxelRunError(str(exc)) from exc
+        for item in sorted(entry.iterdir()):
+            if item.is_symlink():
+                raise VoxelRunError(
+                    f"{label}/{entry.name}: {item} is a symlink; refusing to "
+                    "replace the run"
+                )
+            if item.is_dir():
+                raise VoxelRunError(
+                    f"{label}/{entry.name}: unexpected sub-directory "
+                    f"{item.name!r}; refusing to delete content this module "
+                    "does not own"
+                )
+            if item.name not in known:
+                raise VoxelRunError(
+                    f"{label}/{entry.name}: unexpected file {item.name!r}; "
+                    "refusing to delete unrelated content"
+                )
+
+
+def _replace_existing_run(run_path: Path, *, keep: tuple[str, ...] = ()) -> None:
     """Remove this module's own artifacts from an existing run directory.
 
     Anything that is not a known artifact of this module (or of the pTFCE
     adapter) makes the replacement fail loudly; unrelated content is never
     deleted.
+
+    ``keep`` names files that must survive the sweep.  The lifecycle marker
+    this run has just written is kept, so a crash **during** the sweep can
+    never leave a previous record that still claims a completed run next to
+    artifacts that are already gone.
     """
+    retained = set(keep)
     for entry in sorted(run_path.iterdir()):
         if entry.is_symlink():
             raise VoxelRunError(
@@ -716,6 +1112,8 @@ def _replace_existing_run(run_path: Path) -> None:
                 f"run directory contains an unexpected file {entry.name!r}; "
                 "refusing to delete unrelated content"
             )
+        if entry.name in retained:
+            continue
         entry.unlink()
 
 
@@ -757,23 +1155,68 @@ def write_run_outputs(
         except ValueError as exc:
             raise VoxelRunError(str(exc)) from exc
 
+    replace_previous = False
     if run_path.exists():
         if not run_path.is_dir():
             raise VoxelRunError(f"run path {run_path} exists and is not a directory")
         existing = sorted(run_path.iterdir())
         if existing:
             if not overwrite:
+                classification = classify_run_lifecycle(run_path)
+                detail = ""
+                if classification["reasons"]:
+                    detail = (
+                        " The existing record is lifecycle "
+                        f"`{classification['lifecycle']}` and must not be "
+                        "resumed as a completed run: "
+                        + " ".join(classification["reasons"])
+                    )
                 raise VoxelRunError(
                     f"run directory {run_path} already exists and is not empty; "
                     "pass overwrite=True to replace it (only this module's own "
-                    "known artifacts are ever removed)"
+                    "known artifacts are ever removed)" + detail
                 )
-            _replace_existing_run(run_path)
+            # Read-only pre-flight **before** any write: if the directory holds
+            # anything this module does not own, the replacement is refused and
+            # the existing run is left byte-identical and status-identical.
+            _validate_replaceable_run(run_path)
+            replace_previous = True
 
     run_path.mkdir(parents=True, exist_ok=True)
 
+    # The run is explicitly `running` from the moment the directory exists, so
+    # a crash between any two writes below leaves a record that says the run
+    # had not finished -- never one that claims a completed run.  This is the
+    # marker the pre-lifecycle writer did not write: it used to put `ok` here,
+    # which is why an interrupted run could read back as complete.
+    #
+    # It is written **before** the replacement sweep below, and the sweep keeps
+    # it: a crash during the sweep must never leave the previous record's
+    # terminal claim next to artifacts that have already been removed.
+    fault_point("status.write.before")
+    _atomic_write_json(
+        run_path / "status.json",
+        {
+            "status": LIFECYCLE_RUNNING,
+            "lifecycle": LIFECYCLE_RUNNING,
+            "lifecycle_version": RUN_LIFECYCLE_VERSION,
+            "run_layout_version": RUN_LAYOUT_VERSION,
+            "engine_version": result.metadata.get("engine_version"),
+            "model_hash": compiled.hashes.get("model_hash"),
+            "calibration_status": CALIBRATION_STATUS,
+        },
+    )
+    fault_point("status.write.after")
+
+    if replace_previous:
+        fault_point("run.sweep.before")
+        _replace_existing_run(run_path, keep=("status.json",))
+        fault_point("run.sweep.after")
+
+    fault_point("spec.write.before")
     _atomic_write_json(run_path / "model_spec.json", compiled.spec.to_dict())
     _atomic_write_json(run_path / "compiled_model.json", compiled.to_dict())
+    fault_point("spec.write.after")
     _atomic_write_tsv(run_path / "analysis_rows.tsv", compiled.analysis_table)
     _atomic_write_tsv(run_path / "design.tsv", compiled.design_table)
 
@@ -793,6 +1236,7 @@ def write_run_outputs(
     _atomic_write_tsv(run_path / "contrasts.tsv", pd.DataFrame(contrast_rows))
 
     written: list[str] = []
+    fault_point("model.write.before")
     for contrast_result in result.contrasts:
         out_dir = run_path / "model_outputs" / contrast_result.name
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -894,6 +1338,7 @@ def write_run_outputs(
             },
         )
         written.append(str(out_dir.relative_to(run_path)))
+    fault_point("model.write.after")
 
     n_valid = int(np.count_nonzero(result.valid_mask))
     n_invalid = int(np.count_nonzero(result.failure_mask))
@@ -935,11 +1380,18 @@ def write_run_outputs(
         ),
         "extra": dict(extra_metadata or {}),
     }
+    fault_point("run.write.before")
     _atomic_write_json(run_path / "validation.json", validation)
+    fault_point("run.write.after")
+    # The model outputs are complete, the inference step has not run yet: the
+    # record stays `running`.  The Stage 3 pipeline rewrites this payload with
+    # a terminal lifecycle once inference has finished, failed or been refused.
     _atomic_write_json(
         run_path / "status.json",
         {
-            "status": "ok",
+            "status": LIFECYCLE_RUNNING,
+            "lifecycle": LIFECYCLE_RUNNING,
+            "lifecycle_version": RUN_LIFECYCLE_VERSION,
             "run_layout_version": RUN_LAYOUT_VERSION,
             "engine_version": result.metadata.get("engine_version"),
             "model_hash": compiled.hashes.get("model_hash"),

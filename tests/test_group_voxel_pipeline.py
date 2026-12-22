@@ -947,14 +947,19 @@ def _run_status(run_dir: Path) -> dict:
     return json.loads((run_dir / "status.json").read_text())
 
 
-def test_run_status_is_ok_when_the_inference_step_completes(tmp_path: Path) -> None:
-    from neuconn_app.utils.group_voxel_run import RUN_LAYOUT_VERSION
+def test_run_status_is_success_when_the_inference_step_completes(tmp_path: Path) -> None:
+    from neuconn_app.utils.group_voxel_run import (
+        RUN_LAYOUT_VERSION,
+        RUN_LIFECYCLE_VERSION,
+    )
 
     plan = build_plan(tmp_path, delta_spec(inference="fdr"))
     summary = execute_plan(plan)
     status = _run_status(Path(summary["run_dir"]))
 
-    assert status["status"] == "ok"
+    assert status["status"] == "success"
+    assert status["lifecycle"] == "success"
+    assert status["lifecycle_version"] == RUN_LIFECYCLE_VERSION
     assert status["inference"] == "fdr"
     assert status["inference_status"] == "ok"
     assert "inference_failure_reason" not in status
@@ -964,9 +969,11 @@ def test_run_status_is_ok_when_the_inference_step_completes(tmp_path: Path) -> N
     assert status["model_hash"] == summary["validation"]["hashes"]["model_hash"]
     assert status["n_valid"] == summary["validation"]["n_valid_voxels"]
     assert status["n_invalid"] == summary["validation"]["n_excluded_voxels"]
+    # the returned summary carries the same terminal lifecycle
+    assert summary["lifecycle"] == "success"
 
 
-def test_run_status_is_partial_when_the_inference_step_fails(tmp_path: Path) -> None:
+def test_run_status_is_failed_when_the_inference_step_fails(tmp_path: Path) -> None:
     from neuconn_app.utils.group_custom_run_results import discover_custom_runs
 
     class _FailingSmoothest:
@@ -992,7 +999,9 @@ def test_run_status_is_partial_when_the_inference_step_fails(tmp_path: Path) -> 
 
     run_dir = Path(plan.output_dir)
     status = _run_status(run_dir)
-    assert status["status"] == "partial"
+    # no contrast's inference completed, so the run is `failed`, not `partial`
+    assert status["status"] == "failed"
+    assert status["lifecycle"] == "failed"
     assert status["inference"] == "ptfce"
     assert status["inference_status"] == "failed"
     assert "smoothest" in status["inference_failure_reason"]
@@ -1001,12 +1010,12 @@ def test_run_status_is_partial_when_the_inference_step_fails(tmp_path: Path) -> 
     assert (run_dir / "validation.json").exists()
     # no execution summary is written for a run that did not complete
     assert not (run_dir / "execution_summary.json").exists()
-    # the readback contract is unchanged: a partial run is still discoverable
+    # the readback contract is unchanged: a failed run is still discoverable
     discovered = discover_custom_runs(tmp_path / "derivatives")
     assert any(Path(entry["run_dir"]) == run_dir for entry in discovered)
 
 
-def test_run_status_is_partial_when_the_failure_policy_refuses_inference(
+def test_run_status_is_refused_when_the_failure_policy_refuses_inference(
     tmp_path: Path,
 ) -> None:
     plan = build_plan(tmp_path, delta_spec(inference="fdr"))
@@ -1018,12 +1027,14 @@ def test_run_status_is_partial_when_the_failure_policy_refuses_inference(
 
     run_dir = Path(plan.output_dir)
     status = _run_status(run_dir)
-    assert status["status"] == "partial"
+    assert status["status"] == "refused"
+    assert status["lifecycle"] == "refused"
     assert status["inference_status"] == "refused"
     assert status["inference_failure_reason"]
     # the refusal is still reported through the execution summary
     summary = json.loads((run_dir / "execution_summary.json").read_text())
     assert summary["stopped"] is True
+    assert summary["lifecycle"] == "refused"
     # no inference output was written
     assert not (
         run_dir / "model_outputs" / "walking_vs_control" / "q.nii.gz"
@@ -1284,10 +1295,18 @@ def test_a_status_write_failure_after_completed_inference_does_not_fail_the_run(
     # the annotation really was attempted on the success path …
     assert len(attempts) == 1
     assert attempts[0]["inference_status"] == "ok"
-    # … and its failure left the writer's original payload untouched
+    # … and its failure left the writer's `running` payload untouched, which
+    # reads back as an unconfirmed run rather than as a silent success
     status = json.loads((run_dir / "status.json").read_text())
-    assert status["status"] == "ok"
+    assert status["status"] == "running"
+    assert status["lifecycle"] == "running"
     assert "inference_status" not in status
+    # and the read-only classifier agrees: completion is not confirmed
+    from neuconn_app.utils.group_voxel_run import classify_run_lifecycle
+
+    classification = classify_run_lifecycle(run_dir)
+    assert classification["complete"] is False
+    assert classification["lifecycle"] == "running"
 
 
 def test_a_status_write_failure_does_not_mask_an_inference_failure(

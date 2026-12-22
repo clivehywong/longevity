@@ -103,9 +103,11 @@ import numpy as np
 
 from .group_model_spec import validate_safe_name
 from .group_voxel_research_gate import CALIBRATION_STATUS, calibration_stamp
+from .run_fault_injection import fault_point
 
 __all__ = [
     "PTFCE_ADAPTER_VERSION",
+    "PTFCE_LIFECYCLE_VERSION",
     "PINNED_PTFCE_VERSION",
     "REQUIRED_OUTPUTS",
     "DEFAULT_R_SCRIPT",
@@ -115,7 +117,14 @@ __all__ = [
     "FWE_P2Z_Z_MAX",
     "FWE_P2Z_MAX_TARGET",
     "PRE_FIX_UNSAFE_TARGET_MAX",
+    "PTFCE_LIFECYCLE_RUNNING",
+    "PTFCE_LIFECYCLE_SUCCESS",
+    "PTFCE_LIFECYCLE_FAILED",
+    "PTFCE_LIFECYCLE_REFUSED",
+    "PTFCE_LIFECYCLE_INCOMPLETE",
+    "PTFCE_LIFECYCLE_UNKNOWN",
     "PTFCEAdapterError",
+    "PTFCERefusalError",
     "PTFCEConfig",
     "fwe_z2p",
     "fwe_p2z",
@@ -124,6 +133,7 @@ __all__ = [
     "run_ptfce_one_sided",
     "is_complete",
     "resume_target_refusal",
+    "ptfce_lifecycle",
 ]
 
 #: Version of the adapter contract.
@@ -150,6 +160,33 @@ PTFCE_ADAPTER_VERSION = "group-ptfce-adapter/2"
 
 #: pTFCE R package version the R script is pinned to.
 PINNED_PTFCE_VERSION = "0.2.2.1"
+
+#: Version of the explicit pTFCE **lifecycle** contract written inside
+#: ``status.json`` / ``metadata.json``.  A historical record does not declare
+#: it and keeps resuming exactly as before -- nothing historical is rewritten.
+PTFCE_LIFECYCLE_VERSION = "group-ptfce-lifecycle/1"
+
+#: The adapter has started writing this directory and has not reached a
+#: terminal state.  This is what a hard kill leaves behind, and it is why a
+#: second invocation refuses to take the directory over without ``force=True``.
+PTFCE_LIFECYCLE_RUNNING = "running"
+
+#: Every required output **and** the metadata are written and consistent.
+PTFCE_LIFECYCLE_SUCCESS = "success"
+
+#: An external tool (``smoothest`` / ``Rscript``) or its output failed.
+PTFCE_LIFECYCLE_FAILED = "failed"
+
+#: A guard refused to compute (an unsolvable FWER target, or a resel count
+#: below the documented minimum).  Nothing was inferred.
+PTFCE_LIFECYCLE_REFUSED = "refused"
+
+#: Read-back only: the record claims completion but the evidence contradicts
+#: it.  Never written.
+PTFCE_LIFECYCLE_INCOMPLETE = "incomplete"
+
+#: Read-back only: no usable ``status.json``.  Never written.
+PTFCE_LIFECYCLE_UNKNOWN = "unknown"
 
 #: Hard floor on the smoothest-derived resel count.  Below this the analytic
 #: GRF approximation behind ``fwe.z2p`` / ``fwe.p2z`` is not meaningful: with
@@ -225,6 +262,18 @@ _SMOOTHEST_PATTERN = re.compile(r"\s*(DLH|VOLUME|RESELS)\s+([0-9.eE+-]+)")
 
 class PTFCEAdapterError(ValueError):
     """Raised for a validation or external-tool failure."""
+
+
+class PTFCERefusalError(PTFCEAdapterError):
+    """A guard **refused** to compute, as opposed to an external tool failing.
+
+    Public on purpose: a caller (the Stage 3 pipeline) must be able to tell a
+    refusal -- an unsolvable FWER target, or a resel count below
+    :data:`MIN_RESEL_COUNT` -- from a tool failure, because the two are
+    different terminal lifecycles for the run directory.  It remains a
+    :class:`PTFCEAdapterError`, so every existing ``except PTFCEAdapterError``
+    keeps working unchanged.
+    """
 
 
 def _resolve_executable(value: str) -> str:
@@ -618,6 +667,25 @@ def _resume_target_refusal_reason(
     )
 
 
+def _read_json_object(path: Path) -> dict[str, Any] | None:
+    """A parsed JSON **object**, or ``None`` for anything else."""
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _lifecycle_blocks_resume(payload: Mapping[str, Any]) -> bool:
+    """True when a payload carries an explicit non-success lifecycle.
+
+    A payload with **no** ``lifecycle`` key is a historical record and is never
+    blocked by this check -- the historical resume contract is unchanged.
+    """
+    lifecycle = payload.get("lifecycle")
+    return lifecycle is not None and lifecycle != PTFCE_LIFECYCLE_SUCCESS
+
+
 def _read_record(path: Path) -> tuple[dict[str, Any], dict[str, Any]] | None:
     """The parsed ``(status, metadata)`` pair, or ``None`` when unreadable.
 
@@ -666,6 +734,8 @@ def resume_target_refusal(out_dir: str | os.PathLike[str]) -> str | None:
         if payload.get("adapter_version") != PTFCE_ADAPTER_VERSION:
             return None
         if payload.get("pinned_ptfce_version") != PINNED_PTFCE_VERSION:
+            return None
+        if _lifecycle_blocks_resume(payload):
             return None
     return _resume_target_refusal_reason(Path(out_dir), status, meta)
 
@@ -719,6 +789,8 @@ def is_complete(
             return False
         if payload.get("pinned_ptfce_version") != PINNED_PTFCE_VERSION:
             return False
+        if _lifecycle_blocks_resume(payload):
+            return False
     if meta.get("input_z_hash") != expected_input_hash:
         return False
     if meta.get("model_hash") != expected_model_hash:
@@ -749,6 +821,138 @@ def _atomic_write_json(path: Path, payload: Any) -> None:
     os.replace(tmp, path)
 
 
+def _write_lifecycle_status(out_dir: Path, payload: Mapping[str, Any]) -> None:
+    """Write ``status.json`` for a non-terminal or terminal lifecycle state."""
+    document = dict(payload)
+    document.setdefault("adapter_version", PTFCE_ADAPTER_VERSION)
+    document["lifecycle_version"] = PTFCE_LIFECYCLE_VERSION
+    _atomic_write_json(out_dir / "status.json", document)
+
+
+def _record_terminal_safely(
+    out_dir: Path,
+    *,
+    lifecycle: str,
+    reason: str,
+    base: Mapping[str, Any],
+) -> None:
+    """Best-effort terminal record.  Never masks the error it accompanies."""
+    try:
+        _write_lifecycle_status(
+            out_dir,
+            {
+                **dict(base),
+                "status": "failed" if lifecycle != PTFCE_LIFECYCLE_REFUSED else "refused",
+                "lifecycle": lifecycle,
+                "lifecycle_reason": str(reason),
+            },
+        )
+    except Exception:  # noqa: BLE001 - an annotation never changes the outcome
+        pass
+
+
+def ptfce_lifecycle(out_dir: str | os.PathLike[str]) -> dict[str, Any]:
+    """Classify one pTFCE directory from its own records.  **Read-only.**
+
+    Returns ``{"lifecycle", "complete", "reasons", "status", "metadata"}``.
+    ``complete`` is ``True`` only when the directory's own records confirm a
+    finished run: ``status.json`` and ``metadata.json`` are readable objects
+    that agree, every required output exists, and any declared ``lifecycle``
+    is ``success``.  A historical record without a ``lifecycle`` key keeps its
+    previous meaning and is judged on the same file / status evidence as
+    before.  Nothing is written, deleted or repaired.
+    """
+    path = Path(str(out_dir))
+    status = _read_json_object(path / "status.json")
+    meta = _read_json_object(path / "metadata.json")
+    if status is None:
+        return {
+            "lifecycle": PTFCE_LIFECYCLE_UNKNOWN,
+            "complete": False,
+            "reasons": [
+                "`status.json` is missing, unreadable or not a JSON object, so "
+                "this directory carries no completion claim"
+            ],
+            "status": None,
+            "metadata": meta,
+        }
+
+    raw = status.get("status")
+    reasons: list[str] = []
+    if raw == PTFCE_LIFECYCLE_RUNNING:
+        return {
+            "lifecycle": PTFCE_LIFECYCLE_RUNNING,
+            "complete": False,
+            "reasons": [
+                "the directory is marked `running`: the adapter started writing "
+                "it and never recorded a terminal outcome. The owning process "
+                "may still be alive, or it may have been killed outright"
+            ],
+            "status": status,
+            "metadata": meta,
+        }
+    if raw in ("failed", "refused"):
+        return {
+            "lifecycle": raw,
+            "complete": False,
+            "reasons": [
+                f"the directory records lifecycle `{raw}`"
+                + (
+                    f": {status.get('lifecycle_reason')}"
+                    if status.get("lifecycle_reason")
+                    else ""
+                )
+            ],
+            "status": status,
+            "metadata": meta,
+        }
+    if raw != "ok":
+        return {
+            "lifecycle": PTFCE_LIFECYCLE_UNKNOWN,
+            "complete": False,
+            "reasons": [
+                f"`status.json` records the unrecognised status {raw!r}; no "
+                "completion can be confirmed from it"
+            ],
+            "status": status,
+            "metadata": meta,
+        }
+
+    if meta is None:
+        reasons.append(
+            "`metadata.json` is missing, unreadable or not a JSON object"
+        )
+    else:
+        if meta.get("status") != "ok":
+            reasons.append(
+                f"`metadata.json` records status {meta.get('status')!r}"
+            )
+        if _lifecycle_blocks_resume(meta):
+            reasons.append(
+                f"`metadata.json` records lifecycle {meta.get('lifecycle')!r}"
+            )
+    if _lifecycle_blocks_resume(status):
+        reasons.append(f"`status.json` records lifecycle {status.get('lifecycle')!r}")
+    for name in REQUIRED_OUTPUTS:
+        if not (path / name).exists():
+            reasons.append(f"required output `{name}` is missing")
+    if reasons:
+        return {
+            "lifecycle": PTFCE_LIFECYCLE_INCOMPLETE,
+            "complete": False,
+            "reasons": reasons,
+            "status": status,
+            "metadata": meta,
+        }
+    return {
+        "lifecycle": PTFCE_LIFECYCLE_SUCCESS,
+        "complete": True,
+        "reasons": [],
+        "status": status,
+        "metadata": meta,
+    }
+
+
 def _atomic_write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
@@ -756,9 +960,17 @@ def _atomic_write_text(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-def _remove_known_artifacts(out_dir: Path) -> None:
-    """Remove only this adapter's own artifacts (never unrelated files)."""
+def _remove_known_artifacts(out_dir: Path, *, keep: Sequence[str] = ()) -> None:
+    """Remove only this adapter's own artifacts (never unrelated files).
+
+    ``keep`` names artifacts that must survive the sweep -- the lifecycle
+    marker this run has just written, so a crash during the sweep can never
+    leave a stale terminal record next to removed outputs.
+    """
+    retained = set(keep)
     for name in REQUIRED_OUTPUTS:
+        if name in retained:
+            continue
         target = out_dir / name
         if target.exists():
             target.unlink()
@@ -888,6 +1100,24 @@ def run_ptfce_one_sided(
     # subject to the corrected ``fwe_p2z`` guard below and is refused unless the
     # FWER level or the mask changes.
 
+    # An interrupted run leaves an explicit `running` marker behind.  Taking
+    # such a directory over silently would destroy a run that may still be
+    # writing it, so it is refused read-only unless the caller forces it.
+    marker = _read_json_object(out_path / "status.json")
+    if (
+        marker is not None
+        and marker.get("status") == PTFCE_LIFECYCLE_RUNNING
+        and not force
+    ):
+        raise PTFCEAdapterError(
+            f"pTFCE directory {out_path} is marked `running`: a previous "
+            "invocation started writing it and never recorded a terminal "
+            "outcome. The owning process may still be alive, or it may have "
+            "been killed outright. Nothing was written or removed. Confirm no "
+            "pTFCE run is in flight for this directory, then pass force=True "
+            "to take it over and recompute."
+        )
+
     # -- validate the inputs before touching anything --------------------
     if not z_file.exists():
         raise PTFCEAdapterError(f"Z map not found: {z_file}")
@@ -919,209 +1149,283 @@ def run_ptfce_one_sided(
         )
 
     out_path.mkdir(parents=True, exist_ok=True)
-    _remove_known_artifacts(out_path)
-
-    # -- write the (possibly sign-flipped) one-sided input ----------------
-    signed = np.zeros(z_data.shape, dtype=np.float32)
-    signed[mask] = (sign * in_mask).astype(np.float32)
-    signed_path = out_path / "zstat_input.nii.gz"
-    _atomic_save_nifti(signed_path, signed, z_image.affine)
-
-    run = runner or subprocess.run
-    wall_start = time.perf_counter()
-
-    # -- 1. FSL smoothest -------------------------------------------------
-    smooth_command = [
-        resolved_config.smoothest,
-        "-z",
-        str(signed_path),
-        "-m",
-        str(mask_file),
-    ]
-    _reject_randomise(smooth_command)
-    smooth = run(smooth_command, capture_output=True, text=True, check=False)
-    _atomic_write_text(out_path / "smoothest.txt", smooth.stdout or "")
-    if smooth.returncode != 0:
-        raise PTFCEAdapterError(
-            f"smoothest failed (exit {smooth.returncode}): {(smooth.stderr or '')[-1500:]}"
-        )
-    params = parse_smoothest(smooth.stdout or "")
-    _atomic_write_json(out_path / "smoothest.json", params)
-    resel_count = params["VOLUME"] / params["RESELS"]
-    resel_guard = check_resel_count(resel_count)
-
-    # -- 2. R pTFCE -------------------------------------------------------
-    env = dict(os.environ)
-    env.pop("ALLOW_NAN", None)  # production always rejects NaN inside the mask
-    env.update(
-        {
-            "OMP_NUM_THREADS": str(resolved_config.omp_threads),
-            "OPENBLAS_NUM_THREADS": "1",
-            "MKL_NUM_THREADS": "1",
-        }
-    )
-    if resolved_config.r_library:
-        env["R_LIBS_USER"] = str(resolved_config.r_library)
-    r_command = [
-        resolved_config.rscript,
-        str(resolved_config.r_script),
-        str(signed_path),
-        str(mask_file),
-        str(out_path),
-        str(params["VOLUME"]),
-        str(params["DLH"] * params["VOLUME"]),
-        str(params["RESELS"]),
-    ]
-    _reject_randomise(r_command)
-    r_start = time.perf_counter()
-    result = run(r_command, capture_output=True, text=True, check=False, env=env)
-    r_seconds = time.perf_counter() - r_start
-    log = (result.stdout or "") + (result.stderr or "")
-    _atomic_write_text(out_path / "rscript.log", log)
-    if result.returncode != 0:
-        raise PTFCEAdapterError(
-            f"pTFCE failed (exit {result.returncode}): {log[-1500:]}"
-        )
-
-    summary_path = out_path / "summary.tsv"
-    if not summary_path.exists():
-        raise PTFCEAdapterError("the R step did not write summary.tsv")
-    summary = _read_summary(summary_path)
-    if str(summary.get("status")) != "ok":
-        raise PTFCEAdapterError(f"pTFCE reported status {summary.get('status')!r}")
-    if str(summary.get("ptfce_version")) != resolved_config.pinned_ptfce_version:
-        raise PTFCEAdapterError(
-            f"pTFCE version {summary.get('ptfce_version')!r} does not match the pin "
-            f"{resolved_config.pinned_ptfce_version!r}"
-        )
-
-    # -- 3. FWER-corrected p and significance mask ------------------------
-    enhanced_path = out_path / "enhanced_z.nii.gz"
-    if not enhanced_path.exists():
-        raise PTFCEAdapterError("the R step did not write enhanced_z.nii.gz")
-    enhanced_image = nib.load(str(enhanced_path))
-    enhanced_z = np.asanyarray(enhanced_image.dataobj, dtype=np.float64)
-    if not np.all(np.isfinite(enhanced_z[mask])):
-        raise PTFCEAdapterError("enhanced Z has non-finite values inside the mask")
-    threshold = fwe_p2z(resel_count, resolved_config.alpha)
-    fwer_p = fwe_z2p(resel_count, enhanced_z)
-    significant = ((enhanced_z >= threshold) & mask).astype(np.uint8)
-
-    fwer_path = out_path / "enhanced_z_fwer_p.nii.gz"
-    _atomic_save_nifti(fwer_path, fwer_p.astype(np.float32), enhanced_image.affine)
-
-    sig_path = out_path / "significant_mask.nii.gz"
-    _atomic_save_nifti(sig_path, significant, enhanced_image.affine)
-
-    wall_seconds = time.perf_counter() - wall_start
-
-    metadata: dict[str, Any] = {
+    # The lifecycle marker is written **before** any artifact of a previous
+    # record is removed, so a crash can never leave a stale terminal record
+    # next to outputs that are being replaced.
+    lifecycle_base = {
         "adapter_version": PTFCE_ADAPTER_VERSION,
-        "status": "ok",
-        "method": "pTFCE (analytic / parametric GRF)",
+        "pinned_ptfce_version": resolved_config.pinned_ptfce_version,
         "contrast": contrast,
-        "source_contrast": source_contrast or contrast,
         "direction": direction,
         "sign_flip": sign,
-        "one_sided": True,
-        "two_sided_map": False,
-        "alpha": resolved_config.alpha,
-        "correction": "pTFCE within this map only",
-        "correction_scope": (
-            "analytic / parametric GRF FWER within this single map; NOT an "
-            "empirical / permutation correction and NOT jointly corrected "
-            "across maps, seeds or contrast directions"
-        ),
-        "permutations": "none (analytic GRF pTFCE)",
-        "randomise_used": False,
         "input_z_hash": input_z_hash,
         "model_hash": model_hash,
         "cohort_hash": cohort_hash,
-        "mask": str(mask_file),
-        "z_input": str(z_file),
-        "mask_voxel_count": int(np.count_nonzero(mask)),
-        "smoothest": params,
-        "resels": params["RESELS"],
-        "resel_count": resel_count,
-        "resel_guard": resel_guard,
-        "resel_scope": (
-            "FSL smoothest was run on this one-sided Z map with exactly this "
-            "pTFCE mask (the run's brain mask AND the engine valid mask); "
-            "DLH / VOLUME / RESELS therefore describe this map only and are "
-            "not shared with any other map, seed or contrast direction"
-        ),
-        "grf_limitation": (
-            "The analytic / parametric GRF approximation behind pTFCE is a "
-            "higher-order approximation of the random-field excursion "
-            "probability. It is known to be inaccurate for very small search "
-            "volumes, for very low smoothness and near the mask boundary, and "
-            "it is NOT an empirical / permutation correction. No unvalidated "
-            "modification of the published formula is applied here: a resel "
-            "count below the documented minimum is refused rather than clamped."
-        ),
-        "threshold_fwer_Z": threshold,
-        "n_significant": int(np.count_nonzero(significant)),
-        "min_fwer_p": float(np.min(fwer_p[mask])),
-        "max_enhanced_z": float(np.max(enhanced_z[mask])),
-        "pinned_ptfce_version": resolved_config.pinned_ptfce_version,
-        "package_versions": {
-            "pTFCE": str(summary.get("ptfce_version", "")),
-            "R": str(summary.get("r_version", "")),
-            "oro.nifti": str(summary.get("oro_nifti_version", "")),
-            "mmand": str(summary.get("mmand_version", "")),
-            "python": sys.version.split()[0],
-            "numpy": np.__version__,
-        },
-        "config": resolved_config.to_dict(),
-        "timing": {
-            "r_seconds": float(r_seconds),
-            "wall_seconds": float(wall_seconds),
-            "r_elapsed_seconds": float(summary.get("elapsed_seconds", r_seconds)),
-        },
+        "calibration_status": CALIBRATION_STATUS,
     }
-    if extra_metadata:
-        metadata["extra"] = dict(extra_metadata)
-    metadata["calibration"] = dict(
-        calibration_stamp(
-            str((extra_metadata or {}).get("estimator", "")),
-            "ptfce",
-            acknowledged=bool((extra_metadata or {}).get("research_acknowledged", False)),
-        )
+    fault_point("ptfce.status.begin.before")
+    _write_lifecycle_status(
+        out_path,
+        {**lifecycle_base, "status": PTFCE_LIFECYCLE_RUNNING,
+         "lifecycle": PTFCE_LIFECYCLE_RUNNING},
     )
-    if resel_guard["warn"]:
-        metadata["warnings"] = [resel_guard["message"]]
+    fault_point("ptfce.status.begin.after")
 
-    _atomic_write_json(out_path / "metadata.json", metadata)
-    _atomic_write_json(
-        out_path / "status.json",
-        {
+    try:
+        _remove_known_artifacts(out_path, keep=("status.json",))
+
+        # -- write the (possibly sign-flipped) one-sided input ----------------
+        signed = np.zeros(z_data.shape, dtype=np.float32)
+        signed[mask] = (sign * in_mask).astype(np.float32)
+        signed_path = out_path / "zstat_input.nii.gz"
+        fault_point("ptfce.input.write.before")
+        _atomic_save_nifti(signed_path, signed, z_image.affine)
+        fault_point("ptfce.input.write.after")
+
+        run = runner or subprocess.run
+        wall_start = time.perf_counter()
+
+        # -- 1. FSL smoothest -------------------------------------------------
+        smooth_command = [
+            resolved_config.smoothest,
+            "-z",
+            str(signed_path),
+            "-m",
+            str(mask_file),
+        ]
+        _reject_randomise(smooth_command)
+        fault_point("ptfce.smoothest.before")
+        smooth = run(smooth_command, capture_output=True, text=True, check=False)
+        fault_point("ptfce.smoothest.after")
+        _atomic_write_text(out_path / "smoothest.txt", smooth.stdout or "")
+        if smooth.returncode != 0:
+            raise PTFCEAdapterError(
+                f"smoothest failed (exit {smooth.returncode}): {(smooth.stderr or '')[-1500:]}"
+            )
+        params = parse_smoothest(smooth.stdout or "")
+        _atomic_write_json(out_path / "smoothest.json", params)
+        resel_count = params["VOLUME"] / params["RESELS"]
+        try:
+            resel_guard = check_resel_count(resel_count)
+        except PTFCEAdapterError as exc:
+            # A guard refusing to compute is a `refused` run, not a `failed`
+            # one: nothing was inferred because a documented floor said no.
+            raise PTFCERefusalError(str(exc)) from exc
+
+        # -- 2. R pTFCE -------------------------------------------------------
+        env = dict(os.environ)
+        env.pop("ALLOW_NAN", None)  # production always rejects NaN inside the mask
+        env.update(
+            {
+                "OMP_NUM_THREADS": str(resolved_config.omp_threads),
+                "OPENBLAS_NUM_THREADS": "1",
+                "MKL_NUM_THREADS": "1",
+            }
+        )
+        if resolved_config.r_library:
+            env["R_LIBS_USER"] = str(resolved_config.r_library)
+        r_command = [
+            resolved_config.rscript,
+            str(resolved_config.r_script),
+            str(signed_path),
+            str(mask_file),
+            str(out_path),
+            str(params["VOLUME"]),
+            str(params["DLH"] * params["VOLUME"]),
+            str(params["RESELS"]),
+        ]
+        _reject_randomise(r_command)
+        r_start = time.perf_counter()
+        fault_point("ptfce.r.before")
+        result = run(r_command, capture_output=True, text=True, check=False, env=env)
+        fault_point("ptfce.r.after")
+        r_seconds = time.perf_counter() - r_start
+        log = (result.stdout or "") + (result.stderr or "")
+        _atomic_write_text(out_path / "rscript.log", log)
+        if result.returncode != 0:
+            raise PTFCEAdapterError(
+                f"pTFCE failed (exit {result.returncode}): {log[-1500:]}"
+            )
+
+        summary_path = out_path / "summary.tsv"
+        if not summary_path.exists():
+            raise PTFCEAdapterError("the R step did not write summary.tsv")
+        summary = _read_summary(summary_path)
+        if str(summary.get("status")) != "ok":
+            raise PTFCEAdapterError(f"pTFCE reported status {summary.get('status')!r}")
+        if str(summary.get("ptfce_version")) != resolved_config.pinned_ptfce_version:
+            raise PTFCEAdapterError(
+                f"pTFCE version {summary.get('ptfce_version')!r} does not match the pin "
+                f"{resolved_config.pinned_ptfce_version!r}"
+            )
+
+        # -- 3. FWER-corrected p and significance mask ------------------------
+        enhanced_path = out_path / "enhanced_z.nii.gz"
+        if not enhanced_path.exists():
+            raise PTFCEAdapterError("the R step did not write enhanced_z.nii.gz")
+        enhanced_image = nib.load(str(enhanced_path))
+        enhanced_z = np.asanyarray(enhanced_image.dataobj, dtype=np.float64)
+        if not np.all(np.isfinite(enhanced_z[mask])):
+            raise PTFCEAdapterError("enhanced Z has non-finite values inside the mask")
+        try:
+            threshold = fwe_p2z(resel_count, resolved_config.alpha)
+        except PTFCEAdapterError as exc:
+            # The corrected no-solution guard refused the target: nothing was
+            # inferred because the formula cannot reach it.
+            raise PTFCERefusalError(str(exc)) from exc
+        fwer_p = fwe_z2p(resel_count, enhanced_z)
+        significant = ((enhanced_z >= threshold) & mask).astype(np.uint8)
+
+        fwer_path = out_path / "enhanced_z_fwer_p.nii.gz"
+        _atomic_save_nifti(fwer_path, fwer_p.astype(np.float32), enhanced_image.affine)
+
+        sig_path = out_path / "significant_mask.nii.gz"
+        _atomic_save_nifti(sig_path, significant, enhanced_image.affine)
+
+        wall_seconds = time.perf_counter() - wall_start
+
+        metadata: dict[str, Any] = {
             "adapter_version": PTFCE_ADAPTER_VERSION,
-            "pinned_ptfce_version": resolved_config.pinned_ptfce_version,
             "status": "ok",
+            "method": "pTFCE (analytic / parametric GRF)",
             "contrast": contrast,
+            "source_contrast": source_contrast or contrast,
             "direction": direction,
             "sign_flip": sign,
+            "one_sided": True,
+            "two_sided_map": False,
+            "alpha": resolved_config.alpha,
+            "correction": "pTFCE within this map only",
+            "correction_scope": (
+                "analytic / parametric GRF FWER within this single map; NOT an "
+                "empirical / permutation correction and NOT jointly corrected "
+                "across maps, seeds or contrast directions"
+            ),
+            "permutations": "none (analytic GRF pTFCE)",
+            "randomise_used": False,
             "input_z_hash": input_z_hash,
             "model_hash": model_hash,
             "cohort_hash": cohort_hash,
+            "mask": str(mask_file),
+            "z_input": str(z_file),
+            "mask_voxel_count": int(np.count_nonzero(mask)),
+            "smoothest": params,
             "resels": params["RESELS"],
             "resel_count": resel_count,
-            "resel_warn": bool(resel_guard["warn"]),
+            "resel_guard": resel_guard,
+            "resel_scope": (
+                "FSL smoothest was run on this one-sided Z map with exactly this "
+                "pTFCE mask (the run's brain mask AND the engine valid mask); "
+                "DLH / VOLUME / RESELS therefore describe this map only and are "
+                "not shared with any other map, seed or contrast direction"
+            ),
+            "grf_limitation": (
+                "The analytic / parametric GRF approximation behind pTFCE is a "
+                "higher-order approximation of the random-field excursion "
+                "probability. It is known to be inaccurate for very small search "
+                "volumes, for very low smoothness and near the mask boundary, and "
+                "it is NOT an empirical / permutation correction. No unvalidated "
+                "modification of the published formula is applied here: a resel "
+                "count below the documented minimum is refused rather than clamped."
+            ),
             "threshold_fwer_Z": threshold,
             "n_significant": int(np.count_nonzero(significant)),
+            "min_fwer_p": float(np.min(fwer_p[mask])),
+            "max_enhanced_z": float(np.max(enhanced_z[mask])),
+            "pinned_ptfce_version": resolved_config.pinned_ptfce_version,
+            "package_versions": {
+                "pTFCE": str(summary.get("ptfce_version", "")),
+                "R": str(summary.get("r_version", "")),
+                "oro.nifti": str(summary.get("oro_nifti_version", "")),
+                "mmand": str(summary.get("mmand_version", "")),
+                "python": sys.version.split()[0],
+                "numpy": np.__version__,
+            },
+            "config": resolved_config.to_dict(),
+            "timing": {
+                "r_seconds": float(r_seconds),
+                "wall_seconds": float(wall_seconds),
+                "r_elapsed_seconds": float(summary.get("elapsed_seconds", r_seconds)),
+            },
+        }
+        if extra_metadata:
+            metadata["extra"] = dict(extra_metadata)
+        metadata["calibration"] = dict(
+            calibration_stamp(
+                str((extra_metadata or {}).get("estimator", "")),
+                "ptfce",
+                acknowledged=bool((extra_metadata or {}).get("research_acknowledged", False)),
+            )
+        )
+        if resel_guard["warn"]:
+            metadata["warnings"] = [resel_guard["message"]]
+        metadata["lifecycle"] = PTFCE_LIFECYCLE_SUCCESS
+        metadata["lifecycle_version"] = PTFCE_LIFECYCLE_VERSION
+
+        fault_point("ptfce.metadata.write.before")
+        _atomic_write_json(out_path / "metadata.json", metadata)
+        fault_point("ptfce.metadata.write.after")
+        # `status.json` is written last and only here: the directory is not a
+        # resumable record until every output and the metadata are on disk.
+        fault_point("ptfce.status.write.before")
+        _atomic_write_json(
+            out_path / "status.json",
+            {
+                "adapter_version": PTFCE_ADAPTER_VERSION,
+                "pinned_ptfce_version": resolved_config.pinned_ptfce_version,
+                "status": "ok",
+                "lifecycle": PTFCE_LIFECYCLE_SUCCESS,
+                "lifecycle_version": PTFCE_LIFECYCLE_VERSION,
+                "contrast": contrast,
+                "direction": direction,
+                "sign_flip": sign,
+                "input_z_hash": input_z_hash,
+                "model_hash": model_hash,
+                "cohort_hash": cohort_hash,
+                "resels": params["RESELS"],
+                "resel_count": resel_count,
+                "resel_warn": bool(resel_guard["warn"]),
+                "threshold_fwer_Z": threshold,
+                "n_significant": int(np.count_nonzero(significant)),
+                "calibration_status": CALIBRATION_STATUS,
+            },
+        )
+        fault_point("ptfce.status.write.after")
+        return {
+            "contrast": contrast,
+            "direction": direction,
+            "status": "ok",
+            "lifecycle": PTFCE_LIFECYCLE_SUCCESS,
+            "n_significant": int(np.count_nonzero(significant)),
+            "threshold_fwer_Z": threshold,
+            "resel_count": resel_count,
+            "resel_warn": bool(resel_guard["warn"]),
             "calibration_status": CALIBRATION_STATUS,
-        },
-    )
-    return {
-        "contrast": contrast,
-        "direction": direction,
-        "status": "ok",
-        "n_significant": int(np.count_nonzero(significant)),
-        "threshold_fwer_Z": threshold,
-        "resel_count": resel_count,
-        "resel_warn": bool(resel_guard["warn"]),
-        "calibration_status": CALIBRATION_STATUS,
-    }
+        }
+    except PTFCERefusalError as exc:
+        _record_terminal_safely(
+            out_path,
+            lifecycle=PTFCE_LIFECYCLE_REFUSED,
+            reason=str(exc),
+            base=lifecycle_base,
+        )
+        raise
+    except PTFCEAdapterError as exc:
+        _record_terminal_safely(
+            out_path,
+            lifecycle=PTFCE_LIFECYCLE_FAILED,
+            reason=str(exc),
+            base=lifecycle_base,
+        )
+        raise
+    except BaseException as exc:  # noqa: BLE001 - recorded, then re-raised verbatim
+        _record_terminal_safely(
+            out_path,
+            lifecycle=PTFCE_LIFECYCLE_FAILED,
+            reason=f"{type(exc).__name__}: {exc}",
+            base=lifecycle_base,
+        )
+        raise
 
 
 def _atomic_save_nifti(path: Path, data: np.ndarray, affine: np.ndarray) -> None:

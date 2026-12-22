@@ -18,13 +18,18 @@ report.  Everything shown here is read from the run's own metadata:
   inference step failed or was refused, ``inference_failure_reason``) is read
   from the run's own ``status.json`` and rendered whenever it is present, so a
   ``partial`` run can never read back as a completed one;
+* the run's lifecycle is classified by
+  :func:`group_voxel_run.classify_run_lifecycle`, so a ``running`` run, a
+  ``failed`` / ``refused`` / ``partial`` run and an ``incomplete`` record are
+  each reported for what they are;
 * a run whose ``status.json`` says ``ok`` but which has **no**
   ``execution_summary.json`` or **no** recorded ``inference_status`` is shown
   with an explicit "completion cannot be confirmed" warning.  That is the
   detectable signature of an interrupted run or of a status write that did not
   complete; the panel states the ambiguity and never claims the run failed.
 
-Nothing here writes, deletes or re-runs anything.
+Nothing here writes, deletes or re-runs anything, and no historical record is
+rewritten: the classification is a pure read of the run's own metadata.
 """
 
 from __future__ import annotations
@@ -33,7 +38,16 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .group_voxel_run import MODEL_OUTPUTS_DIR, PTFCE_OUTPUTS_DIR, RUN_LAYOUT_VERSION
+from .group_voxel_run import (
+    LIFECYCLE_INCOMPLETE,
+    LIFECYCLE_SUCCESS,
+    LIFECYCLE_SUMMARY_FAILED,
+    LIFECYCLE_UNKNOWN,
+    MODEL_OUTPUTS_DIR,
+    PTFCE_OUTPUTS_DIR,
+    RUN_LAYOUT_VERSION,
+    classify_run_lifecycle,
+)
 
 __all__ = [
     "discover_custom_runs",
@@ -57,7 +71,9 @@ def discover_custom_runs(derivatives_root: str | Path) -> list[dict[str, Any]]:
 
     A directory counts only when its ``status.json`` declares the custom run
     layout version; a legacy randomise / LMM output directory is never
-    reported here.
+    reported here.  Each entry also carries the read-only lifecycle
+    classification, so a consumer can never mistake an interrupted, failed,
+    refused or ambiguous run for a completed one.
     """
     root = Path(str(derivatives_root)).expanduser()
     if not root.exists():
@@ -71,6 +87,7 @@ def discover_custom_runs(derivatives_root: str | Path) -> list[dict[str, Any]]:
             continue
         run_dir = status_path.parent
         validation = _read_json(run_dir / _VALIDATION_NAME) or {}
+        classification = classify_run_lifecycle(run_dir)
         runs.append(
             {
                 "run_dir": str(run_dir),
@@ -80,6 +97,8 @@ def discover_custom_runs(derivatives_root: str | Path) -> list[dict[str, Any]]:
                 "n_valid": status.get("n_valid"),
                 "n_invalid": status.get("n_invalid"),
                 "contrasts": _contrast_names(run_dir, validation),
+                "lifecycle": classification["lifecycle"],
+                "completion_confirmed": classification["complete"],
             }
         )
     return runs
@@ -189,6 +208,7 @@ def load_run_summary(run_dir: str | Path) -> dict[str, Any]:
         "ptfce_dirs": ptfce_dirs,
         "status": status,
         "execution": execution,
+        "lifecycle": classify_run_lifecycle(path),
         "inference": (execution.get("inference") or validation.get("inference") or {}),
     }
 
@@ -245,31 +265,33 @@ def render_custom_run_panel(bids_root: str | Path) -> None:
             "n_subjects": summary["n_subjects"],
             "n_subjects_by_group": summary["n_subjects_by_group"],
         }
-        # Run status: shown whenever the run recorded it.  A run whose
-        # inference step failed or was refused is `partial` and must never read
-        # back as a completed run.
+        # Run status: shown whenever the run recorded it.  The lifecycle is
+        # classified from the run's own records, so a `running` / `failed` /
+        # `refused` / `partial` / `incomplete` run can never read back as a
+        # completed one, and the ambiguous legacy `ok` record keeps its
+        # dedicated "completion cannot be confirmed" warning.
         status = summary.get("status") or {}
-        for key in ("status", "inference", "inference_status"):
+        for key in ("status", "lifecycle", "inference", "inference_status"):
             value = status.get(key)
             if value not in (None, ""):
                 run_block[key] = value
         failure_reason = status.get("inference_failure_reason")
         if failure_reason not in (None, ""):
             run_block["inference_failure_reason"] = failure_reason
+        classification = summary.get("lifecycle") or {}
+        run_block["lifecycle_classified"] = classification.get("lifecycle")
+        run_block["completion_confirmed"] = bool(classification.get("complete"))
         st.write(run_block)
-        run_status = status.get("status")
-        if run_status not in (None, "", "ok"):
-            st.warning(
-                f"This run did not complete: status `{run_status}`"
-                + (
-                    f", inference `{status.get('inference_status')}`"
-                    if status.get("inference_status")
-                    else ""
-                )
-                + ". The model outputs may be present, but the inference step "
-                "did not finish; do not read this run as a completed result."
-            )
-        elif run_status == "ok":
+
+        lifecycle = classification.get("lifecycle")
+        if lifecycle == LIFECYCLE_SUCCESS:
+            # A confirmed completed run: nothing to warn about.
+            pass
+        elif lifecycle == LIFECYCLE_UNKNOWN:
+            # No usable `status.json` at all, so the run carries no completion
+            # claim to doubt.  Deliberately not warned about.
+            pass
+        elif classification.get("ambiguous_ok"):
             # A run that records `status = "ok"` **and** an execution summary
             # **and** `inference_status` has demonstrably finished.  When one of
             # the two completion records is missing, the run's completion
@@ -277,26 +299,40 @@ def render_custom_run_panel(bids_root: str | Path) -> None:
             # of a run interrupted before the inference step finished
             # recording, or of a status write that did not complete.  The panel
             # says exactly that -- it does **not** claim the run failed.
-            missing: list[str] = []
-            if not (summary.get("execution") or {}):
-                missing.append(
-                    "the execution summary (`execution_summary.json`) is missing"
+            st.warning(
+                "This run's completion cannot be confirmed from its own "
+                "metadata: " + " ".join(classification.get("reasons") or [])
+            )
+        elif lifecycle == LIFECYCLE_INCOMPLETE:
+            # A record that claims completion while its own evidence
+            # contradicts that claim.  This is **not** the interrupted-run
+            # signature above, and it is not a plain "did not complete": the
+            # record asserts a terminal state that the files do not support.
+            st.warning(
+                "This run's own records contradict its completion claim: "
+                + " ".join(classification.get("reasons") or [])
+                + " Do not read this run as a completed result."
+            )
+        elif lifecycle == LIFECYCLE_SUMMARY_FAILED:
+            st.warning(
+                "Every contrast's inference completed, but this run's own "
+                "completion record (`execution_summary.json`) could not be "
+                "written. The inference outputs are present; the run is not a "
+                "confirmed completed result. "
+                + " ".join(classification.get("reasons") or [])
+            )
+        else:
+            st.warning(
+                f"This run did not complete: lifecycle `{lifecycle}`"
+                + (
+                    f", inference `{status.get('inference_status')}`"
+                    if status.get("inference_status")
+                    else ""
                 )
-            if not status.get("inference_status"):
-                missing.append(
-                    "the inference status was never recorded in `status.json`"
-                )
-            if missing:
-                st.warning(
-                    "This run's completion cannot be confirmed from its own "
-                    "metadata: `status.json` says `ok`, but "
-                    + "; ".join(missing)
-                    + ". That is the signature of a run that was interrupted "
-                    "before the inference step finished recording, or of a "
-                    "status write that did not finish. This is not a "
-                    "statement that the run failed -- read the outputs and the "
-                    "per-contrast metadata before using it."
-                )
+                + ". The model outputs may be present, but the inference step "
+                "did not finish; do not read this run as a completed result. "
+                + " ".join(classification.get("reasons") or [])
+            )
         if summary["large_sample_warning"]:
             st.warning(summary["large_sample_warning"])
 

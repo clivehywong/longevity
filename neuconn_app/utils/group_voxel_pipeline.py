@@ -22,9 +22,11 @@ What lives here
 * :func:`execute_plan` -- load, fit, write and apply inference
   (``none`` / ``fdr`` / ``ptfce``) with an explicit failure-fraction policy,
   an effective pTFCE mask (the run's brain mask AND engine valid mask), the
-  **mandatory** current input / model / cohort hashes for the pTFCE resume and
-  a record of the inference outcome in the run's ``status.json``
-  (``ok`` / ``partial`` + ``inference_status``).
+  **mandatory** current input / model / cohort hashes for the pTFCE resume
+  and a terminal lifecycle recorded in the run's ``status.json``
+  (``success`` / ``partial`` / ``failed`` / ``refused`` + ``inference_status``).
+  Until that terminal record is written the run stays ``running``, so an
+  interrupted run can never read back as a completed one.
 
 Nothing here shells out except through the pTFCE adapter, nothing here touches
 the network and nothing here has a default derivatives root, mask, host or
@@ -53,6 +55,7 @@ from .group_model_spec import (
 from .group_ptfce_adapter import (
     PTFCEAdapterError,
     PTFCEConfig,
+    PTFCERefusalError,
     run_ptfce_one_sided,
 )
 from .group_voxel_fdr import fdr_from_z
@@ -72,21 +75,32 @@ from .group_voxel_research_gate import (
     requires_research_acknowledgement,
 )
 from .group_voxel_run import (
+    LIFECYCLE_FAILED,
+    LIFECYCLE_PARTIAL,
+    LIFECYCLE_REFUSED,
+    LIFECYCLE_RUNNING,
+    LIFECYCLE_SUCCESS,
+    LIFECYCLE_SUMMARY_FAILED,
     MODEL_OUTPUTS_DIR,
     PTFCE_OUTPUTS_DIR,
+    RUN_LIFECYCLE_VERSION,
+    WRITTEN_LIFECYCLES,
     VoxelRunError,
     atomic_save_nifti,
     atomic_write_json,
     load_voxel_inputs,
     require_contained,
+    run_resume_refusal,
     run_voxel_model,
     volume_from_masked,
     write_run_outputs,
 )
+from .run_fault_injection import fault_point
 
 __all__ = [
     "PIPELINE_VERSION",
     "VoxelPipelineError",
+    "VoxelPipelineRefusal",
     "FAILURE_FRACTION_POLICY",
     "DEFAULT_RUNTIME_SECONDS_PER_VOXEL",
     "MAP_PATH_COLUMN",
@@ -140,6 +154,17 @@ DEFAULT_RUNTIME_SECONDS_PER_VOXEL: dict[str, float] = {
 
 class VoxelPipelineError(ValueError):
     """Raised for a plan / execution problem that makes a run impossible."""
+
+
+class VoxelPipelineRefusal(VoxelPipelineError):
+    """A guard **refused** the inference step rather than failing it.
+
+    Raised when the pTFCE adapter refuses to compute -- an unsolvable FWER
+    target, or a resel count below the documented minimum.  It stays a
+    :class:`VoxelPipelineError`, so every existing handler keeps working, while
+    letting :func:`execute_plan` record the terminal lifecycle `refused`
+    instead of `failed`.
+    """
 
 
 # ---------------------------------------------------------------------------
@@ -1022,9 +1047,13 @@ def execute_plan(
 
     After the model outputs are written, the outcome of the inference step is
     recorded in the run's ``status.json`` by :func:`_record_inference_status`
-    (``status`` stays ``"ok"`` when inference completed and becomes
-    ``"partial"`` when it failed or was refused by the failure-fraction
-    policy).
+    as an explicit terminal lifecycle: ``success`` when inference completed,
+    ``refused`` when the failure-fraction policy refused it, ``failed`` when
+    it raised before any contrast's inference completed and ``partial`` when
+    at least one contrast's inference completed.  An existing run directory
+    whose own records do not confirm a completed run -- including the
+    ambiguous legacy ``ok`` record with no ``execution_summary.json`` and no
+    ``inference_status`` -- is refused read-only before any input is loaded.
     """
     compiled = compile_plan(plan)
     if not compiled.contrasts:
@@ -1035,6 +1064,13 @@ def execute_plan(
         )
     except ResearchGateError as exc:
         raise VoxelPipelineError(str(exc)) from exc
+
+    # Read-only, before any input is loaded: an existing run directory that is
+    # not a confirmed complete run must never be resumed as one.  This is the
+    # gate that stops an ambiguous legacy `ok` record -- `status.json` says
+    # `ok` but `execution_summary.json` and / or `inference_status` is missing
+    # -- from being carried forward as a finished result.
+    _refuse_an_unconfirmed_existing_run(plan)
 
     try:
         inputs = load_voxel_inputs(
@@ -1100,23 +1136,28 @@ def execute_plan(
         "inference": extra["inference"],
         "statistic": extra["statistic"],
         "stopped": False,
+        "lifecycle": LIFECYCLE_RUNNING,
         "contrasts": [],
     }
 
     stopped = bool(failure["stop"]) and not allow_failure_stop_override
     if stopped:
         summary["stopped"] = True
+        summary["lifecycle"] = LIFECYCLE_REFUSED
         summary["stop_reason"] = (
             f"{failure['exclusion_fraction']:.4f} of the in-mask voxels failed to "
             f"fit (stop threshold {failure['stop_threshold']:.4f} for estimator "
             f"{failure['estimator']!r}); the multiple-comparison step was refused. "
             f"Failure counts: {failure['failure_counts']}"
         )
+        fault_point("inference.summary.write.before")
         atomic_write_json(run_path / "execution_summary.json", summary)
+        fault_point("inference.summary.write.after")
         _record_inference_status_safely(
             run_path,
             inference=plan.inference,
             inference_status="refused",
+            lifecycle=LIFECYCLE_REFUSED,
             reason=summary["stop_reason"],
         )
         raise VoxelPipelineError(summary["stop_reason"])
@@ -1131,6 +1172,7 @@ def execute_plan(
                 "n_valid": int(np.count_nonzero(contrast_result.valid)),
                 "n_invalid": int(contrast_result.valid.size - np.count_nonzero(contrast_result.valid)),
             }
+            fault_point("inference.write.before")
             if plan.inference == "fdr":
                 entry["fdr"] = _write_fdr(
                     contrast_dir, contrast_result, inputs, plan, compiled=compiled
@@ -1145,26 +1187,68 @@ def execute_plan(
                     plan,
                     runner=runner,
                 )
+            fault_point("inference.write.after")
             summary["contrasts"].append(entry)
     except Exception as exc:  # noqa: BLE001 - re-raised verbatim after recording
         # The model outputs are already on disk and valid; only the inference
         # step failed.  Record that before propagating, so the run cannot be
         # read back as a fully completed one.
+        #
+        # Three distinct terminal states, each truthful:
+        #   `partial`  -- at least one contrast's inference completed;
+        #   `refused`  -- nothing completed and a guard refused to compute;
+        #   `failed`   -- nothing completed and something went wrong.
+        if summary["contrasts"]:
+            lifecycle = LIFECYCLE_PARTIAL
+            inference_status = "failed"
+        elif isinstance(exc, VoxelPipelineRefusal):
+            lifecycle = LIFECYCLE_REFUSED
+            inference_status = "refused"
+        else:
+            lifecycle = LIFECYCLE_FAILED
+            inference_status = "failed"
+        summary["lifecycle"] = lifecycle
         _record_inference_status_safely(
             run_path,
             inference=plan.inference,
-            inference_status="failed",
+            inference_status=inference_status,
+            lifecycle=lifecycle,
             reason=str(exc),
         )
         raise
 
-    atomic_write_json(run_path / "execution_summary.json", summary)
+    summary["lifecycle"] = LIFECYCLE_SUCCESS
+    try:
+        fault_point("inference.summary.write.before")
+        atomic_write_json(run_path / "execution_summary.json", summary)
+        fault_point("inference.summary.write.after")
+    except Exception as exc:  # noqa: BLE001 - re-raised verbatim after recording
+        # Every contrast's inference completed; only the run's own completion
+        # record could not be written.  That is a **distinct** state from a run
+        # whose inference failed before any contrast completed, so it gets its
+        # own lifecycle and keeps ``inference_status`` truthful.
+        summary["lifecycle"] = LIFECYCLE_SUMMARY_FAILED
+        _record_inference_status_safely(
+            run_path,
+            inference=plan.inference,
+            inference_status="ok",
+            lifecycle=LIFECYCLE_SUMMARY_FAILED,
+            reason=f"the execution summary could not be written: {exc}",
+        )
+        raise
     # The run completed.  Recording the status is an annotation, so a failure to
     # write it must never turn a completed run into a reported execution
-    # failure; ``status.json`` then simply keeps the payload the writer left.
+    # failure; ``status.json`` then simply keeps the `running` payload the
+    # writer left, which reads back as an unconfirmed run rather than as a
+    # silent success.
+    fault_point("inference.status.write.before")
     _record_inference_status_safely(
-        run_path, inference=plan.inference, inference_status="ok"
+        run_path,
+        inference=plan.inference,
+        inference_status="ok",
+        lifecycle=LIFECYCLE_SUCCESS,
     )
+    fault_point("inference.status.write.after")
     return summary
 
 
@@ -1173,14 +1257,22 @@ def _record_inference_status(
     *,
     inference: str,
     inference_status: str,
+    lifecycle: str,
     reason: str | None = None,
 ) -> dict[str, Any]:
-    """Record the outcome of the inference step in the run's ``status.json``.
+    """Record the terminal outcome of the inference step in ``status.json``.
 
-    ``write_run_outputs`` writes ``status.json`` with ``status = "ok"`` as soon
-    as the **model outputs** are complete, which is *before* any inference step
-    runs.  Without this update a run whose inference failed -- or was refused by
-    the failure-fraction policy -- would read back as a fully ``ok`` run.
+    ``write_run_outputs`` writes ``status.json`` with ``status = "running"`` as
+    soon as the **model outputs** are complete, which is *before* any inference
+    step runs.  This function is the only place that turns that `running`
+    record into a terminal one, and it never writes a terminal `success`
+    unless the caller says the inference step completed.
+
+    ``lifecycle`` is **required**: the mapping from an inference outcome to a
+    terminal lifecycle is a decision of the caller (a `refused` guard, a
+    `partial` multi-contrast run and a `summary_failed` completion-record
+    failure are three different things that must not collapse into one
+    default), so no silent default is applied here.
 
     The correction is deliberately minimal and additive:
 
@@ -1190,16 +1282,18 @@ def _record_inference_status(
       ``calibration_status``, ``n_valid``, ``n_invalid``) is preserved, so
       ``group_custom_run_results.discover_custom_runs`` (which keys on
       ``run_layout_version``) and the read-only readback are unchanged;
-    * ``status`` becomes ``"partial"`` when the inference step did not complete
-      and stays ``"ok"`` when it did; the reason is recorded under
+    * ``status`` and the explicit ``lifecycle`` become exactly one of
+      ``success`` / ``partial`` / ``failed`` / ``refused`` /
+      ``summary_failed``; the reason is recorded under
       ``inference_failure_reason``;
     * nothing is deleted, no other file is written and no resume behaviour
       changes (the pTFCE resume reads its own ``status.json`` inside
       ``ptfce_outputs/``).
 
     Residual limitation: a process that is killed outright between the model
-    write and the end of inference leaves ``status.json`` as the writer wrote
-    it; this function can only record failures that are raised in-process.
+    write and the end of inference leaves ``status.json`` as `running`; this
+    function can only record outcomes that are raised in-process.  That is why
+    the writer no longer claims ``ok`` before inference has run.
     """
     path = run_path / "status.json"
     payload: dict[str, Any] = {}
@@ -1210,7 +1304,13 @@ def _record_inference_status(
             existing = None
         if isinstance(existing, dict):
             payload = dict(existing)
-    payload["status"] = "ok" if inference_status == "ok" else "partial"
+    if lifecycle not in WRITTEN_LIFECYCLES:
+        raise VoxelPipelineError(
+            f"refusing to record the unknown terminal lifecycle {lifecycle!r}"
+        )
+    payload["status"] = lifecycle
+    payload["lifecycle"] = lifecycle
+    payload["lifecycle_version"] = RUN_LIFECYCLE_VERSION
     payload["inference"] = str(inference)
     payload["inference_status"] = str(inference_status)
     if reason:
@@ -1226,6 +1326,7 @@ def _record_inference_status_safely(
     *,
     inference: str,
     inference_status: str,
+    lifecycle: str,
     reason: str | None = None,
 ) -> None:
     """Record the inference outcome without ever changing the run's outcome.
@@ -1243,10 +1344,8 @@ def _record_inference_status_safely(
       must not turn a completed run into a reported execution failure.
 
     In both cases, when the write itself fails, ``status.json`` simply keeps
-    whatever the writer (or an earlier recording) left there.  That is the same
-    residual as the hard-kill case: a completed or failed run whose
-    ``inference_status`` is absent cannot be distinguished from one that was
-    killed outright.
+    the ``running`` payload the writer left.  That is the hard-kill signature
+    and it reads back as an **unconfirmed** run, never as a silent success.
     """
     try:
         _record_inference_status(
@@ -1254,9 +1353,40 @@ def _record_inference_status_safely(
             inference=inference,
             inference_status=inference_status,
             reason=reason,
+            lifecycle=lifecycle,
         )
     except Exception:  # noqa: BLE001 - an annotation never changes the outcome
         pass
+
+
+def _refuse_an_unconfirmed_existing_run(plan: VoxelPlan) -> None:
+    """Refuse, read-only, to reuse a run directory that is not a confirmed run.
+
+    The writer already refuses a non-empty run directory unless
+    ``overwrite=True``.  This adds the reason a caller needs, by delegating to
+    the single read-only gate :func:`group_voxel_run.run_resume_refusal`: an
+    ambiguous legacy record -- ``status.json`` says ``ok`` while
+    ``execution_summary.json`` and / or ``inference_status`` is missing -- is
+    refused explicitly, so it can never be carried forward as a completed
+    result.  Nothing is read for effect and nothing is written.
+    """
+    if plan.overwrite:
+        return
+    run_path = Path(str(plan.output_dir)).expanduser()
+    try:
+        if not run_path.is_dir() or not any(run_path.iterdir()):
+            return
+    except OSError:
+        return
+    base = (
+        f"run directory {run_path} already exists and is not empty; "
+        "pass overwrite=True to replace it (only this module's own known "
+        "artifacts are ever removed)"
+    )
+    refusal = run_resume_refusal(run_path)
+    if refusal is None:
+        raise VoxelPipelineError(base)
+    raise VoxelPipelineError(base + " and " + refusal)
 
 
 def _write_fdr(
@@ -1367,6 +1497,11 @@ def _run_ptfce(
                 },
                 runner=runner,
             )
+        except PTFCERefusalError as exc:
+            # A guard refused to compute (an unsolvable FWER target, or a
+            # resel count below the documented minimum).  That is a refusal,
+            # not a failure, and the run's terminal lifecycle must say so.
+            raise VoxelPipelineRefusal(str(exc)) from exc
         except PTFCEAdapterError as exc:
             raise VoxelPipelineError(str(exc)) from exc
         records.append({**record, "dir": str(out_dir)})
