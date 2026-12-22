@@ -5,8 +5,13 @@ Examples:
     python script/neuconn_users.py init --username admin
     python script/neuconn_users.py add-user --username ra1 --role ra --projects loneliness
     python script/neuconn_users.py set-projects --username ra1 --projects longevity,loneliness
+    python script/neuconn_users.py set-permissions --username ra1 --permissions identity_confirm
     python script/neuconn_users.py reset-password --username ra1
     python script/neuconn_users.py list-users
+
+Optional capabilities:
+    identity_confirm  confirm strong identity conflicts and update stored DICOM
+                      identity keys; grants no other administrator privilege
 """
 
 from __future__ import annotations
@@ -28,6 +33,7 @@ from utils.auth import (  # noqa: E402
     reset_password,
     set_disabled,
     set_display_name,
+    set_permissions,
     set_projects,
 )
 from utils.projects import auth_settings, load_registry  # noqa: E402
@@ -82,6 +88,16 @@ def main() -> int:
     projects_p = sub.add_parser("set-projects", help="Change a user's project assignments")
     projects_p.add_argument("--username", required=True)
     projects_p.add_argument("--projects", required=True, help="Comma-separated project IDs")
+
+    permissions_p = sub.add_parser(
+        "set-permissions", help="Replace a user's optional capabilities"
+    )
+    permissions_p.add_argument("--username", required=True)
+    permissions_p.add_argument(
+        "--permissions",
+        required=True,
+        help="Comma-separated capabilities (identity_confirm); empty string clears",
+    )
 
     disable_p = sub.add_parser("disable-user", help="Disable a user")
     disable_p.add_argument("--username", required=True)
@@ -154,6 +170,15 @@ def _dispatch(args, auth):
         print(f"Updated projects for {args.username!r}: {', '.join(projects) or '-'}")
         return 0
 
+    if args.command == "set-permissions":
+        permissions = [p.strip() for p in args.permissions.split(",") if p.strip()]
+        set_permissions(auth, args.username, permissions)
+        print(
+            f"Updated permissions for {args.username!r}: "
+            f"{', '.join(permissions) or '-'}"
+        )
+        return 0
+
     if args.command == "disable-user":
         set_disabled(auth, args.username, True)
         print(f"Disabled {args.username!r}.")
@@ -173,6 +198,7 @@ def _dispatch(args, auth):
             print(
                 f"{username:20s} role={record.get('role', '?'):5s} "
                 f"projects={','.join(record.get('projects', [])) or '-'} "
+                f"permissions={','.join(record.get('permissions', []) or []) or '-'} "
                 f"disabled={bool(record.get('disabled'))}"
             )
         return 0

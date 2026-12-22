@@ -381,6 +381,91 @@ def test_older_open_reupload_survives_newer_resolved_attempt(temp_project):
     assert not any(case.get("job_id") == superseded.name for case in cases)
 
 
+def test_cancelled_attempt_decision_stays_in_ledger_but_not_case_queue(temp_project):
+    project = _project(temp_project)
+    job = _mixed_job(project)
+    case = next(case for case in build_identity_cases(project) if case["job_id"] == job.name)
+    record_case_decision(
+        project,
+        case,
+        "confirmed_same",
+        "Reviewed identity evidence before replacement",
+        {"username": "admin1", "role": "admin"},
+    )
+
+    from utils.ingest_jobs import cancel_job
+
+    cancel_job(job)
+
+    assert not any(
+        item.get("job_id") == job.name for item in build_identity_cases(project)
+    )
+    assert any(
+        event.get("job_id") == job.name and event.get("decision") == "confirmed_same"
+        for event in read_ledger(project)
+    )
+
+
+def test_cancelled_override_with_missing_manifest_does_not_reopen(temp_project):
+    project = _project(temp_project)
+    job = _mixed_job(project)
+    case = next(case for case in build_identity_cases(project) if case["job_id"] == job.name)
+    append_decision(
+        project,
+        case_id=case["case_id"],
+        decision="confirmed_same",
+        note="Reviewed identity override before replacement",
+        actor="admin1",
+        role="admin",
+        evidence_sha=case["evidence_sha"],
+        job_id=job.name,
+        subject="sub-902",
+        session="ses-01",
+        issue_codes=list(case["issue_codes"]),
+        commit_manifest=str(job / "commit" / "manifest.json"),
+        commit_id="synthetic-commit",
+    )
+
+    from utils.ingest_jobs import cancel_job
+
+    cancel_job(job)
+
+    assert not any(
+        item.get("job_id") == job.name for item in build_identity_cases(project)
+    )
+    assert verify_ledger(project)
+
+
+def test_precommit_superseded_attempt_decision_does_not_reappear(temp_project):
+    project = _project(temp_project)
+    committed = create_job(project, "sub-902", "ses-01", "tester", "inbox")
+    update_job(
+        committed,
+        status="committed",
+        created_at="2026-02-01T00:00:00",
+        committed_at="2026-02-01T01:00:00",
+    )
+    superseded = _mixed_job(project)
+    update_job(superseded, created_at="2026-01-01T00:00:00")
+    case = next(
+        case
+        for case in build_identity_cases(project, job_id=superseded.name)
+        if case["job_id"] == superseded.name
+    )
+    record_case_decision(
+        project,
+        case,
+        "confirmed_same",
+        "Reviewed identity evidence before replacement",
+        {"username": "admin1", "role": "admin"},
+    )
+
+    assert not any(
+        item.get("job_id") == superseded.name for item in build_identity_cases(project)
+    )
+    assert any(event.get("job_id") == superseded.name for event in read_ledger(project))
+
+
 def test_exact_attempt_name_comparison_uses_current_attempt(temp_project):
     from utils.identity_history import (
         hash_patient_name,
