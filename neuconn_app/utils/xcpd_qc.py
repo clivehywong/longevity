@@ -11,7 +11,13 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from utils.pipeline_state import append_pipeline_log, set_approval, set_step_status
+from utils.pipeline_state import (
+    append_pipeline_log,
+    approval_entry,
+    approval_entry_warning,
+    set_approval,
+    set_step_status,
+)
 from utils.subject_level_fc import load_connectome_table
 from utils.xcpd import collect_qc_reports, download_xcpd_outputs_from_hpc, find_first_xcpd_report_html
 
@@ -175,7 +181,10 @@ def render_xcpd_qc_reports(config: Dict, state: Dict, title: Optional[str] = Non
     # QC gate — only FC is required; EC is optional
     fc_has_outputs = bool(fc_qc["exec_reports"] or fc_qc["bold"] or fc_qc["motion"])
     if fc_has_outputs:
-        if state.get("approvals", {}).get("qc_gate", {}).get("approved"):
+        qc_entry, qc_problem = approval_entry(state, "qc_gate")
+        if qc_problem:
+            st.warning(approval_entry_warning("qc_gate", qc_problem))
+        if qc_entry.get("approved") is True:
             # Ensure qc_gate step is marked completed (may have been set before this fix)
             if state.get("steps", {}).get("qc_gate", {}).get("status") != "completed":
                 state = set_step_status(config, "qc_gate", "completed", "QC gate approved", state=state)

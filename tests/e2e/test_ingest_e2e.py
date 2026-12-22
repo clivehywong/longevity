@@ -1749,15 +1749,18 @@ def test_ra_accepts_missing_sequence_for_historical_bids(
     page.get_by_label("Dashboard section").locator("label").filter(
         has_text="Protocol mismatch"
     ).click()
+    expect(
+        page.get_by_text("sub-900 / ses-01", exact=False).first
+    ).to_be_visible(timeout=60_000)
     query = page.get_by_role("textbox", name="Subject/session search")
     query.fill("sub-906")
     query.press("Enter")
-    target = page.get_by_text("sub-906 / ses-01", exact=False).first
-    target.wait_for(state="attached", timeout=60_000)
-    target.scroll_into_view_if_needed()
     expect(
         page.get_by_text("sub-900 / ses-01", exact=False)
     ).to_have_count(0, timeout=60_000)
+    target = page.get_by_text("sub-906 / ses-01", exact=False).first
+    target.wait_for(state="visible", timeout=60_000)
+    target.scroll_into_view_if_needed()
     page.get_by_text(
         "T1w: expected 2 series, found 1.", exact=True
     ).wait_for(timeout=20_000)

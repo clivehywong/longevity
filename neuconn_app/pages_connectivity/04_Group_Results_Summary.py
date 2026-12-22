@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from utils import ui_help
 
-from utils.connectivity_viewer import pipeline_picker
+from utils.connectivity_viewer import pipeline_picker, resolve_project_root
 from utils.group_cluster_analysis import (
     ClusterResult, parse_cluster_table,
     run_lmm_cluster, run_grf_cluster, run_tfce_cluster, fsl_available,
@@ -1442,18 +1442,12 @@ def render() -> None:
 
     st.title("📊 Group Results Summary")
 
-    config = st.session_state.get("config") or {}
-    bids_root_value = (
-        config.get("project_root")
-        or config.get("paths", {}).get("project_root")
-        or config.get("paths", {}).get("bids_root")
-        or config.get("paths", {}).get("bids_dir")
-    )
-    bids_root = (
-        Path(bids_root_value).expanduser()
-        if bids_root_value and "${" not in str(bids_root_value)
-        else Path(__file__).resolve().parents[2]
-    )
+    # Every helper below resolves ``<root>/derivatives/...`` (and
+    # ``<root>/atlases/...`` for the GRF mask), so this must be the project
+    # root. ``paths.bids_dir`` is the BIDS subdirectory and has no derivatives
+    # of its own, so it must never be used as the derivatives root.
+    # ``resolve_project_root`` is the single canonical source.
+    bids_root = resolve_project_root(st.session_state.get("config"))
 
     pipeline = pipeline_picker(PAGE_KEY)
 
@@ -1679,6 +1673,13 @@ def render() -> None:
             expanded=False,
         ):
             _render_result_card(row_id, row, bids_root)
+
+    # Read-only custom voxel model runs (Stage 3).  Appended after every
+    # existing control so no existing control anchor moves.
+    from utils.group_custom_run_results import render_custom_run_panel
+
+    render_custom_run_panel(bids_root)
+
 
 
 if __name__ == "__main__":

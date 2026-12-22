@@ -1,0 +1,217 @@
+{
+  "files": [
+    {
+      "bytes": 171251,
+      "path": "atlases/subcortical/4s256parcels/source/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.nii.gz",
+      "sha256": "807865593fedb540d7ad4ba2ff62a5f326fd9dc45baff1140ee8e1d135113938",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.nii.gz",
+      "source_sha256": "807865593fedb540d7ad4ba2ff62a5f326fd9dc45baff1140ee8e1d135113938",
+      "status": "copied"
+    },
+    {
+      "bytes": 24761,
+      "path": "atlases/subcortical/4s256parcels/source/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.tsv",
+      "sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.tsv",
+      "source_sha256": "d1921cd0c0768c59a05c7cdfe4b237ed33bcb00da4c366a9245a97775da65ca9",
+      "status": "copied"
+    },
+    {
+      "bytes": 2087,
+      "path": "atlases/subcortical/4s256parcels/source/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.json",
+      "sha256": "8e01e2cd8b1f8f2abe35dc1fe4f3af80b55bcdfe3d8b16176328f3b0efeec659",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.json",
+      "source_sha256": "8e01e2cd8b1f8f2abe35dc1fe4f3af80b55bcdfe3d8b16176328f3b0efeec659",
+      "status": "copied"
+    },
+    {
+      "bytes": 7481,
+      "path": "atlases/subcortical/4s256parcels/source/atlas-4S256Parcels_description.json",
+      "sha256": "d3b4830daa9d67c5d69ee1a74d42a2fb03e448121488c0dfef881a37432c7eeb",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/atlas-4S256Parcels_description.json",
+      "source_sha256": "d3b4830daa9d67c5d69ee1a74d42a2fb03e448121488c0dfef881a37432c7eeb",
+      "status": "copied"
+    },
+    {
+      "bytes": 340,
+      "path": "atlases/subcortical/4s256parcels/source/xcpd_atlases_dataset_description.json",
+      "sha256": "0a7fb7eb23d4b78d22fc2896ecf5c909521028e44c81d6b7bef51ec4a69a9e51",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/dataset_description.json",
+      "source_sha256": "0a7fb7eb23d4b78d22fc2896ecf5c909521028e44c81d6b7bef51ec4a69a9e51",
+      "status": "copied"
+    },
+    {
+      "bytes": 182885,
+      "path": "atlases/subcortical/4s456parcels/source/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.nii.gz",
+      "sha256": "b09c50feca4c1e6afb39c70e9aff3ee3e56dffafc7687660169302a4700adf7a",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.nii.gz",
+      "source_sha256": "b09c50feca4c1e6afb39c70e9aff3ee3e56dffafc7687660169302a4700adf7a",
+      "status": "copied"
+    },
+    {
+      "bytes": 46659,
+      "path": "atlases/subcortical/4s456parcels/source/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.tsv",
+      "sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.tsv",
+      "source_sha256": "1793f3f315395a16a8644c7b1044158b50e9cc3e6a8c69833feebd4262f339b4",
+      "status": "copied"
+    },
+    {
+      "bytes": 2087,
+      "path": "atlases/subcortical/4s456parcels/source/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.json",
+      "sha256": "e04825d9b8797bf2e3d1bd5067104cb9ec5bc62f236df592eae25412679067cf",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.json",
+      "source_sha256": "e04825d9b8797bf2e3d1bd5067104cb9ec5bc62f236df592eae25412679067cf",
+      "status": "copied"
+    },
+    {
+      "bytes": 7481,
+      "path": "atlases/subcortical/4s456parcels/source/atlas-4S456Parcels_description.json",
+      "sha256": "d3b4830daa9d67c5d69ee1a74d42a2fb03e448121488c0dfef881a37432c7eeb",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/atlas-4S456Parcels_description.json",
+      "source_sha256": "d3b4830daa9d67c5d69ee1a74d42a2fb03e448121488c0dfef881a37432c7eeb",
+      "status": "copied"
+    },
+    {
+      "bytes": 41140,
+      "path": "atlases/subcortical/brainnetome246/source/BN_Atlas_246_2mm.nii.gz",
+      "sha256": "fe5f69ed40875ad88687fe53302391c0b24a87fa6145bf72b2377e49521c65a5",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/BN_Atlas_246_2mm.nii.gz",
+      "source_sha256": "fe5f69ed40875ad88687fe53302391c0b24a87fa6145bf72b2377e49521c65a5",
+      "status": "copied"
+    },
+    {
+      "bytes": 5802,
+      "path": "atlases/subcortical/brainnetome246/source/BN_Atlas_246_LUT.txt",
+      "sha256": "23e20b1fbd5628962f9bb3fb984b46f13214f7a273efce0fad25c98f06d9ada7",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/BN_Atlas_246_LUT.txt",
+      "source_sha256": "23e20b1fbd5628962f9bb3fb984b46f13214f7a273efce0fad25c98f06d9ada7",
+      "status": "copied"
+    },
+    {
+      "bytes": 21911,
+      "path": "atlases/subcortical/brainnetome246/source/BNA_subregions.xlsx",
+      "sha256": "1067afdc3ff47be923404a2b277eca7a05ecaf70517a3af1ffa85b74046ea6be",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/BNA_subregions.xlsx",
+      "source_sha256": "1067afdc3ff47be923404a2b277eca7a05ecaf70517a3af1ffa85b74046ea6be",
+      "status": "copied"
+    },
+    {
+      "bytes": 8232,
+      "path": "atlases/subcortical/brainnetome246/source/subregion_func_network_Yeo.csv",
+      "sha256": "f3cf6ce93f071cf7cfb6de0df78cead1551ebc879ba8d903eb186505b5eedb70",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/subregion_func_network_Yeo.csv",
+      "source_sha256": "f3cf6ce93f071cf7cfb6de0df78cead1551ebc879ba8d903eb186505b5eedb70",
+      "status": "copied"
+    },
+    {
+      "bytes": 63171,
+      "path": "atlases/subcortical/brainnetome246/project/BN_Atlas_246_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "fa505178494c0b1c0f25d7aa0eea4a69816bb293e56335db86a92018af8fcfd8",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/BN_Atlas_246_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "fa505178494c0b1c0f25d7aa0eea4a69816bb293e56335db86a92018af8fcfd8",
+      "status": "copied"
+    },
+    {
+      "bytes": 22217,
+      "path": "atlases/subcortical/brainnetome246/project/BN_Atlas_246_labels.tsv",
+      "sha256": "a4ea0411d8b65876b66d02eacaa1d83ddf4225c8bd26a80704b649b47c4de345",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/BN_Atlas_246_labels.tsv",
+      "source_sha256": "a4ea0411d8b65876b66d02eacaa1d83ddf4225c8bd26a80704b649b47c4de345",
+      "status": "copied"
+    },
+    {
+      "bytes": 77507,
+      "path": "atlases/subcortical/brainnetome246/project/brainnetome_validation.json",
+      "sha256": "cd662f6acc9f49b77152b071af7b8cc97d8571cae7e0527a67d40209726e5070",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/brainnetome_validation.json",
+      "source_sha256": "cd662f6acc9f49b77152b071af7b8cc97d8571cae7e0527a67d40209726e5070",
+      "status": "copied"
+    },
+    {
+      "bytes": 3741,
+      "path": "atlases/subcortical/brainnetome246/project/README_live.md",
+      "sha256": "2ebc90722c9d62c6cf58f0e7a306952439e58ce3916d8d3b4fa95691de0f91f8",
+      "source": "/home/clivewong/proj/longevity/atlases/brainnetome_2016/README.md",
+      "source_sha256": "2ebc90722c9d62c6cf58f0e7a306952439e58ce3916d8d3b4fa95691de0f91f8",
+      "status": "copied"
+    },
+    {
+      "bytes": 72501,
+      "path": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "source": "/home/clivewong/proj/longevity/atlases/tian/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "status": "copied"
+    },
+    {
+      "bytes": 77431,
+      "path": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "source": "/home/clivewong/proj/longevity/atlases/tian/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "status": "copied"
+    },
+    {
+      "bytes": 62865,
+      "path": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "source": "/home/clivewong/proj/longevity/atlases/tian/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "status": "copied"
+    },
+    {
+      "bytes": 67782,
+      "path": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "source": "/home/clivewong/proj/longevity/atlases/tian/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "status": "copied"
+    },
+    {
+      "bytes": 18843,
+      "path": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_label.txt",
+      "sha256": "e3d88e764a96b7a18dc3da2bfec48dc1657fde3b084a4ff199d633455a6e3354",
+      "source": "/home/clivewong/proj/longevity/atlases/tian/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_label.txt",
+      "source_sha256": "e3d88e764a96b7a18dc3da2bfec48dc1657fde3b084a4ff199d633455a6e3354",
+      "status": "copied"
+    },
+    {
+      "bytes": 9773,
+      "path": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt",
+      "sha256": "3e1d352b2b65ba1c76b9847302c2ed0376ecc23884993474172af6af2ed03ee5",
+      "source": "/home/clivewong/proj/longevity/atlases/tian/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt",
+      "source_sha256": "3e1d352b2b65ba1c76b9847302c2ed0376ecc23884993474172af6af2ed03ee5",
+      "status": "copied"
+    },
+    {
+      "bytes": 42596,
+      "path": "atlases/subcortical/tian-3t-s3/live-reuse/tpl-MNI152NLin6Asym_atlas-Tian_res-2_dseg.nii.gz",
+      "sha256": "98a0fd22a19b9f98854a3c2eba2280e9df7f02100615b7ed5b78cd4791222dea",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Tian_res-2_dseg.nii.gz",
+      "source_sha256": "98a0fd22a19b9f98854a3c2eba2280e9df7f02100615b7ed5b78cd4791222dea",
+      "status": "copied"
+    },
+    {
+      "bytes": 1226,
+      "path": "atlases/subcortical/tian-3t-s3/live-reuse/tpl-MNI152NLin6Asym_atlas-Tian_res-2_dseg.tsv",
+      "sha256": "702f5628ad8d691f4e9e2db122c3128170f64cacc39d54b6c65816990ae77ffe",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-Tian_res-2_dseg.tsv",
+      "source_sha256": "702f5628ad8d691f4e9e2db122c3128170f64cacc39d54b6c65816990ae77ffe",
+      "status": "copied"
+    },
+    {
+      "bytes": 207,
+      "path": "atlases/subcortical/tian-3t-s3/live-reuse/atlas-Tian_description.json",
+      "sha256": "613f30def85bce863e727f3fdcdbf923e62a950e533429f8edd6f33c04de1d7d",
+      "source": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/atlas-Tian_description.json",
+      "source_sha256": "613f30def85bce863e727f3fdcdbf923e62a950e533429f8edd6f33c04de1d7d",
+      "status": "copied"
+    }
+  ],
+  "generated_by": "tmp/scripts/subcortical_pack/stage_local_assets.py",
+  "live_root": "/home/clivewong/proj/longevity",
+  "n": 26,
+  "n_missing": 0,
+  "note": "read-only copies; no file in the live checkout was modified"
+}

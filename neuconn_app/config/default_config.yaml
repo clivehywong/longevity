@@ -96,6 +96,33 @@ hpc:
     xcpd_memory: "64GB"
     xcpd_time: "12:00:00"
 
+  # Resource discovery and workload planning.
+  #
+  # These pools are deliberately EMPTY here: the shipped default names no
+  # cluster, no user and no partition. Until a project configures them, no
+  # workload can be planned and planning fails with an actionable message
+  # instead of inventing a partition.
+  #
+  # `allowed_partitions` is an optional allowlist applied to both pools.
+  # `gpu_partitions` / `cpu_partitions` are ORDERED: the first eligible entry
+  # has priority, and several same-device partitions are emitted as one
+  # deterministic comma-separated `--partition` list.
+  # `modules` names the environment modules a generated script should load.
+  # Leave a module empty to emit no `module load` line for it.
+  resources:
+    allowed_partitions: []
+    gpu_partitions: []
+    cpu_partitions: []
+    modules:
+      container: ""
+      gpu: ""
+    # One entry per plannable workload. `device` is gpu | cpu | auto.
+    # `auto` prefers a GPU partition and only falls back to CPU when
+    # `allow_cpu_fallback` is true AND a successful discovery proves that no
+    # configured GPU partition is usable. A failed or unknown discovery never
+    # triggers a fallback, and there is no runtime GPU-failure rerun.
+    workloads: {}
+
 software:
   singularity_images:
     fmriprep: "~/software/fmriprep-25.1.4.simg"
@@ -122,6 +149,12 @@ fmriprep:
     - "--skip-bids-validation"
     - "--ignore slicetiming"
   legacy_symlink: true
+
+# Structural segmentation. The safe default never degrades silently: a GPU is
+# required and CPU fallback is off until a project opts in.
+fastsurfer:
+  mode: "gpu"
+  allow_cpu_fallback: false
 
 xcpd:
   singularity_image_path: "~/software/xcp-d-26.0.2.sif"
@@ -231,6 +264,12 @@ external_tools:
   fsl_dir: ""
   deepbet_cli: ""
   elastix_python: ""
+  # Custom voxelwise group model pTFCE correction. Leave empty until an
+  # administrator configures them; the builder refuses to offer a pTFCE run
+  # while any required key is empty. No path is defaulted here.
+  ptfce_rscript: ""
+  ptfce_r_library: ""
+  ptfce_smoothest: ""
 
 ingest:
   browser_upload_max_mb: 500

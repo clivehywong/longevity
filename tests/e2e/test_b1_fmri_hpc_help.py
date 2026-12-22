@@ -32,7 +32,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from utils import ui_help  # noqa: E402
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 pytestmark = pytest.mark.slow
@@ -110,12 +109,15 @@ def fmri_app(tmp_path_factory):
         ),
         encoding="utf-8",
     )
-    # An approved FD gate so the XCP-D Runs tab renders its controls.
+    # An approved FD gate so the XCP-D Runs tab renders its controls. The
+    # approval is rewritten below, once the project configuration exists, so it
+    # carries a reviewed record whose payload is exactly what that
+    # configuration would run with.
     (state_dir / "xcpd_pipeline_state.json").write_text(
         json.dumps(
             {
                 "approvals": {
-                    "fd_gate": {"approved": True, "approved_at": "2026-12-08T00:00:00"},
+                    "fd_gate": {"approved": False, "approved_at": None},
                     "qc_gate": {"approved": False, "approved_at": None},
                 },
                 "thresholds": {},
@@ -170,6 +172,36 @@ def fmri_app(tmp_path_factory):
         '    mode: "linc"\n',
         encoding="utf-8",
     )
+    # The run panel is gated on an approval that covers the configured values,
+    # so the fixture writes that record from the configuration it just wrote.
+    from utils.config import load_config_document
+    from utils.xcpd_approval import build_approval_record, current_fd_gate_payload
+
+    document = load_config_document(config)
+    (state_dir / "xcpd_pipeline_state.json").write_text(
+        json.dumps(
+            {
+                "approvals": {
+                    "fd_gate": build_approval_record(
+                        approved_by=ADMIN_USER,
+                        approved_role="admin",
+                        project_id="longevity",
+                        payload=current_fd_gate_payload(document.hydrated),
+                        config_path=config,
+                        config_sha256_before=document.sha256,
+                        config_sha256_after=document.sha256,
+                    ),
+                    "qc_gate": {"approved": False, "approved_at": None},
+                },
+                "thresholds": {},
+                "runs": {},
+                "log": [],
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
     registry = root / "projects.yaml"
     registry.write_text(
         "projects:\n"
@@ -273,86 +305,72 @@ def _open_about(page) -> None:
     expect(page.get_by_text(PAGE_DOC, exact=False).first).to_be_visible(timeout=30_000)
 
 
-def _page_factory(browser):
-    session = probe.BrowserSession.from_browser(browser)
-    context = session.ensure()
-    return session, context.new_page()
-
-
-def test_fmriprep_disabled_submit_and_download_show_guidance(browser, fmri_app) -> None:
+def test_fmriprep_disabled_submit_and_download_show_guidance(probe_page, fmri_app) -> None:
     """fMRIPrep Submit: the disabled Submit action and its canonical guidance."""
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, fmri_app)
-        _open_preprocessing_tool(page, "fMRIPrep Submit")
-        _open_about(page)
+    session, page = probe_page()
+    _sign_in(page, fmri_app)
+    _open_preprocessing_tool(page, "fMRIPrep Submit")
+    _open_about(page)
 
-        _open_tab(page, "Upload & Submit")
-        submit = page.get_by_role("button", name="Submit Job")
-        expect(submit).to_be_visible(timeout=30_000)
-        assert not submit.is_enabled(), (
-            "Submit Job must be disabled: the synthetic state is not at the "
-            "submit step, so this is a real pre-enablement state"
-        )
-        _assert_guidance(page, SUBMIT_KEY)
+    _open_tab(page, "Upload & Submit")
+    submit = page.get_by_role("button", name="Submit Job")
+    expect(submit).to_be_visible(timeout=30_000)
+    assert not submit.is_enabled(), (
+        "Submit Job must be disabled: the synthetic state is not at the "
+        "submit step, so this is a real pre-enablement state"
+    )
+    _assert_guidance(page, SUBMIT_KEY)
 
-        _open_tab(page, "Download & Cleanup")
-        download = page.get_by_role("button", name="Download Results")
-        expect(download).to_be_visible(timeout=30_000)
-        _assert_guidance(page, DOWNLOAD_KEY)
+    _open_tab(page, "Download & Cleanup")
+    download = page.get_by_role("button", name="Download Results")
+    expect(download).to_be_visible(timeout=30_000)
+    _assert_guidance(page, DOWNLOAD_KEY)
 
-        _open_tab(page, "Monitor")
-        cancel = page.get_by_role("button", name="Cancel Job")
-        expect(cancel).to_be_visible(timeout=30_000)
-        assert not cancel.is_enabled(), (
-            "Cancel Job must be disabled for a reconciled local-only state"
-        )
-        _assert_guidance(page, CANCEL_KEY)
-    finally:
-        page.close()
-        session.close()
+    _open_tab(page, "Monitor")
+    cancel = page.get_by_role("button", name="Cancel Job")
+    expect(cancel).to_be_visible(timeout=30_000)
+    assert not cancel.is_enabled(), (
+        "Cancel Job must be disabled for a reconciled local-only state"
+    )
+    _assert_guidance(page, CANCEL_KEY)
 
 
-def test_xcpd_start_and_cleanup_controls_show_guidance(browser, fmri_app) -> None:
+def test_xcpd_start_and_cleanup_controls_show_guidance(probe_page, fmri_app) -> None:
     """XCP-D Pipeline: the start control and the cleanup confirmation controls."""
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, fmri_app)
-        _open_preprocessing_tool(page, "XCP-D Pipeline")
-        _open_about(page)
+    session, page = probe_page()
+    _sign_in(page, fmri_app)
+    _open_preprocessing_tool(page, "XCP-D Pipeline")
+    _open_about(page)
 
-        _open_tab(page, "XCP-D Runs")
+    _open_tab(page, "XCP-D Runs")
 
-        start = page.get_by_role("button", name="Start FC (no GSR) XCP-D")
-        expect(start).to_be_visible(timeout=30_000)
-        _assert_guidance(page, START_KEY)
+    start = page.get_by_role("button", name="Start FC (no GSR) XCP-D")
+    expect(start).to_be_visible(timeout=30_000)
+    _assert_guidance(page, START_KEY)
 
-        remove = page.get_by_role("button", name="Remove all XCP-D outputs")
-        expect(remove).to_be_visible(timeout=30_000)
-        _assert_guidance(page, REMOVE_KEY)
+    remove = page.get_by_role("button", name="Remove all XCP-D outputs")
+    expect(remove).to_be_visible(timeout=30_000)
+    _assert_guidance(page, REMOVE_KEY)
 
-        # Only opens the confirmation panel; nothing is deleted.
-        remove.click()
-        page.wait_for_timeout(2_500)
+    # Only opens the confirmation panel; nothing is deleted.
+    remove.click()
+    page.wait_for_timeout(2_500)
 
-        expect(
-            page.get_by_text("Are you sure?", exact=False).first
-        ).to_be_visible(timeout=30_000)
-        also_hpc = page.get_by_role(
-            "checkbox", name="Also remove HPC files (work dirs, SLURM scripts, logs)"
-        )
-        expect(also_hpc).to_be_attached(timeout=30_000)
-        expect(
-            page.get_by_text("Also remove HPC files", exact=False).first
-        ).to_be_visible(timeout=30_000)
-        _assert_guidance(page, REMOTE_KEY)
+    expect(
+        page.get_by_text("Are you sure?", exact=False).first
+    ).to_be_visible(timeout=30_000)
+    also_hpc = page.get_by_role(
+        "checkbox", name="Also remove HPC files (work dirs, SLURM scripts, logs)"
+    )
+    expect(also_hpc).to_be_attached(timeout=30_000)
+    expect(
+        page.get_by_text("Also remove HPC files", exact=False).first
+    ).to_be_visible(timeout=30_000)
+    _assert_guidance(page, REMOTE_KEY)
 
-        confirm = page.get_by_role("button", name="Yes, delete")
-        expect(confirm).to_be_visible(timeout=30_000)
-        _assert_guidance(page, REMOVE_KEY)
+    confirm = page.get_by_role("button", name="Yes, delete")
+    expect(confirm).to_be_visible(timeout=30_000)
+    _assert_guidance(page, REMOVE_KEY)
 
-        assert "HPC files removed" not in page.content()
-        assert "XCP-D outputs removed" not in page.content()
-    finally:
-        page.close()
-        session.close()
+    assert "HPC files removed" not in page.content()
+    assert "XCP-D outputs removed" not in page.content()

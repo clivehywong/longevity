@@ -36,10 +36,16 @@ DICOM checks. This is required for the RA flow to finish without an admin overri
 
 `commit_job()` calls `assert_identity_gate()` before staging any BIDS writes.
 Open/escalated cases and stale evidence block commit. Escalation is not a
-resolution. Strong-conflict confirmation requires an admin. Admin overrides use a
-dedicated identity-case reason (never a T1/data override reason) and are written to
-the ledger **only after the BIDS commit succeeds**; failed attempts do not unlock
+resolution. Strong-conflict confirmation requires an administrator **or** a
+valid, enabled `ra`/`analyst` account explicitly granted the `identity_confirm`
+capability; the role alone is never sufficient, and the grant is re-checked
+against the current account record. Admin overrides use a dedicated
+identity-case reason (never a T1/data override reason) and are written to the
+ledger **only after the BIDS commit succeeds**; failed attempts do not unlock
 the job. Case IDs are recorded in the commit manifest.
+
+Overriding a failed or unavailable T1 check, overriding a failed DICOM data
+check, and committing despite unresolved identity cases remain administrator-only.
 
 ## Pending versus committed
 

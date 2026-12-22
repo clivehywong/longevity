@@ -461,6 +461,27 @@ def capture_failure_screenshot(page, nodeid: str) -> Path:
 _ACTIVE_PAGES: dict[str, object] = {}
 
 
+def register_active_page(nodeid: str, page) -> None:
+    """Register a caller-created page for the failure-screenshot hook.
+
+    The ``page`` fixture covers the common case. A module that must own its own
+    context — an A1 probe ``BrowserSession`` that must not open a second
+    ``sync_playwright()`` — creates its pages directly; without this call the
+    hook finds no page for the node and silently skips the screenshot.
+
+    The caller is responsible for unregistering in **fixture teardown**, which
+    pytest runs after ``pytest_runtest_makereport`` for the call phase. Closing
+    or unregistering the page inside the test body would remove it before the
+    hook can capture a failure.
+    """
+    _ACTIVE_PAGES[nodeid] = page
+
+
+def unregister_active_page(nodeid: str) -> None:
+    """Drop the registration for *nodeid*; safe when nothing is registered."""
+    _ACTIVE_PAGES.pop(nodeid, None)
+
+
 @pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     """Capture a screenshot on test failure; never work around capture errors."""
@@ -507,13 +528,64 @@ def page(browser, request):
     """A fresh 1920x1080 page registered for failure screenshots."""
     context = browser.new_context(viewport=dict(VIEWPORT))
     page = context.new_page()
-    _ACTIVE_PAGES[request.node.nodeid] = page
+    register_active_page(request.node.nodeid, page)
     try:
         yield page
     finally:
-        _ACTIVE_PAGES.pop(request.node.nodeid, None)
+        unregister_active_page(request.node.nodeid)
         with contextlib.suppress(Exception):
             context.close()
+
+
+@pytest.fixture
+def probe_page(browser, request):
+    """Factory for probe-owned 1920x1080 pages registered for failure screenshots.
+
+    Modules that must own their own browser context — an A1 probe
+    ``BrowserSession`` that must not open a second ``sync_playwright()`` —
+    create pages here instead of through the shared ``page`` fixture.
+
+    Registration and cleanup live in fixture teardown, which pytest runs
+    *after* ``pytest_runtest_makereport`` for the call phase. Closing or
+    unregistering a page inside the test body would remove it before the hook
+    could capture a failure, which is exactly how these pages used to escape
+    the screenshot policy.
+
+    ``setup`` is an optional callable invoked with the new page before it is
+    registered, for per-module wiring such as a request recorder.
+
+    Yields a callable returning ``(session, page)``.
+    """
+    # Imported lazily so this shared lane does not depend on the A1 probe
+    # module at collection time.
+    from tests.ui_inventory import a1_native_probe as probe
+
+    nodeid = request.node.nodeid
+    created: list[tuple[object, object]] = []
+
+    def factory(setup=None):
+        session = probe.BrowserSession.from_browser(browser)
+        context = session.ensure()
+        page = context.new_page()
+        # The probe session builds its own context; assert the mandated
+        # viewport rather than trusting it, because a failure screenshot is
+        # only evidence at 1920x1080.
+        assert page.viewport_size == dict(VIEWPORT), page.viewport_size
+        if setup is not None:
+            setup(page)
+        register_active_page(nodeid, page)
+        assert _ACTIVE_PAGES.get(nodeid) is page
+        created.append((session, page))
+        return session, page
+
+    try:
+        yield factory
+    finally:
+        unregister_active_page(nodeid)
+        for session, page in created:
+            with contextlib.suppress(Exception):
+                page.close()
+            session.close()
 
 
 # ---------------------------------------------------------------------------

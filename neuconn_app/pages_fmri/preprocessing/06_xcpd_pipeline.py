@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 import os
+from copy import deepcopy
+from datetime import datetime
 from pathlib import Path
 import sys
 from typing import Dict, List
@@ -18,16 +20,30 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from utils import ui_help
 
-from utils.config import save_config
+from utils.config import ConfigError, load_config_document, patch_config
 from utils.fd_inspection import build_fd_summary, generate_fd_plots, highlight_fd_rows
 from utils.hpc import HPCConfig, HPCConnection
+from utils.hpc_resources import discover_partitions
 from utils.pipeline_state import (
     STEP_ORDER,
     append_pipeline_log,
+    approval_entry,
+    approval_entry_warning,
+    get_pipeline_state_path,
     load_pipeline_state,
-    save_pipeline_state,
-    set_approval,
     set_step_status,
+    update_pipeline_state,
+)
+from utils.projects import auth_settings
+from utils.xcpd_approval import (
+    FD_GATE_FIELDS,
+    FDGateApprovalError,
+    FDGateApprovalLockedError,
+    FDGateAuthorizationError,
+    approve_fd_gate,
+    canonical_fd_gate_payload,
+    current_fd_gate_payload,
+    require_current_fd_gate,
 )
 from utils.xcpd import (
     XCPDParallelSubmissionError,
@@ -68,11 +84,21 @@ def render() -> None:
         st.error("Configuration not loaded.")
         return
 
-    state = load_pipeline_state(config)
+    try:
+        state = load_pipeline_state(config)
+    except (ValueError, TypeError, AttributeError, OSError) as state_error:
+        st.error(
+            "The XCP-D pipeline state could not be read "
+            f"({state_error}). Nothing was refreshed and nothing was started. "
+            f"Repair or remove {get_pipeline_state_path(config)} and reload "
+            "this page."
+        )
+        st.stop()
+
     state = refresh_xcpd_run(config, "fc", state)
     state = refresh_xcpd_run(config, "fc_gsr", state)
     state = refresh_xcpd_run(config, "ec", state)
-    save_pipeline_state(config, state)
+    state = state_after_refresh(config, state)
 
     tab_fd, tab_run, tab_qc, tab_logs = st.tabs(
         ["FD Inspection", "XCP-D Runs", "Post-XCP-D QC", "Pipeline Logs"]
@@ -175,11 +201,35 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
     with colm3:
         st.metric("Runs with mean FD > 0.5", int((summary["mean_fd"] > 0.5).sum()))
 
-    current_fc_fd = float(config["xcpd"]["fc"].get("fd_thresh", 0.5))
-    current_ec_exclusion = float(config["subject_exclusion"].get("mean_fd_threshold", 0.5))
-    current_min_time = int(config["subject_exclusion"].get("min_scan_time", 100))
-    existing_approval = state["approvals"].get("fd_gate", {})
-    if existing_approval.get("approved"):
+    # The displayed values, the approved payload and the expected hash must all
+    # come from the same document, so a concurrent edit cannot be overwritten by
+    # what this page still shows.
+    config_path = active_config_path()
+    if config_path is None:
+        st.error(
+            "No active project configuration is available to approve. Open a "
+            "project first; nothing was written."
+        )
+        return
+    try:
+        displayed_document = load_config_document(config_path)
+        configured_payload = current_fd_gate_payload(displayed_document.hydrated)
+    except (FDGateApprovalError, ConfigError, OSError) as document_error:
+        st.error(f"{document_error} Nothing was approved.")
+        return
+
+    current_fc_fd = configured_payload["xcpd.fc.fd_thresh"]
+    current_ec_exclusion = configured_payload["subject_exclusion.mean_fd_threshold"]
+    # The minimum-time input edits the FC pipeline's own min_time and the
+    # exclusion rule's min_scan_time; it starts from the FC value that XCP-D
+    # actually runs with, not from the exclusion default. A configured value
+    # that is not a whole number of seconds is shown as it is, never truncated.
+    fc_min_time = configured_payload["xcpd.fc.min_time"]
+    current_min_time = int(fc_min_time) if float(fc_min_time).is_integer() else float(fc_min_time)
+    existing_approval, approval_problem = approval_entry(state, "fd_gate")
+    if approval_problem:
+        st.warning(approval_entry_warning("fd_gate", approval_problem))
+    elif existing_approval.get("approved") is True:
         st.info(
             f"Thresholds last approved at {existing_approval.get('approved_at')}."
             " Updating them will require re-running XCP-D."
@@ -214,6 +264,59 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
                 step=10,
                 help=ui_help.resolve_tooltip("control.enter_number"),
             )
+
+        form_values = dict(configured_payload)
+        form_values["xcpd.fc.fd_thresh"] = new_fc_fd
+        form_values["xcpd.fc.min_time"] = new_min_time
+        form_values["subject_exclusion.mean_fd_threshold"] = new_ec_exclusion
+        form_values["subject_exclusion.min_scan_time"] = new_min_time
+        approved_payload = canonical_fd_gate_payload(form_values)
+
+        st.markdown("**Values this approval covers**")
+        st.caption(
+            "Approving records exactly the values shown here, and nothing "
+            "else: the FD threshold and the minimum time of each of the three "
+            "variants, plus the two subject_exclusion compatibility fields. It "
+            "does not cover the other command-affecting XCP-D settings — "
+            "nuisance regressors, motion filter, bandpass, smoothing, atlases "
+            "and the rest — which stay separate rerun-sensitive settings "
+            "changed elsewhere. Of the eight values, the six xcpd.* values are "
+            "what XCP-D runs with; subject_exclusion.mean_fd_threshold is read "
+            "by the post-XCP-D QC exclusion table; "
+            "subject_exclusion.min_scan_time is compatibility metadata that no "
+            "execution step in this app reads. The three inputs above edit the "
+            "FC and exclusion values; the FC+GSR and EC values are shown as "
+            "configured."
+        )
+        edited_fields = {
+            "xcpd.fc.fd_thresh",
+            "xcpd.fc.min_time",
+            "subject_exclusion.mean_fd_threshold",
+            "subject_exclusion.min_scan_time",
+        }
+        read_by = {
+            field: (
+                "XCP-D execution"
+                if field.startswith("xcpd.")
+                else "post-XCP-D QC exclusion table"
+                if field.endswith("mean_fd_threshold")
+                else "compatibility metadata (not read by execution)"
+            )
+            for field in FD_GATE_FIELDS
+        }
+        st.dataframe(
+            [
+                {
+                    "Configuration key": field,
+                    "Approved value": approved_payload[field],
+                    "Edited by this form": "yes" if field in edited_fields else "no",
+                    "Read by": read_by[field],
+                }
+                for field in FD_GATE_FIELDS
+            ],
+            width="stretch",
+            hide_index=True,
+        )
 
         preview = build_threshold_preview(
             summary,
@@ -254,33 +357,60 @@ def render_fd_inspection(config: Dict, state: Dict) -> None:
         st.caption(ui_help.inline_guidance("gating.approve_threshold"))
         approved = st.form_submit_button("Approve Thresholds and Proceed", type="primary", help=ui_help.resolve_tooltip("gating.approve_threshold"))
         if approved:
-            config["xcpd"]["fc"]["fd_thresh"] = new_fc_fd
-            config["subject_exclusion"]["mean_fd_threshold"] = new_ec_exclusion
-            config["subject_exclusion"]["min_scan_time"] = new_min_time
-            config["xcpd"]["fc"]["min_time"] = new_min_time
-
-            save_runtime_config(config)
-            state = set_approval(
-                config,
-                "fd_gate",
-                True,
-                payload={
-                    "fc_fd_thresh": new_fc_fd,
-                    "ec_mean_fd_threshold": new_ec_exclusion,
-                    "min_scan_time": new_min_time,
-                },
-                state=state,
+            project = st.session_state.get("active_project_obj")
+            project_id = str(
+                st.session_state.get("active_project")
+                or getattr(project, "id", "")
+                or ""
             )
-            state = set_step_status(
-                config,
-                "fd_gate",
-                "completed",
-                f"FC FD={new_fc_fd}, EC mean FD={new_ec_exclusion}, min time={new_min_time}s",
-                state=state,
+            username = str(
+                (st.session_state.get("auth_user") or {}).get("username") or ""
             )
-            append_pipeline_log(config, "Approved FD thresholds", state=state)
-            st.success("Thresholds approved. XCP-D runs are now unlocked.")
-            st.rerun()
+            if not project_id:
+                st.error(
+                    "No active project is available to approve. Open a project "
+                    "first; nothing was written."
+                )
+                return
+            # Approve what the user actually saw when the form was open: the
+            # values and the hash recorded at render time. Anything that changed
+            # on disk since then makes the conflict-safe writer refuse, so a
+            # resubmitted form can never approve hidden values it never showed.
+            seen_payload, seen_sha256 = submitted_fd_gate_baseline(
+                config_path, displayed_document, configured_payload
+            )
+            submitted_values = dict(seen_payload)
+            submitted_values["xcpd.fc.fd_thresh"] = new_fc_fd
+            submitted_values["xcpd.fc.min_time"] = new_min_time
+            submitted_values["subject_exclusion.mean_fd_threshold"] = new_ec_exclusion
+            submitted_values["subject_exclusion.min_scan_time"] = new_min_time
+            try:
+                approve_fd_gate(
+                    config_path=config_path,
+                    project_id=project_id,
+                    username=username,
+                    values=canonical_fd_gate_payload(submitted_values),
+                    expected_sha256=seen_sha256,
+                    auth=auth_settings(),
+                )
+            except FDGateAuthorizationError as auth_error:
+                st.error(str(auth_error))
+            except FDGateApprovalLockedError as locked_error:
+                st.error(str(locked_error))
+            except (FDGateApprovalError, ConfigError, OSError, TimeoutError) as approve_error:
+                st.error(
+                    "Approval failed and the gate is not approved: "
+                    f"{approve_error}"
+                )
+            else:
+                clear_displayed_fd_gate()
+                reload_session_config(config_path)
+                st.success("Thresholds approved. XCP-D runs are now unlocked.")
+                st.rerun()
+        else:
+            # A normal render: what the user sees now becomes the baseline the
+            # next submission is checked against.
+            record_displayed_fd_gate(config_path, displayed_document, configured_payload)
 
 
 def build_threshold_preview(
@@ -401,9 +531,10 @@ def _get_incomplete_xcpd_subjects(config: Dict, pipeline: str) -> List[str]:
 
 
 def render_xcpd_runs(config: Dict, state: Dict) -> None:
-    if not state["approvals"].get("fd_gate", {}).get("approved"):
-        st.warning("Approve the FD thresholds first.")
-        state = set_step_status(config, "fd_gate", "awaiting_approval", "Waiting for researcher approval", state=state)
+    gate_ok, gate_message = fd_gate_is_current(config)
+    if not gate_ok:
+        st.warning(gate_message)
+        state = mark_fd_gate_awaiting(config)
         return
 
     subjects = available_subjects(Path(config["paths"]["bids_dir"]))
@@ -514,17 +645,14 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                         _hpc_cfg_obj = HPCConfig.from_config(config)
                         _conn = HPCConnection(_hpc_cfg_obj)
                         _conn.connect()
-                        _stdout, _stderr, _code = _conn.execute(
-                            "sinfo -h -o '%P %a %D %C' | tr -d '*'", timeout=20
-                        )
-                        _conn.disconnect()
-                    if _code == 0 and _stdout.strip():
-                        _parsed = [ln.split()[0] for ln in _stdout.strip().splitlines() if ln.strip()]
-                        st.session_state["xcpd_available_partitions"] = _parsed
-                        _available_parts = _parsed
-                        st.success(f"Found {len(_parsed)} partitions")
-                    else:
-                        st.error(f"sinfo failed: {_stderr.strip() or 'unknown error'}")
+                        try:
+                            _partitions = discover_partitions(_conn, timeout=20)
+                        finally:
+                            _conn.disconnect()
+                    _parsed = [info.name for info in _partitions]
+                    st.session_state["xcpd_available_partitions"] = _parsed
+                    _available_parts = _parsed
+                    st.success(f"Found {len(_parsed)} partitions")
                 except Exception as _e:
                     st.error(f"Could not fetch partitions: {_e}")
         with part_col:
@@ -690,6 +818,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                             omp_nthreads=omp_nthreads,
                             max_concurrent=max_concurrent,
                             partition=partition,
+                            config_path=active_config_path(),
                         )
                     job_ids = {p: info["job_id"] for p, info in parallel_result.items()}
                     st.success(
@@ -766,11 +895,14 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                     # Reset pipeline state
                     for step_key in ("xcpd_fc", "xcpd_fc_gsr", "xcpd_ec", "post_xcpd_qc", "qc_gate"):
                         state = set_step_status(config, step_key, "not_started", "", state=state)
-                    # Clear run info
-                    runs = state.get("runs", {})
-                    for run_key in ("xcpd_fc", "xcpd_fc_gsr", "xcpd_ec"):
-                        runs.pop(run_key, None)
-                    save_pipeline_state(config, state)
+                    # Clear run info in its own locked commit against the latest
+                    # state, so a concurrent change is not overwritten.
+                    def _clear_run_info(candidate: Dict) -> None:
+                        runs = candidate.setdefault("runs", {})
+                        for run_key in ("xcpd_fc", "xcpd_fc_gsr", "xcpd_ec"):
+                            runs.pop(run_key, None)
+
+                    state = update_pipeline_state(config, _clear_run_info)
                     st.session_state[confirm_key] = False
                     msg = f"Removed local XCP-D outputs: {', '.join(removed_dirs) or 'none found'}. Pipeline state reset."
                     if also_hpc and not hpc_errors:
@@ -805,7 +937,7 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
         _render_pipeline_panel(
             config, state, "ec", "Effective Connectivity", selected_ec_atlases,
             ec_info, run_on_hpc, selected_subjects, sessions,
-            extra_note="Censored timeseries; no smoothing; wider bandpass (0.008–0.09 Hz). For effective connectivity estimation.",
+            extra_note=_ec_extra_note(config),
             nprocs=nprocs, omp_nthreads=omp_nthreads,
             max_concurrent=max_concurrent, partition=partition,
         )
@@ -894,7 +1026,10 @@ def _render_pipeline_panel(
     if not is_running:
         # Safety: warn when re-running a completed pipeline
         already_completed = step_status == "completed"
-        qc_approved = state.get("approvals", {}).get("qc_gate", {}).get("approved", False)
+        qc_entry, qc_problem = approval_entry(state, "qc_gate")
+        qc_approved = qc_entry.get("approved") is True
+        if qc_problem:
+            st.warning(approval_entry_warning("qc_gate", qc_problem))
         if already_completed:
             if qc_approved:
                 st.warning(
@@ -913,27 +1048,39 @@ def _render_pipeline_panel(
             if missing:
                 st.error("Missing atlas resources: " + ", ".join(str(p) for p in missing))
             else:
+                saved_ok, saved_message = persist_xcpd_runtime_settings(
+                    config,
+                    pipeline_name,
+                    normalize_xcpd_atlas_selection(selected_atlases),
+                    nprocs,
+                    omp_nthreads,
+                )
+                if not saved_ok:
+                    st.error(saved_message)
+                    return
                 try:
-                    config["xcpd"][pipeline_name]["atlases"] = normalize_xcpd_atlas_selection(selected_atlases)
-                    config["xcpd"][pipeline_name]["nprocs"] = nprocs
-                    config["xcpd"][pipeline_name]["omp_nthreads"] = omp_nthreads
-                    save_runtime_config(config)
                     if run_on_hpc:
                         info = start_remote_xcpd_run(
                             config, pipeline_name,
                             selected_subjects or None, sessions or None,
                             max_concurrent=max_concurrent, partition=partition,
+                            config_path=active_config_path(),
                         )
                     else:
-                        info = start_xcpd_run(config, pipeline_name, selected_subjects or None, sessions or None)
+                        info = start_xcpd_run(
+                            config, pipeline_name,
+                            selected_subjects or None, sessions or None,
+                            config_path=active_config_path(),
+                        )
                     # Invalidate QC gate when re-running a completed pipeline
                     if already_completed and qc_approved:
                         from utils.pipeline_state import set_approval
-                        _state = load_pipeline_state(config)
-                        _state = set_approval(config, "qc_gate", False, state=_state)
-                        _state = set_step_status(config, "qc_gate", "not_started", "Invalidated by re-run", state=_state)
-                        _state = set_step_status(config, "post_xcpd_qc", "not_started", "", state=_state)
-                        save_pipeline_state(config, _state)
+
+                        set_approval(config, "qc_gate", False)
+                        set_step_status(
+                            config, "qc_gate", "not_started", "Invalidated by re-run"
+                        )
+                        set_step_status(config, "post_xcpd_qc", "not_started", "")
                     job_label = f"job {info.get('job_id', info.get('pid', '?'))}"
                     st.success(f"Started {label} XCP-D ({job_label})")
                     st.rerun()
@@ -1134,10 +1281,230 @@ def available_subjects(bids_dir: Path) -> List[str]:
     return [path.name for path in sorted(bids_dir.glob("sub-*")) if path.is_dir()]
 
 
-def save_runtime_config(config: Dict) -> None:
-    config_path = Path.home() / "neuconn_projects" / "longevity.yaml"
-    save_config(config, str(config_path))
-    st.session_state.config = config
+#: Summary recorded when the FD gate is not currently approved.
+FD_GATE_AWAITING_SUMMARY = "Waiting for researcher approval"
+
+
+def mark_fd_gate_awaiting(config: Dict) -> Dict:
+    """Record that the FD gate is awaiting approval, writing only on a change.
+
+    A stale gate is re-evaluated on every rerun, so this must not rewrite the
+    state file just to move a timestamp. The step is written once when it
+    actually changes; an equivalent status and summary leave the file byte-for-
+    byte untouched.
+    """
+
+    def mutate(candidate: Dict) -> None:
+        step = candidate.setdefault("steps", {}).setdefault("fd_gate", {})
+        if (
+            step.get("status") == "awaiting_approval"
+            and step.get("summary") == FD_GATE_AWAITING_SUMMARY
+        ):
+            return
+        step.update(
+            {
+                "status": "awaiting_approval",
+                "summary": FD_GATE_AWAITING_SUMMARY,
+                "updated_at": datetime.now().isoformat(),
+            }
+        )
+
+    return update_pipeline_state(config, mutate, skip_if_unchanged=True)
+
+
+def state_after_refresh(config: Dict, refreshed_state: Dict) -> Dict:
+    """Return the state to render with. It never writes anything.
+
+    ``refresh_xcpd_run`` already commits its own run, step and log changes
+    through the locked state writers, so this page must not write the refreshed
+    entries back: copying a complete stale run entry onto the latest document
+    would overwrite a newer run another session submitted while this page was
+    polling. The latest document is read and returned for rendering, so a
+    concurrent approval, QC decision or run record is what the page shows.
+    """
+    return load_pipeline_state(config)
+
+
+#: Session key holding the FD-gate payload and hash the form last displayed.
+FD_GATE_DISPLAY_KEY = "xcpd_fd_gate_displayed"
+
+
+def record_displayed_fd_gate(config_path, document, payload) -> None:
+    """Remember the values and the document hash this render actually showed."""
+    st.session_state[FD_GATE_DISPLAY_KEY] = {
+        "config_path": str(config_path),
+        "sha256": document.sha256,
+        "payload": dict(payload),
+    }
+
+
+def clear_displayed_fd_gate() -> None:
+    """Drop the displayed baseline so a stale form cannot be resubmitted."""
+    st.session_state.pop(FD_GATE_DISPLAY_KEY, None)
+
+
+def submitted_fd_gate_baseline(config_path, document, fresh_payload):
+    """Return ``(payload, sha256)`` for a form submission.
+
+    A submission is checked against what the user saw when the form was open,
+    not against a document re-read during the submit rerun: the rerun may load
+    hidden values that were never displayed. When nothing was recorded for this
+    configuration, the current document is the baseline.
+    """
+
+    stored = st.session_state.get(FD_GATE_DISPLAY_KEY)
+    if (
+        isinstance(stored, dict)
+        and stored.get("config_path") == str(config_path)
+        and stored.get("sha256")
+        and isinstance(stored.get("payload"), dict)
+    ):
+        try:
+            return canonical_fd_gate_payload(stored["payload"]), stored["sha256"]
+        except FDGateApprovalError:
+            pass
+    return dict(fresh_payload), document.sha256
+
+
+def active_config_path():
+    """Return the active project's own configuration file, or ``None``.
+
+    The project registry is the single source of truth for which file the app
+    loaded, so this page may only read and write that exact file.
+    """
+    project = st.session_state.get("active_project_obj")
+    config_path = getattr(project, "config_path", None)
+    if not config_path:
+        return None
+    return Path(config_path)
+
+
+def reload_session_config(config_path) -> None:
+    """Replace the session configuration with the file currently on disk."""
+    document = load_config_document(config_path)
+    st.session_state["config"] = deepcopy(document.hydrated)
+    return document
+
+
+def fd_gate_is_current(config: Dict) -> tuple[bool, str]:
+    """Report whether the FD gate approval still covers the active values.
+
+    Without an active project configuration file the check cannot re-read the
+    exact target, so it fails closed instead of trusting the session copy.
+    """
+    config_path = active_config_path()
+    if config_path is None:
+        return (
+            False,
+            "No active project configuration is available, so the FD gate "
+            "cannot be verified. Open a project first.",
+        )
+    try:
+        require_current_fd_gate(config, config_path=config_path)
+    except FDGateApprovalError as gate_error:
+        return False, str(gate_error)
+    except (ConfigError, OSError) as read_error:
+        return False, f"The FD gate could not be verified: {read_error}"
+    return True, ""
+
+
+def persist_xcpd_runtime_settings(
+    config: Dict,
+    pipeline_name: str,
+    atlases: List[str],
+    nprocs: int,
+    omp_nthreads: int,
+) -> tuple[bool, str]:
+    """Persist only the XCP-D runtime fields this page actually changed.
+
+    The three fields are written to the active project's configuration file with
+    one conflict-safe :func:`utils.config.patch_config` call that carries the
+    hash of the document just read. Nothing else from the hydrated session
+    configuration reaches the file. After a write the session configuration is
+    replaced by the document the writer read inside its own lock, so the run
+    that follows uses exactly what is on disk.
+    """
+    config_path = active_config_path()
+    if config_path is None:
+        return (
+            False,
+            "No active project configuration is available. Open a project "
+            "first; nothing was started and nothing was written.",
+        )
+
+    try:
+        document = load_config_document(config_path)
+    except (ConfigError, OSError) as read_error:
+        return False, f"Could not read {config_path}: {read_error}"
+
+    wanted = {
+        f"xcpd.{pipeline_name}.atlases": list(atlases or []),
+        f"xcpd.{pipeline_name}.nprocs": int(nprocs),
+        f"xcpd.{pipeline_name}.omp_nthreads": int(omp_nthreads),
+    }
+    current = document.hydrated.get("xcpd", {}).get(pipeline_name, {}) or {}
+    updates = {}
+    for path, value in wanted.items():
+        leaf = path.rsplit(".", 1)[1]
+        existing = current.get(leaf)
+        if leaf == "atlases":
+            if list(existing or []) != value:
+                updates[path] = value
+        elif existing is None or int(existing) != value:
+            updates[path] = value
+
+    if not updates:
+        # Already on disk. The session view is still refreshed from the file
+        # this call just read, so the run that follows is built from what is on
+        # disk rather than from a copy another session may have moved on from.
+        refreshed = deepcopy(document.hydrated)
+        st.session_state["config"] = deepcopy(refreshed)
+        config.clear()
+        config.update(refreshed)
+        return True, ""
+
+    try:
+        written = patch_config(config_path, updates, document.sha256)
+    except (ConfigError, OSError, TimeoutError) as write_error:
+        return (
+            False,
+            f"Could not save the XCP-D settings to {config_path}: {write_error} "
+            "Nothing was started.",
+        )
+
+    refreshed = deepcopy(written.hydrated)
+    st.session_state["config"] = deepcopy(refreshed)
+    config.clear()
+    config.update(refreshed)
+    return True, ""
+
+
+def _format_bandpass_hz(value) -> str:
+    text = f"{float(value):g}"
+    if "." in text and len(text.split(".", 1)[1]) == 1:
+        text += "0"
+    return text
+
+
+def _ec_extra_note(config: Dict) -> str:
+    """Describe the EC pipeline using the effective configuration values."""
+    ec_config = config.get("xcpd", {}).get("ec", {}) or {}
+    if not ec_config.get("bandpass_filter", True):
+        bandpass = "bandpass disabled in configuration"
+    else:
+        low = ec_config.get("high_pass", ec_config.get("lower_bpf"))
+        high = ec_config.get("low_pass", ec_config.get("upper_bpf"))
+        if low is None or high is None:
+            bandpass = "bandpass set from configuration"
+        else:
+            bandpass = (
+                f"bandpass {_format_bandpass_hz(low)}–"
+                f"{_format_bandpass_hz(high)} Hz"
+            )
+    return (
+        f"Censored timeseries; no smoothing; {bandpass}. "
+        "For effective connectivity estimation."
+    )
 
 
 if __name__ == "__main__":

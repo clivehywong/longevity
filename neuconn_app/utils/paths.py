@@ -190,12 +190,22 @@ def atomic_write_text(path: Path, text: str, mode: int = 0o664) -> None:
         raise
 
 
+def json_payload_bytes(payload: Any) -> bytes:
+    """Return exactly the bytes :func:`atomic_write_json` will write.
+
+    Exposed so a caller that journals an atomic JSON write can record the
+    digest the write *will* produce before it happens, which is what lets a
+    crash immediately after the write be recovered deterministically instead of
+    being reported as an unverifiable conflict.
+    """
+
+    return (
+        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    ).encode("utf-8")
+
+
 def atomic_write_json(path: Path, payload: Any, mode: int = 0o664) -> None:
-    atomic_write_text(
-        path,
-        json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
-        mode=mode,
-    )
+    atomic_write_bytes(path, json_payload_bytes(payload), mode=mode)
 
 
 def atomic_write_bytes(path: Path, data: bytes, mode: int = 0o664) -> None:

@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-from .auth import is_admin
+from .auth import can_confirm_identity, is_admin, user_role
 from .identity_history import (
     compare_with_history,
     history_path,
@@ -513,12 +513,22 @@ def build_identity_cases(
     # Preserve that resolved case as read-only history without inventing issue
     # codes or hiding any genuinely newer finding.
     current_case_ids = {case["case_id"] for case in cases}
+    current_attempt_ids = {
+        str(job.get("job_id") or "")
+        for job in current_review_attempts(job_records.values())
+        if job.get("job_id")
+    }
     for history_id, decision in decisions.items():
         if history_id in current_case_ids:
             continue
         if decision.get("decision") not in ("confirmed_same", "set_aside"):
             continue
         job_id = str(decision.get("job_id", ""))
+        # Keep the append-only ledger, but do not resurrect a cancelled or
+        # pre-commit-superseded upload as a resolved case in the current queue.
+        # Resolved set-aside cases on current attempts remain available below.
+        if job_id and job_id not in current_attempt_ids:
+            continue
         job = job_records.get(job_id, {})
         subject = str(decision.get("subject") or job.get("subject", ""))
         session = str(decision.get("session") or job.get("session", ""))
@@ -594,10 +604,23 @@ def record_case_decision(
     note: str,
     user: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """Validate current evidence before recording an authorized decision."""
+    """Validate current evidence before recording an authorized decision.
+
+    Scope note: the capability and role are evaluated on the ``user`` mapping
+    that the caller supplies. This utility does **not** re-resolve the account
+    from the users file; freshness is the caller's responsibility. The app
+    refreshes ``auth_user`` from the users file on every bootstrap through
+    ``auth.require_login``, so a page-rendered decision is evaluated against a
+    current record, but a direct caller must pass a freshly resolved account.
+    """
 
     actor = str(user.get("username", "unknown"))
-    role = "admin" if is_admin(user) else "ra"
+    # Record the account's real role. An analyst decision must never be
+    # audited as "ra", and an unknown role fails closed instead of being
+    # silently downgraded.
+    role = user_role(user)
+    if not role:
+        raise ValueError("An authenticated user with a valid role is required.")
     fresh = next(
         (
             item
@@ -610,8 +633,15 @@ def record_case_decision(
     if fresh is None or fresh.get("evidence_sha") != case.get("evidence_sha"):
         raise ValueError("Evidence changed since this case was opened. Rescan before deciding.")
     case = fresh
-    if decision == "confirmed_same" and case.get("strong_conflict") and role != "admin":
-        raise ValueError("A strong identity conflict requires an administrator decision.")
+    if (
+        decision == "confirmed_same"
+        and case.get("strong_conflict")
+        and not can_confirm_identity(user)
+    ):
+        raise ValueError(
+            "A strong identity conflict requires an administrator or an "
+            "authorized identity reviewer."
+        )
     if len(str(note or "").strip()) < 10:
         raise ValueError("A review note of at least 10 characters is required.")
     validate_review_note(

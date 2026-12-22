@@ -211,18 +211,22 @@ added to the gate and scans clean.
 ### 3.2 Current gate result
 
 ```
-scanned 150 file(s); 0 finding(s)
+scanned 309 file(s); 0 finding(s)
 ```
 
-The breakdown is **102 files from the previous gate list plus 48 files from
-`tests/ingest`**, with **no overlap** (verified by resolving the path list
+The breakdown is **258 files from the explicit gate path list plus 51 files
+from `tests/ingest`**, with **no overlap** (verified by resolving the path list
 and partitioning it):
 
 | Partition | Files |
 |---|---|
-| previous gate path list | 102 |
-| `tests/ingest` | 48 |
-| **total** | **150** |
+| explicit gate path list | 258 |
+| `tests/ingest` | 51 |
+| **total** | **309** |
+
+The path list carries **133 entries**; several entries name a directory and
+several individual files are reached twice, so the resolved file count is
+larger than the entry count.
 
 ### 3.3 Synthetic fixture migrations
 
@@ -256,6 +260,26 @@ number 1 had the same relative ordering against subject number 902.
 
 No application behaviour changed: only synthetic fixture labels and three
 user-facing example strings moved to 9xx.
+
+### 3.4 Migrations required by the PR-10 merge
+
+The remediation candidate (`07ef251`) was authored against the **previous**
+narrow subject rule, so merging it onto the widened scanner re-exposed labels
+that had been invisible. Each was migrated to the 9xx synthetic range with no
+behavioural change:
+
+| File | Was | Now | Note |
+|---|---|---|---|
+| `docs/user/workflows/dicom-ingest.md` | subject number 101 in the BIDS filename examples | subject number 961 | illustrative target filenames |
+| `docs/user/workflows/dicom-ingest.md` | subject numbers 12 and 13 in the `migrate_subject.py` CLI example | subject numbers 912 and 913 | illustrative `--from-sub` / `--to-sub` |
+| `neuconn_app/static/ingest_guide.xml` | (generated) | (regenerated) | rebuilt from the document above |
+| `neuconn_app/uploader_server.py` | subject number 2 in the batch-preflight message and its two comments | subject number 962 | user-facing example string; the manifest quotes this message |
+| `docs/user/workflows/assets/dicom-ingest/capture-manifest.json` | subject number 2 in the quoted `UPL-009` symptom | subject number 962 | kept identical to the app message it quotes |
+| `tests/test_group_custom_hpc.py`, `tests/test_group_custom_voxel_cli.py`, `tests/test_group_model_spec.py`, `tests/test_group_voxel_builder_ui.py`, `tests/test_group_voxel_pipeline.py`, `tests/test_group_voxel_run.py` | `f"sub-9{n:02d}"` | `f"sub-{900 + n:03d}"` | the raw source literal `sub-9` is subject number 9 at padding width 1; the generated labels are byte-identical |
+
+`script/migrate_subject.py` still carries subject numbers 12 and 13 in its own
+docstring and `--from-sub` / `--to-sub` help text. That file is **not** in the
+source gate path list, so it is reported here rather than changed.
 
 ---
 
@@ -309,7 +333,7 @@ Unchanged from baseline. The 4 skips are the opt-in real-data tests.
 
 | Gate | Result |
 |---|---|
-| Source privacy gate (65 path entries, 150 files) | `0 finding(s)`, exit 0 |
+| Source privacy gate (133 path entries, 309 files) | `0 finding(s)`, exit 0 |
 | A3 user-facing-string gate | `GATE OK: 0 finding(s), 0 exact privacy exception(s)` |
 | A3 registry check | `REGISTRY CHECK OK` |
 | A1 inventory check | `OK: canonical payload up to date` |

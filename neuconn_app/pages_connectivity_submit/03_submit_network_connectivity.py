@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils import ui_help
 from utils.config import load_config
 from utils.connectivity_workflow import ConnectivityWorkflowManager
-from utils.xcpd_outputs import XcpdDiscovery, KNOWN_PIPELINES, KNOWN_ATLASES
+from utils.xcpd_outputs import XcpdDiscovery, KNOWN_PIPELINES, discover_atlas_ids
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "script"))
 try:
@@ -44,17 +44,13 @@ def _discover_subjects_sessions(bids_root: str, pipeline: str) -> dict[str, list
 
 @st.cache_data(ttl=60, show_spinner=False)
 def _discover_atlases(bids_root: str, pipeline: str) -> list[str]:
-    """Return atlases found in XCP-D outputs for this pipeline."""
-    disc = XcpdDiscovery(Path(bids_root), pipeline=pipeline)
-    subjects = disc.list_subjects(pipeline)
-    for sub in subjects:
-        sessions = disc.list_sessions(sub, pipeline)
-        for ses in sessions:
-            out = disc.get(sub, ses, pipeline)
-            atlases = out.list_atlases()
-            if atlases:
-                return atlases
-    return list(KNOWN_ATLASES)
+    """Return the atlas IDs actually present in XCP-D outputs for this pipeline.
+
+    Returns an empty list when no outputs exist — no hardcoded atlas list is
+    substituted, because that would present atlases as available when there is
+    nothing on disk to analyse.
+    """
+    return discover_atlas_ids(Path(bids_root), pipeline)
 
 
 def _get_config() -> dict:
@@ -124,13 +120,27 @@ def render() -> None:
     with st.spinner("Discovering atlases…"):
         available_atlases = _discover_atlases(str(bids_root), pipeline)
 
-    sel_atlases = st.multiselect(
-        "Atlases (default: all discovered)",
-        options=available_atlases,
-        default=st.session_state.get(f"{STATE_PREFIX}atlases") or available_atlases,
-        key=f"{STATE_PREFIX}atlas_widget",
-        help=ui_help.resolve_tooltip("control.filter_list"),
-)
+    if available_atlases:
+        sel_atlases = st.multiselect(
+            "Atlases (default: all discovered)",
+            options=available_atlases,
+            default=st.session_state.get(f"{STATE_PREFIX}atlases") or available_atlases,
+            key=f"{STATE_PREFIX}atlas_widget",
+            help=ui_help.resolve_tooltip("control.filter_list"),
+        )
+    else:
+        st.warning(
+            "No XCP-D atlas outputs were found for this pipeline, so no atlas is "
+            "listed. Nothing is pre-selected: enter the atlas IDs to use, or run "
+            "XCP-D first."
+        )
+        manual_atlases = st.text_input(
+            "Atlases (no XCP-D outputs found on disk, enter manually, comma-separated)",
+            value=",".join(st.session_state.get(f"{STATE_PREFIX}atlases") or []),
+            key=f"{STATE_PREFIX}atlas_manual",
+            help=ui_help.resolve_tooltip("control.enter_pattern"),
+        )
+        sel_atlases = [a.strip() for a in manual_atlases.split(",") if a.strip()]
     st.session_state[f"{STATE_PREFIX}atlases"] = sel_atlases
 
     # --- Measures ---

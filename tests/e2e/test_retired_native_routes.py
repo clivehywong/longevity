@@ -34,7 +34,6 @@ sys.path.insert(0, str(REPO_ROOT / "neuconn_app"))
 sys.path.insert(0, str(REPO_ROOT))
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 #: All 8 retired slugs and a marker that must never appear for each.
 FORBIDDEN_MARKERS = {
@@ -127,26 +126,18 @@ def real_app_server(tmp_path_factory):
         yield base_url
 
 
-def test_unauthenticated_visitor_sees_only_login(browser, real_app_server) -> None:
-    session = probe.BrowserSession.from_browser(browser)
-    try:
-        context = session.ensure()
-        page = context.new_page()
-        try:
-            page.goto(real_app_server, wait_until="domcontentloaded")
-            page.wait_for_timeout(3_000)
-            body = page.locator("body").inner_text()
-        finally:
-            page.close()
-    finally:
-        session.close()
+def test_unauthenticated_visitor_sees_only_login(probe_page, real_app_server) -> None:
+    session, page = probe_page()
+    page.goto(real_app_server, wait_until="domcontentloaded")
+    page.wait_for_timeout(3_000)
+    body = page.locator("body").inner_text()
 
     assert "Sign in" in body, "unauthenticated visitor should see the login form"
     for marker in FORBIDDEN_MARKERS.values():
         assert marker not in body, f"native demo content leaked on the login page: {marker}"
 
 
-def test_ingest_deep_link_survives_a_full_reload(browser, real_app_server) -> None:
+def test_ingest_deep_link_survives_a_full_reload(probe_page, real_app_server) -> None:
     """A full reload requires re-authentication, after which the deep link holds.
 
     This is NOT a claim that a reload preserves the session: a reload always
@@ -155,113 +146,89 @@ def test_ingest_deep_link_survives_a_full_reload(browser, real_app_server) -> No
     ``test_browser_back_stays_within_ingest``). What is asserted here is that
     after re-authenticating, the ``ingest_page`` deep link is still honoured.
     """
-    session = probe.BrowserSession.from_browser(browser)
-    try:
-        context = session.ensure()
-        page = context.new_page()
-        try:
-            page.goto(real_app_server, wait_until="domcontentloaded")
-            page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
-            page.locator('[data-testid="stSelectbox"]').first.click()
-            page.get_by_role("option", name="Retired Native E2E").click()
-            page.locator('input[type="text"]').first.fill("ra1")
-            page.locator('input[type="password"]').first.fill("test-password-123")
-            page.get_by_role("button", name="Sign in").click()
-            page.wait_for_timeout(2_000)
+    session, page = probe_page()
+    page.goto(real_app_server, wait_until="domcontentloaded")
+    page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
+    page.locator('[data-testid="stSelectbox"]').first.click()
+    page.get_by_role("option", name="Retired Native E2E").click()
+    page.locator('input[type="text"]').first.fill("ra1")
+    page.locator('input[type="password"]').first.fill("test-password-123")
+    page.get_by_role("button", name="Sign in").click()
+    page.wait_for_timeout(2_000)
 
-            sidebar = page.locator('[data-testid="stSidebar"]')
-            sidebar.get_by_text("Data Ingest", exact=False).click()
-            page.wait_for_timeout(500)
-            sidebar.locator('[data-testid="stSelectbox"]').first.click()
-            page.get_by_role("option", name="Upload DICOM").click()
-            page.get_by_text("Small upload / single session", exact=False).wait_for(
-                timeout=30_000
-            )
+    sidebar = page.locator('[data-testid="stSidebar"]')
+    sidebar.get_by_text("Data Ingest", exact=False).click()
+    page.wait_for_timeout(500)
+    sidebar.locator('[data-testid="stSelectbox"]').first.click()
+    page.get_by_role("option", name="Upload DICOM").click()
+    page.get_by_text("Small upload / single session", exact=False).wait_for(
+        timeout=30_000
+    )
 
-            deep_link = page.url
-            assert "ingest_page=" in deep_link, deep_link
+    deep_link = page.url
+    assert "ingest_page=" in deep_link, deep_link
 
-            # A full reload starts a NEW Streamlit session, so re-authentication
-            # is required. The deep link must still be honoured afterwards.
-            page.goto(deep_link, wait_until="domcontentloaded")
-            page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
-            page.locator('[data-testid="stSelectbox"]').first.click()
-            page.get_by_role("option", name="Retired Native E2E").click()
-            page.locator('input[type="text"]').first.fill("ra1")
-            page.locator('input[type="password"]').first.fill("test-password-123")
-            page.get_by_role("button", name="Sign in").click()
+    # A full reload starts a NEW Streamlit session, so re-authentication
+    # is required. The deep link must still be honoured afterwards.
+    page.goto(deep_link, wait_until="domcontentloaded")
+    page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
+    page.locator('[data-testid="stSelectbox"]').first.click()
+    page.get_by_role("option", name="Retired Native E2E").click()
+    page.locator('input[type="text"]').first.fill("ra1")
+    page.locator('input[type="password"]').first.fill("test-password-123")
+    page.get_by_role("button", name="Sign in").click()
 
-            page.get_by_text("Small upload / single session", exact=False).wait_for(
-                timeout=30_000
-            )
-        finally:
-            page.close()
-    finally:
-        session.close()
+    page.get_by_text("Small upload / single session", exact=False).wait_for(
+        timeout=30_000
+    )
 
 
 def test_signed_in_visitor_sees_no_retired_content_and_the_app_renders(
-    browser, real_app_server
+    probe_page, real_app_server
 ) -> None:
     """While authenticated, no retired content appears and the app still works.
 
     This proves retirement did not break the authenticated custom app, and that
     a signed-in user cannot reach retired native content by URL.
     """
-    session = probe.BrowserSession.from_browser(browser)
-    try:
-        context = session.ensure()
-        page = context.new_page()
-        try:
-            page.goto(real_app_server, wait_until="domcontentloaded")
-            page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
-            page.locator('[data-testid="stSelectbox"]').first.click()
-            page.get_by_role("option", name="Retired Native E2E").click()
-            page.locator('input[type="text"]').first.fill("ra1")
-            page.locator('input[type="password"]').first.fill("test-password-123")
-            page.get_by_role("button", name="Sign in").click()
-            page.wait_for_timeout(2_500)
+    session, page = probe_page()
+    page.goto(real_app_server, wait_until="domcontentloaded")
+    page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
+    page.locator('[data-testid="stSelectbox"]').first.click()
+    page.get_by_role("option", name="Retired Native E2E").click()
+    page.locator('input[type="text"]').first.fill("ra1")
+    page.locator('input[type="password"]').first.fill("test-password-123")
+    page.get_by_role("button", name="Sign in").click()
+    page.wait_for_timeout(2_500)
 
-            # The authenticated custom app must still render.
-            assert page.locator('[data-testid="stSidebar"]').count() >= 1
-            body = page.locator("body").inner_text()
-            assert "NeuConn" in body, "authenticated custom app did not render"
+    # The authenticated custom app must still render.
+    assert page.locator('[data-testid="stSidebar"]').count() >= 1
+    body = page.locator("body").inner_text()
+    assert "NeuConn" in body, "authenticated custom app did not render"
 
-            # No retired content anywhere on the authenticated page.
-            for slug, marker in sorted(FORBIDDEN_MARKERS.items()):
-                assert marker not in body, (
-                    f"retired content for /{slug} leaked into the authenticated app"
-                )
+    # No retired content anywhere on the authenticated page.
+    for slug, marker in sorted(FORBIDDEN_MARKERS.items()):
+        assert marker not in body, (
+            f"retired content for /{slug} leaked into the authenticated app"
+        )
 
-            # And no retired content is reachable by direct URL while signed in.
-            for slug in sorted(FORBIDDEN_MARKERS):
-                page.goto(f"{real_app_server}/{slug}", wait_until="domcontentloaded")
-                page.wait_for_timeout(2_000)
-                slug_body = page.locator("body").inner_text()
-                assert FORBIDDEN_MARKERS[slug] not in slug_body, (
-                    f"signed-in user reached retired route /{slug}"
-                )
-        finally:
-            page.close()
-    finally:
-        session.close()
+    # And no retired content is reachable by direct URL while signed in.
+    for slug in sorted(FORBIDDEN_MARKERS):
+        page.goto(f"{real_app_server}/{slug}", wait_until="domcontentloaded")
+        page.wait_for_timeout(2_000)
+        slug_body = page.locator("body").inner_text()
+        assert FORBIDDEN_MARKERS[slug] not in slug_body, (
+            f"signed-in user reached retired route /{slug}"
+        )
 
 
-def test_retired_slugs_never_render_native_content(browser, real_app_server) -> None:
-    session = probe.BrowserSession.from_browser(browser)
+def test_retired_slugs_never_render_native_content(probe_page, real_app_server) -> None:
     observed: dict[str, str] = {}
-    try:
-        for slug, marker in sorted(FORBIDDEN_MARKERS.items()):
-            context = session.ensure()
-            page = context.new_page()
-            try:
-                page.goto(f"{real_app_server}/{slug}", wait_until="domcontentloaded")
-                page.wait_for_timeout(2_500)
-                observed[slug] = page.locator("body").inner_text()
-            finally:
-                page.close()
-    finally:
-        session.close()
+    for slug, marker in sorted(FORBIDDEN_MARKERS.items()):
+        session, page = probe_page()
+        page.goto(f"{real_app_server}/{slug}", wait_until="domcontentloaded")
+        page.wait_for_timeout(2_500)
+        observed[slug] = page.locator("body").inner_text()
 
     for slug, body in sorted(observed.items()):
         assert FORBIDDEN_MARKERS[slug] not in body, (

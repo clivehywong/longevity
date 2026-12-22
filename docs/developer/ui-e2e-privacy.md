@@ -182,7 +182,7 @@ patient context, birth dates in birth context, and forbidden ports.
 ### Gates
 
 1. **Source gate** (before tests) — active E2E sources, A1 probe, both scripts
-   and `tests/ingest`. Must be zero findings. Currently **0 findings / 150
+   and `tests/ingest`. Must be zero findings. Currently **0 findings / 309
    files**.
 2. **Artifact gate** (after tests) — scans
    `docs/test-results/python-e2e-2026-12-08` and must pass; upload is

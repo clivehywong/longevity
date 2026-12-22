@@ -296,8 +296,8 @@ the audited study ranges, its label boundaries were corrected so that BIDS
 filename forms and raw escaped-string source are detected, and a narrow,
 test-only synthetic-literal exemption was added for the two context rules.
 `tests/ingest` therefore scans **0 findings** instead of 28. The source gate
-now scans 150 files (102 from the previous list plus 48 from `tests/ingest`,
-no overlap) with 0 findings. See
+now scans 309 files (258 from the explicit path list plus 51 from
+`tests/ingest`, no overlap) with 0 findings. See
 `docs/developer/privacy-scanner-coverage.md` for the rules, the exact
 allowlist scope and the collected evidence.
 

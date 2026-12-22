@@ -16,6 +16,23 @@ try:  # Support both package and Streamlit page-style imports.
 except ImportError:  # pragma: no cover - exercised by Streamlit path manipulation
     from hpc import HPCConfig, HPCConnection
 
+
+def _load_path_component_validator():
+    """Return ``group_matrix_results.validate_path_component``.
+
+    Imported lazily so the (numpy/pandas-backed) results helper is only pulled
+    in for network-matrix group commands.  There is no circular import:
+    ``group_matrix_results`` imports neither this module nor ``hpc``.
+    """
+    try:
+        from .group_matrix_results import validate_path_component
+    except ImportError:  # pragma: no cover - Streamlit page-style import
+        try:
+            from utils.group_matrix_results import validate_path_component
+        except ImportError:  # pragma: no cover - utils dir on sys.path
+            from group_matrix_results import validate_path_component
+    return validate_path_component
+
 AnalysisType = Literal[
     "local_measures",
     "seed_connectivity",
@@ -38,6 +55,167 @@ _ANALYSIS_FLAG_MAP = {
 }
 
 VALID_STATUSES = {"submitted", "running", "completed", "failed", "cancelled"}
+
+
+# ---------------------------------------------------------------------------
+# Legacy project-root guard
+# ---------------------------------------------------------------------------
+#
+# ``script/hpc_submit_group_level.py`` has no default local or remote project
+# root and refuses an unusable one before anything is logged, written,
+# connected or submitted.  The rules below mirror its
+# ``PLACEHOLDER_ROOT_TOKENS`` / ``PLACEHOLDER_ROOT_SEGMENTS`` /
+# ``PLACEHOLDER_HOME_USERS`` and its ``..`` refusal so an invalid *active
+# configuration* fails while the command is still being built -- before
+# :meth:`ConnectivityWorkflowManager.submit` can open an ``HPCConnection``.
+#
+# They are duplicated rather than imported on purpose: the wrapper must stay
+# usable standalone on the cluster, so the application must not depend on
+# ``script/``.  ``tests/test_connectivity_workflow.py`` asserts that the two
+# implementations agree on a shared corpus, so the copies cannot drift.
+
+_PLACEHOLDER_ROOT_TOKENS = (
+    "<",
+    ">",
+    "CHANGE_ME",
+    "CHANGEME",
+    "REPLACE_ME",
+    "REPLACEME",
+    "YOUR_",
+    "YOURPROJECT",
+    "/PATH/TO",
+    "TODO",
+)
+
+#: Unambiguous placeholder path segments, compared case-insensitively against
+#: the normalized segments.  A bare ``user`` or ``project`` segment is
+#: deliberately *not* refused here, because real project roots use them.
+_PLACEHOLDER_ROOT_SEGMENTS = frozenset(
+    {
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "your-project",
+        "your_project",
+        "change-me",
+        "change_me",
+        "replace-me",
+        "replace_me",
+        "placeholder",
+    }
+)
+
+#: Placeholder *home-directory* account names.  A root sitting directly under
+#: the home directory whose account segment is one of these is this project's
+#: own documented example root (``AGENTS.md`` section 3 and
+#: ``neuconn_app/config/default_config.yaml``), not a real location.  The bare
+#: name ``user`` is refused only under the home directory, so a legitimate
+#: ``/srv/user/project`` is still accepted.  Stored as plain words, never as a
+#: full absolute path, so this module stays free of absolute user paths.
+_PLACEHOLDER_HOME_USERS = frozenset(
+    {
+        "user",
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "change-me",
+        "change_me",
+        "changeme",
+        "replace-me",
+        "replace_me",
+        "replaceme",
+        "placeholder",
+        "example",
+        "todo",
+    }
+)
+
+
+def _normalize_project_root(value: str) -> str:
+    """Collapse duplicate separators and drop ``.`` segments and a trailing ``/``.
+
+    Case is preserved; callers compare case-insensitively.  ``..`` segments are
+    **not** resolved -- a traversing root is refused, never silently rewritten.
+    """
+    collapsed = re.sub(r"/{2,}", "/", value.strip())
+    parts = [part for part in collapsed.split("/") if part not in ("", ".")]
+    prefix = "/" if collapsed.startswith("/") else ""
+    return prefix + "/".join(parts)
+
+
+def _legacy_root_problem(text: str, *, flag: str, remote: bool) -> Optional[str]:
+    """Return why ``text`` is unusable as a legacy project root, else ``None``.
+
+    The wrapper additionally requires the *local* root to already exist on the
+    host that runs it; that check is deliberately not repeated here, because
+    this command is executed on the cluster and the path is validated there.
+    """
+    if "${" in text:
+        return (
+            f"legacy group submissions require a resolved {flag}: the active "
+            "configuration still contains an unexpanded variable"
+        )
+
+    upper = text.upper()
+    for token in _PLACEHOLDER_ROOT_TOKENS:
+        if token in upper:
+            return (
+                f"legacy group submissions refuse {flag}: it looks like a "
+                f"placeholder rather than a real project root (matched {token!r})"
+            )
+
+    normalized = _normalize_project_root(text)
+    segments = normalized.split("/")
+
+    if (
+        len(segments) >= 3
+        and segments[0] == ""
+        and segments[1].lower() == "home"
+        and segments[2].lower() in _PLACEHOLDER_HOME_USERS
+    ):
+        return (
+            f"legacy group submissions refuse {flag}: it is this project's own "
+            "documented example root under the home directory (account segment "
+            f"{segments[2]!r}), not a real location"
+        )
+
+    lowered = {segment.lower() for segment in segments if segment}
+    matched = sorted(lowered & _PLACEHOLDER_ROOT_SEGMENTS)
+    if matched:
+        return (
+            f"legacy group submissions refuse {flag}: it contains the "
+            f"placeholder path segment {matched[0]!r}"
+        )
+
+    if not text.startswith("/"):
+        return f"legacy group submissions require an absolute {flag}"
+
+    if remote and ".." in segments:
+        return (
+            f"legacy group submissions refuse {flag}: it must not contain a "
+            "'..' segment because the remote root is interpolated into the "
+            "generated SLURM script"
+        )
+
+    return None
 
 
 @dataclass
@@ -257,13 +435,189 @@ class ConnectivityWorkflowManager:
 
         return " ".join(parts)
 
+    @staticmethod
+    def _require_explicit_matrix_kind(options: Dict) -> None:
+        """Refuse a ``kind == "matrix"`` group command that declares no matrix kind.
+
+        ``matrix_kind`` selects which backend input a matrix run reads and which
+        canonical output directory it writes:
+
+        * ``network`` is addressed by atlas, so it must pass the atlas guard in
+          :meth:`_require_network_matrix_atlas`;
+        * ``seed`` is addressed by seed and keeps its existing behaviour.
+
+        Without an explicit ``matrix_kind`` the network guard cannot fire at all
+        (it has nothing to key on), so a direct ``build_group_level_command``
+        call could emit a matrix command with a generic ``--out`` and no usable
+        ``--atlas``.  This builder therefore fails closed: the kind is never
+        inferred, never defaulted and never normalized.  ``script/
+        hpc_submit_group_level.py`` forwards ``--matrix-kind`` verbatim and
+        ``script/group_matrix_stats.py`` requires ``--kind``, so a guess here
+        would only move the failure onto the cluster.
+
+        Voxel and legacy (no ``kind``) commands are untouched.
+        """
+        kind = options.get("kind")
+        if not isinstance(kind, str) or kind.strip().lower() != "matrix":
+            return
+
+        matrix_kind = options.get("matrix_kind")
+        if not isinstance(matrix_kind, str) or not matrix_kind:
+            raise ValueError(
+                "matrix group runs require an explicit matrix_kind: pass "
+                "options['matrix_kind'] as 'network' (atlas-addressed, and the "
+                "atlas is validated) or 'seed' (seed-addressed). The matrix kind "
+                "is never inferred or defaulted, because a network run without a "
+                "validated atlas would otherwise bypass the network atlas guard "
+                f"entirely (got {matrix_kind!r})"
+            )
+        if matrix_kind not in ("network", "seed"):
+            raise ValueError(
+                "matrix group runs require options['matrix_kind'] to be exactly "
+                f"'network' or 'seed' (got {matrix_kind!r}); the value is forwarded "
+                "verbatim as --matrix-kind, so it is never normalized and an "
+                "unrecognised kind is refused here rather than on the cluster"
+            )
+
+    @staticmethod
+    def _require_network_matrix_atlas(options: Dict) -> None:
+        """Reject a network-matrix group command whose atlas is unusable.
+
+        The atlas selection is discovered from XCP-D outputs and is allowed to
+        be empty (nothing is pre-selected when no outputs exist), so this is the
+        single choke point that keeps an unusable atlas from producing a command
+        with a generic ``--out`` and no usable ``--atlas``.
+
+        Two classes of value are refused, and nothing is ever normalized
+        silently:
+
+        * blank — missing, ``None``, ``""`` or whitespace-only;
+        * invalid — anything that is not a single safe path component
+          (leading/trailing whitespace, ``/`` or ``\\`` separators, NUL bytes,
+          ``.`` / ``..`` traversal).  This is the same contract the canonical
+          run path uses, enforced through
+          ``group_matrix_results.validate_path_component`` so the guard and the
+          canonical output path can never disagree.
+
+        A network run is addressed by exactly one atlas, so a collection is
+        accepted only when it holds exactly one usable entry; multi-valued
+        atlases are refused rather than joined.
+
+        Seed-matrix, voxel and legacy options are untouched.
+        """
+        matrix_kind = options.get("matrix_kind")
+        if not isinstance(matrix_kind, str) or matrix_kind.strip().lower() != "network":
+            return
+
+        atlas = options.get("atlas")
+        if isinstance(atlas, (list, tuple, set)):
+            entries = [
+                item for item in atlas if item is not None and str(item).strip()
+            ]
+            if len(entries) != 1:
+                raise ValueError(
+                    "network matrix group runs require exactly one atlas; got "
+                    f"{len(entries)} usable entries"
+                )
+            atlas = entries[0]
+
+        if atlas is None or not str(atlas).strip():
+            raise ValueError(
+                "network matrix group runs require a non-empty atlas: select one "
+                "from the discovered XCP-D atlases or enter the atlas ID manually"
+            )
+
+        try:
+            validate_path_component = _load_path_component_validator()
+        except ImportError as exc:  # pragma: no cover - defensive, fail closed
+            raise ValueError(
+                "cannot validate the network matrix atlas: "
+                f"{exc}"
+            ) from exc
+
+        try:
+            validate_path_component(atlas, "atlas")
+        except ValueError as exc:
+            raise ValueError(
+                "network matrix group runs require a single safe atlas path "
+                f"component (no surrounding whitespace, path separators, NUL "
+                f"bytes or traversal): {exc}"
+            ) from exc
+
+    def _resolve_legacy_project_roots(self, options: Dict) -> None:
+        """Fill ``project_dir`` / ``remote_project_dir`` for the legacy route.
+
+        ``script/hpc_submit_group_level.py`` carries no default local or remote
+        project root: both are mandatory, explicit and validated by the wrapper
+        before anything is logged, written, connected or submitted.  Rather than
+        emit a legacy command the wrapper would refuse, both roots are resolved
+        here from the active configuration and the build fails closed when no
+        usable root exists.
+
+        The legacy command is executed on the cluster over SSH, so the wrapper's
+        "local" root is also a cluster path: both roots resolve against the
+        configured ``hpc.remote_paths.base`` unless the caller passed an
+        explicit value.
+
+        The same refusals the wrapper applies are applied here, so an invalid
+        active configuration fails while the command is still being *built* —
+        before :meth:`submit` can open an :class:`HPCConnection`: a blank root,
+        an unexpanded ``${...}`` variable, a relative root, a documentation
+        placeholder (including this project's own documented example root under
+        the home directory) and a ``..`` segment in the remote root.  Nothing is
+        invented and no host, user or home path is assumed.
+        """
+        remote_root = options.get("remote_project_dir") or self.hpc_config.remote_base
+        for flag, value, is_remote in (
+            ("--remote-project-dir", remote_root, True),
+            ("--project-dir", options.get("project_dir") or remote_root, False),
+        ):
+            if value is None or not str(value).strip():
+                raise ValueError(
+                    f"legacy group submissions require an explicit {flag}: the "
+                    "wrapper has no default project root and the active "
+                    "configuration does not provide hpc.remote_paths.base"
+                )
+            text = str(value).strip()
+            problem = _legacy_root_problem(text, flag=flag, remote=is_remote)
+            if problem is not None:
+                raise ValueError(problem)
+        options["remote_project_dir"] = str(remote_root).strip()
+        options["project_dir"] = str(
+            options.get("project_dir") or remote_root
+        ).strip()
+
     def build_group_level_command(self, options: Dict) -> str:
         """Build the CLI command for script/hpc_submit_group_level.py.
 
         Supports both the new XCP-D-driven ``--kind {voxel,matrix}`` path and
         the legacy path (no ``--kind``).
+
+        Network-matrix runs are addressed by atlas (both the inputs they read
+        and the canonical output directory they must write), so a missing, blank
+        or invalid atlas can never yield a usable command.  This builder
+        therefore fails closed for ``matrix_kind == "network"``: every caller —
+        command preview, dry-run and real submit — is protected, and no atlas is
+        ever invented, defaulted or silently normalized.  Voxel, seed-matrix and
+        legacy commands are unaffected.
+
+        A ``kind == "matrix"`` command must also declare an explicit
+        ``matrix_kind`` (``network`` or ``seed``) — see
+        :meth:`_require_explicit_matrix_kind`.  Without it the network atlas
+        guard above has nothing to key on, so the build refuses instead of
+        emitting a matrix command whose branch was never validated.
+
+        The legacy template route (no ``--kind``) is addressed by two project
+        roots, and the wrapper has **no** default for either.  They are
+        resolved here from the active configuration and the build fails closed
+        when no usable root exists — see :meth:`_resolve_legacy_project_roots`.
         """
         options = options or {}
+        self._require_explicit_matrix_kind(options)
+        self._require_network_matrix_atlas(options)
+        if not options.get("kind"):
+            options = dict(options)
+            self._resolve_legacy_project_roots(options)
         script_path = self._script_path("hpc_submit_group_level.py", options)
         # Use python3 explicitly (HPC environments may not have 'python' in PATH)
         parts = ["python3", shlex.quote(str(script_path))]
@@ -304,6 +658,16 @@ class ConnectivityWorkflowManager:
             ("canonical_order_csv", "--canonical-order-csv"),
             ("mask_path", "--mask-path"),
             ("conda_env", "--conda-env"),
+            # custom_voxel specific (structured custom voxelwise group model)
+            ("spec", "--spec"),
+            ("map_manifest", "--map-manifest"),
+            ("participants", "--participants"),
+            ("output", "--output"),
+            ("allowed_derivatives_root", "--allowed-derivatives-root"),
+            ("external_tool_config", "--external-tool-config"),
+            ("ptfce_directions", "--ptfce-directions"),
+            ("nonfinite_policy", "--nonfinite-policy"),
+            ("chunk_size", "--chunk-size"),
         ]
         for key, flag in xcpd_option_map:
             self._append_option(parts, flag, options.get(key))
@@ -336,6 +700,8 @@ class ConnectivityWorkflowManager:
             parts.append("--test-mode")
         if options.get("dry_run") is True:
             parts.append("--dry-run")
+        if options.get("overwrite") is True and options.get("kind") == "custom_voxel":
+            parts.append("--overwrite")
 
         return " ".join(parts)
 

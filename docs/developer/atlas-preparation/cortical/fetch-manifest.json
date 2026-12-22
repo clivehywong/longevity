@@ -1,0 +1,690 @@
+{
+  "files": [
+    {
+      "bytes": 59537,
+      "path": "atlases/cortical/schaefer2018-200/source/mni/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "sha256": "474accdd951ecf80624cd445a1cb07a3caf93bb581bf55588da6f6e63189f2e7",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 8482,
+      "path": "atlases/cortical/schaefer2018-200/source/lut/Schaefer2018_200Parcels_7Networks_order_freeview_lut.txt",
+      "sha256": "42927810db2d272189c63c08927f8b2b4c9eac402f26e08e80d5ce70e7dd29f9",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_200Parcels_7Networks_order.txt"
+    },
+    {
+      "bytes": 10667,
+      "path": "atlases/cortical/schaefer2018-200/source/lut/Schaefer2018_200Parcels_7Networks_order_fsleyes_lut.lut",
+      "sha256": "89226386761011d2e9aa78ab6aaf3a903e21a8d6b0f0037756706f5a993e8e96",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/fsleyes_lut/Schaefer2018_200Parcels_7Networks_order.lut"
+    },
+    {
+      "bytes": 7983,
+      "path": "atlases/cortical/schaefer2018-200/source/centroids/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.Centroid_RAS.csv",
+      "sha256": "60f08eb38abe1313dc87ddd4ffcfb7c60428769a0304bd66cc46d359dd4e0de9",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_200Parcels_7Networks_order_FSLMNI152_2mm.Centroid_RAS.csv"
+    },
+    {
+      "bytes": 40426,
+      "path": "atlases/cortical/schaefer2018-200/source/lut/Schaefer2018_200Parcels_7Networks_order_project_to_individual_LUT.txt",
+      "sha256": "7f9cdde64651b5c3b89d12e7bdd6786cdab30dfa1fcc484e03f0b715390e2ef2",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/project_to_individual/Schaefer2018_200Parcels_7Networks_order_LUT.txt"
+    },
+    {
+      "bytes": 656432,
+      "path": "atlases/cortical/schaefer2018-200/source/fslr32k/Schaefer2018_200Parcels_7Networks_order.dlabel.nii",
+      "sha256": "ee38efed8c63ae2a0d8f8f31c21e8e2dded4bd0d4c2cd235e77a21c22e4f7918",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_7Networks_order.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/schaefer2018-200/source/fslr32k/Schaefer2018_200Parcels_7Networks_order.dscalar.nii",
+      "sha256": "e846ec6d3989b3c55a48b075c9e85c12f659f7b9c37b51f0b37b6f850fe20f1a",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_7Networks_order.dscalar.nii"
+    },
+    {
+      "bytes": 8883,
+      "path": "atlases/cortical/schaefer2018-200/source/fslr32k/Schaefer2018_200Parcels_7Networks_order_info.txt",
+      "sha256": "d795742002e0818c643dc00fcf8399040d8654dbb91275a144ed3e45d646cf1f",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_7Networks_order_info.txt"
+    },
+    {
+      "bytes": 1315895,
+      "path": "atlases/cortical/schaefer2018-200/source/fsaverage/lh.Schaefer2018_200Parcels_7Networks_order.annot",
+      "sha256": "c225937c31584c74d3e7c8fba7c17916ce4e730faa542ee61659041db136ac87",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/lh.Schaefer2018_200Parcels_7Networks_order.annot"
+    },
+    {
+      "bytes": 1315902,
+      "path": "atlases/cortical/schaefer2018-200/source/fsaverage/rh.Schaefer2018_200Parcels_7Networks_order.annot",
+      "sha256": "5439cd1fb913cbb76366f9590b5733efcb7adf9cde25413f6e0b681ff0abdcf8",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/rh.Schaefer2018_200Parcels_7Networks_order.annot"
+    },
+    {
+      "bytes": 59657,
+      "path": "atlases/cortical/schaefer2018-200/source/mni/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+      "sha256": "4acee11cf3f11f744334a5a2f00b9c7d215720651dfadf2a8a1f40e9a5338343",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 9097,
+      "path": "atlases/cortical/schaefer2018-200/source/lut/Schaefer2018_200Parcels_17Networks_order_freeview_lut.txt",
+      "sha256": "8b6f9643d8ba87e12062b22e164e82835a18ee63055119f92ce2ca5c6688dc95",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_200Parcels_17Networks_order.txt"
+    },
+    {
+      "bytes": 11117,
+      "path": "atlases/cortical/schaefer2018-200/source/lut/Schaefer2018_200Parcels_17Networks_order_fsleyes_lut.lut",
+      "sha256": "f96df43f2911bf536fe5beb193caec57563d7779bbc0a0b24c411ea5c2be4395",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/fsleyes_lut/Schaefer2018_200Parcels_17Networks_order.lut"
+    },
+    {
+      "bytes": 8628,
+      "path": "atlases/cortical/schaefer2018-200/source/centroids/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_2mm.Centroid_RAS.csv",
+      "sha256": "4dd296821b75bfb32c7dc8d587913f5f9cb83a0c6d11b0b9fa0fb6f10e485377",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_200Parcels_17Networks_order_FSLMNI152_2mm.Centroid_RAS.csv"
+    },
+    {
+      "bytes": 40426,
+      "path": "atlases/cortical/schaefer2018-200/source/lut/Schaefer2018_200Parcels_17Networks_order_project_to_individual_LUT.txt",
+      "sha256": "0c24bd3840a59461917c8b9813ec9e691ea02616e66e03166b20504724b524a4",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/project_to_individual/Schaefer2018_200Parcels_17Networks_order_LUT.txt"
+    },
+    {
+      "bytes": 656832,
+      "path": "atlases/cortical/schaefer2018-200/source/fslr32k/Schaefer2018_200Parcels_17Networks_order.dlabel.nii",
+      "sha256": "033e0cb8a3c74ab2d50a57db8561a49e2642c8f41940343a68ba21c45fa3b82e",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_17Networks_order.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/schaefer2018-200/source/fslr32k/Schaefer2018_200Parcels_17Networks_order.dscalar.nii",
+      "sha256": "5d5b90da895f3dd60fd8696cc1d3d0f5b585e0fc7db009ab297c4d9201f613d6",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_17Networks_order.dscalar.nii"
+    },
+    {
+      "bytes": 9498,
+      "path": "atlases/cortical/schaefer2018-200/source/fslr32k/Schaefer2018_200Parcels_17Networks_order_info.txt",
+      "sha256": "91372c662ab919107af3abd2c9f74ff47eb4d2d2b3fbcf7b0f7ced8b3c50316a",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_200Parcels_17Networks_order_info.txt"
+    },
+    {
+      "bytes": 1316234,
+      "path": "atlases/cortical/schaefer2018-200/source/fsaverage/lh.Schaefer2018_200Parcels_17Networks_order.annot",
+      "sha256": "7b83bd37b30ced55bacf21aa837404bca453fa6f1b2fa4b2d1d3cf185c4950db",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/lh.Schaefer2018_200Parcels_17Networks_order.annot"
+    },
+    {
+      "bytes": 1316210,
+      "path": "atlases/cortical/schaefer2018-200/source/fsaverage/rh.Schaefer2018_200Parcels_17Networks_order.annot",
+      "sha256": "70a78d74b1be6110e0d272b8c82c08f284633f0f003148c743b480a7bf13f7f5",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/rh.Schaefer2018_200Parcels_17Networks_order.annot"
+    },
+    {
+      "bytes": 69474,
+      "path": "atlases/cortical/schaefer2018-400/source/mni/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz",
+      "sha256": "359da271b5d569ae76112693ef4f303cb744c5e060306ca45eca40bddacc85ac",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 17152,
+      "path": "atlases/cortical/schaefer2018-400/source/lut/Schaefer2018_400Parcels_7Networks_order_freeview_lut.txt",
+      "sha256": "f62cdc9de9696e11bda9fe1cd51fc013b1da27ba180d2dcead8f3fd94bf3cbc1",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_400Parcels_7Networks_order.txt"
+    },
+    {
+      "bytes": 21526,
+      "path": "atlases/cortical/schaefer2018-400/source/lut/Schaefer2018_400Parcels_7Networks_order_fsleyes_lut.lut",
+      "sha256": "429de01a35e905f76d788beea028b634309150a4b589ec636c951e1157763dbf",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/fsleyes_lut/Schaefer2018_400Parcels_7Networks_order.lut"
+    },
+    {
+      "bytes": 16123,
+      "path": "atlases/cortical/schaefer2018-400/source/centroids/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.Centroid_RAS.csv",
+      "sha256": "4207656a0c8855a824f8fb92681204a8368e8a9dd964b066501136c60ecd1d21",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_400Parcels_7Networks_order_FSLMNI152_2mm.Centroid_RAS.csv"
+    },
+    {
+      "bytes": 54026,
+      "path": "atlases/cortical/schaefer2018-400/source/lut/Schaefer2018_400Parcels_7Networks_order_project_to_individual_LUT.txt",
+      "sha256": "806936a7a131b68f802a78e1a5ac45589a9a4cf08d4587aecc85aa6b37fd21ab",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/project_to_individual/Schaefer2018_400Parcels_7Networks_order_LUT.txt"
+    },
+    {
+      "bytes": 682288,
+      "path": "atlases/cortical/schaefer2018-400/source/fslr32k/Schaefer2018_400Parcels_7Networks_order.dlabel.nii",
+      "sha256": "a567348a2ac3fb344eead6ae1768f889ebb98327985db67b9493476cd3d390d0",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_7Networks_order.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/schaefer2018-400/source/fslr32k/Schaefer2018_400Parcels_7Networks_order.dscalar.nii",
+      "sha256": "1993e9d5b1a61b718d77446dc2e244ad67ed313d592b51e5ddba5ea869e73fa6",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_7Networks_order.dscalar.nii"
+    },
+    {
+      "bytes": 17953,
+      "path": "atlases/cortical/schaefer2018-400/source/fslr32k/Schaefer2018_400Parcels_7Networks_order_info.txt",
+      "sha256": "718ed3c1d49a59d8bb7581031ac99cbab4db5644b68952a78cfe68c3395e6495",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_7Networks_order_info.txt"
+    },
+    {
+      "bytes": 1320939,
+      "path": "atlases/cortical/schaefer2018-400/source/fsaverage/lh.Schaefer2018_400Parcels_7Networks_order.annot",
+      "sha256": "351848da486c2b178ef825640c076fcbcf054095bed0c91d5854d2c593e5c1ee",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/lh.Schaefer2018_400Parcels_7Networks_order.annot"
+    },
+    {
+      "bytes": 1321004,
+      "path": "atlases/cortical/schaefer2018-400/source/fsaverage/rh.Schaefer2018_400Parcels_7Networks_order.annot",
+      "sha256": "595444aecc3b59a8a6838b2e5c7f2052e88e25b1c5f833c5a6bdb984e3fa978f",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/rh.Schaefer2018_400Parcels_7Networks_order.annot"
+    },
+    {
+      "bytes": 69464,
+      "path": "atlases/cortical/schaefer2018-400/source/mni/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_2mm.nii.gz",
+      "sha256": "b275e31a5052434a2202f5ef0d6fd2e3cfa539453ae3af3975bf9bbeef58fd4c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 18315,
+      "path": "atlases/cortical/schaefer2018-400/source/lut/Schaefer2018_400Parcels_17Networks_order_freeview_lut.txt",
+      "sha256": "53982b50021d4966aa612da0fe31b585cbf54d2cd53d42b68c3e4237c1fe4765",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/freeview_lut/Schaefer2018_400Parcels_17Networks_order.txt"
+    },
+    {
+      "bytes": 22382,
+      "path": "atlases/cortical/schaefer2018-400/source/lut/Schaefer2018_400Parcels_17Networks_order_fsleyes_lut.lut",
+      "sha256": "19d186bf56fc882b34367d3638373c2010e997eb9bfc2419f10b69363ccded11",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/fsleyes_lut/Schaefer2018_400Parcels_17Networks_order.lut"
+    },
+    {
+      "bytes": 17379,
+      "path": "atlases/cortical/schaefer2018-400/source/centroids/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_2mm.Centroid_RAS.csv",
+      "sha256": "bb0c179497da581eb39f59d62b3c1fc1025717847f48e7fad351c0008650b04b",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/Centroid_coordinates/Schaefer2018_400Parcels_17Networks_order_FSLMNI152_2mm.Centroid_RAS.csv"
+    },
+    {
+      "bytes": 54026,
+      "path": "atlases/cortical/schaefer2018-400/source/lut/Schaefer2018_400Parcels_17Networks_order_project_to_individual_LUT.txt",
+      "sha256": "42e28b89b16ec3dffb3cf9e431ccbca8371ae9309b38b43084e241b26d630f97",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/project_to_individual/Schaefer2018_400Parcels_17Networks_order_LUT.txt"
+    },
+    {
+      "bytes": 683072,
+      "path": "atlases/cortical/schaefer2018-400/source/fslr32k/Schaefer2018_400Parcels_17Networks_order.dlabel.nii",
+      "sha256": "0a5c9eb5e408f1570eae3a846c9e5bb664378b0fa5b96b889b8200d15497f78c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_17Networks_order.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/schaefer2018-400/source/fslr32k/Schaefer2018_400Parcels_17Networks_order.dscalar.nii",
+      "sha256": "f68437f69bd016ea85e23b1a71fd570b7f5f07b58278f37aca57813de1d27456",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_17Networks_order.dscalar.nii"
+    },
+    {
+      "bytes": 19116,
+      "path": "atlases/cortical/schaefer2018-400/source/fslr32k/Schaefer2018_400Parcels_17Networks_order_info.txt",
+      "sha256": "914156f8b9caeb3769880970c8590858293e2661372b137bf678eafd9a5194c8",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/HCP/fslr32k/cifti/Schaefer2018_400Parcels_17Networks_order_info.txt"
+    },
+    {
+      "bytes": 1321612,
+      "path": "atlases/cortical/schaefer2018-400/source/fsaverage/lh.Schaefer2018_400Parcels_17Networks_order.annot",
+      "sha256": "4121084967a6fb51bafe4ee1dd0e79aabfad90b20424866a6b46069efc1f2d51",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/lh.Schaefer2018_400Parcels_17Networks_order.annot"
+    },
+    {
+      "bytes": 1321589,
+      "path": "atlases/cortical/schaefer2018-400/source/fsaverage/rh.Schaefer2018_400Parcels_17Networks_order.annot",
+      "sha256": "515c9de716435fcedf7062c8116fb4e039e74b21a37191fa715d6c7712b62dad",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/FreeSurfer5.3/fsaverage/label/rh.Schaefer2018_400Parcels_17Networks_order.annot"
+    },
+    {
+      "bytes": 1084,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/CBIG_LICENSE.md",
+      "sha256": "0e38f0e8b304f13de2ce2911320faaa08ced178e031d3bbebc3e4769762e5f50",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/LICENSE.md"
+    },
+    {
+      "bytes": 10928,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Schaefer2018_LocalGlobal_README.md",
+      "sha256": "fcac36bac3ae14f30739760b9d6aefc75ad04a4818bfff08b946dd4aeb0c0cda",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/README.md"
+    },
+    {
+      "bytes": 1577,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Parcellations_README_roi_abbreviations.md",
+      "sha256": "e427cc058a001dfbc470c8f917119a6709bf02373873e5967248cf2a415f24e4",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/README.md"
+    },
+    {
+      "bytes": 3310,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/MNI_README.md",
+      "sha256": "a7765913748085527fb6654061d3124e66a20e863a4b6788e44d3a455a624155",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/MNI/README.md"
+    },
+    {
+      "bytes": 7568,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Update_20190916_README.md",
+      "sha256": "3f953d095ee15cd5be8cdbe83a598b07f87a20b19584dc6218cc9b8f6f0956ad",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/Updates/Update_20190916_README.md"
+    },
+    {
+      "bytes": 1258,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Update_20190916_network_changes.csv",
+      "sha256": "0a953ac18b1e9f6bbc7b9005974f3ab3a02cfb0a06554b3a4ff4436b37d9cf28",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/Updates/Update_20190916_network_changes.csv"
+    },
+    {
+      "bytes": 173146,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Update_20190916_component_name_changes.csv",
+      "sha256": "16c9799e7a6d9293efb11884cea5c0d3a01217e05df64e2b692ebc3148c5a525",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/Updates/Update_20190916_component_name_changes.csv"
+    },
+    {
+      "bytes": 77641,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Update_20190916_component_number_changes.csv",
+      "sha256": "9e3ead2165ee82ca3daf79b1966943261e151154ad9d1f01e82abadeab2308d6",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Schaefer2018_LocalGlobal/Parcellations/Updates/Update_20190916_component_number_changes.csv"
+    },
+    {
+      "bytes": 3029,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Yeo2011_7networks_N1000.split_components.glossary.csv",
+      "sha256": "c6d481eb983fc54ad7b8e09a6e4cbfc19441f60238b47637c939e865c8abaf2e",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/Yeo2011_7networks_N1000.split_components.glossary.csv"
+    },
+    {
+      "bytes": 7449,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Yeo2011_17networks_N1000.split_components.glossary.csv",
+      "sha256": "a2b12f86f687899ec23edb28668d0d23d7bea9e92e482c61e8e42417ea3ca2bf",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/Yeo2011_17networks_N1000.split_components.glossary.csv"
+    },
+    {
+      "bytes": 7568,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Yeo2011_SplitLabels_README.md",
+      "sha256": "943e0e9b9b03fbfff7e8ff5d0da1f74cd9d29037a670e0075bc19f99c723088e",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/README.md"
+    },
+    {
+      "bytes": 223,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-schaefer2018/Yeo2011_Update_20190916_network_name_changes.csv",
+      "sha256": "b6ff18452d60e6299d66f8d2b92d3dc6d251427ce9e74621286f7f4cc090fa1b",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae/stable_projects/brain_parcellation/Yeo2011_fcMRI_clustering/1000subjects_reference/Yeo_JNeurophysiol11_SplitLabels/Updates/Update_20190916_network_name_changes.csv"
+    },
+    {
+      "bytes": 68541,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/mni/yeo7_400Parcels_Yeo2011_7Networks_FSLMNI152_2mm.nii.gz",
+      "sha256": "e239631ffef276de587ef4f8891e02a77097324665a733781eef757cae18257c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/yeo7/400Parcels_Yeo2011_7Networks_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 17801,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/lut/yeo7_400Parcels_Yeo2011_7Networks_freeview_lut.txt",
+      "sha256": "80589350364af6c70373c7af137abb97227ef54e75624a93d83da69228c8f518",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/yeo7/freeview_lut/400Parcels_Yeo2011_7Networks_LUT.txt"
+    },
+    {
+      "bytes": 22357,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/lut/yeo7_400Parcels_Yeo2011_7Networks_fsleyes_lut.lut",
+      "sha256": "91310925a064d87726b3fe0f841a1319351ebe72e46d79a7f05f53c816ee651d",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/yeo7/fsleyes_lut/400Parcels_Yeo2011_7Networks_LUT.txt"
+    },
+    {
+      "bytes": 16252,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/centroids/yeo7_400Parcels_Yeo2011_7Networks_FSLMNI152_2mm_centroids.csv",
+      "sha256": "160a267cce448ad13d6ab103c239792ffda479e4b920a8cea06d96d02a3b0595",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/centroid_coordinates/400Parcels_Yeo2011_7Networks_FSLMNI152_2mm.csv"
+    },
+    {
+      "bytes": 681680,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/yeo7_400Parcels_Yeo2011_7Networks.dlabel.nii",
+      "sha256": "025b0f75536fd60de89078cd91c4e0c975b0867bb8e4b194d3b41d7bf2f3397b",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/yeo7/400Parcels_Yeo2011_7Networks.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/yeo7_400Parcels_Yeo2011_7Networks.dscalar.nii",
+      "sha256": "a2ba5cc390c4449bf066907d5c7537f33754e2b2fbe8c21e92557884fffabb2c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/yeo7/400Parcels_Yeo2011_7Networks.dscalar.nii"
+    },
+    {
+      "bytes": 18093,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/yeo7_400Parcels_Yeo2011_7Networks_info.txt",
+      "sha256": "cfc7ba54d48c9206721142a1201c7bf1215f90b41777357d60ccee17973fa05a",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/yeo7/400Parcels_Yeo2011_7Networks_info.txt"
+    },
+    {
+      "bytes": 1321025,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fsaverage/yeo7_lh.400Parcels_Yeo2011_7Networks.annot",
+      "sha256": "e99e07e97eb4f3e55c42f8255e4034069947e5f2b7652eacbaee60318f2dee1c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/fsaverage/label/yeo7/lh.400Parcels_Yeo2011_7Networks.annot"
+    },
+    {
+      "bytes": 1320998,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fsaverage/yeo7_rh.400Parcels_Yeo2011_7Networks.annot",
+      "sha256": "de8d0437654326d4b87517ddebff537e4ef7d208f4b51bb59f063c019d9c0598",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/fsaverage/label/yeo7/rh.400Parcels_Yeo2011_7Networks.annot"
+    },
+    {
+      "bytes": 68695,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/mni/yeo17_400Parcels_Yeo2011_17Networks_FSLMNI152_2mm.nii.gz",
+      "sha256": "aa7597f435e7c7b43089dc2183e53c7c8a65d2a4383fdc3a771a584fde2d460c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/yeo17/400Parcels_Yeo2011_17Networks_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 18682,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/lut/yeo17_400Parcels_Yeo2011_17Networks_freeview_lut.txt",
+      "sha256": "33930c26a9eadc3f453ab859d75b704fa5a5aaa6fd98b9a45a0a8cf618b57d15",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/yeo17/freeview_lut/400Parcels_Yeo2011_17Networks_LUT.txt"
+    },
+    {
+      "bytes": 23298,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/lut/yeo17_400Parcels_Yeo2011_17Networks_fsleyes_lut.lut",
+      "sha256": "ba9836ac84b0817872c0cce84a4449eca2ce063846fcdab833bbc91888bed990",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/yeo17/fsleyes_lut/400Parcels_Yeo2011_17Networks_LUT.txt"
+    },
+    {
+      "bytes": 17193,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/centroids/yeo17_400Parcels_Yeo2011_17Networks_FSLMNI152_2mm_centroids.csv",
+      "sha256": "622f41046d0c20a25f63ca6b23b89421139703edf3b3d3846d0e078d836e54ec",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/centroid_coordinates/400Parcels_Yeo2011_17Networks_FSLMNI152_2mm.csv"
+    },
+    {
+      "bytes": 681232,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/yeo17_400Parcels_Yeo2011_17Networks.dlabel.nii",
+      "sha256": "05d1aafc71f41680d5236ed0cb1f6aba3f664cf9ac86ab0cd8c48c2110ca68bd",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/yeo17/400Parcels_Yeo2011_17Networks.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/yeo17_400Parcels_Yeo2011_17Networks.dscalar.nii",
+      "sha256": "38b1096501305758ade0dd597489208c5a44a83985ae6402624d32061dc7c7e2",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/yeo17/400Parcels_Yeo2011_17Networks.dscalar.nii"
+    },
+    {
+      "bytes": 18974,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/yeo17_400Parcels_Yeo2011_17Networks_info.txt",
+      "sha256": "d489fefd4de4c69adb287923b57b1e5d12e18994932133c19f82a6bd503f1b9e",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/yeo17/400Parcels_Yeo2011_17Networks_info.txt"
+    },
+    {
+      "bytes": 1321484,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fsaverage/yeo17_lh.400Parcels_Yeo2011_17Networks.annot",
+      "sha256": "5d386cdbec9d01bbf0e89a1f49c753d05b7f646d027b3ca1c0da59b59d0aa51c",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/fsaverage/label/yeo17/lh.400Parcels_Yeo2011_17Networks.annot"
+    },
+    {
+      "bytes": 1321480,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fsaverage/yeo17_rh.400Parcels_Yeo2011_17Networks.annot",
+      "sha256": "225274cc1081a2c7e9789f0aaf99bc2700438d2cdba7d8e932967489efb8d71a",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/fsaverage/label/yeo17/rh.400Parcels_Yeo2011_17Networks.annot"
+    },
+    {
+      "bytes": 68667,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/mni/kong17_400Parcels_Kong2022_17Networks_FSLMNI152_2mm.nii.gz",
+      "sha256": "38409e14f5e47ea7b428ac3dc7677c54436b9ef8f760dc1e6d8364afc1027e06",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/kong17/400Parcels_Kong2022_17Networks_FSLMNI152_2mm.nii.gz"
+    },
+    {
+      "bytes": 18498,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/lut/kong17_400Parcels_Kong2022_17Networks_freeview_lut.txt",
+      "sha256": "7b623ebb2240347f614eafa567f098377ec44d60099782bd9eb7df743a46523d",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/kong17/freeview_lut/400Parcels_Kong2022_17Networks_LUT.txt"
+    },
+    {
+      "bytes": 23125,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/lut/kong17_400Parcels_Kong2022_17Networks_fsleyes_lut.lut",
+      "sha256": "c272eaa4e7f59261f7017ee1e07ee4bbaeb9d253c3f8acc592341ce0330d8523",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/kong17/fsleyes_lut/400Parcels_Kong2022_17Networks_LUT.txt"
+    },
+    {
+      "bytes": 17020,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/centroids/kong17_400Parcels_Kong2022_17Networks_FSLMNI152_2mm_centroids.csv",
+      "sha256": "f5109cabd862c44124519ced0ec6463ed64b66a450fef77003f0430863df18cb",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/centroid_coordinates/400Parcels_Kong2022_17Networks_FSLMNI152_2mm.csv"
+    },
+    {
+      "bytes": 680864,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/kong17_400Parcels_Kong2022_17Networks.dlabel.nii",
+      "sha256": "88e28f56617cb684143616240cc0e54bc385e70b599c9b401986563f7edf5a2b",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/kong17/400Parcels_Kong2022_17Networks.dlabel.nii"
+    },
+    {
+      "bytes": 629072,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/kong17_400Parcels_Kong2022_17Networks.dscalar.nii",
+      "sha256": "d4a226c097edc1b7840cc1cddfaf5cb7fc61e22ab2e83c4143d2fad477ab1228",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/kong17/400Parcels_Kong2022_17Networks.dscalar.nii"
+    },
+    {
+      "bytes": 18790,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fslr32k/kong17_400Parcels_Kong2022_17Networks_info.txt",
+      "sha256": "7a8af3ebed30f8abaf8ff54ec173ecc2a2087bcacf0fc1201328b24cf65efaed",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/fsLR32k/kong17/400Parcels_Kong2022_17Networks_info.txt"
+    },
+    {
+      "bytes": 1321404,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fsaverage/kong17_lh.400Parcels_Kong2022_17Networks.annot",
+      "sha256": "dbfb602162ce36a229a1c14b9f224201c09a7698c8b542e92a0a1ab51c0b5a92",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/fsaverage/label/kong17/lh.400Parcels_Kong2022_17Networks.annot"
+    },
+    {
+      "bytes": 1321387,
+      "path": "atlases/cortical/yan2023-homotopic-400/source/fsaverage/kong17_rh.400Parcels_Kong2022_17Networks.annot",
+      "sha256": "4e24c6caeced7ff3332483060f017e8a1b1caf3740ab452d9cefda6da9154a4d",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/fsaverage/label/kong17/rh.400Parcels_Kong2022_17Networks.annot"
+    },
+    {
+      "bytes": 1084,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-yan2023-homotopic/CBIG_LICENSE.md",
+      "sha256": "0e38f0e8b304f13de2ce2911320faaa08ced178e031d3bbebc3e4769762e5f50",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/LICENSE.md"
+    },
+    {
+      "bytes": 4467,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-yan2023-homotopic/Yan2023_homotopic_README.md",
+      "sha256": "1eaaea41e33f86b22f541880188aa0be442cd7601f4637137134dab8c8d418ae",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/README.md"
+    },
+    {
+      "bytes": 7432,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-yan2023-homotopic/parcellations_README.md",
+      "sha256": "2811abe0c27a0f4eefaef470c55005c2332104678acfd62835531801cecb4aff",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/README.md"
+    },
+    {
+      "bytes": 1559,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-yan2023-homotopic/FreeSurfer_README.md",
+      "sha256": "190c7d96bb5540692ed594121a5bf93c429fcfa5f7b301132495e8eb401ab2fd",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/FreeSurfer/README.md"
+    },
+    {
+      "bytes": 1754,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-yan2023-homotopic/HCP_README.md",
+      "sha256": "1de15a3bc990fa564c69da4d6b14d153699984c517d84222f98f6b8ca0cf54de",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/HCP/README.md"
+    },
+    {
+      "bytes": 1925,
+      "path": "docs/developer/atlas-preparation/cortical/sources/cbig-yan2023-homotopic/MNI_README.md",
+      "sha256": "17bb3a7700ccf2b36744d8782d5c83bd3d4edbd43555c374a5c52b2b6bb9cac6",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544/stable_projects/brain_parcellation/Yan2023_homotopic/parcellations/MNI/README.md"
+    },
+    {
+      "bytes": 621936,
+      "path": "atlases/cortical/glasser-hcpmmp1-360/source/xcpd-fslr32k/tpl-fsLR_atlas-Glasser_den-32k_dseg.dlabel.nii",
+      "sha256": "f3315dd22c10c64234a38dde923db05fafa2c137b3874bec9e49fee85edce9a6",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/tpl-fsLR_atlas-Glasser_den-32k_dseg.dlabel.nii"
+    },
+    {
+      "bytes": 2608,
+      "path": "atlases/cortical/glasser-hcpmmp1-360/source/xcpd-fslr32k/tpl-fsLR_atlas-Glasser_dseg.json",
+      "sha256": "92569becf87aa29bfc53c435632411108e03124b4e2b48f99c6c6660a9e0af73",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/tpl-fsLR_atlas-Glasser_dseg.json"
+    },
+    {
+      "bytes": 21297,
+      "path": "atlases/cortical/glasser-hcpmmp1-360/source/xcpd-fslr32k/atlas-Glasser_dseg.tsv",
+      "sha256": "fe20bdf9de01cf42bda1a7e2e0514f2ce3faf0107ffc3a86bcc8ee10ef2796cc",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/atlas-Glasser_dseg.tsv"
+    },
+    {
+      "bytes": 665792,
+      "path": "atlases/cortical/gordon-333/source/xcpd-fslr32k/tpl-fsLR_atlas-Gordon_den-32k_dseg.dlabel.nii",
+      "sha256": "f3e0f52cd9cfac5730266a36c234db0f86fd7567dae11aed17b7109650fc3205",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/tpl-fsLR_atlas-Gordon_den-32k_dseg.dlabel.nii"
+    },
+    {
+      "bytes": 900,
+      "path": "atlases/cortical/gordon-333/source/xcpd-fslr32k/tpl-fsLR_atlas-Gordon_dseg.json",
+      "sha256": "0a61baa07e325b7af5fbf1132a74b64bdbe2f9d6bd6bc79dcfed04fb8d72b088",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/tpl-fsLR_atlas-Gordon_dseg.json"
+    },
+    {
+      "bytes": 12582,
+      "path": "atlases/cortical/gordon-333/source/xcpd-fslr32k/atlas-Gordon_dseg.tsv",
+      "sha256": "f73bae481c42cf12cea592b8de11d68d1cfa08c195f6ae2a4512b6413017f374",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/atlas-Gordon_dseg.tsv"
+    },
+    {
+      "bytes": 1531,
+      "path": "docs/developer/atlas-preparation/cortical/sources/pennlinc-xcp_d/xcp_d_LICENSE",
+      "sha256": "52d47b8fa24b497a27924a5e787ccfa78365088f7673501466fb8033e26fc34d",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/LICENSE"
+    },
+    {
+      "bytes": 2447,
+      "path": "docs/developer/atlas-preparation/cortical/sources/pennlinc-xcp_d/tpl-MNI152NLin6Asym_atlas-Glasser_dseg.json",
+      "sha256": "ce372cb8310f6c8f5c169e836a22f08f9e549b148b3034afef17251f06035e76",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/tpl-MNI152NLin6Asym_atlas-Glasser_dseg.json"
+    },
+    {
+      "bytes": 738,
+      "path": "docs/developer/atlas-preparation/cortical/sources/pennlinc-xcp_d/tpl-MNI152NLin6Asym_atlas-Gordon_dseg.json",
+      "sha256": "ca98ea626647197ed26dbabb7d3b8d31f557f7a5be688923d512b181fd9fd080",
+      "status": "cached",
+      "url": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3/xcp_d/data/atlases/tpl-MNI152NLin6Asym_atlas-Gordon_dseg.json"
+    }
+  ],
+  "generated_by": "tmp/scripts/cortical_pack/fetch_sources.py",
+  "n_bytes": 30353223,
+  "n_failed": 0,
+  "n_jobs": 94,
+  "note": "Targeted raw-file downloads only; no repository clones. Nothing is activated by this pack.",
+  "sources": {
+    "cbig_schaefer2018": {
+      "commit": "1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae",
+      "license": "MIT (CBIG LICENSE.md)",
+      "raw_base": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/1735ecc7c2e91ceac51f5e3da31d2ef59c8856ae",
+      "repository": "https://github.com/ThomasYeoLab/CBIG",
+      "tag": "v0.33.1-Schaefer2018_add_centroids"
+    },
+    "cbig_yan2023_homotopic": {
+      "commit": "e629fa17180f1e02cb507e1d852ea7a1aaf23544",
+      "license": "MIT (CBIG LICENSE.md)",
+      "raw_base": "https://raw.githubusercontent.com/ThomasYeoLab/CBIG/e629fa17180f1e02cb507e1d852ea7a1aaf23544",
+      "repository": "https://github.com/ThomasYeoLab/CBIG",
+      "tag": "v0.29.5-Yan2023-add-centroids"
+    },
+    "pennlinc_xcp_d": {
+      "commit": "0.7.3",
+      "license": "see xcp_d LICENSE (repo); atlas content keeps upstream terms",
+      "raw_base": "https://raw.githubusercontent.com/PennLINC/xcp_d/0.7.3",
+      "repository": "https://github.com/PennLINC/xcp_d",
+      "tag": "0.7.3"
+    }
+  }
+}

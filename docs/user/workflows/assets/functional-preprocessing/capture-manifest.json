@@ -1,0 +1,931 @@
+{
+  "schema_version": 2,
+  "guide": "docs/user/workflows/functional-preprocessing.md",
+  "documents": [
+    "docs/user/workflows/functional-preprocessing-workflows.md",
+    "docs/user/workflows/functional-preprocessing.md"
+  ],
+  "capture_document_rule": "Each capture row lists every document that embeds it, with the anchor of the section that embeds it. A capture that no document embeds is an orphan and must not be promoted.",
+  "generated_by": "tests/e2e/functional_doc_capture.py",
+  "harness_sha256": "4392f4624ad3d1bb4ba2958a98fce12d98368732c2393e271f59d6b705770b9f",
+  "harness_note": "The harness reuses the pure capture-safety helpers of tests/e2e/ingest_doc_capture.py (identifier scan, controlled environment guard, region measurement, text-cut guard and screenshot writer). It never clicks Submit, Run, Approve, Cancel, Delete, Cleanup, Upload, Download or the FD approval control; success states that would need one of those are staged on disk and recorded as 'staged' provenance. On 2026-12-22 every capture in this manifest was re-verified against HEAD d44161410777bb36db64ab7b7223f7fe5e734688 by a fresh opt-in harness run at the canonical default staging root; no capture in this manifest was promoted (the only functional capture promoted on 2026-12-22 was a20-custom-run-calibration.png in the functional-analysis guide), and every capture here was intentionally reused after a pixel comparison.",
+  "provenance_note": "Staged synthetic demo: the harness drives the real app on an isolated synthetic project. No real project, cluster, cohort, job or analysis is involved.",
+  "capture_layout": {
+    "viewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "content_column_px": 900,
+    "exceptions": {
+      "p15-xcpd-variants.png": 1450
+    },
+    "note": "The app is configured with layout='wide', which on a 1920x1080 viewport gives a main column of about 1500px. A capture that wide is scaled to 45% in the guide's 672px column, which makes 13px UI text about 6px. The harness therefore constrains the main content column to the guide's own presentation width before measuring, so the page re-wraps at that width exactly as it does for a reader on a narrower screen, and the text in the screenshot is the size the reader actually sees. The viewport itself stays 1920x1080. Each capture is then cropped to the right edge of its visible content, so an image is usually narrower than the column."
+  },
+  "coverage_rules": {
+    "dispositions": [
+      "driven",
+      "staged"
+    ],
+    "rule": "A capture is 'driven' when the app computed the state it shows from the staged synthetic inputs, and 'staged' when the state was written to disk because producing it would need a control this harness must never click. The manifest is an auditable review of the states this module can produce; it claims no mathematical proof of completeness.",
+    "issue_coverage": "Issue-procedure coverage is validated from the Markdown itself: every procedure under '## Issue procedures' must use the five required headings, state the role, the gate and the data consequences, and be reachable from the Quick issue index."
+  },
+  "budgets": {
+    "max_bytes_per_image": 300000,
+    "max_total_bytes": 12000000,
+    "target_presentation_width_px": 900,
+    "narrow_review_width_px": 672,
+    "max_native_width_px": 900,
+    "note": "The guide is read in a content column of about 900px on a normal desktop and about 672px on a narrow one. A capture whose native width exceeds the presentation width would be scaled down, so the budget caps the native width at the presentation width; every capture here is at or below 740px, which is a 0.91 scale at 672px. Not every image is the same width: a crop is only as wide as its content."
+  },
+  "synthetic_cast": {
+    "subjects": [
+      "sub-901",
+      "sub-902",
+      "sub-957"
+    ],
+    "sessions": [
+      "ses-01",
+      "ses-02"
+    ],
+    "project_label": "Longevity (synthetic demo)"
+  },
+  "captures": [
+    {
+      "filename": "p01-dashboard-status.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#before-you-start"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p01_dashboard_status",
+      "focus": "Dashboard header, status legend and the first completion metrics.",
+      "alt_text": "fMRI preprocessing dashboard header with the status legend and the per-step completion metrics",
+      "provenance": "driven",
+      "layout_reason": "One column-width crop: the legend is a single wrapped line, so the crop is as wide as the legend and the metrics below it.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "181f21719478148d5bff11802cdb53186375da4c8d725d1360a5db57e1702057",
+      "bytes": 22287,
+      "width": 681,
+      "height": 211,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 900px and 672px. The legend and the metric labels stay legible at both widths."
+      }
+    },
+    {
+      "filename": "p02-dashboard-table.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#before-you-start"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p02_dashboard_table",
+      "focus": "Per-subject traffic-light table with the fMRIPrep and XCP-D columns.",
+      "alt_text": "Per-subject traffic-light table with fMRIPrep and XCP-D columns",
+      "provenance": "driven",
+      "layout_reason": "The table itself, cropped to the dashboard table element rather than to the page, so no column is cut.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "be6d14f13ef16c9cdc1329c1b2fcc2801bc59c23f9e61456b472a4ab025c5acc",
+      "bytes": 10305,
+      "width": 740,
+      "height": 142,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Canvas dataframe: the automatic identifier scan cannot read it, so the pixels were reviewed by hand at native, 900px and 672px. Only sub-901, sub-902 and sub-957 with ses-01/ses-02 appear. sub-957 correctly shows an in-progress fMRIPrep state and no XCP-D output."
+      }
+    },
+    {
+      "filename": "p03-dashboard-scanned-dirs.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#1-confirm-readiness-and-review-raw-qc"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p03_dashboard_scanned_dirs",
+      "focus": "The scanned output roots and whether each one exists.",
+      "alt_text": "The dashboard's scanned-directory list, showing which output roots exist",
+      "provenance": "driven",
+      "layout_reason": "The expander element, cropped to the width of the longest path line.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "5acfc22084df0ad8e455610346bcf7a8ceea41254228f2ab070128034e5f3f69",
+      "bytes": 19609,
+      "width": 652,
+      "height": 210,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Every path belongs to the harness staging root, not to a real project, and no account name appears."
+      }
+    },
+    {
+      "filename": "p04-fmriprep-hpc-disabled.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#2-submit-fmriprep-for-new-or-incomplete-subjects"
+        },
+        {
+          "path": "docs/user/workflows/functional-preprocessing.md",
+          "anchor": "#hpc-is-not-enabled"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p04_fmriprep_hpc_disabled",
+      "focus": "fMRIPrep submit page with HPC disabled and the administrator guidance.",
+      "alt_text": "fMRIPrep submit page with HPC disabled, showing the administrator guidance",
+      "provenance": "driven",
+      "layout_reason": "Cropped to the width of the guidance list, which is narrower than the page column.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "2c9132c9afeee8f58b3c022045a90ee063be65bf2e0b267c0164c4722ae603e8",
+      "bytes": 17259,
+      "width": 378,
+      "height": 297,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. This is the real page state when hpc.enabled is false; no control was clicked to produce it."
+      }
+    },
+    {
+      "filename": "p05-fmriprep-no-subjects.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#2-submit-fmriprep-for-new-or-incomplete-subjects"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p05_fmriprep_no_subjects",
+      "focus": "Subject selection where the filter and the processed set leave nothing.",
+      "alt_text": "Subject selection with every longitudinal subject already processed",
+      "provenance": "driven",
+      "layout_reason": "Two columns of the selection tab; the crop follows the widest line, which is the warning.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "8a37079524dd9f4d954104362823d68ffc5b4945b715e1c21b1608c40668c487",
+      "bytes": 22216,
+      "width": 517,
+      "height": 406,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The Available and Already Processed metrics and the warning are legible at both widths."
+      }
+    },
+    {
+      "filename": "p06-fmriprep-configuration.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#2-submit-fmriprep-for-new-or-incomplete-subjects"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p06_fmriprep_configuration",
+      "focus": "Concurrency, partition and fMRIPrep settings above the script preview.",
+      "alt_text": "HPC configuration panel with connection settings and SLURM resources",
+      "provenance": "driven",
+      "layout_reason": "The configuration column, cropped to the width of the widest settings row. The crop starts below a Streamlit session-state warning that the page renders on first load.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "4bcdb6f59e0adb79ae2337c470728bb86182927affd963035aff1bc5706c8180",
+      "bytes": 40393,
+      "width": 740,
+      "height": 797,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Every settings row stays legible; the selectbox values are not truncated by the crop."
+      }
+    },
+    {
+      "filename": "p07-fmriprep-script-header.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#2-submit-fmriprep-for-new-or-incomplete-subjects"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p07_fmriprep_script_header",
+      "focus": "The head of the generated SLURM array script.",
+      "alt_text": "Generated SLURM array script header with the job, array and resource directives",
+      "provenance": "driven",
+      "layout_reason": "A run of short script rows, selected by line so that no line is cut. The full script contains lines far wider than the presentation column and cannot be cropped horizontally.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "bcf906bb93023ba8ef86bf83401b9bb926f84d8698dbd9853b0de0a10d052642",
+      "bytes": 13147,
+      "width": 320,
+      "height": 197,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The SBATCH directives are whole and legible at both widths."
+      }
+    },
+    {
+      "filename": "p07b-fmriprep-script-checks.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#2-submit-fmriprep-for-new-or-incomplete-subjects"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p07b_fmriprep_script_checks",
+      "focus": "The completion checks the generated script applies to its own outputs.",
+      "alt_text": "Generated SLURM script checks for a complete fMRIPrep run",
+      "provenance": "driven",
+      "layout_reason": "A second run of short script rows, selected by line for the same reason as the header capture.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "40d3688d12d795da233c33eed70c38c2b9521594bef609c3cc43933a9bc27c2b",
+      "bytes": 14408,
+      "width": 664,
+      "height": 85,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Every comment line is whole and legible at both widths."
+      }
+    },
+    {
+      "filename": "p08-fmriprep-monitor-no-job.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#3-monitor-recover-and-resume-an-fmriprep-job"
+        },
+        {
+          "path": "docs/user/workflows/functional-preprocessing.md",
+          "anchor": "#stale-workflow-state-and-reconciliation"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p08_fmriprep_monitor_no_job",
+      "focus": "Monitor tab with no active job state and the reconcile controls.",
+      "alt_text": "Monitor tab with no active job and the reconcile controls",
+      "provenance": "driven",
+      "layout_reason": "The monitor panel, cropped to the width of the reconcile explanation so the long staging path stays whole.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "6d872507e15e919a82f8ef366313d442dde4750b7d825979e714e3c814d9bbd2",
+      "bytes": 34093,
+      "width": 740,
+      "height": 338,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The path shown is the staging root. No cluster call was made: the panel reports a local scan only."
+      }
+    },
+    {
+      "filename": "p09-fmriprep-download-guards.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#4-download-verify-and-clean-up-fmriprep-output"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p09_fmriprep_download_guards",
+      "focus": "Download and cleanup tab with the no-state guard.",
+      "alt_text": "Download and cleanup tab with the no-state guard",
+      "provenance": "driven",
+      "layout_reason": "The guard message only; it is much narrower than the page column.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "f5a99cad3e41a338a30a589ecd7d405654992a2ddc55a08f3290fd8bec10a3a5",
+      "bytes": 8111,
+      "width": 435,
+      "height": 117,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The guard is the state a fresh session shows; no download or cleanup control was clicked."
+      }
+    },
+    {
+      "filename": "p10-fmriprep-qc-reports.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#4-download-verify-and-clean-up-fmriprep-output"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p10_fmriprep_qc_reports",
+      "focus": "fMRIPrep report viewer with the subject selector.",
+      "alt_text": "fMRIPrep QC reports viewer with the per-subject report selector",
+      "provenance": "driven",
+      "layout_reason": "The viewer row, cropped to the width of the Showing line.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "489bdd4271c282a1ce5fcf43311ce110d3d42ad7deebf3d7234c6263c7223043",
+      "bytes": 16412,
+      "width": 713,
+      "height": 191,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Only the synthetic sub-901 report is offered; the path is the staging root."
+      }
+    },
+    {
+      "filename": "p11-fd-no-summary.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#5-review-fd-and-approve-the-fd-gate"
+        },
+        {
+          "path": "docs/user/workflows/functional-preprocessing.md",
+          "anchor": "#no-fd-summary-yet"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p11_fd_no_summary",
+      "focus": "FD inspection before any summary exists.",
+      "alt_text": "FD inspection tab before any summary exists",
+      "provenance": "driven",
+      "layout_reason": "The generate button, the guidance note and the warning, cropped to the width of the guidance note.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "b2db2ee944e3d4bf2b72b1b3a4b88d5988e48e0d94c56ba98f6cbb573d700a30",
+      "bytes": 12979,
+      "width": 682,
+      "height": 152,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The state was produced by removing the staged summary, not by clicking the generate control."
+      }
+    },
+    {
+      "filename": "p12-fd-summary.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#5-review-fd-and-approve-the-fd-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p12_fd_summary",
+      "focus": "FD metrics, threshold inputs and the per-run preview table.",
+      "alt_text": "FD summary metrics, threshold inputs and the per-run preview table",
+      "provenance": "staged",
+      "layout_reason": "The metric row, the threshold form, the approval-values table and the per-run preview table together; the form spans the column, so the crop is column-width.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "26d66c757ac4d871b0bb7d95247757db37fe1a5b623e4ecbb447c595ef55d778",
+      "bytes": 90724,
+      "width": 740,
+      "height": 923,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 672px. The metric row, the three threshold inputs and the per-run preview table (subject_id, session, mean_fd, median_fd, peak_fd, fc_remaining_sec, ec_included, risk) are all present and legible at both widths, and all four preview rows are fully rendered. The preview table is the last dataframe inside the FD gate form, so it is no longer the approval-values table. The table borders are inside the crop; the only truncated string is the app grid's own cell clipping of the longest Read by value, which is the page's rendering and not a crop cut. The summary is a staged artefact; the generate control was not clicked and no threshold was approved."
+      }
+    },
+    {
+      "filename": "p12b-fd-distribution.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#5-review-fd-and-approve-the-fd-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p12b_fd_distribution",
+      "focus": "Mean FD distribution across the staged runs.",
+      "alt_text": "Mean FD distribution across the staged runs",
+      "provenance": "staged",
+      "layout_reason": "The plot element itself, which is narrower than the column.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "9276b67543a893dbcff5764c96e9dc4502d5f8e91a5594a3cdea49f9ef692fac",
+      "bytes": 17254,
+      "width": 660,
+      "height": 384,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The axis labels and the threshold markers stay legible at both widths."
+      }
+    },
+    {
+      "filename": "p13-fd-session-plot.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#5-review-fd-and-approve-the-fd-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p13_fd_session_plot",
+      "focus": "Mean FD by session for the staged runs.",
+      "alt_text": "Mean FD by session for the staged runs",
+      "provenance": "staged",
+      "layout_reason": "The second plot element on the FD tab; the first is captured by p12b-fd-distribution.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "4cfbe4ef45dc35836a270a51289f7fce146544dab3b61147d24fd2eb6a8a9820",
+      "bytes": 14412,
+      "width": 550,
+      "height": 362,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The boxplot axis labels stay legible at both widths."
+      }
+    },
+    {
+      "filename": "p13b-fd-approve-gate.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#5-review-fd-and-approve-the-fd-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p13b_fd_approve_gate",
+      "focus": "The FD approval control and what approving it changes.",
+      "alt_text": "The FD approval control and what approving it changes",
+      "provenance": "staged",
+      "layout_reason": "The consequence caption and the button, cropped to the caption width; the caption now wraps to seven lines.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "2a40a6f750c36d45c85f64c279dfc4dcf820ff3782ce68c95c1aeb0b6e883985",
+      "bytes": 33438,
+      "width": 708,
+      "height": 235,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 672px. The caption carries the current gating.approve_threshold wording: the displayed values are written to the active project configuration file with a timestamped backup, the approval is recorded in the pipeline state and the audit log, the gate covers only those values, and it does not cover the other command-affecting XCP-D settings (nuisance regressors, motion filter, bandpass, smoothing, atlases), which stay separate rerun-sensitive settings changed elsewhere. The approval button is shown but was never clicked. Every line ends inside the crop with a right margin, the first line has a top margin and the button ends at the crop edge, so no text is cut."
+      }
+    },
+    {
+      "filename": "p14-xcpd-gate-locked.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#6-choose-and-run-an-xcp-d-variant"
+        },
+        {
+          "path": "docs/user/workflows/functional-preprocessing.md",
+          "anchor": "#fd-review-and-the-fd-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p14_xcpd_gate_locked",
+      "focus": "The XCP-D run panel locked behind the unapproved FD gate.",
+      "alt_text": "XCP-D run panel locked behind the FD gate",
+      "provenance": "staged",
+      "layout_reason": "The warning line only; the message now wraps to the column width.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "a0e4ca238bc5fdff0a98674cc43cd4844d499022e100c72e13d18aa37140bfbc",
+      "bytes": 5301,
+      "width": 740,
+      "height": 80,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-18",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native size and again at 672px. The gate state was staged on disk with the current approval fixtures; the approval control was never clicked."
+      }
+    },
+    {
+      "filename": "p15-xcpd-variants.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#6-choose-and-run-an-xcp-d-variant"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p15_xcpd_variants",
+      "focus": "One XCP-D variant panel with its configured atlases and status.",
+      "alt_text": "The three XCP-D variant panels with their configured settings",
+      "provenance": "staged",
+      "layout_reason": "A single variant panel. The three panels sit side by side, so this one capture widens the content column to 1450px so the panel keeps its own layout; the panel itself is still narrower than the presentation width.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "3b6fe879d63e0f8d47cba9281bec92b4bbaee7aa0d68f73ad6c1904cf66d76d9",
+      "bytes": 28710,
+      "width": 419,
+      "height": 506,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The atlas list, the status line and the run control stay legible at both widths."
+      }
+    },
+    {
+      "filename": "p16-xcpd-subject-completion.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#6-choose-and-run-an-xcp-d-variant"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p16_xcpd_subject_completion",
+      "focus": "Per-subject XCP-D completion status for the selected pipeline.",
+      "alt_text": "Per-subject XCP-D completion status for the selected pipeline",
+      "provenance": "driven",
+      "layout_reason": "The completion expander, cropped to the width of the status table.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "9eb3dc9327b97a056e0e14b7d015ab918000ac64848e673f6886e8e146a31791",
+      "bytes": 30236,
+      "width": 706,
+      "height": 362,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Canvas dataframe reviewed by hand at native, 900px and 672px. Only the synthetic cast appears and every path is the staging root. The details column is truncated by the table's own column width, not by the crop."
+      }
+    },
+    {
+      "filename": "p17-post-xcpd-qc.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#7-review-post-xcp-d-qc-and-approve-the-qc-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p17_post_xcpd_qc",
+      "focus": "Post-XCP-D QC report counts for one pipeline.",
+      "alt_text": "Post-XCP-D QC tab with the per-variant report counts",
+      "provenance": "driven",
+      "layout_reason": "The QC counts table only, which sits in one of three side-by-side columns and is therefore narrow.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "f02b5f342a4d99933cfdaee8e1514897d402a1bb1439934f1ec05ff5e1f5adbe",
+      "bytes": 3955,
+      "width": 236,
+      "height": 149,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. The counts come from the staged XCP-D outputs; no gate was approved to produce them."
+      }
+    },
+    {
+      "filename": "p18-xcpd-qc-reports.png",
+      "guide_anchor": null,
+      "documents": [
+        {
+          "path": "docs/user/workflows/functional-preprocessing-workflows.md",
+          "anchor": "#7-review-post-xcp-d-qc-and-approve-the-qc-gate"
+        }
+      ],
+      "scenario_source": "tests/e2e/functional_doc_capture.py::test_capture_p18_xcpd_qc_reports",
+      "focus": "XCP-D session report viewer with the session selector.",
+      "alt_text": "XCP-D session report viewer with the per-session selector",
+      "provenance": "driven",
+      "layout_reason": "The viewer row, cropped to the width of the Showing line.",
+      "synthetic_identities": {
+        "subjects": [
+          "sub-901",
+          "sub-902",
+          "sub-957"
+        ],
+        "sessions": [
+          "ses-01",
+          "ses-02"
+        ],
+        "dicom_patient_names": [],
+        "birth_dates": []
+      },
+      "sha256": "07a0b66c9218c50f40ca8e51385300e9f55d802beb68af97d8e5a5ee07c023b8",
+      "bytes": 25216,
+      "width": 740,
+      "height": 281,
+      "review": {
+        "reviewed_by": "builder-implementer-robust (implementer visual review; not a clinical, RA or domain signoff)",
+        "reviewed_on": "2026-12-17",
+        "reviewed_at_width_px": 900,
+        "narrow_review_width_px": 672,
+        "readable_at_final_width": true,
+        "pixels_clear": true,
+        "notes": "Read at native, 900px and 672px. Only synthetic session reports are offered and the path is the staging root."
+      }
+    }
+  ]
+}

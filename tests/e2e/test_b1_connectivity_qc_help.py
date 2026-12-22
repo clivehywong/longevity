@@ -39,7 +39,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from utils import ui_help  # noqa: E402
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 pytestmark = pytest.mark.slow
@@ -265,112 +264,93 @@ def _assert_guidance(page, key: str) -> None:
         )
 
 
-def _page_factory(browser):
-    session = probe.BrowserSession.from_browser(browser)
-    context = session.ensure()
-    page = context.new_page()
-    return session, page
-
-
-def test_subject_metadata_control_shows_guidance(browser, qc_app) -> None:
+def test_subject_metadata_control_shows_guidance(probe_page, qc_app) -> None:
     """Subject Data page: the real save control and its canonical guidance."""
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, qc_app)
-        _open_category(page, "Data QC")
-        _open_modality(page, "Subject Data")
+    session, page = probe_page()
+    _sign_in(page, qc_app)
+    _open_category(page, "Data QC")
+    _open_modality(page, "Subject Data")
 
-        # The valid synthetic participants table is loaded by the real page.
-        expect(page.get_by_role("heading", name="Participant metadata")).to_be_visible(
-            timeout=30_000
-        )
-        expect(page.get_by_text("Total subjects", exact=False).first).to_be_visible(
-            timeout=30_000
-        )
-        expect(page.get_by_text("Target file:", exact=False).first).to_be_visible(
-            timeout=30_000
-        )
+    # The valid synthetic participants table is loaded by the real page.
+    expect(page.get_by_role("heading", name="Participant metadata")).to_be_visible(
+        timeout=30_000
+    )
+    expect(page.get_by_text("Total subjects", exact=False).first).to_be_visible(
+        timeout=30_000
+    )
+    expect(page.get_by_text("Target file:", exact=False).first).to_be_visible(
+        timeout=30_000
+    )
 
-        save = page.get_by_role("button", name="Save to participants.tsv")
-        expect(save).to_be_visible(timeout=30_000)
-        assert save.is_enabled(), "administrator save control must be enabled"
+    save = page.get_by_role("button", name="Save to participants.tsv")
+    expect(save).to_be_visible(timeout=30_000)
+    assert save.is_enabled(), "administrator save control must be enabled"
 
-        _assert_guidance(page, SUBJECT_KEY)
-    finally:
-        page.close()
-        session.close()
+    _assert_guidance(page, SUBJECT_KEY)
 
 
-def test_exclusion_control_shows_guidance(browser, qc_app) -> None:
+def test_exclusion_control_shows_guidance(probe_page, qc_app) -> None:
     """Anatomical -> Mark/Exclude: guidance for moving scans to excluded.
 
     Signed in as an RA, so the destructive control is rendered **disabled**.
     The canonical consequence + recovery must already be visible before the
     control could ever be enabled.
     """
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, qc_app, RA_USER, RA_PASSWORD)
-        _open_category(page, "Data QC")
-        _open_modality(page, "Anatomical")
-        _open_tool(page, "Mark/Exclude")
+    session, page = probe_page()
+    _sign_in(page, qc_app, RA_USER, RA_PASSWORD)
+    _open_category(page, "Data QC")
+    _open_modality(page, "Anatomical")
+    _open_tool(page, "Mark/Exclude")
 
-        # The synthetic QC-failed scan is a real exclusion candidate.
-        expect(page.get_by_role("heading", name="Images Marked as Failed")).to_be_visible(
-            timeout=30_000
-        )
-        expect(page.get_by_text(SUBJECT, exact=False).first).to_be_visible(timeout=30_000)
-        expect(page.get_by_text("Synthetic motion artefact", exact=False)).to_be_visible(
-            timeout=30_000
-        )
+    # The synthetic QC-failed scan is a real exclusion candidate.
+    expect(page.get_by_role("heading", name="Images Marked as Failed")).to_be_visible(
+        timeout=30_000
+    )
+    expect(page.get_by_text(SUBJECT, exact=False).first).to_be_visible(timeout=30_000)
+    expect(page.get_by_text("Synthetic motion artefact", exact=False)).to_be_visible(
+        timeout=30_000
+    )
 
-        move = page.get_by_role("button", name="Move Selected to Excluded")
-        expect(move).to_be_visible(timeout=30_000)
-        assert not move.is_enabled(), (
-            "an RA must not be able to move scans to excluded"
-        )
+    move = page.get_by_role("button", name="Move Selected to Excluded")
+    expect(move).to_be_visible(timeout=30_000)
+    assert not move.is_enabled(), (
+        "an RA must not be able to move scans to excluded"
+    )
 
-        _assert_guidance(page, EXCLUDE_KEY)
-    finally:
-        page.close()
-        session.close()
+    _assert_guidance(page, EXCLUDE_KEY)
 
 
-def test_submission_disabled_action_shows_guidance(browser, qc_app) -> None:
+def test_submission_disabled_action_shows_guidance(probe_page, qc_app) -> None:
     """Connectivity submission: the real Submit action and its guidance.
 
     Only the dry-run path is exercised; no scheduler job is ever submitted.
     """
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, qc_app)
-        _open_category(page, "fMRI Analysis")
-        sidebar = page.locator('[data-testid="stSidebar"]')
-        sidebar.locator('[data-testid="stRadio"]').filter(
-            has_text="Pipeline Stage"
-        ).locator("p", has_text="Subject-Level").first.click()
-        page.wait_for_timeout(1_500)
-        _open_tool(page, "Submit Network Connectivity")
+    session, page = probe_page()
+    _sign_in(page, qc_app)
+    _open_category(page, "fMRI Analysis")
+    sidebar = page.locator('[data-testid="stSidebar"]')
+    sidebar.locator('[data-testid="stRadio"]').filter(
+        has_text="Pipeline Stage"
+    ).locator("p", has_text="Subject-Level").first.click()
+    page.wait_for_timeout(1_500)
+    _open_tool(page, "Submit Network Connectivity")
 
-        # Real XCP-D discovery found the synthetic subject/session/atlas.
-        expect(
-            page.get_by_role("heading", name="Submit Network Connectivity")
-        ).to_be_visible(timeout=30_000)
-        expect(page.get_by_text("4S256Parcels", exact=False).first).to_be_visible(
-            timeout=30_000
-        )
+    # Real XCP-D discovery found the synthetic subject/session/atlas.
+    expect(
+        page.get_by_role("heading", name="Submit Network Connectivity")
+    ).to_be_visible(timeout=30_000)
+    expect(page.get_by_text("4S256Parcels", exact=False).first).to_be_visible(
+        timeout=30_000
+    )
 
-        submit = page.get_by_role("button", name="Submit")
-        expect(submit).to_be_visible(timeout=30_000)
+    submit = page.get_by_role("button", name="Submit")
+    expect(submit).to_be_visible(timeout=30_000)
 
-        _assert_guidance(page, SUBMIT_KEY)
+    _assert_guidance(page, SUBMIT_KEY)
 
-        # Dry-run only: builds the command without submitting anything.
-        page.get_by_role("button", name="Dry-run").click()
-        expect(page.get_by_text("Dry-run command built (not submitted).")).to_be_visible(
-            timeout=30_000
-        )
-        assert "Submitted!" not in page.content(), "no scheduler job may be submitted"
-    finally:
-        page.close()
-        session.close()
+    # Dry-run only: builds the command without submitting anything.
+    page.get_by_role("button", name="Dry-run").click()
+    expect(page.get_by_text("Dry-run command built (not submitted).")).to_be_visible(
+        timeout=30_000
+    )
+    assert "Submitted!" not in page.content(), "no scheduler job may be submitted"
