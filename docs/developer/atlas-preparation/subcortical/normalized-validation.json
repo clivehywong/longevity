@@ -1,0 +1,2227 @@
+{
+  "derivatives": [
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "5f8ed1807520dbb3dda7370ad460aa263a7f5aedcca14a53edea9dfc101a6ea0",
+          "voxel_bytes_sha256_source": "5f8ed1807520dbb3dda7370ad460aa263a7f5aedcca14a53edea9dfc101a6ea0"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 216,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 66812,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s1/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "2df590a9ebd445e4a46e951422b7c3dd208fb0ec8ace3c5a1aad5e3564c87f13",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "efbfd6f81346ae53520998aa3ac39b3ba2c4a0c4855d7a6892ad28b330f80055",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "a934147a37ec2105c8cb96db95b2c092f5d174525f950d2dc14b2889da7567d3",
+          "voxel_bytes_sha256_source": "a934147a37ec2105c8cb96db95b2c092f5d174525f950d2dc14b2889da7567d3"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 216,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64554,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s1/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "6ac1f5d4985fc3cb422cd48776facd90640bacbee5b382fa337321f22f6832b3",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "22d1ea7759e2152c5f750029ead9c7455753ffbe22c25cc64b9fc812a3e0a94c",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "df85f699f55e690b0e41ee666be4d34dd9d5e140a91ddc8585982016154aafe0",
+          "voxel_bytes_sha256_source": "df85f699f55e690b0e41ee666be4d34dd9d5e140a91ddc8585982016154aafe0"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 416,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67176,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s1/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "0fe7a6b8929ef256da8f3ebc9d2fa1502975bd000b9923d31c9bf095f46bf6bb",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "f2718ee4ca41a214390435a378438c3bc40c5f557b80ccf23a5505884b0a026b",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "ba6d3c0ca95515ecaf73585fefcdaec3fc0fa12843dac8094200ec9d7e5d17a4",
+          "voxel_bytes_sha256_source": "ba6d3c0ca95515ecaf73585fefcdaec3fc0fa12843dac8094200ec9d7e5d17a4"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 416,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64960,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s1/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "e76ab632087f06171d489b75b0a3aae916a0d1569ca988e8bfdf0ec217f9dd2c",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "7d39ad7805f078a0481455d74ae9b75292beef3314f74394c22056f3768c00b4",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "2c06f6ceb7a6e31848ee960992df8f6c214e5de9c325e6a075389c0755ea764e",
+          "voxel_bytes_sha256_source": "2c06f6ceb7a6e31848ee960992df8f6c214e5de9c325e6a075389c0755ea764e"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 232,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 66837,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "10f209958a4955707fa1a2aa5fe14f490dc2d4db6f44b5d59c5e911f3f581e31",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "ac7b2ba0d04666c03a14260165593629f36d8c9f7fe73cb4f6b1afb3aba73a95",
+          "voxel_bytes_sha256_source": "ac7b2ba0d04666c03a14260165593629f36d8c9f7fe73cb4f6b1afb3aba73a95"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 232,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64460,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "d866bc3b7ebab911d38b7f5084876253a752d591126075c2ac918d5d5d3a9c77",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "cb0c4cf36f8ca8aabb510b6bd0aa496014de2a762ce375f8d9f83fac326afaf7",
+          "voxel_bytes_sha256_source": "cb0c4cf36f8ca8aabb510b6bd0aa496014de2a762ce375f8d9f83fac326afaf7"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 432,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67263,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "80cc8d4c828ad7fce166fbc3da36d6eeee471f93238346317ad2685736642e45",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "36a8935545dfe4ed7648a5bd501dfe38f69440f434745ed44300ee5b46eacc1d",
+          "voxel_bytes_sha256_source": "36a8935545dfe4ed7648a5bd501dfe38f69440f434745ed44300ee5b46eacc1d"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 432,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64811,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "4f3f1da3fac6299e0c3cd9fd3607ab2bd1e7ddeb7fd8bab69a30f9a0d867eb70",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "2c06f6ceb7a6e31848ee960992df8f6c214e5de9c325e6a075389c0755ea764e",
+          "voxel_bytes_sha256_source": "2c06f6ceb7a6e31848ee960992df8f6c214e5de9c325e6a075389c0755ea764e"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 232,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 66837,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "10f209958a4955707fa1a2aa5fe14f490dc2d4db6f44b5d59c5e911f3f581e31",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "ac7b2ba0d04666c03a14260165593629f36d8c9f7fe73cb4f6b1afb3aba73a95",
+          "voxel_bytes_sha256_source": "ac7b2ba0d04666c03a14260165593629f36d8c9f7fe73cb4f6b1afb3aba73a95"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 232,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64460,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "d866bc3b7ebab911d38b7f5084876253a752d591126075c2ac918d5d5d3a9c77",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "cb0c4cf36f8ca8aabb510b6bd0aa496014de2a762ce375f8d9f83fac326afaf7",
+          "voxel_bytes_sha256_source": "cb0c4cf36f8ca8aabb510b6bd0aa496014de2a762ce375f8d9f83fac326afaf7"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 432,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67263,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "80cc8d4c828ad7fce166fbc3da36d6eeee471f93238346317ad2685736642e45",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "36a8935545dfe4ed7648a5bd501dfe38f69440f434745ed44300ee5b46eacc1d",
+          "voxel_bytes_sha256_source": "36a8935545dfe4ed7648a5bd501dfe38f69440f434745ed44300ee5b46eacc1d"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 432,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64811,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "4f3f1da3fac6299e0c3cd9fd3607ab2bd1e7ddeb7fd8bab69a30f9a0d867eb70",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "340ac92ad2f76f72320869c11dcfb58fc8c58e5ba3d961b0cd463db1b3c23ac9",
+          "voxel_bytes_sha256_source": "340ac92ad2f76f72320869c11dcfb58fc8c58e5ba3d961b0cd463db1b3c23ac9"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 250,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67143,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s3/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "0182b65033f4107233b0a1711cf7e8762939505c4cc41a46f151f3a94a304577",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "ddbed68c55f9ad006ebea203a319364839e13f0d7f35ac3fdc683ed387f67330",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "861c77fe510e17abf6bc2dd7ca619de90161667e5a7f6a20891f4dfd03243e11",
+          "voxel_bytes_sha256_source": "861c77fe510e17abf6bc2dd7ca619de90161667e5a7f6a20891f4dfd03243e11"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 250,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64808,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s3/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "a218fd8e0b8936bae98a27a90f85d5751dec0aded2e836c49602940d242075ae",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "8028b3ab90a421fe3bac8f8a59cd59263c8d1c1e11107f4865eb5ac85fea3dd1",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "c9062fba3ee72fb9f128a7ef6444f3197b233cefafa4eb8629f8a0aabae06137",
+          "voxel_bytes_sha256_source": "c9062fba3ee72fb9f128a7ef6444f3197b233cefafa4eb8629f8a0aabae06137"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 450,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67292,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s3/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "f71ecf3bd9d0f9e869056c7fa0f77300586f95c0d9f65b79e64ede2c4da340d8",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "aa42d2ae2ae34f735391c8d36c327db88d662dc0ebc4ed370dff69b3560a2487",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "80524d724e2acc39b74cb1f4d2d66f88cc6f98af2673f946448b8a7c0f8a1195",
+          "voxel_bytes_sha256_source": "80524d724e2acc39b74cb1f4d2d66f88cc6f98af2673f946448b8a7c0f8a1195"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 450,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64925,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s3/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "9acc8231515a726704b6e2e97374539031bbf030bf6b1c4d511c57954b895967",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "a6568b75ec7920bc60262d8b10dfaf9bb9fdbddd518c7313b48ae7465b687d7f",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "c0b391d85ee7e2e7c08b9811b2addfd074dc325808645483a2707e1a0446f01d",
+          "voxel_bytes_sha256_source": "c0b391d85ee7e2e7c08b9811b2addfd074dc325808645483a2707e1a0446f01d"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 254,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67109,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s4/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "5c0a74157301da21d5d3408b50c349dfed58c0cefacaf263570c03edcd56a19b",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "d62021b57de34ae9180e22bbac875a134921b87e3a7b273cca656d71e0ab67ec",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "452a579a4acc4bdaacf7a1090395db3be1a735a9be237b19c9b4c11fb183a26b",
+          "voxel_bytes_sha256_source": "452a579a4acc4bdaacf7a1090395db3be1a735a9be237b19c9b4c11fb183a26b"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 254,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64727,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s4/normalized/qc/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "c8d9adc63712a427f95c26b92d8c5ff0c19415d92b24530cfb8a2010f054fec0",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "f38a5a6d871b42c5ba837f77913d19bf474b6da839a812d3c04e7923be50a6db",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "RAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 4328140,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "b89e991a568c9e8456d222fbf09a763f155c9548e2a5594882ccedd71d05a978",
+          "voxel_bytes_sha256_source": "b89e991a568c9e8456d222fbf09a763f155c9548e2a5594882ccedd71d05a978"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 454,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            97,
+            115,
+            97
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin2009cAsym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+          "bytes": 67103,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s4/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_sha256": "ee3ad5b93dcb9c7630c3638ddc88d757e29a11747fcfebda40dbbd44d70eef8c",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_sha256": "b105e68db7b716885c11cb80fc4fc147bc14d117a39850a34936fddee70728f6",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "c48ffcc823a0166037537fbd0a22e7aca0320c5d7dc5a20266c718b220d2a7a6",
+          "voxel_bytes_sha256_source": "c48ffcc823a0166037537fbd0a22e7aca0320c5d7dc5a20266c718b220d2a7a6"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 454,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 64834,
+          "ok": true,
+          "png": "atlases/subcortical/tian-3t-s4/normalized/qc/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "297433f04ff3958349d7387a864377fb25b19893f47cb9560b93beb4b020e297",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "900debf9864014c76bfc0c566f8a35348db4dcdecc4f01fe547723af0cf409bd",
+      "status": "validated_transformed"
+    },
+    {
+      "all_checks_pass": true,
+      "checks": {
+        "A_quarantine": {
+          "ok": true,
+          "source_qform_code": 0,
+          "source_sform_code": 1,
+          "source_sha256_unchanged": true,
+          "source_still_ambiguous": true
+        },
+        "B_header": {
+          "ok": true,
+          "qform_code": 4,
+          "qform_vs_sform_max_abs_dev": 0.0,
+          "sform_code": 4
+        },
+        "C_affine": {
+          "derivative_affine_vs_source_sform_max_abs_dev": 0.0,
+          "ok": true
+        },
+        "D_geometry": {
+          "derivative_axcodes": "LAS",
+          "derivative_dtype": "float32",
+          "derivative_voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ],
+          "ok": true,
+          "same_axis_order": true,
+          "same_dtype": true,
+          "same_shape": true,
+          "same_voxel_sizes": true
+        },
+        "E_voxels": {
+          "dtype_derivative": "float32",
+          "dtype_source": "float32",
+          "n_bytes": 3610516,
+          "ok": true,
+          "voxel_bytes_sha256_derivative": "b41876a5d92f2c09240d8338b1f95b77b6099a1102ae0dc145ab08ebbdb5d2f1",
+          "voxel_bytes_sha256_source": "b41876a5d92f2c09240d8338b1f95b77b6099a1102ae0dc145ab08ebbdb5d2f1"
+        },
+        "F_labels": {
+          "labels_identical": true,
+          "n_labels": 442,
+          "ok": true
+        },
+        "G_grid": {
+          "derivative_canonical_affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "derivative_canonical_shape": [
+            91,
+            109,
+            91
+          ],
+          "max_abs_dev_vs_reference": 0.0,
+          "ok": true,
+          "trusted_reference": "tpl-MNI152NLin6Asym_res-02"
+        },
+        "H_visual_qc": {
+          "background_template": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+          "bytes": 65171,
+          "ok": true,
+          "png": "atlases/subcortical/longevity442/normalized/qc/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_normalized_ortho.png"
+        }
+      },
+      "derivative": "atlases/subcortical/longevity442/normalized/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_sha256": "33a0a3e7a3884096b664d6eb4821e78f4b6d397146f7b39ab1d769945abb8b81",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "qsirecon_note": "BIDS-Atlas grid/label packaging requirements are separate and are not satisfied; header normalization does not make a file QSIRecon-ready",
+      "qsirecon_ready": false,
+      "source": "atlases/subcortical/longevity442/source/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm.nii.gz",
+      "source_sha256": "2a8be78da0bcf01a56f189f1f92d7b142e8ebf98d15552149440d655ad6825b1",
+      "status": "validated_transformed"
+    }
+  ],
+  "generated_by": "tmp/scripts/subcortical_pack/validate_normalized.py",
+  "n_derivatives": 21,
+  "n_failed": 0,
+  "n_validated_transformed": 21,
+  "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+  "trusted_references": {
+    "tpl-MNI152NLin2009cAsym_res-01": {
+      "canonical_affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -96.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -132.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -78.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "canonical_shape": [
+        193,
+        229,
+        193
+      ],
+      "sha256": "0eccb9ade99842f6ccb88dfa7a6c9f5df7cb78637757084ec6372c85146e9b84"
+    },
+    "tpl-MNI152NLin2009cAsym_res-02": {
+      "canonical_affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -96.5
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -132.5
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -78.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "canonical_shape": [
+        97,
+        115,
+        97
+      ],
+      "sha256": "e7e3fbdd4ea56da4bfb0eed3aaab6cf0b689b3dee7a22cf02bad19b5cf7c4a4f"
+    },
+    "tpl-MNI152NLin6Asym_res-01": {
+      "canonical_affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -91.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "canonical_shape": [
+        182,
+        218,
+        182
+      ],
+      "sha256": "f675946c0a077e0682885c3d6085f10acb0dd22b2274a6cbbf04969c08a77258"
+    },
+    "tpl-MNI152NLin6Asym_res-02": {
+      "canonical_affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -90.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "canonical_shape": [
+        91,
+        109,
+        91
+      ],
+      "sha256": "2a814da50173599a857d96246dc057d548072bd6dffa499f75724dbad20792b1"
+    }
+  },
+  "xform_code_used": 4
+}

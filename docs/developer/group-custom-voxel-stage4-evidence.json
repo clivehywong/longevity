@@ -1,0 +1,757 @@
+{
+  "effects": {
+    "ancova": {
+      "available": true,
+      "centroid_distance_to_blob_centre": 1.0000000000000002,
+      "cluster_within_tolerance": true,
+      "contrast": "walking_vs_control",
+      "location_correct": true,
+      "peak_distance_to_blob_centre": 0.0,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 2.5654501914978027,
+      "peak_effect_voxel": [
+        6,
+        10,
+        9
+      ],
+      "positive_n_significant": 5,
+      "positive_significant_centroid": [
+        6.6,
+        10.8,
+        9.0
+      ],
+      "seed": 9500,
+      "sign_correct": true
+    },
+    "mixedlm": {
+      "available": true,
+      "centroid_distance_to_blob_centre": null,
+      "cluster_within_tolerance": false,
+      "contrast": "group_x_session",
+      "location_correct": true,
+      "peak_distance_to_blob_centre": 0.0,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 2.7778496742248535,
+      "peak_effect_voxel": [
+        6,
+        10,
+        9
+      ],
+      "positive_n_significant": 0,
+      "positive_significant_centroid": null,
+      "seed": 9500,
+      "sign_correct": true
+    },
+    "pooled": {
+      "available": true,
+      "centroid_distance_to_blob_centre": 0.375,
+      "cluster_within_tolerance": true,
+      "contrast": "walking_vs_control",
+      "location_correct": true,
+      "peak_distance_to_blob_centre": 0.0,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 2.8403780460357666,
+      "peak_effect_voxel": [
+        6,
+        10,
+        9
+      ],
+      "positive_n_significant": 8,
+      "positive_significant_centroid": [
+        5.875,
+        9.75,
+        8.75
+      ],
+      "seed": 9500,
+      "sign_correct": true
+    }
+  },
+  "file_hashes": {
+    "neuconn_app/utils/group_model_spec.py": "cf6637bce32c9bb34935ff2c0b0edac02bb3fcba69ae7f1788b3abb95da99627",
+    "neuconn_app/utils/group_ptfce_adapter.py": "56af5ff116a71710fa8ecb70c5c249dafb626ec2a93ee30692f1328d4d51ffef",
+    "neuconn_app/utils/group_voxel_builder_ui.py": "60e3af90e825f6dc82cf0a3c1daeabf8646e76e2e3d804795409b24efb68ba36",
+    "neuconn_app/utils/group_voxel_model_engine.py": "1b5345e87cbdb8ee059fd39d5b7d87e08d4f2772eb179eb39fb6e416594b063a",
+    "neuconn_app/utils/group_voxel_pipeline.py": "16af5013665b66d2e900a0a43882d4c94a6384656f7628d88bf1902b1bb4c9dd",
+    "neuconn_app/utils/group_voxel_research_gate.py": "b6f3d84c4a17a57f7806ba0dd92b25bc9a827a7ca9e6724eb4793f84f4d24627",
+    "neuconn_app/utils/group_voxel_run.py": "77dc0276accdeb5c42c5e7ca6d116dc0fb8835a92ab0b742af65ce7bcd4a2b1d",
+    "script/group_custom_voxel_stats.py": "6b38ff51e8b2ae064f606fb736a4f3d510528b39e9005c9880b8cc6a8154d529",
+    "tests/test_group_custom_voxel_cli.py": "e86a35fe9483c94f5a1ad995b7b89b3b36019a98a4d1223d3299a5475c88cdc0",
+    "tests/test_group_voxel_stage4.py": "a62f0e0034b365398cb42b266b497ee0c6a6e12eb4f5a3f7a2f6c35340c8a0d2"
+  },
+  "generated_by": "tmp/scripts/stage4_evidence.py (session helper)",
+  "not_covered": [
+    "Real-cohort-like residual smoothness / dilated-MNI validation (still required before any real run; NOT done here)",
+    "The null data are smooth by construction, so the GRF smoothness estimate may not represent real data",
+    "Passing these criteria does NOT clear the NOT CALIBRATED stamp and does NOT enable a real analysis"
+  ],
+  "nulls": {
+    "ancova": {
+      "clopper_pearson_95_any_direction": [
+        0.014185525898419248,
+        0.0707809983509772
+      ],
+      "clopper_pearson_95_per_direction": {
+        "negative": [
+          0.00547556587955645,
+          0.05041360908989629
+        ],
+        "positive": [
+          0.00310410762155351,
+          0.0432082819177126
+        ]
+      },
+      "contrast_df_classes": [],
+      "contrast_df_values": [],
+      "exclusion_fraction_max": 0.0038560411311053984,
+      "exclusion_fraction_mean": 0.0038560411311053984,
+      "failed_seeds": [],
+      "failure_reason_totals": {
+        "constant_baseline": 800,
+        "nonfinite_baseline": 800,
+        "nonfinite_response": 800
+      },
+      "hits_any_direction": 7,
+      "hits_per_direction": {
+        "negative": 4,
+        "positive": 3
+      },
+      "label": "ancova_null",
+      "mc_se_any_direction": 0.012995191418367026,
+      "mc_se_per_direction": {
+        "negative": 0.009899494936611665,
+        "positive": 0.008595056718835542
+      },
+      "mean_fraction_abs_z_gt_196": 0.04947258064516129,
+      "n_evaluable": 200,
+      "n_failed_runs": 0,
+      "n_records": 200,
+      "n_runs_with_z_fraction": 200,
+      "optimizer_attempts_totals": {},
+      "optimizer_failures_totals": {},
+      "optimizer_method_used_totals": {},
+      "optimizer_policies": [],
+      "optimizer_successes_totals": {},
+      "primary_contrast": "walking_vs_control",
+      "rate_any_direction": 0.035,
+      "rate_per_direction": {
+        "negative": 0.02,
+        "positive": 0.015
+      },
+      "resel_count_mean": 87.47712903212854,
+      "resel_count_min": 54.66677952711472,
+      "resel_warn_count": 0,
+      "wilson_95_any_direction": [
+        0.017055542008567192,
+        0.07047061152229073
+      ],
+      "wilson_95_per_direction": {
+        "negative": [
+          0.0078044264163494685,
+          0.050287086905826436
+        ],
+        "positive": [
+          0.00511423779325831,
+          0.04316572879269026
+        ]
+      }
+    },
+    "mixedlm": {
+      "clopper_pearson_95_any_direction": [
+        0.001213349013736031,
+        0.035654668397239776
+      ],
+      "clopper_pearson_95_per_direction": {
+        "negative": [
+          0.0,
+          0.018275340355136237
+        ],
+        "positive": [
+          0.001213349013736031,
+          0.035654668397239776
+        ]
+      },
+      "contrast_df_classes": [
+        "interaction"
+      ],
+      "contrast_df_values": [
+        21
+      ],
+      "exclusion_fraction_max": 0.018316195372750643,
+      "exclusion_fraction_mean": 0.007368251928020565,
+      "failed_seeds": [],
+      "failure_reason_totals": {
+        "boundary_fit": 2986,
+        "constant_response": 800,
+        "nonfinite_response": 800
+      },
+      "hits_any_direction": 2,
+      "hits_per_direction": {
+        "negative": 0,
+        "positive": 2
+      },
+      "label": "mixedlm_null",
+      "mc_se_any_direction": 0.007035623639735145,
+      "mc_se_per_direction": {
+        "negative": 0.0,
+        "positive": 0.007035623639735145
+      },
+      "mean_fraction_abs_z_gt_196": 0.05133140909662899,
+      "n_evaluable": 200,
+      "n_failed_runs": 0,
+      "n_records": 200,
+      "n_runs_with_z_fraction": 200,
+      "optimizer_attempts_totals": {
+        "bfgs": 620800,
+        "nm": 0,
+        "powell": 277
+      },
+      "optimizer_failures_totals": {
+        "bfgs": 2989,
+        "nm": 0,
+        "powell": 274
+      },
+      "optimizer_method_used_totals": {
+        "bfgs": 617811,
+        "nm": 0,
+        "powell": 3
+      },
+      "optimizer_policies": [
+        "{\"advance_on\": [\"exception\", \"nonconvergence\", \"nonfinite_estimate\"], \"chain_policy\": \"recorded_fallback_chain\", \"maxiter\": 200, \"methods\": [\"bfgs\", \"powell\", \"nm\"], \"reml\": true, \"single_method_diagnostic\": false}"
+      ],
+      "optimizer_successes_totals": {
+        "bfgs": 617811,
+        "nm": 0,
+        "powell": 3
+      },
+      "primary_contrast": "group_x_session",
+      "rate_any_direction": 0.01,
+      "rate_per_direction": {
+        "negative": 0.0,
+        "positive": 0.01
+      },
+      "resel_count_mean": 78.3605484011637,
+      "resel_count_min": 44.00952824874105,
+      "resel_warn_count": 0,
+      "wilson_95_any_direction": [
+        0.0027466581335444384,
+        0.0357217617161768
+      ],
+      "wilson_95_per_direction": {
+        "negative": [
+          1.734723475976807e-18,
+          0.018845326377266575
+        ],
+        "positive": [
+          0.0027466581335444384,
+          0.0357217617161768
+        ]
+      }
+    },
+    "pooled": {
+      "clopper_pearson_95_any_direction": [
+        0.00012658102786701836,
+        0.02754189845720562
+      ],
+      "clopper_pearson_95_per_direction": {
+        "negative": [
+          0.00012658102786701836,
+          0.02754189845720562
+        ],
+        "positive": [
+          0.0,
+          0.018275340355136237
+        ]
+      },
+      "contrast_df_classes": [],
+      "contrast_df_values": [],
+      "exclusion_fraction_max": 0.002570694087403599,
+      "exclusion_fraction_mean": 0.002570694087403599,
+      "failed_seeds": [],
+      "failure_reason_totals": {
+        "nonfinite_response": 800,
+        "zero_variance": 800
+      },
+      "hits_any_direction": 1,
+      "hits_per_direction": {
+        "negative": 1,
+        "positive": 0
+      },
+      "label": "pooled_null",
+      "mc_se_any_direction": 0.004987484335815001,
+      "mc_se_per_direction": {
+        "negative": 0.004987484335815001,
+        "positive": 0.0
+      },
+      "mean_fraction_abs_z_gt_196": 0.050523518041237114,
+      "n_evaluable": 200,
+      "n_failed_runs": 0,
+      "n_records": 200,
+      "n_runs_with_z_fraction": 200,
+      "optimizer_attempts_totals": {},
+      "optimizer_failures_totals": {},
+      "optimizer_method_used_totals": {},
+      "optimizer_policies": [],
+      "optimizer_successes_totals": {},
+      "primary_contrast": "walking_vs_control",
+      "rate_any_direction": 0.005,
+      "rate_per_direction": {
+        "negative": 0.005,
+        "positive": 0.0
+      },
+      "resel_count_mean": 80.27716982086278,
+      "resel_count_min": 38.937204976034295,
+      "resel_warn_count": 0,
+      "wilson_95_any_direction": [
+        0.0008831687156009814,
+        0.02777370439789293
+      ],
+      "wilson_95_per_direction": {
+        "negative": [
+          0.0008831687156009814,
+          0.02777370439789293
+        ],
+        "positive": [
+          1.734723475976807e-18,
+          0.018845326377266575
+        ]
+      }
+    }
+  },
+  "optimizer_policy": {
+    "advance_on": [
+      "exception",
+      "nonconvergence",
+      "nonfinite_estimate"
+    ],
+    "boundary_is_optimizer_independent": true,
+    "boundary_re_tol": 1e-08,
+    "boundary_rule": "tiny random-effect variance AND profiled REML log-likelihood at the fitted ratio does not beat the same objective at ratio 0 by more than 1e-06",
+    "default_chain": [
+      "bfgs",
+      "powell",
+      "nm"
+    ],
+    "optimizer_exception_label": "optimizer_error",
+    "single_method": "diagnosis only, recorded as single_method_diagnostic"
+  },
+  "pre_registration": {
+    "C1_any_direction_max_hits": 12,
+    "C2_per_direction_max_hits": 9,
+    "C3_range": [
+      0.045,
+      0.055
+    ],
+    "C4_blob_centre": [
+      6.0,
+      10.0,
+      9.0
+    ],
+    "C4_centroid_tolerance_voxels": 2.0,
+    "document": "docs/developer/group-custom-voxel-stage4.md",
+    "n_seeds_per_estimator": 200,
+    "written_before_running": true
+  },
+  "ptfce_guards": {
+    "below_min": "refused, never clamped",
+    "min_resel_count": 1.2,
+    "threshold_never_zero": true,
+    "warn_resel_count": 10.0
+  },
+  "random_slope_stress_reported_not_pass_fail": {
+    "clopper_pearson_95_any_direction": [
+      0.0,
+      0.1684334709830853
+    ],
+    "clopper_pearson_95_per_direction": {
+      "negative": [
+        0.0,
+        0.1684334709830853
+      ],
+      "positive": [
+        0.0,
+        0.1684334709830853
+      ]
+    },
+    "contrast_df_classes": [
+      "interaction"
+    ],
+    "contrast_df_values": [
+      21
+    ],
+    "exclusion_fraction_max": 0.031169665809768637,
+    "exclusion_fraction_mean": 0.019360539845758355,
+    "failed_seeds": [],
+    "failure_reason_totals": {
+      "boundary_fit": 1045,
+      "constant_response": 80,
+      "nonfinite_response": 80
+    },
+    "hits_any_direction": 0,
+    "hits_per_direction": {
+      "negative": 0,
+      "positive": 0
+    },
+    "label": "mixedlm_random_slope_stress",
+    "mc_se_any_direction": 0.0,
+    "mc_se_per_direction": {
+      "negative": 0.0,
+      "positive": 0.0
+    },
+    "mean_fraction_abs_z_gt_196": 0.0485504538528018,
+    "n_evaluable": 20,
+    "n_failed_runs": 0,
+    "n_records": 20,
+    "n_runs_with_z_fraction": 20,
+    "optimizer_attempts_totals": {
+      "bfgs": 62080,
+      "nm": 0,
+      "powell": 136
+    },
+    "optimizer_failures_totals": {
+      "bfgs": 1048,
+      "nm": 0,
+      "powell": 133
+    },
+    "optimizer_method_used_totals": {
+      "bfgs": 61032,
+      "nm": 0,
+      "powell": 3
+    },
+    "optimizer_policies": [
+      "{\"advance_on\": [\"exception\", \"nonconvergence\", \"nonfinite_estimate\"], \"chain_policy\": \"recorded_fallback_chain\", \"maxiter\": 200, \"methods\": [\"bfgs\", \"powell\", \"nm\"], \"reml\": true, \"single_method_diagnostic\": false}"
+    ],
+    "optimizer_successes_totals": {
+      "bfgs": 61032,
+      "nm": 0,
+      "powell": 3
+    },
+    "primary_contrast": "group_x_session",
+    "rate_any_direction": 0.0,
+    "rate_per_direction": {
+      "negative": 0.0,
+      "positive": 0.0
+    },
+    "resel_count_mean": 79.52061336913134,
+    "resel_count_min": 54.53118870145155,
+    "resel_warn_count": 0,
+    "wilson_95_any_direction": [
+      0.0,
+      0.16112515805281938
+    ],
+    "wilson_95_per_direction": {
+      "negative": [
+        0.0,
+        0.16112515805281938
+      ],
+      "positive": [
+        0.0,
+        0.16112515805281938
+      ]
+    }
+  },
+  "research_gate": {
+    "calibration_status": "NOT CALIBRATED",
+    "default": "OFF in engine, CLI and UI",
+    "gated_combinations": [
+      "mixedlm+fdr",
+      "mixedlm+none",
+      "mixedlm+ptfce"
+    ],
+    "gated_estimators": [
+      "mixedlm"
+    ],
+    "scope": "EVERY MixedLM run is gated, whatever the inference method; the MixedLM statistic itself is the uncalibrated quantity"
+  },
+  "scope": "SYNTHETIC ONLY. No real study data, no real subject identifier, no HPC job, no real analysis, no app restart, no commit.",
+  "seeds": {
+    "ancova": {
+      "first": 9000,
+      "last": 9199,
+      "n": 200,
+      "sha256_of_seed_list": "a7b9563af93b07c90deabbe47dcf2823c11977103a9d425501580486f7b04e69"
+    },
+    "mixedlm": {
+      "first": 9000,
+      "last": 9199,
+      "n": 200,
+      "sha256_of_seed_list": "a7b9563af93b07c90deabbe47dcf2823c11977103a9d425501580486f7b04e69"
+    },
+    "pooled": {
+      "first": 9000,
+      "last": 9199,
+      "n": 200,
+      "sha256_of_seed_list": "a7b9563af93b07c90deabbe47dcf2823c11977103a9d425501580486f7b04e69"
+    }
+  },
+  "stage": "stage4",
+  "statistical_correction": {
+    "asymptotic_fields_retained": true,
+    "df_between": "n_subjects_used - p_between",
+    "df_le_zero": "hard VoxelEngineError",
+    "df_rule": "between_within_random_intercept",
+    "df_within": "n_rows_used - n_subjects_used - p_within",
+    "interaction": "min(df_between, df_within)",
+    "map_handed_to_ptfce": "df-corrected Z (t -> Z with the contrast df)",
+    "small_df_threshold": 10,
+    "unbalanced": "complete subjects only (conservative), counts recorded"
+  },
+  "supplementary_mixedlm_effect_runs_not_pre_registered": [
+    {
+      "available": true,
+      "centroid_distance_to_blob_centre": null,
+      "cluster_within_tolerance": false,
+      "contrast": "group_x_session",
+      "location_correct": true,
+      "peak_distance_to_blob_centre": 0.0,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 3.100590467453003,
+      "peak_effect_voxel": [
+        6,
+        10,
+        9
+      ],
+      "positive_n_significant": 0,
+      "positive_significant_centroid": null,
+      "seed": 9600,
+      "sign_correct": true
+    },
+    {
+      "available": true,
+      "centroid_distance_to_blob_centre": 1.0307764064044151,
+      "cluster_within_tolerance": true,
+      "contrast": "group_x_session",
+      "location_correct": true,
+      "peak_distance_to_blob_centre": 0.0,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 2.8784332275390625,
+      "peak_effect_voxel": [
+        6,
+        10,
+        9
+      ],
+      "positive_n_significant": 4,
+      "positive_significant_centroid": [
+        5.0,
+        10.0,
+        8.75
+      ],
+      "seed": 9601,
+      "sign_correct": true
+    },
+    {
+      "available": true,
+      "centroid_distance_to_blob_centre": null,
+      "cluster_within_tolerance": false,
+      "contrast": "group_x_session",
+      "location_correct": true,
+      "peak_distance_to_blob_centre": 0.0,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 2.4713363647460938,
+      "peak_effect_voxel": [
+        6,
+        10,
+        9
+      ],
+      "positive_n_significant": 0,
+      "positive_significant_centroid": null,
+      "seed": 9602,
+      "sign_correct": true
+    },
+    {
+      "available": true,
+      "centroid_distance_to_blob_centre": null,
+      "cluster_within_tolerance": false,
+      "contrast": "group_x_session",
+      "location_correct": false,
+      "peak_distance_to_blob_centre": 9.433981132056603,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 1.7314331531524658,
+      "peak_effect_voxel": [
+        12,
+        17,
+        7
+      ],
+      "positive_n_significant": 0,
+      "positive_significant_centroid": null,
+      "seed": 9603,
+      "sign_correct": true
+    },
+    {
+      "available": true,
+      "centroid_distance_to_blob_centre": null,
+      "cluster_within_tolerance": false,
+      "contrast": "group_x_session",
+      "location_correct": false,
+      "peak_distance_to_blob_centre": 1.4142135623730951,
+      "peak_effect_sign": 1,
+      "peak_effect_value": 2.7765660285949707,
+      "peak_effect_voxel": [
+        5,
+        11,
+        9
+      ],
+      "positive_n_significant": 0,
+      "positive_significant_centroid": null,
+      "seed": 9604,
+      "sign_correct": true
+    }
+  ],
+  "verdicts": {
+    "ancova": {
+      "C1_any_direction_le_12": {
+        "exact_upper_95": 0.0707809983509772,
+        "pass": true,
+        "threshold": 12,
+        "value": 7
+      },
+      "C2_per_direction_le_9": {
+        "negative": 4,
+        "pass": true,
+        "positive": 3,
+        "threshold": 9
+      },
+      "C3_pooled_null_abs_z_gt_196": {
+        "pass": true,
+        "range": [
+          0.045,
+          0.055
+        ],
+        "value": 0.04947258064516129
+      },
+      "C4_planted_effect_recovery": {
+        "detail": {
+          "available": true,
+          "centroid_distance_to_blob_centre": 1.0000000000000002,
+          "cluster_within_tolerance": true,
+          "contrast": "walking_vs_control",
+          "location_correct": true,
+          "peak_distance_to_blob_centre": 0.0,
+          "peak_effect_sign": 1,
+          "peak_effect_value": 2.5654501914978027,
+          "peak_effect_voxel": [
+            6,
+            10,
+            9
+          ],
+          "positive_n_significant": 5,
+          "positive_significant_centroid": [
+            6.6,
+            10.8,
+            9.0
+          ],
+          "seed": 9500,
+          "sign_correct": true
+        },
+        "pass": true
+      },
+      "all_pass": true,
+      "evaluated": true,
+      "n_runs": 200
+    },
+    "mixedlm": {
+      "C1_any_direction_le_12": {
+        "exact_upper_95": 0.035654668397239776,
+        "pass": true,
+        "threshold": 12,
+        "value": 2
+      },
+      "C2_per_direction_le_9": {
+        "negative": 0,
+        "pass": true,
+        "positive": 2,
+        "threshold": 9
+      },
+      "C3_pooled_null_abs_z_gt_196": {
+        "pass": true,
+        "range": [
+          0.045,
+          0.055
+        ],
+        "value": 0.05133140909662899
+      },
+      "C4_planted_effect_recovery": {
+        "detail": {
+          "available": true,
+          "centroid_distance_to_blob_centre": null,
+          "cluster_within_tolerance": false,
+          "contrast": "group_x_session",
+          "location_correct": true,
+          "peak_distance_to_blob_centre": 0.0,
+          "peak_effect_sign": 1,
+          "peak_effect_value": 2.7778496742248535,
+          "peak_effect_voxel": [
+            6,
+            10,
+            9
+          ],
+          "positive_n_significant": 0,
+          "positive_significant_centroid": null,
+          "seed": 9500,
+          "sign_correct": true
+        },
+        "pass": false
+      },
+      "all_pass": false,
+      "evaluated": true,
+      "n_runs": 200
+    },
+    "pooled": {
+      "C1_any_direction_le_12": {
+        "exact_upper_95": 0.02754189845720562,
+        "pass": true,
+        "threshold": 12,
+        "value": 1
+      },
+      "C2_per_direction_le_9": {
+        "negative": 1,
+        "pass": true,
+        "positive": 0,
+        "threshold": 9
+      },
+      "C3_pooled_null_abs_z_gt_196": {
+        "pass": true,
+        "range": [
+          0.045,
+          0.055
+        ],
+        "value": 0.050523518041237114
+      },
+      "C4_planted_effect_recovery": {
+        "detail": {
+          "available": true,
+          "centroid_distance_to_blob_centre": 0.375,
+          "cluster_within_tolerance": true,
+          "contrast": "walking_vs_control",
+          "location_correct": true,
+          "peak_distance_to_blob_centre": 0.0,
+          "peak_effect_sign": 1,
+          "peak_effect_value": 2.8403780460357666,
+          "peak_effect_voxel": [
+            6,
+            10,
+            9
+          ],
+          "positive_n_significant": 8,
+          "positive_significant_centroid": [
+            5.875,
+            9.75,
+            8.75
+          ],
+          "seed": 9500,
+          "sign_correct": true
+        },
+        "pass": true
+      },
+      "all_pass": true,
+      "evaluated": true,
+      "n_runs": 200
+    }
+  },
+  "versions": {
+    "engine_version": "group-voxel-engine/2",
+    "pinned_ptfce_version": "0.2.2.1",
+    "pipeline_version": "group-voxel-pipeline/2",
+    "ptfce_adapter_version": "group-ptfce-adapter/2",
+    "research_gate_version": "group-voxel-research-gate/2"
+  }
+}

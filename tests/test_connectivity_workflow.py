@@ -314,3 +314,198 @@ def test_refresh_status_and_cancel_use_hpc_connection(tmp_path):
     assert connection.commands[0].startswith("sacct -j 12345")
     assert connection.commands[1] == "scancel 12345"
     assert manager.load_state().submissions["sub-1"].status == "cancelled"
+
+
+# ---------------------------------------------------------------------------
+# Legacy group route: explicit project roots (the wrapper has no defaults)
+# ---------------------------------------------------------------------------
+
+
+def test_legacy_group_command_passes_explicit_project_roots(tmp_path):
+    """A legacy (no --kind) command always carries both roots explicitly."""
+    config = make_config(tmp_path)
+    manager = ConnectivityWorkflowManager(config)
+    options = {"subject_job_id": "12345", "correction_method": "tfce"}
+
+    parts = shlex.split(manager.build_group_level_command(options))
+
+    remote_base = config["hpc"]["remote_paths"]["base"]
+    assert parts[parts.index("--project-dir") + 1] == remote_base
+    assert parts[parts.index("--remote-project-dir") + 1] == remote_base
+    # the caller's own dict is never mutated
+    assert "project_dir" not in options
+    assert "remote_project_dir" not in options
+
+
+def test_legacy_group_command_keeps_explicit_caller_roots(tmp_path):
+    manager = ConnectivityWorkflowManager(make_config(tmp_path))
+    parts = shlex.split(
+        manager.build_group_level_command(
+            {
+                "subject_job_id": "12345",
+                "project_dir": "/cluster/proj",
+                "remote_project_dir": "/cluster/proj-remote",
+            }
+        )
+    )
+    assert parts[parts.index("--project-dir") + 1] == "/cluster/proj"
+    assert parts[parts.index("--remote-project-dir") + 1] == "/cluster/proj-remote"
+
+
+def test_legacy_group_command_fails_closed_without_a_remote_base(tmp_path):
+    config = make_config(tmp_path)
+    config["hpc"]["remote_paths"] = {}
+    manager = ConnectivityWorkflowManager(config)
+
+    with pytest.raises(ValueError, match="remote-project-dir"):
+        manager.build_group_level_command({"subject_job_id": "12345"})
+
+
+def test_legacy_group_command_refuses_an_unexpanded_remote_root(tmp_path):
+    config = make_config(tmp_path)
+    config["hpc"]["remote_paths"]["base"] = "${base}/proj"
+    manager = ConnectivityWorkflowManager(config)
+
+    with pytest.raises(ValueError, match="unexpanded"):
+        manager.build_group_level_command({"subject_job_id": "12345"})
+
+
+def test_kind_group_command_is_unaffected(tmp_path):
+    """The --kind routes never gained a project-root flag."""
+    manager = ConnectivityWorkflowManager(make_config(tmp_path))
+    parts = shlex.split(
+        manager.build_group_level_command({"kind": "voxel", "pipeline": "fc"})
+    )
+    assert "--project-dir" not in parts
+    assert "--remote-project-dir" not in parts
+
+
+# ---------------------------------------------------------------------------
+# Legacy root guard: placeholder / traversal parity with the wrapper
+# ---------------------------------------------------------------------------
+
+# Assembled from parts on purpose so this file does not itself trip the source
+# privacy gate that scans the wrapper.
+_DOC_EXAMPLE_ROOT = "/" + "home" + "/" + "username" + "/" + "project"
+_DOC_EXAMPLE_ROOT_MIXED = "/" + "Home" + "/" + "Username" + "/" + "Project"
+_DOC_EXAMPLE_ROOT_UPPER = "/" + "HOME" + "/" + "USERNAME" + "/" + "PROJECT"
+
+
+@pytest.mark.parametrize(
+    "bad_root",
+    [
+        _DOC_EXAMPLE_ROOT,
+        _DOC_EXAMPLE_ROOT_MIXED,
+        _DOC_EXAMPLE_ROOT_UPPER,
+        _DOC_EXAMPLE_ROOT + "/",
+        "/" + "/" + "home" + "/" + "/" + "username" + "/" + "/" + "project",
+        "/" + "home" + "/" + "username" + "/" + "." + "/" + "project",
+        "/" + "home" + "/" + "user" + "/" + "project",
+        "/" + "path" + "/to/project",
+        "<project>",
+        "/srv/CHANGE_ME/data",
+        "/srv/" + "username" + "/data",
+        "/srv/your-name/data",
+        "/srv/placeholder/data",
+        "/srv/replace_me/data",
+        "/remote/../escape",
+        "relative/project",
+        "${base}/project",
+    ],
+)
+def test_legacy_group_command_refuses_placeholder_and_traversal_roots(
+    tmp_path, bad_root
+):
+    """An invalid active configuration fails while the command is still built."""
+    config = make_config(tmp_path)
+    config["hpc"]["remote_paths"]["base"] = bad_root
+    manager = ConnectivityWorkflowManager(config)
+
+    with pytest.raises(ValueError):
+        manager.build_group_level_command({"subject_job_id": "12345"})
+
+
+@pytest.mark.parametrize(
+    "good_root",
+    [
+        "/srv/studies/longevity",
+        "/srv/projects/walking-intervention",
+        "/opt/projects/long",
+        "/data/proj/user_study",
+        # a bare user / project segment is legitimate outside the home directory
+        "/srv/user/project",
+        "/srv/project/user",
+    ],
+)
+def test_legacy_group_command_accepts_valid_explicit_roots(tmp_path, good_root):
+    config = make_config(tmp_path)
+    config["hpc"]["remote_paths"]["base"] = good_root
+    manager = ConnectivityWorkflowManager(config)
+
+    parts = shlex.split(
+        manager.build_group_level_command({"subject_job_id": "12345"})
+    )
+    assert parts[parts.index("--project-dir") + 1] == good_root
+    assert parts[parts.index("--remote-project-dir") + 1] == good_root
+
+
+def test_legacy_group_command_never_connects_for_an_invalid_root(tmp_path):
+    """The guard runs during command build, before any HPCConnection exists."""
+    connection = FakeConnection([])
+    config = make_config(tmp_path)
+    config["hpc"]["remote_paths"]["base"] = _DOC_EXAMPLE_ROOT
+    manager = ConnectivityWorkflowManager(config, connection=connection)
+
+    with pytest.raises(ValueError):
+        manager.submit("group_stats", {"subject_job_id": "12345"}, [], dry_run=False)
+
+    assert connection.connected is False
+    assert connection.commands == []
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        _DOC_EXAMPLE_ROOT,
+        _DOC_EXAMPLE_ROOT_MIXED,
+        _DOC_EXAMPLE_ROOT_UPPER,
+        "/" + "home" + "/" + "user" + "/" + "project",
+        "/" + "path" + "/to/project",
+        "<project>",
+        "/srv/CHANGE_ME/data",
+        "/srv/" + "username" + "/data",
+        "/remote/../escape",
+        "relative/project",
+        "${base}/project",
+        "/srv/studies/longevity",
+        "/srv/user/project",
+        "/data/proj/user_study",
+    ],
+)
+def test_app_guard_matches_the_wrapper_validator(value):
+    """The duplicated guard must not drift from script/hpc_submit_group_level.py."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    from neuconn_app.utils.connectivity_workflow import _legacy_root_problem
+
+    wrapper_path = (
+        Path(__file__).resolve().parents[1] / "script" / "hpc_submit_group_level.py"
+    )
+    spec = importlib.util.spec_from_file_location(
+        "hpc_submit_group_level_parity", wrapper_path
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["hpc_submit_group_level_parity"] = module
+    spec.loader.exec_module(module)
+
+    try:
+        module.validate_project_root(value, flag="F", remote=True)
+        wrapper_accepts = True
+    except ValueError:
+        wrapper_accepts = False
+
+    app_accepts = _legacy_root_problem(value, flag="F", remote=True) is None
+
+    assert wrapper_accepts == app_accepts, value

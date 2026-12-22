@@ -5,9 +5,11 @@ XCP-D execution helpers.
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List, Optional
+import hashlib
 import json
+import logging
 import os
 import re
 import shlex
@@ -21,9 +23,47 @@ except ImportError:
     Environment = None  # type: ignore[assignment,misc]
     FileSystemLoader = None  # type: ignore[assignment]
 
+from utils.config import load_config_document
 from utils.pipeline_state import set_run_info, set_step_status, append_pipeline_log
 from utils.hpc import HPCConfig, HPCConnection
+from utils.pre_sbatch_ledger import (
+    BLOCKING_EFFECT_OUTCOMES,
+    EFFECT_ATTEMPTED_UNKNOWN,
+    EFFECT_CREATED,
+    EFFECT_NOT_ATTEMPTED,
+    EFFECT_NOT_REVERTED,
+    EFFECT_NO_OP,
+    EFFECT_PROBE_UNKNOWN,
+    EFFECT_REMOVED,
+    EFFECT_REPLACED,
+    EFFECT_REVERTED,
+    OUTCOME_CLEAN,
+    OUTCOME_REPLACED,
+    OUTCOME_RESIDUAL,
+    OUTCOME_SUBMITTED,
+    PreSbatchLedgerError,
+    begin_ledger,
+    ledger_path,
+    mark_effect,
+    mark_sbatch_attempted,
+    record_effect,
+    refuse_pending_ledgers,
+    resolve_ledger,
+    submission_lock,
+    write_ledger,
+)
+from utils.run_fault_injection import fault_point
+from utils.xcpd_approval import (
+    FD_GATE_FIELDS,
+    FDGateApprovalError,
+    approval_recovery_anchors,
+    canonical_fd_gate_payload,
+    current_fd_gate_payload,
+    recover_approval_journals,
+    require_current_fd_gate,
+)
 from utils.xcpd_atlases import (
+    PROJECT_ATLAS_DATASET_DIRNAME,
     atlas_cli_dataset_args,
     custom_xcpd_atlas_ids,
     ensure_xcpd_atlas_dataset,
@@ -31,6 +71,171 @@ from utils.xcpd_atlases import (
     normalize_xcpd_atlas_selection,
     remote_xcpd_atlas_dataset_path,
 )
+
+#: Run-start warnings about journals that resolved with problems. Logging is a
+#: last-resort channel: the same warnings are also recorded on the approval and
+#: in the run lineage, so they survive a log that nobody reads.
+logger = logging.getLogger(__name__)
+
+
+def require_execution_fd_gate(
+    config: Dict[str, Any], config_path: Any = None
+) -> Dict[str, Any]:
+    """Return the current FD-gate approval, or refuse to start anything.
+
+    **This call may change files on disk.** Before it verifies anything it
+    recovers a stale journal left by an interrupted approval, which means it can
+    **roll that interrupted transaction back** — restoring the configuration
+    file and the pipeline-state file to what they were before the interrupted
+    approval started. That is deliberate: an approval whose success was never
+    audit-logged must never authorise a run. Recovery is deterministic and
+    conservative (it never forward-completes, and it never overwrites a file a
+    third-party writer has changed), and an unresolved journal makes this call
+    refuse without touching anything.
+
+    It then checks three things:
+
+    1. No interrupted transaction of **any** kind is outstanding under the
+       shared journal root. Each is reported with its own kind and its own next
+       step, so an interrupted uncommit never instructs an operator to
+       re-approve the FD gate.
+    2. The active configuration *file* and the latest pipeline state carry an
+       approval that covers every value on disk. It fails closed when the
+       caller cannot name that file: a run must never be authorised against an
+       implicit, current-directory or default configuration.
+    3. The configuration this run would actually build its command from — the
+       ``config`` mapping passed in — carries the very same values. A session
+       that still holds an older copy must not start a run whose command would
+       differ from what was approved, and must not record another session's
+       approval as this run's lineage.
+
+    **No global atomicity and no TOCTOU elimination is claimed.** The
+    configuration file, the pipeline-state file and the audit log remain
+    separate files, and the check-to-launch gap is narrowed — not closed — by
+    :func:`reverify_execution_fd_gate`.
+
+    **Out of scope here.** The remote side effects that happen between this
+    gate and the submission — the ``mkdir`` of the remote log directory, the
+    removal of a stale ``dataset_description.json``, and the upload of the
+    sublist and the SLURM script — are not journalled by this module. They
+    belong to the run-submission transaction (TXN-RUN), not to the approval
+    transaction. A crash after those side effects but before ``sbatch`` leaves
+    remote files that only that later transaction can reconcile.
+    """
+
+    if not config_path:
+        raise FDGateApprovalError(
+            "Starting XCP-D requires the active project configuration file so "
+            "the FD gate can be verified against the values that are really "
+            "configured. No run was started and nothing was written."
+        )
+    gate_document = load_config_document(config_path)
+    # The same anchor helper the approval used, so an audit directory outside
+    # the project root and outside the BIDS parent is covered here too.
+    recovery_warnings = recover_approval_journals(
+        gate_document.hydrated,
+        approval_recovery_anchors(gate_document.hydrated, config_path),
+    )
+    approval = require_current_fd_gate(config, config_path=config_path)
+    if recovery_warnings:
+        # Visible, not swallowed: a journal that resolved with warnings — a
+        # recovery audit record that could not be appended, for instance — is
+        # logged at run start and recorded on the approval this run will use as
+        # its lineage.
+        for warning in recovery_warnings:
+            logger.warning("XCP-D run start: journal recovery warning: %s", warning)
+        approval = dict(approval)
+        approval["recovery_warnings"] = list(recovery_warnings)
+
+    try:
+        session_payload = current_fd_gate_payload(config)
+    except (ValueError, TypeError, AttributeError) as exc:
+        raise FDGateApprovalError(
+            "The configuration this run would use does not define every FD "
+            f"gate value ({exc}). No run was started and nothing was written."
+        ) from exc
+
+    approved_payload = canonical_fd_gate_payload(approval.get("payload") or {})
+    if session_payload != approved_payload:
+        changed = sorted(
+            field
+            for field in FD_GATE_FIELDS
+            if session_payload.get(field) != approved_payload.get(field)
+        )
+        raise FDGateApprovalError(
+            "The configuration this session would run with differs from the "
+            "approved values for: "
+            + ", ".join(changed)
+            + ". No run was started and nothing was written; reload the "
+            "project configuration and start again."
+        )
+    return approval
+
+
+def _approval_lineage(approval: Dict[str, Any]) -> Dict[str, Any]:
+    """Approval identity recorded with a run (state and run manifest)."""
+
+    payload = canonical_fd_gate_payload(approval.get("payload") or {})
+    digest = hashlib.sha256(
+        json.dumps(payload, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    lineage = {
+        "fd_gate_approval_id": approval.get("approval_id"),
+        "fd_gate_payload_digest": digest,
+        "fd_gate_approved_by": approval.get("approved_by"),
+        "fd_gate_approved_at": approval.get("approved_at"),
+    }
+    # Warnings raised by a journal that still resolved are recorded with the run
+    # so they are observable in the run manifest and the pipeline state, not only
+    # in a log line that nobody reads.
+    warnings = approval.get("recovery_warnings")
+    if warnings:
+        lineage["fd_gate_recovery_warnings"] = list(warnings)
+    return lineage
+
+
+def reverify_execution_fd_gate(
+    config: Dict[str, Any], config_path: Any, approval: Dict[str, Any]
+) -> None:
+    """Re-check the gate immediately before a process or a job is started.
+
+    ``require_execution_fd_gate`` runs at function entry, but a run then spends
+    real time in preflight — creating directories, connecting to a cluster and
+    rsyncing atlases — before ``Popen`` or ``sbatch``. A revocation, a
+    re-approval or a configuration edit landing in that window would otherwise
+    be missed. This re-reads the configuration file and the latest pipeline
+    state and requires the **same approval id and the same canonical payload
+    digest** as the entry check, so no run is started and no lineage is recorded
+    for an approval that no longer authorises these values.
+
+    **Residual, stated exactly.** This narrows the window to the last possible
+    instant before the launch call; it does not close it. For a local run the
+    remaining window is the few syscalls between this check and ``Popen``
+    returning. For an HPC run it is much wider and cannot be closed from here:
+    ``sbatch`` *submits*, and SLURM may start the job minutes or hours later,
+    after a revocation or a configuration edit. Closing that needs
+    scheduler-side cooperation (a job-side re-check in the generated SLURM
+    script, or cancelling the job on revocation), which is not implemented.
+    What is recorded instead is the lineage in :func:`_approval_lineage`.
+    """
+
+    latest = require_execution_fd_gate(config, config_path)
+    if latest.get("approval_id") != approval.get("approval_id"):
+        raise FDGateApprovalError(
+            "The FD gate approval changed after this run was prepared "
+            f"(it was {approval.get('approval_id')!r} and is now "
+            f"{latest.get('approval_id')!r}), so the run was not started and "
+            "nothing was submitted. Start the run again against the approval "
+            "that is current now."
+        )
+    if _approval_lineage(latest)["fd_gate_payload_digest"] != _approval_lineage(
+        approval
+    )["fd_gate_payload_digest"]:
+        raise FDGateApprovalError(
+            "The approved FD gate values changed after this run was prepared, "
+            "so the run was not started and nothing was submitted. Review the "
+            "current values and start the run again."
+        )
 
 
 def _safe_disconnect(conn: Optional[HPCConnection]) -> None:
@@ -836,6 +1041,23 @@ def generate_xcpd_slurm_script(
 
 
 
+def _xcpd_runs_root(config: Dict[str, Any], pipeline_name: str) -> Optional[Path]:
+    """The directory holding every XCP-D run artifact directory of a pipeline.
+
+    Returns ``None`` when it cannot be determined, so the caller can skip the
+    ledger scan rather than crash.  Deliberately derived the same way as
+    :func:`_run_artifact_paths`, without creating anything.
+    """
+    try:
+        paths = config["paths"]
+        base = paths.get("pipeline_runs_dir") or (
+            Path(paths["derivatives_dir"]) / "pipeline_runs"
+        )
+        return Path(base) / f"xcpd_{pipeline_name}"
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def _run_artifact_paths(config: Dict[str, Any], pipeline_name: str) -> Dict[str, Any]:
     """Create and return local run artifact paths for this pipeline.
 
@@ -863,8 +1085,16 @@ def start_xcpd_run(
     pipeline_name: str,
     participant_labels: Optional[Iterable[str]] = None,
     session_ids: Optional[Iterable[str]] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Any]:
-    """Start a background XCP-D run and persist its metadata."""
+    """Start a background XCP-D run and persist its metadata.
+
+    The FD gate is verified first, against the active configuration file, so a
+    refused run creates no artifact directory, no work directory, no preflight
+    connection, no process and no pipeline-state change.
+    """
+    approval = require_execution_fd_gate(config, config_path)
     artifacts = _run_artifact_paths(config, pipeline_name)
     preflight = run_xcpd_preflight(
         config,
@@ -884,6 +1114,10 @@ def start_xcpd_run(
 
     with open(artifacts["command_file"], "w") as f:
         f.write(" ".join(shlex.quote(part) for part in command) + "\n")
+
+    # Last possible instant before the process is started: a revocation or a
+    # configuration edit that landed during preflight is refused here.
+    reverify_execution_fd_gate(config, config_path, approval)
 
     log_handle = open(artifacts["log_file"], "w")
     process = subprocess.Popen(
@@ -907,6 +1141,7 @@ def start_xcpd_run(
         "work_dir": str(preflight["work_dir"]),
         "run_dir": str(artifacts["run_dir"]),
         "log_file": str(artifacts["log_file"]),
+        **_approval_lineage(approval),
     }
 
     with open(artifacts["manifest_file"], "w") as f:
@@ -918,6 +1153,444 @@ def start_xcpd_run(
     return run_info
 
 
+class _SbatchRefused(RuntimeError):
+    """``sbatch`` exited with a **positive** non-zero status and reported no
+    job id: no job exists, so the created effects may be reverted."""
+
+
+#: The ``sbatch`` call returned, but whether a job exists is not established.
+#: Raised for a transport that reports **no exit status at all** (a negative
+#: status, e.g. Paramiko's missing-status convention) and for any output that
+#: carries a valid job id.  Neither may ever be treated as "no job was
+#: submitted", because a job may exist and may need the remote files.
+class _SbatchOutcomeUnknown(RuntimeError):
+    """The submission outcome is unknown: a job may or may not exist."""
+
+
+#: The only accepted job-id form is SLURM's own ``Submitted batch job <digits>``.
+#: A trailing-digit fallback is deliberately **not** used: a warning line, a
+#: banner, a duration or any other numeric output must never be guessed into a
+#: job id.  An unparsable id is reported as "a job was submitted, id unknown".
+_SBATCH_JOB_ID_RE = re.compile(r"Submitted\s+batch\s+job\s+(\d+)")
+
+
+def _parse_sbatch_job_id(stdout: str) -> Optional[str]:
+    """The numeric job id SLURM reported, or ``None``.
+
+    ``None`` means the output does not carry SLURM's explicit
+    ``Submitted batch job <digits>`` line.  It never guesses: no trailing-token
+    and no trailing-digit fallback.
+    """
+    match = _SBATCH_JOB_ID_RE.search(str(stdout))
+    return match.group(1) if match else None
+
+
+#: The states the ``sbatch`` call can be in.
+SBATCH_NOT_ATTEMPTED = "not_attempted"
+SBATCH_REFUSED = "refused"
+SBATCH_ACCEPTED = "accepted"
+SBATCH_ACCEPTED_UNKNOWN_ID = "accepted_unknown_id"
+SBATCH_UNKNOWN = "unknown"
+
+
+def _classify_sbatch(stdout: str, exit_code: Any) -> tuple[str, Optional[str]]:
+    """Classify what ``sbatch`` did, from its output **and** its exit status.
+
+    ``refused`` requires a **positive** non-zero exit status **and** no valid
+    job id in the output.  Everything else that is not a clean acceptance is
+    treated as unknown:
+
+    * a **negative** exit status means the transport reported no status at all
+      (Paramiko's missing-status convention), so nothing is established;
+    * a valid job id alongside a **non-zero** exit status is contradictory --
+      a job may exist, so nothing may be reverted or reported as clean;
+    * exit status ``0`` with no id line means a job was submitted whose id
+      could not be read.
+
+    A parsed job id is always returned alongside an unknown state, so the
+    residual can name it.
+    """
+    job_id = _parse_sbatch_job_id(stdout)
+    try:
+        code = int(exit_code)
+    except (TypeError, ValueError):
+        return SBATCH_UNKNOWN, job_id
+    if code == 0:
+        return (SBATCH_ACCEPTED, job_id) if job_id else (SBATCH_ACCEPTED_UNKNOWN_ID, None)
+    if code < 0:
+        return SBATCH_UNKNOWN, job_id
+    if job_id is not None:
+        # contradictory: a positive failure status, but the output says a job
+        # exists.  Never revert, never claim "no job".
+        return SBATCH_UNKNOWN, job_id
+    return SBATCH_REFUSED, None
+
+
+def _effect_outcome(name: str, existed: Optional[bool]) -> str:
+    """The per-effect outcome for an effect that is known to have landed.
+
+    An **unknown** existence probe is always ``probe_unknown``: it is never
+    read as "created" and never as "no-op".  ``mkdir -p`` on a directory that
+    already existed changes nothing, so ``log_dir`` is ``no_op`` there, not
+    ``replaced``.
+    """
+    if existed is None:
+        return EFFECT_PROBE_UNKNOWN
+    if name == "log_dir":
+        # `mkdir -p` on an existing directory changes nothing.
+        return EFFECT_NO_OP if existed else EFFECT_CREATED
+    if name == "stale_dataset_description":
+        return EFFECT_REMOVED if existed else EFFECT_NO_OP
+    return EFFECT_REPLACED if existed else EFFECT_CREATED
+
+
+def _remote_path_exists(
+    conn: Optional[HPCConnection], remote_path: str, *, kind: str
+) -> Optional[bool]:
+    """Tri-state remote existence probe: ``True`` / ``False`` / ``None``.
+
+    ``None`` means the probe itself could not be trusted (no connection, a
+    transport error, or output that is neither marker).  An unknown result is
+    never read as "absent": the caller must not claim it created content it
+    cannot prove was absent, and must not authorise a delete.
+    """
+    if conn is None:
+        return None
+    flag = "d" if kind == "d" else "f"
+    command = (
+        f"test -{flag} {shlex.quote(remote_path)} && echo PRESENT || echo ABSENT"
+    )
+    try:
+        stdout, _stderr, _code = conn.execute(command, timeout=30)
+    except Exception:  # noqa: BLE001 - an unknown probe is an unknown probe
+        return None
+    text = str(stdout).strip()
+    if text == "PRESENT":
+        return True
+    if text == "ABSENT":
+        return False
+    return None
+
+
+def _revert_created_effects(
+    conn: Optional[HPCConnection], run_dir: Any, ledger: Dict[str, Any]
+) -> List[str]:
+    """Revert only the remote effects this process provably created.
+
+    An effect is reverted only when **all** of the following hold:
+
+    * it is known to have landed (``applied`` is true);
+    * the pre-effect probe positively reported ``ABSENT``, so this process owns
+      the remote content;
+    * an undo command exists;
+    * a connection is available;
+    * the undo command itself reports exit status ``0``.
+
+    Anything else keeps a blocking per-effect outcome and is reported with the
+    exact remote path and the exact remedy.  An effect whose landing is unknown
+    is **not** reverted and is **not** reported as clean, and an effect whose
+    existence probe was unknown is ``probe_unknown`` -- never ``created`` and
+    never ``no_op``.
+    """
+    residual: List[str] = []
+    for effect in ledger.get("effects") or []:
+        name = str(effect.get("name"))
+        target = str(effect.get("target"))
+        undo = effect.get("undo")
+        existed = effect.get("existed_before")
+
+        if not effect.get("attempted"):
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_NOT_ATTEMPTED,
+                outcome_note="the failure happened before this effect was attempted",
+            )
+            continue
+
+        if not effect.get("applied"):
+            note = (
+                f"{target} was attempted but whether it landed could not be "
+                "confirmed; nothing was reverted and nothing is claimed"
+            )
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_ATTEMPTED_UNKNOWN, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}")
+            continue
+
+        if existed is None:
+            note = (
+                f"whether {target} already existed could not be determined, so "
+                "no undo was authorised and nothing was reverted"
+            )
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_PROBE_UNKNOWN, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}")
+            continue
+
+        landed = _effect_outcome(name, existed)
+
+        if landed == EFFECT_NO_OP:
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_NO_OP,
+                outcome_note=(
+                    f"{target} already existed and this command changed nothing, "
+                    "so there is nothing to revert"
+                ),
+            )
+            continue
+
+        if landed == EFFECT_REPLACED:
+            # A fixed-name replacement of pre-existing remote content is the
+            # user-approved policy: recorded, not restored, not a blocker.
+            note = (
+                f"{target} already existed and its previous content was "
+                "replaced by this submission; it was NOT restored"
+            )
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_REPLACED, outcome_note=note,
+            )
+            continue
+
+        if landed == EFFECT_REMOVED:
+            note = (
+                f"{target} was removed; it cannot be restored. XCP-D recreates "
+                "the file on its next run"
+            )
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_REMOVED, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}")
+            continue
+
+        # EFFECT_CREATED: this process owns the remote content.
+        if undo is None:
+            note = f"{target} was created by this submission and no undo was recorded"
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_NOT_REVERTED, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}; remove it by hand")
+            continue
+
+        if conn is None:
+            note = (
+                f"no connection was available to revert {target}; run "
+                f"`{undo}` by hand"
+            )
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_NOT_REVERTED, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}")
+            continue
+
+        try:
+            undo_stdout, undo_stderr, undo_code = conn.execute(undo, timeout=30)
+        except Exception as exc:  # noqa: BLE001 - reported, never swallowed
+            note = f"{target} could not be reverted ({exc}); run `{undo}` by hand"
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_NOT_REVERTED, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}")
+            continue
+
+        if int(undo_code) != 0:
+            note = (
+                f"the undo command for {target} reported exit status "
+                f"{undo_code} ({str(undo_stderr or undo_stdout).strip()[:300]}); "
+                f"the path may still be in place. Run `{undo}` by hand"
+            )
+            mark_effect(
+                run_dir, ledger, name,
+                outcome=EFFECT_NOT_REVERTED, outcome_note=note,
+            )
+            residual.append(f"{name}: {note}")
+            continue
+
+        mark_effect(
+            run_dir, ledger, name,
+            outcome=EFFECT_REVERTED,
+            outcome_note=f"{target} was created by this submission and reverted",
+        )
+    write_ledger(run_dir, ledger)
+    return residual
+
+
+def _resolve_submitted_safely(
+    run_dir: Any, ledger: Dict[str, Any], *, job_id: str, context: str
+) -> None:
+    """Resolve a ledger for an **accepted** job without ever losing the job id.
+
+    A ledger-write failure after SLURM accepted a job must never be silent: the
+    job id and an unambiguous "a job WAS submitted" warning are carried in the
+    raised error, and a best-effort fallback record is attempted first so an
+    operator can reconcile it.
+    """
+    try:
+        resolve_ledger(
+            run_dir, ledger, outcome=OUTCOME_SUBMITTED, job_id=job_id
+        )
+        return
+    except Exception as exc:  # noqa: BLE001 - the job id must survive this
+        ledger_error = exc
+
+    fallback = {
+        "ledger_version": ledger.get("ledger_version"),
+        "pipeline": ledger.get("pipeline"),
+        "remote_base": ledger.get("remote_base"),
+        "outcome": OUTCOME_RESIDUAL,
+        "job_id": job_id,
+        "sbatch_attempted": True,
+        "residual": [
+            "the ledger could not be written after SLURM ACCEPTED a job; the "
+            f"job id is {job_id} and it MUST be reconciled by an operator"
+        ],
+        "effects": ledger.get("effects") or [],
+    }
+    try:
+        write_ledger(run_dir, fallback)
+    except Exception:  # noqa: BLE001 - best effort only
+        pass
+    raise PreSbatchLedgerError(
+        "SLURM ACCEPTED a job and its id is "
+        f"{job_id}, but the pre-sbatch ledger could not be written "
+        f"({ledger_error}). A job WAS submitted -- do not re-submit blindly. "
+        f"{context} Reconcile job {job_id} on the cluster (squeue / sacct) "
+        "before deleting anything or submitting again."
+    ) from ledger_error
+
+
+def _handle_pre_sbatch_failure(
+    conn: Optional[HPCConnection],
+    run_dir: Any,
+    ledger: Dict[str, Any],
+    *,
+    error: BaseException,
+    sbatch_state: str,
+    sbatch_job_id: Optional[str],
+) -> None:
+    """Record what happened, revert what can be reverted, and re-raise.
+
+    A job is treated as **possibly existing** unless ``sbatch`` was either never
+    called or positively refused with a positive exit status and no job id.
+    In every "possibly exists" case nothing is reverted, the remote files stay,
+    the ledger stays ``residual`` and the next submission is blocked.
+
+    The remote tree is never claimed to be "as it was": a fixed-name replacement
+    of pre-existing content is recorded as replaced and reported as such.
+    """
+    # `sbatch` may have been called even when no state was classified: the
+    # attempt is persisted before the call, so a transport failure inside it is
+    # still "a job may exist".
+    attempted_but_unclassified = sbatch_state == SBATCH_NOT_ATTEMPTED and bool(
+        ledger.get("sbatch_attempted")
+    )
+    may_exist = (
+        sbatch_state
+        in (SBATCH_UNKNOWN, SBATCH_ACCEPTED, SBATCH_ACCEPTED_UNKNOWN_ID)
+        or attempted_but_unclassified
+    )
+    if may_exist:
+        id_note = (
+            f" (the output carried SLURM job id {sbatch_job_id})"
+            if sbatch_job_id
+            else ""
+        )
+        if sbatch_state == SBATCH_ACCEPTED:
+            headline = (
+                f"A job WAS submitted (SLURM reported job id {sbatch_job_id})"
+            )
+        elif sbatch_state == SBATCH_ACCEPTED_UNKNOWN_ID:
+            headline = (
+                "A job WAS submitted: sbatch exited 0 with no explicit job-id "
+                "line, so its id is UNKNOWN"
+            )
+        elif attempted_but_unclassified:
+            headline = (
+                "The submission outcome is UNKNOWN: sbatch was called but "
+                "returned no usable status, so a job may or may not exist"
+                + id_note
+            )
+        else:
+            headline = (
+                "The submission outcome is UNKNOWN: sbatch reported no usable "
+                "exit status, so a job may or may not exist" + id_note
+            )
+        residual = [
+            f"{headline}; the remote files were deliberately left in place "
+            "because the job may need them. Check `squeue` / `sacct` before "
+            "re-submitting"
+        ]
+        resolve_ledger(
+            run_dir,
+            ledger,
+            outcome=OUTCOME_RESIDUAL,
+            job_id=sbatch_job_id,
+            residual=residual,
+        )
+        message = (
+            f"{error}\n\n{headline}. Nothing was reverted and the remote "
+            "script, sublist and log directory were left in place. "
+            f"The ledger is {ledger_path(run_dir)} and it blocks the next "
+            "submission; deleting it does NOT cancel a job."
+        )
+    else:
+        residual = _revert_created_effects(conn, run_dir, ledger)
+        effects = ledger.get("effects") or []
+        blocking = [
+            effect
+            for effect in effects
+            if effect.get("outcome") in BLOCKING_EFFECT_OUTCOMES
+        ]
+        replaced = [
+            effect for effect in effects if effect.get("outcome") == EFFECT_REPLACED
+        ]
+        if blocking:
+            outcome = OUTCOME_RESIDUAL
+        elif replaced:
+            outcome = OUTCOME_REPLACED
+        else:
+            outcome = OUTCOME_CLEAN
+        resolve_ledger(
+            run_dir, ledger, outcome=outcome, job_id=None, residual=residual
+        )
+        if blocking:
+            detail = (
+                "Remote side effects that still need reconciliation:\n"
+                + "\n".join(f"  - {item}" for item in residual)
+                + f"\nThe ledger is {ledger_path(run_dir)}; reconcile those paths "
+                "on the cluster and delete the ledger before re-submitting."
+            )
+        elif replaced:
+            detail = (
+                "Every remote path this submission created was removed, but the "
+                "remote tree is NOT as it was: these pre-existing paths were "
+                "replaced at their fixed names and were NOT restored:\n"
+                + "\n".join(f"  - {effect.get('target')}" for effect in replaced)
+                + f"\nThe ledger is {ledger_path(run_dir)}; this does not block "
+                "the next submission."
+            )
+        else:
+            detail = (
+                "Every remote path this submission created was removed and no "
+                "pre-existing remote content was replaced or removed. The "
+                f"ledger is {ledger_path(run_dir)}."
+            )
+        message = f"{error}\n\nNo job was submitted. {detail}"
+    try:
+        replacement = type(error)(message)
+    except Exception:  # noqa: BLE001 - fall back to a plain runtime error
+        raise PreSbatchLedgerError(message) from error
+    raise replacement from error
+
 def start_remote_xcpd_run(
     config: Dict[str, Any],
     pipeline_name: str,
@@ -926,6 +1599,8 @@ def start_remote_xcpd_run(
     dep_job_id: Optional[str] = None,
     max_concurrent: Optional[int] = None,
     partition: Optional[str] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Any]:
     """Submit an XCP-D SLURM array job on the configured HPC host.
 
@@ -934,8 +1609,65 @@ def start_remote_xcpd_run(
             so this job only starts after that predecessor succeeds.
         max_concurrent: Maximum simultaneous array tasks (``--array=1-N%K``).
         partition: SLURM partition to target.
+        config_path: Active project configuration file. Required: the FD gate
+            is verified against it before any artifact directory, preflight
+            connection or submission happens.
+
+    The whole pending-ledger scan and pre-sbatch remote sequence run under a
+    per-pipeline **non-blocking** liveness lock, so two concurrent submissions
+    for the same pipeline cannot both pass the scan and then clobber each
+    other's remote files.  The lock is advisory and says nothing about remote
+    state; reconciliation and the recorded outcome are unaffected.
+
+    A refused attempt can leave an **empty run artifact directory** behind: the
+    directory is created before the pending scan can refuse.  That is a local
+    artifact, not a remote side effect, and it is not reconciled by the ledger.
     """
+    approval = require_execution_fd_gate(config, config_path)
     artifacts = _run_artifact_paths(config, pipeline_name)
+    lock_root = _xcpd_runs_root(config, pipeline_name) or Path(artifacts["run_dir"]).parent
+    with submission_lock(lock_root, pipeline=pipeline_name):
+        return _submit_remote_xcpd_run_locked(
+            config,
+            pipeline_name,
+            artifacts,
+            approval,
+            participant_labels=participant_labels,
+            session_ids=session_ids,
+            dep_job_id=dep_job_id,
+            max_concurrent=max_concurrent,
+            partition=partition,
+            config_path=config_path,
+        )
+
+
+def _submit_remote_xcpd_run_locked(
+    config: Dict[str, Any],
+    pipeline_name: str,
+    artifacts: Dict[str, Any],
+    approval: Dict[str, Any],
+    *,
+    participant_labels: Optional[Iterable[str]] = None,
+    session_ids: Optional[Iterable[str]] = None,
+    dep_job_id: Optional[str] = None,
+    max_concurrent: Optional[int] = None,
+    partition: Optional[str] = None,
+    config_path: Any = None,
+) -> Dict[str, Any]:
+    """The pre-sbatch scan and remote sequence.  Caller holds the lock."""
+    # An interrupted or refused submission leaves remote files that only a
+    # ledger describes.  Refuse rather than stacking another submission on an
+    # unexplained remote state.  The scan covers every previous run directory
+    # of this pipeline -- the parent of this run's artifact directory, and the
+    # root the configuration names -- not only the fresh directory above.  It
+    # fails closed: a root that cannot be listed, or a ledger that cannot be
+    # read, is never reported as clean.
+    scan_roots: List[Path] = [Path(artifacts["run_dir"]).parent]
+    configured_root = _xcpd_runs_root(config, pipeline_name)
+    if configured_root is not None and configured_root not in scan_roots:
+        scan_roots.append(configured_root)
+    for scan_root in scan_roots:
+        refuse_pending_ledgers(scan_root, what="Starting an XCP-D HPC run")
     hpc_cfg = HPCConfig.from_config(config)
     preflight = run_xcpd_preflight(
         config,
@@ -971,43 +1703,234 @@ def start_remote_xcpd_run(
     participants = list(_strip_bids_prefix(participant_labels, "sub-") or [])
     sublist_content = "\n".join(participants)
 
+    remote_log_dir = f"{hpc_cfg.remote_base}/logs"
+    if pipeline_name == "fc":
+        remote_output_dir = hpc_cfg.remote_xcpd_fc
+    elif pipeline_name == "fc_gsr":
+        remote_output_dir = hpc_cfg.remote_xcpd_fc_gsr
+    else:
+        remote_output_dir = hpc_cfg.remote_xcpd_ec
+    stale_desc_path = (
+        f"{remote_output_dir}/dataset_description.json" if remote_output_dir else None
+    )
+
+    # The ledger is written **before** the first remote effect, so a crash at
+    # any point below leaves a local record of what was attempted.  It is a
+    # ledger, not a transaction: it reverts only what this process created.
+    ledger = begin_ledger(
+        artifacts["run_dir"],
+        pipeline_name=pipeline_name,
+        remote_base=hpc_cfg.remote_base,
+    )
+
     conn = None
+    sbatch_state = SBATCH_NOT_ATTEMPTED
+    sbatch_job_id: Optional[str] = None
+    stdout = stderr = ""
+    exit_code = 1
     try:
         conn = HPCConnection(hpc_cfg)
         conn.connect()
-        conn.execute(f"mkdir -p {shlex.quote(f'{hpc_cfg.remote_base}/logs')}", timeout=30)
 
-        # Remove any stale dataset_description.json from the output directory.
-        # XCP-D embeds a configuration hash in this file and refuses to run if
-        # the hash from a previous submission no longer matches the current
-        # configuration.  Deleting it before submission lets XCP-D recreate it
-        # fresh, preventing hash-mismatch failures when parameters change.
-        if pipeline_name == "fc":
-            remote_output_dir = hpc_cfg.remote_xcpd_fc
-        elif pipeline_name == "fc_gsr":
-            remote_output_dir = hpc_cfg.remote_xcpd_fc_gsr
-        else:
-            remote_output_dir = hpc_cfg.remote_xcpd_ec
-        if remote_output_dir:
-            stale_desc = shlex.quote(f"{remote_output_dir}/dataset_description.json")
-            conn.execute(f"rm -f {stale_desc}", timeout=30)
+        # -- 1. remote log directory ---------------------------------------
+        existed = _remote_path_exists(conn, remote_log_dir, kind="d")
+        mkdir_cmd = f"mkdir -p {shlex.quote(remote_log_dir)}"
+        record_effect(
+            artifacts["run_dir"],
+            ledger,
+            name="log_dir",
+            command=mkdir_cmd,
+            target=remote_log_dir,
+            existed_before=existed,
+            note=(
+                "created by this submission"
+                if existed is False
+                else (
+                    None
+                    if existed
+                    else "whether this directory already existed could not be determined"
+                )
+            ),
+            # Only a probe that positively reported ABSENT authorises a
+            # delete.  An unknown result never does.
+            undo=(
+                f"rmdir {shlex.quote(remote_log_dir)}" if existed is False else None
+            ),
+        )
+        fault_point("xcpd.remote.mkdir.before")
+        mark_effect(
+            artifacts["run_dir"], ledger, "log_dir",
+            attempted=True, outcome=EFFECT_ATTEMPTED_UNKNOWN,
+        )
+        conn.execute(mkdir_cmd, timeout=30)
+        fault_point("xcpd.remote.mkdir.after")
+        mark_effect(
+            artifacts["run_dir"], ledger, "log_dir",
+            applied=True, outcome=_effect_outcome("log_dir", existed),
+        )
 
-        conn.write_file(sublist_content, sublist_file)
-        conn.write_file(script_content, remote_script)
+        # -- 2. sublist + script upload ------------------------------------
+        # A fixed-name replacement of pre-existing remote content is the
+        # user-approved policy: it is recorded as `replaced` (never restored)
+        # and does not block the next submission on its own.
+        for name, content, target in (
+            ("sublist_upload", sublist_content, sublist_file),
+            ("script_upload", script_content, remote_script),
+        ):
+            existed = _remote_path_exists(conn, target, kind="f")
+            record_effect(
+                artifacts["run_dir"],
+                ledger,
+                name=name,
+                command=f"write_file -> {target}",
+                target=target,
+                existed_before=existed,
+                note=(
+                    "replaced remote content that already existed at this fixed "
+                    "name; the previous content is not restored"
+                    if existed
+                    else (
+                        "created by this submission"
+                        if existed is False
+                        else "whether this file already existed could not be determined"
+                    )
+                ),
+                # Only a probe that positively reported ABSENT authorises a
+                # delete.  An unknown result never does.
+                undo=(f"rm -f {shlex.quote(target)}" if existed is False else None),
+            )
+            fault_point(f"xcpd.remote.upload.{name}.before")
+            mark_effect(
+                artifacts["run_dir"], ledger, name,
+                attempted=True, outcome=EFFECT_ATTEMPTED_UNKNOWN,
+            )
+            conn.write_file(content, target)
+            fault_point(f"xcpd.remote.upload.{name}.after")
+            mark_effect(
+                artifacts["run_dir"], ledger, name,
+                applied=True, outcome=_effect_outcome(name, existed),
+            )
+
         sbatch_cmd = (
             f"sbatch --dependency=afterok:{dep_job_id} {shlex.quote(remote_script)}"
             if dep_job_id
             else f"sbatch {shlex.quote(remote_script)}"
         )
+        # Last possible instant before the job is submitted. This does not close
+        # the check-to-start gap: SLURM starts the job later, and this process
+        # cannot re-check at that moment.
+        fault_point("xcpd.remote.gate.before")
+        reverify_execution_fd_gate(config, config_path, approval)
+        fault_point("xcpd.remote.gate.after")
+
+        # -- 3. stale dataset_description.json -----------------------------
+        # XCP-D embeds a configuration hash in this file and refuses to run if
+        # the hash from a previous submission no longer matches the current
+        # configuration.  Removing it lets XCP-D recreate it fresh.  It is
+        # removed only here -- after the final gate and immediately before
+        # ``sbatch`` -- because it cannot be restored.
+        if stale_desc_path:
+            existed = _remote_path_exists(conn, stale_desc_path, kind="f")
+            rm_cmd = f"rm -f {shlex.quote(stale_desc_path)}"
+            record_effect(
+                artifacts["run_dir"],
+                ledger,
+                name="stale_dataset_description",
+                command=rm_cmd,
+                target=stale_desc_path,
+                existed_before=existed,
+                note=(
+                    "removed a stale dataset_description.json; this cannot be "
+                    "restored. XCP-D recreates the file on its next run"
+                    if existed
+                    else "no dataset_description.json was present"
+                ),
+                undo=None,
+            )
+            fault_point("xcpd.remote.remove_description.before")
+            mark_effect(
+                artifacts["run_dir"], ledger, "stale_dataset_description",
+                attempted=True, outcome=EFFECT_ATTEMPTED_UNKNOWN,
+            )
+            conn.execute(rm_cmd, timeout=30)
+            fault_point("xcpd.remote.remove_description.after")
+            mark_effect(
+                artifacts["run_dir"], ledger, "stale_dataset_description",
+                applied=True,
+                outcome=_effect_outcome("stale_dataset_description", existed),
+                outcome_note=(
+                    None
+                    if existed
+                    else "no dataset_description.json was present, so nothing was removed"
+                ),
+            )
+
+        # -- 4. submit ------------------------------------------------------
+        fault_point("xcpd.remote.sbatch.before")
+        # Only now is the submission genuinely in flight: a failure at the
+        # fault point above has not called sbatch at all.  The fact that sbatch
+        # is about to be called is persisted **before** the call, so a hard kill
+        # inside it still leaves a record that a job may exist.
+        mark_sbatch_attempted(artifacts["run_dir"], ledger)
         stdout, stderr, exit_code = conn.execute(sbatch_cmd, timeout=60)
+        sbatch_state, sbatch_job_id = _classify_sbatch(stdout, exit_code)
+        fault_point("xcpd.remote.sbatch.after")
+        if sbatch_state == SBATCH_REFUSED:
+            # A **positive** non-zero status with no job id: no job exists, so
+            # every remote effect this process created can be reverted.
+            raise _SbatchRefused(stderr or stdout or "sbatch failed")
+        if sbatch_state in (SBATCH_UNKNOWN, SBATCH_ACCEPTED_UNKNOWN_ID):
+            raise _SbatchOutcomeUnknown(
+                "sbatch did not positively refuse; see the recorded outcome"
+            )
+    except BaseException as exc:  # noqa: BLE001 - recorded, then re-raised
+        _handle_pre_sbatch_failure(
+            conn,
+            artifacts["run_dir"],
+            ledger,
+            error=exc,
+            sbatch_state=sbatch_state,
+            sbatch_job_id=sbatch_job_id,
+        )
     finally:
         _safe_disconnect(conn)
 
-    if exit_code != 0:
-        raise RuntimeError(stderr or stdout or "sbatch failed")
+    job_id = sbatch_job_id or _parse_sbatch_job_id(stdout)
+    if not job_id:
+        # ``sbatch`` exited 0, so a job **was** accepted even though SLURM's
+        # explicit id line could not be read.  Denying that would be as
+        # untruthful as claiming a job that was never submitted, and guessing an
+        # id from other numeric output would be worse: the remote files must
+        # stay, because the job needs them.
+        resolve_ledger(
+            artifacts["run_dir"],
+            ledger,
+            outcome=OUTCOME_RESIDUAL,
+            job_id=None,
+            residual=[
+                "sbatch exited 0 but no explicit 'Submitted batch job <digits>' "
+                f"line could be parsed from {stdout!r}; a job was submitted, its "
+                "id is UNKNOWN, and the remote files were deliberately left in "
+                "place"
+            ],
+        )
+        raise RuntimeError(
+            "sbatch exited 0 but no explicit 'Submitted batch job <digits>' "
+            f"line could be parsed from its output ({stdout!r}). A job WAS "
+            "submitted, its id is UNKNOWN, and its remote script and sublist "
+            "were left in place on purpose; find the job id with `squeue` "
+            "before re-submitting."
+        )
 
-    # sbatch stdout: "Submitted batch job 12345"
-    job_id = stdout.strip().split()[-1]
+    _resolve_submitted_safely(
+        artifacts["run_dir"],
+        ledger,
+        job_id=job_id,
+        context=(
+            f"The remote script is {remote_script} and the remote sublist is "
+            f"{sublist_file}."
+        ),
+    )
     # Array jobs use %A_%a in the SLURM template, producing files like
     # xcpd_fc_4131_1.out.  Store the prefix so fetch/cleanup helpers can
     # enumerate all per-task log files via glob.
@@ -1033,6 +1956,7 @@ def start_remote_xcpd_run(
         "run_dir": str(artifacts["run_dir"]),
         "log_file": str(artifacts["log_file"]),
         "local_script": str(local_script),
+        **_approval_lineage(approval),
     }
     with open(artifacts["manifest_file"], "w") as f:
         json.dump(run_info, f, indent=2)
@@ -1051,13 +1975,21 @@ def start_xcpd_parallel(
     omp_nthreads: Optional[int] = None,
     max_concurrent: Optional[int] = None,
     partition: Optional[str] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Submit FC, FC+GSR, and EC as independent SLURM array jobs.
 
     The three XCP-D variants only require fMRIPrep inputs and do not depend on
     each other, so they can run in parallel. Returns a mapping of pipeline name
     to ``run_info`` dict (as returned by :func:`start_remote_xcpd_run`).
+
+    The FD gate is verified once up front, so a refused submission touches
+    nothing at all, and again inside every per-run submission, so a
+    configuration change between two submissions blocks the later ones.
     """
+    require_execution_fd_gate(config, config_path)
+
     if nprocs is not None:
         config = dict(config)
         config.setdefault("xcpd", {})
@@ -1077,6 +2009,7 @@ def start_xcpd_parallel(
                 session_ids=session_ids,
                 max_concurrent=max_concurrent,
                 partition=partition,
+                config_path=config_path,
             )
             results[pipeline] = run_info
         except Exception as exc:
@@ -1094,8 +2027,13 @@ def start_xcpd_chain(
     omp_nthreads: Optional[int] = None,
     max_concurrent: Optional[int] = None,
     partition: Optional[str] = None,
+    *,
+    config_path: Any = None,
 ) -> Dict[str, Dict[str, Any]]:
     """Backward-compatible wrapper for the former dependency-chain API."""
+    # Refuse before delegating, so this entry point cannot reach any run start
+    # without a current approval.
+    require_execution_fd_gate(config, config_path)
     return start_xcpd_parallel(
         config,
         participant_labels=participant_labels,
@@ -1104,6 +2042,7 @@ def start_xcpd_chain(
         omp_nthreads=omp_nthreads,
         max_concurrent=max_concurrent,
         partition=partition,
+        config_path=config_path,
     )
 
 
@@ -1784,6 +2723,57 @@ def check_fmriprep_on_hpc(
         _safe_disconnect(conn)
 
 
+def atlas_dataset_rsync_delete_is_safe(local_dataset: Any, remote_dataset_root: Any) -> bool:
+    """True only when both ends are the dedicated, isolated atlas dataset dir.
+
+    ``--delete`` removes files at the destination that are absent from the
+    source, so it may only be used when the destination is exactly the project's
+    own ``atlases/xcpd_project_atlases`` directory - never a shared or wider
+    path.  Staging prunes stale files locally, and this keeps the remote copy
+    from keeping a second image for the same atlas after a template or
+    resolution change.
+    """
+    if not remote_dataset_root:
+        return False
+    remote = str(remote_dataset_root).rstrip("/")
+    if not remote:
+        return False
+    local = str(local_dataset).rstrip("/")
+    if Path(remote).name != PROJECT_ATLAS_DATASET_DIRNAME:
+        return False
+    if Path(local).name != PROJECT_ATLAS_DATASET_DIRNAME:
+        return False
+    parts = PurePosixPath(remote).parts
+    return len(parts) >= 2 and parts[-2] == "atlases"
+
+
+def build_atlas_dataset_rsync_command(
+    local_dataset: Any,
+    remote_dataset_root: str,
+    *,
+    user: str,
+    host: str,
+    port: Any = None,
+    ssh_key: Any = None,
+) -> List[str]:
+    """Build the rsync command for the isolated custom atlas dataset."""
+    rsync_cmd = ["rsync", "-avz"]
+    if atlas_dataset_rsync_delete_is_safe(local_dataset, remote_dataset_root):
+        rsync_cmd.append("--delete")
+    _ssh_opts = []
+    if port and port != 22:
+        _ssh_opts += ["-p", str(port)]
+    if ssh_key:
+        _ssh_opts += ["-i", str(Path(ssh_key).expanduser())]
+    if _ssh_opts:
+        rsync_cmd.extend(["-e", "ssh " + " ".join(_ssh_opts)])
+    rsync_cmd.extend([
+        f"{str(local_dataset)}/",
+        f"{user}@{host}:{remote_dataset_root}/",
+    ])
+    return rsync_cmd
+
+
 def _sync_remote_xcpd_atlas_dataset(
     config: Dict[str, Any],
     atlas_ids: Optional[Iterable[str]],
@@ -1806,21 +2796,14 @@ def _sync_remote_xcpd_atlas_dataset(
     finally:
         _safe_disconnect(conn)
 
-    rsync_cmd = [
-        "rsync",
-        "-avz",
-    ]
-    _ssh_opts = []
-    if hpc_cfg.port and hpc_cfg.port != 22:
-        _ssh_opts += ["-p", str(hpc_cfg.port)]
-    if hpc_cfg.ssh_key:
-        _ssh_opts += ["-i", str(Path(hpc_cfg.ssh_key).expanduser())]
-    if _ssh_opts:
-        rsync_cmd.extend(["-e", "ssh " + " ".join(_ssh_opts)])
-    rsync_cmd.extend([
-        f"{str(local_dataset)}/",
-        f"{hpc_cfg.user}@{hpc_cfg.host}:{remote_dataset_root}/",
-    ])
+    rsync_cmd = build_atlas_dataset_rsync_command(
+        local_dataset,
+        remote_dataset_root,
+        user=hpc_cfg.user,
+        host=hpc_cfg.host,
+        port=hpc_cfg.port,
+        ssh_key=hpc_cfg.ssh_key,
+    )
     result = subprocess.run(
         rsync_cmd,
         capture_output=True,

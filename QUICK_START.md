@@ -31,6 +31,8 @@ bash script/batch_fmriprep.sh status
 
 Then read:
 
+- [`docs/user/workflows/functional-preprocessing-workflows.md`](docs/user/workflows/functional-preprocessing-workflows.md) — task-first guide for fMRIPrep, the FD gate, XCP-D and post-XCP-D QC
+- [`docs/user/workflows/functional-preprocessing.md`](docs/user/workflows/functional-preprocessing.md) — detailed illustrated reference
 - [`docs/user/workflows/fmriprep-hpc-workflow.md`](docs/user/workflows/fmriprep-hpc-workflow.md)
 - [`docs/user/troubleshooting/hpc-and-path-issues.md`](docs/user/troubleshooting/hpc-and-path-issues.md)
 
@@ -66,6 +68,8 @@ python script/group_matrix_stats.py \
 
 Then read:
 
+- [`docs/user/workflows/functional-analysis-workflows.md`](docs/user/workflows/functional-analysis-workflows.md) — task-first guide for coverage, seed and network connectivity, group statistics and the research-only custom voxel model
+- [`docs/user/workflows/functional-analysis.md`](docs/user/workflows/functional-analysis.md) — detailed illustrated reference
 - [`docs/user/workflows/connectivity-analysis.md`](docs/user/workflows/connectivity-analysis.md)
 - [`docs/user/reference/parameter-considerations.md`](docs/user/reference/parameter-considerations.md)
 
@@ -139,10 +143,26 @@ python script/neuconn_users.py init --username admin --password-file .neuconn/au
 python script/neuconn_users.py add-user --username ra1 --role ra --projects loneliness
 python script/neuconn_users.py set-projects --username ra1 --projects longevity,loneliness
 
+# Add an analyst: RA-level ingest/QC plus the analysis categories a project exposes
+python script/neuconn_users.py add-user --username analyst1 --role analyst --projects longevity,loneliness
+
 cd neuconn_app
 streamlit run app.py
 ```
 
+Roles are `admin` (full access), `ra` (Data Ingest + Data QC) and `analyst`
+(Data Ingest + Data QC plus the analysis categories the project exposes; no
+Settings, no administrator-only overrides). Only Longevity currently exposes
+analysis categories.
+
 Then open **📥 Data Ingest → Upload DICOM**. Full sessions should be dropped
 into the project's `dicom/` inbox; browser uploads are capped at 500 MB.
-See [`docs/user/workflows/dicom-ingest.md`](docs/user/workflows/dicom-ingest.md).
+
+Start with the task-based guide
+[`docs/user/workflows/dicom-ingest-workflows.md`](docs/user/workflows/dicom-ingest-workflows.md):
+it lists the job you have to do and walks it end to end. The detailed
+illustrated reference is
+[`docs/user/workflows/dicom-ingest.md`](docs/user/workflows/dicom-ingest.md).
+
+For analysis work, read
+[`docs/user/workflows/analyst-data-analysis.md`](docs/user/workflows/analyst-data-analysis.md).

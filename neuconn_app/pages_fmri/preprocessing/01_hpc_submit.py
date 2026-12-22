@@ -33,6 +33,7 @@ from utils.hpc import (
     HPCConfig, HPCConnection, HPCWorkflowManager,
     WorkflowState, JobStatus, SubjectJobStatus
 )
+from utils.hpc_resources import discover_partitions
 
 
 def _get_state_file(config: Dict) -> Path:
@@ -509,34 +510,21 @@ def render_configuration(config: Dict) -> Optional[Dict]:
                 hpc_cfg_obj = HPCConfig.from_config(config)
                 conn = HPCConnection(hpc_cfg_obj)
                 conn.connect()
-                stdout, stderr, code = conn.execute(
-                    "sinfo -h -o '%P %a %D %C' | tr -d '*'", timeout=20
-                )
-                conn.disconnect()
+                try:
+                    partitions = discover_partitions(conn, timeout=20)
+                finally:
+                    conn.disconnect()
 
-            if code == 0 and stdout.strip():
-                parsed_partitions = []
-                partition_info_lines = []
-                for line in stdout.strip().splitlines():
-                    parts_line = line.split()
-                    if parts_line:
-                        pname = parts_line[0].strip()
-                        if pname:
-                            parsed_partitions.append(pname)
-                            partition_info_lines.append(line)
-                if parsed_partitions:
-                    st.session_state.hpc_available_partitions = parsed_partitions
-                    st.session_state.hpc_partition_info_lines = partition_info_lines
-                    available_partitions = parsed_partitions
-                    # Keep current selection if it exists, else pick first
-                    if config_partition not in available_partitions:
-                        st.session_state.hpc_cfg_partition = available_partitions[0]
-                        config_partition = available_partitions[0]
-                    st.success(f"Found {len(parsed_partitions)} partitions")
-                else:
-                    st.warning("No partitions returned from sinfo")
-            else:
-                st.error(f"sinfo query failed: {stderr.strip() or 'unknown error'}")
+            parsed_partitions = [info.name for info in partitions]
+            partition_info_lines = [info.summary_line() for info in partitions]
+            st.session_state.hpc_available_partitions = parsed_partitions
+            st.session_state.hpc_partition_info_lines = partition_info_lines
+            available_partitions = parsed_partitions
+            # Keep current selection if it exists, else pick first
+            if config_partition not in available_partitions:
+                st.session_state.hpc_cfg_partition = available_partitions[0]
+                config_partition = available_partitions[0]
+            st.success(f"Found {len(parsed_partitions)} partitions")
         except Exception as e:
             st.error(f"Could not fetch partitions: {e}")
 

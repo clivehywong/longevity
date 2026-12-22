@@ -18,18 +18,33 @@ Usage:
     python script/hpc_submit_group_level.py \\
         --subject-job-id 12345 \\
         --config .github/connectivity_config.yaml \\
+        --project-dir "$LOCAL_PROJECT_ROOT" \\
+        --remote-project-dir "$REMOTE_PROJECT_ROOT" \\
         --correction-method grf \\
         --n-permutations 1000
 
     # Test mode (1 job per analysis type):
     python script/hpc_submit_group_level.py \\
         --subject-job-id 12345 \\
+        --project-dir "$LOCAL_PROJECT_ROOT" \\
+        --remote-project-dir "$REMOTE_PROJECT_ROOT" \\
         --test-mode
 
     # Dry run (show what would be submitted):
     python script/hpc_submit_group_level.py \\
         --subject-job-id 12345 \\
+        --project-dir "$LOCAL_PROJECT_ROOT" \\
+        --remote-project-dir "$REMOTE_PROJECT_ROOT" \\
         --dry-run
+
+Project roots
+-------------
+The legacy template route has **no** built-in local or remote project root.
+``--project-dir`` and ``--remote-project-dir`` are mandatory and explicit: the
+caller (CLI, wrapper script or application) must supply them, normally from the
+active configuration.  A missing, blank, non-absolute, placeholder or
+unexpanded (``${...}``) root is refused by :func:`validate_project_root` before
+any connection, log/script write or submission happens.
 """
 
 import argparse
@@ -43,7 +58,7 @@ import sys
 import time
 from datetime import datetime
 from enum import Enum
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Dict, List, Optional, Tuple
 
 import yaml
@@ -52,11 +67,228 @@ import yaml
 # CONSTANTS & CONFIGURATION
 # ============================================================================
 
-DEFAULT_PROJECT_DIR = "/home/clivewong/proj/longevity"
-DEFAULT_REMOTE_PROJECT_DIR = "/home/clivewong/proj/long"
 DEFAULT_LOGS_DIR = "logs"
 DEFAULT_TEMPLATE_DIR = "script/templates"
 DEFAULT_TEMPLATE_NAME = "hpc_group_level_template.sh"
+
+#: Tokens that only ever appear in documentation examples and half-filled
+#: configuration files.  A project root containing one of them is refused so a
+#: copied example can never silently become a real submission target.  Matching
+#: is case-insensitive.
+PLACEHOLDER_ROOT_TOKENS = (
+    "<",
+    ">",
+    "CHANGE_ME",
+    "CHANGEME",
+    "REPLACE_ME",
+    "REPLACEME",
+    "YOUR_",
+    "YOURPROJECT",
+    "/PATH/TO",
+    "TODO",
+)
+
+#: Path *segments* that only ever appear in documentation examples and
+#: half-filled configuration files.  They are compared case-insensitively
+#: against the **normalized** segments of the root, so a mixed-case spelling is
+#: refused exactly like a lower-case one -- including this project's own
+#: documented example root, which is not a real location.
+#:
+#: Only unambiguous placeholder words are listed.  A bare ``user`` or
+#: ``project`` segment is deliberately **not** refused here, because real
+#: project roots use them.
+PLACEHOLDER_ROOT_SEGMENTS = frozenset(
+    {
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "your-project",
+        "your_project",
+        "change-me",
+        "change_me",
+        "replace-me",
+        "replace_me",
+        "placeholder",
+    }
+)
+
+#: Placeholder *home-directory* names.  A root that sits directly under the
+#: home directory and whose account segment is one of these is this project's
+#: own documented example root (``AGENTS.md`` section 3 and
+#: ``neuconn_app/config/default_config.yaml``), not a real location.
+#:
+#: This rule is deliberately scoped to the home directory: the bare name
+#: ``user`` is refused under the home directory but still accepted elsewhere,
+#: so a legitimate root such as ``/srv/user/project`` is not mistaken for a
+#: placeholder.  The names are stored as plain words -- never as a full
+#: absolute path -- so this module stays free of absolute user paths.
+PLACEHOLDER_HOME_USERS = frozenset(
+    {
+        "user",
+        "username",
+        "user-name",
+        "user_name",
+        "your-username",
+        "your_username",
+        "yourusername",
+        "your-user",
+        "your_user",
+        "youruser",
+        "your-name",
+        "your_name",
+        "yourname",
+        "change-me",
+        "change_me",
+        "changeme",
+        "replace-me",
+        "replace_me",
+        "replaceme",
+        "placeholder",
+        "example",
+        "todo",
+    }
+)
+
+
+def normalize_project_root(value: str) -> str:
+    """Return ``value`` with duplicate separators collapsed and ``.`` segments
+    and the trailing separator removed.
+
+    Case is preserved; callers compare case-insensitively.  ``..`` segments are
+    **not** resolved -- a traversing root is refused separately rather than
+    silently rewritten into a different location.
+    """
+    collapsed = re.sub(r"/{2,}", "/", value.strip())
+    parts = [part for part in collapsed.split("/") if part not in ("", ".")]
+    prefix = "/" if collapsed.startswith("/") else ""
+    return prefix + "/".join(parts)
+
+
+def _placeholder_root_reason(text: str) -> Optional[str]:
+    """Return why ``text`` is a placeholder root, or ``None`` when it is not."""
+    upper = text.upper()
+    for token in PLACEHOLDER_ROOT_TOKENS:
+        if token in upper:
+            return f"matched the placeholder token {token!r}"
+
+    normalized = normalize_project_root(text)
+    segments = normalized.split("/")
+
+    # ``/<home>/<account>/...`` where <account> is a documented placeholder
+    # account name: this is the project's own example root, not a real one.
+    if (
+        len(segments) >= 3
+        and segments[0] == ""
+        and segments[1].lower() == "home"
+        and segments[2].lower() in PLACEHOLDER_HOME_USERS
+    ):
+        return (
+            "is this project's own documented example root under the home "
+            f"directory (account segment {segments[2]!r}); substitute the real "
+            "project root"
+        )
+
+    lowered = {segment.lower() for segment in segments if segment}
+    matched = sorted(lowered & PLACEHOLDER_ROOT_SEGMENTS)
+    if matched:
+        return f"contains the placeholder path segment {matched[0]!r}"
+
+    return None
+
+
+def validate_project_root(value, *, flag: str, remote: bool) -> str:
+    """Return ``value`` as a validated project root, or raise ``ValueError``.
+
+    The legacy template route writes a SLURM script under the local project
+    root and interpolates the remote project root into that script, so both
+    roots are mandatory and explicit -- there is no default anywhere in this
+    module.  This is the single choke point and it runs **before** any
+    connection, log/script write or submission.
+
+    Refused values:
+
+    * missing (``None``), blank or non-string;
+    * an unexpanded ``${...}`` configuration variable;
+    * a documentation placeholder -- a placeholder token
+      (:data:`PLACEHOLDER_ROOT_TOKENS`), a placeholder path segment
+      (:data:`PLACEHOLDER_ROOT_SEGMENTS`) or a documented example root under the
+      home directory (:data:`PLACEHOLDER_HOME_USERS`), all matched
+      case-insensitively against the normalized root;
+    * a relative path -- it would resolve against whatever working directory
+      the process happens to have;
+    * ``remote=True``: anything that is not a POSIX absolute path, or that
+      contains a ``..`` segment.  The remote root is interpolated verbatim into
+      the generated SLURM script, so it is never expanded on the submitting
+      host and never allowed to escape its parent;
+    * ``remote=False``: a root that does not already exist as a directory, so a
+      typo can never create a new directory tree before the template lookup
+      fails.
+
+    The local root is ``~``-expanded (ordinary path semantics); the remote root
+    is not, because the submitting host's home directory is not the cluster's.
+    """
+    if value is None:
+        raise ValueError(
+            f"{flag} is required: supply the project root explicitly "
+            "(this wrapper has no default project root)"
+        )
+    if not isinstance(value, (str, os.PathLike)):
+        raise ValueError(
+            f"{flag} must be a path string, got {type(value).__name__}"
+        )
+
+    text = str(value).strip()
+    if not text:
+        raise ValueError(f"{flag} must not be empty or whitespace only")
+
+    if "${" in text:
+        raise ValueError(
+            f"{flag} contains an unexpanded configuration variable: resolve it "
+            "before submitting"
+        )
+
+    reason = _placeholder_root_reason(text)
+    if reason is not None:
+        raise ValueError(
+            f"{flag} looks like a placeholder rather than a real project root: "
+            f"{reason}"
+        )
+
+    if not remote:
+        text = str(Path(text).expanduser())
+
+    if not os.path.isabs(text):
+        raise ValueError(
+            f"{flag} must be an absolute path; a relative root would resolve "
+            "against the process working directory"
+        )
+
+    if remote:
+        if not text.startswith("/"):
+            raise ValueError(
+                f"{flag} must be a POSIX absolute path on the cluster"
+            )
+        if ".." in PurePosixPath(text).parts:
+            raise ValueError(
+                f"{flag} must not contain a '..' segment: the remote root is "
+                "interpolated into the generated SLURM script"
+            )
+    else:
+        if not Path(text).is_dir():
+            raise ValueError(
+                f"{flag} does not exist or is not a directory: {text}"
+            )
+
+    return text
 
 # Analysis types that can run in parallel
 ANALYSIS_TYPES = [
@@ -100,6 +332,11 @@ MATRIX_CORRECTION_METHODS = ["paired_t_fdr", "nbs", "tfnbs"]
 
 # Kind choices for the new --kind selector
 KIND_CHOICES = ["voxel", "matrix", "mixed_design"]
+
+# Custom voxelwise group model route.  It is deliberately NOT part of
+# KIND_CHOICES: ``build_xcpd_group_command`` validates against that list and
+# would otherwise route an unknown kind into the matrix backend.
+CUSTOM_VOXEL_KIND = "custom_voxel"
 
 # Matrix sub-kind choices (--matrix-kind)
 MATRIX_KIND_CHOICES = ["network", "seed"]
@@ -499,8 +736,8 @@ def submit_group_level_jobs(
     test_mode: bool = False,
     dry_run: bool = False,
     log_dir: str = DEFAULT_LOGS_DIR,
-    project_dir: str = DEFAULT_PROJECT_DIR,
-    remote_project_dir: str = DEFAULT_REMOTE_PROJECT_DIR,
+    project_dir: Optional[str] = None,
+    remote_project_dir: Optional[str] = None,
 ) -> Optional[str]:
     """
     Submit SLURM jobs for group-level analysis.
@@ -516,12 +753,28 @@ def submit_group_level_jobs(
         test_mode: If True, only submit 1 job per analysis type
         dry_run: If True, show what would be submitted without actually submitting
         log_dir: Directory for logs
-        project_dir: Local project directory
-        remote_project_dir: Remote project directory (on HPC)
+        project_dir: Local project directory. REQUIRED and explicit: there is no
+            default, and an unusable value is refused before anything is
+            written, connected or submitted.
+        remote_project_dir: Remote project directory (on HPC). REQUIRED and
+            explicit, validated the same way.
     
     Returns:
         Job ID if successful, None otherwise
     """
+    # Roots first: nothing is logged, written, connected or submitted until
+    # both explicit roots validate.
+    try:
+        project_dir = validate_project_root(
+            project_dir, flag="project_dir", remote=False
+        )
+        remote_project_dir = validate_project_root(
+            remote_project_dir, flag="remote_project_dir", remote=True
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return None
+
     project_path = Path(project_dir)
     logger = setup_logger(project_path / log_dir)
     
@@ -546,6 +799,8 @@ def submit_group_level_jobs(
     logger.info(f"SLURM resources: time={time_limit or 'template'}, memory={memory or 'template'}, partition={partition or 'template'}, cpus={cpus or 'template'}, max_parallel={max_parallel}")
     logger.info(f"Test mode: {test_mode}")
     logger.info(f"Dry run: {dry_run}")
+    logger.info(f"Project dir: {project_dir}")
+    logger.info(f"Remote project dir: {remote_project_dir}")
     logger.info("")
     
     # Validate inputs
@@ -1154,6 +1409,242 @@ def _csv_list(value: Optional[str]) -> Optional[List[str]]:
     return [item.strip() for item in value.split(",") if item.strip()]
 
 
+# ============================================================================
+# CUSTOM VOXELWISE GROUP MODEL
+# ============================================================================
+
+
+class CustomVoxelConfigError(ValueError):
+    """An invalid ``--custom-voxel-config`` file (read, parse or type error).
+
+    It derives from ``ValueError`` so the existing CLI handler prints it as a
+    normal actionable ``Error: ...`` line instead of letting a traceback escape.
+    """
+
+
+def _load_custom_voxel_config(path: Optional[str]) -> Dict:
+    """Load the config-driven custom-voxel settings (YAML or JSON).
+
+    Every expected failure -- a missing / unreadable file, malformed JSON,
+    malformed YAML (a ``yaml.YAMLError`` is **not** a ``ValueError``) and a
+    non-mapping payload -- is converted into :class:`CustomVoxelConfigError`
+    with an actionable message, so the CLI never prints a traceback.
+
+    This runs after the ``--spec`` gate and the dry-run-only refusal, and
+    before any connection, preflight, upload, log/script write or subprocess.
+    """
+    if not path:
+        return {}
+    try:
+        file_path = Path(path).expanduser()
+    except (TypeError, ValueError, RuntimeError) as exc:
+        raise CustomVoxelConfigError(
+            f"invalid --custom-voxel-config path {path!r}: {exc}"
+        ) from exc
+    if not file_path.exists():
+        raise CustomVoxelConfigError(f"custom voxel config not found: {file_path}")
+    if not file_path.is_file():
+        raise CustomVoxelConfigError(
+            f"custom voxel config is not a file: {file_path}"
+        )
+    try:
+        text = file_path.read_text(encoding="utf-8")
+    except (OSError, ValueError) as exc:  # UnicodeDecodeError is a ValueError
+        raise CustomVoxelConfigError(
+            f"cannot read the custom voxel config {file_path}: {exc}"
+        ) from exc
+
+    is_json = file_path.suffix.lower() == ".json"
+    try:
+        payload = json.loads(text) if is_json else yaml.safe_load(text)
+    except json.JSONDecodeError as exc:
+        raise CustomVoxelConfigError(
+            f"invalid JSON in the custom voxel config {file_path}: {exc}"
+        ) from exc
+    except ValueError as exc:
+        raise CustomVoxelConfigError(
+            f"invalid {'JSON' if is_json else 'YAML'} in the custom voxel config "
+            f"{file_path}: {exc}"
+        ) from exc
+    except yaml.YAMLError as exc:
+        raise CustomVoxelConfigError(
+            f"invalid YAML in the custom voxel config {file_path}: {exc}"
+        ) from exc
+
+    if payload is None:
+        return {}
+    if not isinstance(payload, dict):
+        raise CustomVoxelConfigError(
+            "the custom voxel config must be a mapping of setting names to "
+            f"values; {file_path} contains {type(payload).__name__}"
+        )
+    return payload
+
+
+def _custom_voxel_options(args, config: Dict) -> Dict:
+    """Merge the CLI flags over the config-driven defaults (CLI wins).
+
+    Two options are deliberately **CLI-only** and are never taken from the
+    config file:
+
+    * ``spec`` -- the ModelSpec is parsed, validated and gated *before* any
+      configuration file is read, so a spec supplied only through
+      ``--custom-voxel-config`` is refused by that early gate rather than being
+      merged here;
+    * ``research_acknowledgement`` -- a config value can never stand in for an
+      explicit acknowledgement, for the same reason.
+
+    ``overwrite`` is CLI-only as well: replacing an existing run is a
+    destructive choice that must be made on the command line, so a
+    ``overwrite: true`` in the config file has no effect.
+
+    ``mixedlm_reml`` keeps a ``None`` sentinel so an explicit
+    ``--no-mixedlm-reml`` (``False``) survives the merge and is forwarded as
+    ``--no-mixedlm-reml``; an absent option emits no flag at all.
+    """
+    keys = (
+        "map_manifest",
+        "participants",
+        "mask",
+        "output",
+        "allowed_derivatives_root",
+        "external_tool_config",
+        "session_metadata",
+        "ptfce_directions",
+        "nonfinite_policy",
+        "chunk_size",
+        "mixedlm_methods",
+        "mixedlm_single_method",
+        "mixedlm_maxiter",
+        "mixedlm_reml",
+    )
+    options: Dict = {}
+    for key in keys:
+        cli_value = getattr(args, key, None)
+        options[key] = cli_value if cli_value is not None else config.get(key)
+    # CLI-only options: never sourced from the config file
+    options["spec"] = getattr(args, "spec", None)
+    options["overwrite"] = bool(getattr(args, "overwrite", False))
+    options["research_acknowledgement"] = bool(
+        getattr(args, "research_acknowledgement", False)
+    )
+    return options
+
+
+def _custom_voxel_setting(args, config: Dict, key: str, *, required: bool = True):
+    value = getattr(args, key, None)
+    if value is None:
+        value = config.get(key)
+    if required and (value is None or not str(value).strip()):
+        raise ValueError(
+            f"custom voxel submission requires a config-driven {key!r} "
+            "(no default is provided)"
+        )
+    return value
+
+
+def _submit_custom_voxel(args) -> int:
+    """Resolve a **dry-run only** custom voxelwise plan.
+
+    Order of operations, and the reason for it:
+
+    1. the ModelSpec is parsed and validated and the research gate is applied
+       **before** any configuration load, ``HPCConnection``, preflight, upload,
+       log/script write or subprocess.  ``--spec`` is therefore REQUIRED on the
+       command line: a spec (or an acknowledgement) supplied only through
+       ``--custom-voxel-config`` is refused by this early gate;
+    2. every non-dry-run request is refused: this route is a planner only,
+       execution is disabled and it has never been exercised live;
+    3. only then is the configuration file read.  An unreadable file, malformed
+       JSON, malformed YAML or a non-mapping payload is reported as a normal
+       actionable ``Error: ...`` line (no traceback) and nothing is written;
+    4. the config-driven plan is resolved and printed.  ``overwrite`` stays
+       CLI-only, so a config ``overwrite: true`` never takes effect.
+
+    The remote backend script, the R script, the pinned pTFCE R library, FSL
+    ``smoothest`` and every subject-level map must already be provisioned on the
+    cluster by an administrator; nothing here deploys them.
+    """
+    repo_root = Path(__file__).resolve().parents[1]
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+
+    from neuconn_app.utils.group_custom_hpc import (  # noqa: E402
+        DRY_RUN_ONLY_MESSAGE,
+        CustomVoxelHPCError,
+        enforce_research_gate,
+        prepare_custom_voxel_submission,
+        submission_to_json,
+    )
+
+    # -- 1. gate: before any config load, connection, write or subprocess ----
+    try:
+        enforce_research_gate(
+            spec_path=args.spec,
+            acknowledged=getattr(args, "research_acknowledgement", False),
+        )
+    except CustomVoxelHPCError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    # -- 2. dry-run only: before the config or any connection ---------------
+    if not args.dry_run:
+        print(f"Error: {DRY_RUN_ONLY_MESSAGE}", file=sys.stderr)
+        return 1
+
+    # -- 3. resolve and print the plan --------------------------------------
+    try:
+        config = _load_custom_voxel_config(args.custom_voxel_config)
+        options = _custom_voxel_options(args, config)
+        # the mask may be supplied by --mask (shared flag) or by the config
+        if options.get("mask") is None:
+            options["mask"] = args.mask or config.get("mask")
+        remote_dir = _custom_voxel_setting(args, config, "remote_dir")
+        backend_script = _custom_voxel_setting(args, config, "backend_script")
+        rscript = _custom_voxel_setting(args, config, "rscript")
+        smoothest = _custom_voxel_setting(args, config, "smoothest")
+        r_library = _custom_voxel_setting(args, config, "r_library", required=False)
+        log_dir = _custom_voxel_setting(args, config, "log_dir", required=False) or "logs"
+        job_name = (
+            _custom_voxel_setting(args, config, "job_name", required=False)
+            or "group_custom_voxel"
+        )
+    except (CustomVoxelConfigError, ValueError, OSError, yaml.YAMLError) as exc:
+        # every expected config read / parse / type failure is already a
+        # CustomVoxelConfigError; the extra names are defence in depth so no
+        # traceback can escape this stage
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        submission = prepare_custom_voxel_submission(
+            options,
+            remote_dir=remote_dir,
+            backend_script=backend_script,
+            rscript=rscript,
+            smoothest=smoothest,
+            r_library=r_library,
+            log_dir=log_dir,
+            job_name=job_name,
+            time_limit=args.time_limit or config.get("time"),
+            memory=args.memory or config.get("memory"),
+            cpus=args.cpus or config.get("cpus"),
+            partition=args.partition or config.get("partition"),
+            conda_env=args.conda_env or config.get("conda_env"),
+            dry_run=True,
+        )
+    except CustomVoxelHPCError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    print("\n" + "=" * 70)
+    print("DRY RUN: custom voxelwise group model (nothing uploaded, no job)")
+    print("=" * 70 + "\n")
+    print(submission_to_json(submission))
+    print("=" * 70 + "\n")
+    return 0
+
+
 def main():
     """Command-line interface.
 
@@ -1168,11 +1659,15 @@ def main():
     # ---- XCP-D backend routing (new) ----
     parser.add_argument(
         "--kind",
-        choices=KIND_CHOICES,
+        choices=KIND_CHOICES + [CUSTOM_VOXEL_KIND],
         default=None,
         help=(
             "Backend selector: 'voxel' → group_voxel_stats_xcpd.py; "
-            "'matrix' → group_matrix_stats.py.  "
+            "'matrix' → group_matrix_stats.py; "
+            f"'{CUSTOM_VOXEL_KIND}' → the structured custom voxelwise model, "
+            "which is a DRY-RUN PLANNER ONLY (execution disabled, never "
+            "exercised live). It requires --spec: the spec is validated and "
+            "research-gated before any configuration file is read. "
             "When omitted the legacy template-based flow is used."
         ),
     )
@@ -1279,16 +1774,144 @@ def main():
     )
     parser.add_argument(
         "--project-dir",
-        default=DEFAULT_PROJECT_DIR,
-        help="Local project directory.",
+        default=None,
+        help=(
+            "Local project directory. REQUIRED in the legacy template flow "
+            "(no --kind): this wrapper has no default project root."
+        ),
     )
     parser.add_argument(
         "--remote-project-dir",
-        default=DEFAULT_REMOTE_PROJECT_DIR,
-        help="Remote project directory on HPC.",
+        default=None,
+        help=(
+            "Remote project directory on the HPC. REQUIRED in the legacy "
+            "template flow (no --kind): this wrapper has no default."
+        ),
+    )
+
+    # ---- Custom voxelwise group model (--kind custom_voxel) ----
+    parser.add_argument(
+        "--custom-voxel-config",
+        default=None,
+        help=(
+            "YAML/JSON file with the config-driven custom voxel settings "
+            "(remote_dir, backend_script, rscript, r_library, smoothest, "
+            "log_dir, job_name, slurm resources). It is read only AFTER the "
+            "--spec gate, and it can never supply spec, "
+            "research_acknowledgement or overwrite: those are CLI-only."
+        ),
+    )
+    parser.add_argument(
+        "--spec",
+        default=None,
+        help=(
+            "ModelSpec JSON payload. REQUIRED for --kind custom_voxel: it is "
+            "parsed, validated and research-gated BEFORE any configuration file "
+            "is read, so a spec supplied only through --custom-voxel-config is "
+            "refused."
+        ),
+    )
+    parser.add_argument(
+        "--map-manifest", default=None, help="Explicit map manifest TSV/CSV."
+    )
+    parser.add_argument(
+        "--participants", default=None, help="Full participant metadata table."
+    )
+    parser.add_argument(
+        "--output", default=None, help="Remote run output directory."
+    )
+    parser.add_argument(
+        "--allowed-derivatives-root",
+        default=None,
+        help="Remote allowed derivatives root (the run must resolve inside it).",
+    )
+    parser.add_argument(
+        "--external-tool-config",
+        default=None,
+        help=(
+            "JSON with rscript / r_script / r_library / smoothest / omp_threads. "
+            "It is uploaded and referenced by its remote path; a local path is "
+            "never forwarded."
+        ),
+    )
+    parser.add_argument(
+        "--session-metadata",
+        default=None,
+        help=(
+            "Optional session-level metadata table (TSV/CSV) joined by "
+            "(subject, session). It is uploaded and referenced remotely."
+        ),
+    )
+    parser.add_argument(
+        "--research-acknowledgement",
+        dest="research_acknowledgement",
+        action="store_true",
+        default=False,
+        help=(
+            "Explicit acknowledgement that a gated run is RESEARCH ONLY and "
+            "NOT CALIBRATED. Default OFF: EVERY MixedLM run (inference none / "
+            "fdr / ptfce) is refused without it. The gate is evaluated before "
+            "any config file is read, so a config value can never stand in for "
+            "this flag."
+        ),
+    )
+    parser.add_argument(
+        "--mixedlm-methods",
+        default=None,
+        help=(
+            "Comma separated optimizer fallback chain forwarded verbatim to the "
+            "remote backend (the backend resolves it; nothing is resolved here)."
+        ),
+    )
+    parser.add_argument(
+        "--mixedlm-single-method",
+        default=None,
+        help="DIAGNOSIS ONLY: forward exactly one optimizer to the remote backend.",
+    )
+    parser.add_argument(
+        "--mixedlm-maxiter", type=int, default=None, help="MixedLM optimizer maxiter."
+    )
+    parser.add_argument(
+        "--mixedlm-reml",
+        dest="mixedlm_reml",
+        action="store_true",
+        default=None,
+        help="Forward --mixedlm-reml to the remote backend.",
+    )
+    parser.add_argument(
+        "--no-mixedlm-reml",
+        dest="mixedlm_reml",
+        action="store_false",
+        default=None,
+        help="Forward --no-mixedlm-reml to the remote backend.",
+    )
+    parser.add_argument("--ptfce-directions", default=None)
+    parser.add_argument(
+        "--nonfinite-policy", choices=["error", "mask"], default=None
+    )
+    parser.add_argument("--chunk-size", type=int, default=None)
+    parser.add_argument("--remote-dir", default=None)
+    parser.add_argument("--backend-script", default=None)
+    parser.add_argument("--rscript", default=None)
+    parser.add_argument("--r-library", default=None)
+    parser.add_argument("--smoothest", default=None)
+    parser.add_argument("--job-name", default=None)
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help=(
+            "Replace an existing run. CLI-only: an 'overwrite: true' in "
+            "--custom-voxel-config has no effect."
+        ),
     )
 
     args = parser.parse_args()
+
+    # ------------------------------------------------------------------ #
+    # Custom voxelwise group model (--kind custom_voxel)                  #
+    # ------------------------------------------------------------------ #
+    if args.kind == CUSTOM_VOXEL_KIND:
+        sys.exit(_submit_custom_voxel(args))
 
     # ------------------------------------------------------------------ #
     # XCP-D-driven path (--kind voxel | matrix)                           #
@@ -1370,6 +1993,17 @@ def main():
     if not args.subject_job_id:
         parser.error("--subject-job-id is required in the legacy flow (or use --kind to select XCP-D backend)")
 
+    # Fail before anything is written, connected or submitted.
+    try:
+        project_dir = validate_project_root(
+            args.project_dir, flag="--project-dir", remote=False
+        )
+        remote_project_dir = validate_project_root(
+            args.remote_project_dir, flag="--remote-project-dir", remote=True
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+
     job_id = submit_group_level_jobs(
         subject_job_id=args.subject_job_id,
         config_file=args.config,
@@ -1398,8 +2032,8 @@ def main():
         test_mode=args.test_mode,
         dry_run=args.dry_run,
         log_dir=args.log_dir,
-        project_dir=args.project_dir,
-        remote_project_dir=args.remote_project_dir,
+        project_dir=project_dir,
+        remote_project_dir=remote_project_dir,
     )
 
     sys.exit(0 if job_id else 1)

@@ -18,6 +18,9 @@ from .protocol_checks import evaluate_bids_protocol
 
 
 ALLOWED_CODE = "protocol_series_missing"
+#: Roles permitted to accept a documented protocol deviation. This is an
+#: RA-permitted action, so the project-scoped analyst role is accepted too.
+ACCEPTANCE_ROLES = ("ra", "analyst", "admin")
 ExceptionKey = Tuple[str, str, str, str]
 FIELDS = (
     "participant_id",
@@ -172,8 +175,10 @@ def accept_protocol_missing(
     role = str(role or "").strip()
     if not actor:
         raise ProtocolExceptionError("An authenticated actor is required.")
-    if role not in {"ra", "admin"}:
-        raise ProtocolExceptionError("Protocol acceptance requires an RA or admin role.")
+    if role not in ACCEPTANCE_ROLES:
+        raise ProtocolExceptionError(
+            "Protocol acceptance requires an RA, analyst or admin role."
+        )
     if not reason:
         raise ProtocolExceptionError("A documented reason is required.")
 

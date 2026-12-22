@@ -1,0 +1,1051 @@
+{
+  "files": [
+    {
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 120218,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "2df590a9ebd445e4a46e951422b7c3dd208fb0ec8ace3c5a1aad5e3564c87f13",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "efbfd6f81346ae53520998aa3ac39b3ba2c4a0c4855d7a6892ad28b330f80055",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 110754,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "6ac1f5d4985fc3cb422cd48776facd90640bacbee5b382fa337321f22f6832b3",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "22d1ea7759e2152c5f750029ead9c7455753ffbe22c25cc64b9fc812a3e0a94c",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 132549,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "0fe7a6b8929ef256da8f3ebc9d2fa1502975bd000b9923d31c9bf095f46bf6bb",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "f2718ee4ca41a214390435a378438c3bc40c5f557b80ccf23a5505884b0a026b",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 122500,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "e76ab632087f06171d489b75b0a3aae916a0d1569ca988e8bfdf0ec217f9dd2c",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "7d39ad7805f078a0481455d74ae9b75292beef3314f74394c22056f3768c00b4",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 120637,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "10f209958a4955707fa1a2aa5fe14f490dc2d4db6f44b5d59c5e911f3f581e31",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 110976,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "d866bc3b7ebab911d38b7f5084876253a752d591126075c2ac918d5d5d3a9c77",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 133049,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "80cc8d4c828ad7fce166fbc3da36d6eeee471f93238346317ad2685736642e45",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 122864,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "4f3f1da3fac6299e0c3cd9fd3607ab2bd1e7ddeb7fd8bab69a30f9a0d867eb70",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 120637,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "10f209958a4955707fa1a2aa5fe14f490dc2d4db6f44b5d59c5e911f3f581e31",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 110976,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "d866bc3b7ebab911d38b7f5084876253a752d591126075c2ac918d5d5d3a9c77",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 133049,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "80cc8d4c828ad7fce166fbc3da36d6eeee471f93238346317ad2685736642e45",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 122864,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "4f3f1da3fac6299e0c3cd9fd3607ab2bd1e7ddeb7fd8bab69a30f9a0d867eb70",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s2/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 121070,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "0182b65033f4107233b0a1711cf7e8762939505c4cc41a46f151f3a94a304577",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "ddbed68c55f9ad006ebea203a319364839e13f0d7f35ac3fdc683ed387f67330",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 111529,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "a218fd8e0b8936bae98a27a90f85d5751dec0aded2e836c49602940d242075ae",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "8028b3ab90a421fe3bac8f8a59cd59263c8d1c1e11107f4865eb5ac85fea3dd1",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 133535,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "f71ecf3bd9d0f9e869056c7fa0f77300586f95c0d9f65b79e64ede2c4da340d8",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "aa42d2ae2ae34f735391c8d36c327db88d662dc0ebc4ed370dff69b3560a2487",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 123773,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "9acc8231515a726704b6e2e97374539031bbf030bf6b1c4d511c57954b895967",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "a6568b75ec7920bc60262d8b10dfaf9bb9fdbddd518c7313b48ae7465b687d7f",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 121119,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "5c0a74157301da21d5d3408b50c349dfed58c0cefacaf263570c03edcd56a19b",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "d62021b57de34ae9180e22bbac875a134921b87e3a7b273cca656d71e0ab67ec",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 111562,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "c8d9adc63712a427f95c26b92d8c5ff0c19415d92b24530cfb8a2010f054fec0",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "f38a5a6d871b42c5ba837f77913d19bf474b6da839a812d3c04e7923be50a6db",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz",
+      "derivative_bytes": 133757,
+      "derivative_header_after": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "ee3ad5b93dcb9c7630c3638ddc88d757e29a11747fcfebda40dbbd44d70eef8c",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "RAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "b105e68db7b716885c11cb80fc4fc147bc14d117a39850a34936fddee70728f6",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 124042,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "297433f04ff3958349d7387a864377fb25b19893f47cb9560b93beb4b020e297",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "pack",
+      "source": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "900debf9864014c76bfc0c566f8a35348db4dcdecc4f01fe547723af0cf409bd",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    },
+    {
+      "derivative": "atlases/subcortical/longevity442/normalized/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_normalized.nii.gz",
+      "derivative_bytes": 136590,
+      "derivative_header_after": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "derivative_sha256": "33a0a3e7a3884096b664d6eb4821e78f4b6d397146f7b39ab1d769945abb8b81",
+      "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+      "origin": "live-copy",
+      "source": "atlases/subcortical/longevity442/source/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm.nii.gz",
+      "source_header_before": {
+        "axcodes": "LAS",
+        "dtype": "float32",
+        "qform_code": 0,
+        "qform_equals_sform": false,
+        "sform_code": 1,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "source_sha256": "2a8be78da0bcf01a56f189f1f92d7b142e8ebf98d15552149440d655ad6825b1",
+      "source_unchanged_after_write": true,
+      "status": "validated_transformed",
+      "validation_report": "normalized-validation.json",
+      "xform_code_used": 4
+    }
+  ],
+  "generated_by": "tmp/scripts/subcortical_pack/normalize_headers.py",
+  "live_files_checked_not_affected": [
+    {
+      "file": "/home/clivewong/proj/longevity/atlases/tian/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_resampled.nii.gz",
+      "header": {
+        "axcodes": "RAS",
+        "dtype": "int16",
+        "qform_code": 4,
+        "qform_equals_sform": true,
+        "sform_code": 4,
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "reason": "header already consistent (qform_code = sform_code = 4, qform == sform); no derivative created"
+    }
+  ],
+  "n_aborted": 0,
+  "n_created": 21,
+  "n_jobs": 21,
+  "operation": "copy header; set sform = qform = the source sform affine with qform_code = sform_code = 4 (NII_XFORM_MNI_152); voxel array, shape, on-disk axis order, voxel sizes and data dtype unchanged; written as a new file, source file not modified",
+  "scope": "only files that grid-validation.json classified as blocked purely because of an ambiguous header (qform_code=0 / qform != sform); the sform grid itself was already independently validated",
+  "validation": {
+    "n_derivatives": 21,
+    "n_failed": 0,
+    "n_validated_transformed": 21,
+    "report": "normalized-validation.json",
+    "status_by_derivative": {
+      "atlases/subcortical/longevity442/normalized/LongevitySchaefer400TianCer_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s1/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s2/normalized/live-reuse/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s3/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm_normalized.nii.gz": "validated_transformed",
+      "atlases/subcortical/tian-3t-s4/normalized/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm_normalized.nii.gz": "validated_transformed"
+    }
+  },
+  "xform_code_meaning": "NII_XFORM_MNI_152 (same code as the trusted TemplateFlow references)",
+  "xform_code_used": 4
+}

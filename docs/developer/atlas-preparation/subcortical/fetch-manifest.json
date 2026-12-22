@@ -1,0 +1,415 @@
+{
+  "cit168_source": {
+    "ref": "master",
+    "repository": "https://github.com/jmtyszka/CIT168-SubCorticalAtlas"
+  },
+  "files": [
+    {
+      "bytes": 3610868,
+      "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T.nii",
+      "sha256": "a6f2e6ac166d1c2a960d193e9d91ca7d5de8b8382db7702c304ac89e3760e212",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T.nii"
+    },
+    {
+      "bytes": 39427,
+      "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_1mm.nii.gz",
+      "sha256": "cac4fe559304ce97c5e6905c33e7eeff0139750a51dbfdbd1b933c5f6ba10c42",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_1mm.nii.gz"
+    },
+    {
+      "bytes": 8477,
+      "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_2009cAsym.nii.gz",
+      "sha256": "8dfc445aebd2177c30e4f116dba4aee6be0dd96a0dfc522a95037e5ab09cf36a",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_2009cAsym.nii.gz"
+    },
+    {
+      "bytes": 996104,
+      "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_32k.dscalar.nii",
+      "sha256": "a4221601a9bf1c01b19535c95dfb57edc1deb6e3d0aa0973101c2bc41aaaa8dc",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_32k.dscalar.nii"
+    },
+    {
+      "bytes": 249,
+      "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_COG.txt",
+      "sha256": "a9c883e231a0e07ed36ebb73c2ea4deaf32d4de4b874d84e6fd6dc7e3d9d5828",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_COG.txt"
+    },
+    {
+      "bytes": 113,
+      "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_label.txt",
+      "sha256": "f8dc7acae3483952d41d49b9145b4d13c5bc28da1c410114a561a5efda55db8c",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S1_3T_label.txt"
+    },
+    {
+      "bytes": 62522,
+      "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "22d1ea7759e2152c5f750029ead9c7455753ffbe22c25cc64b9fc812a3e0a94c",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 67272,
+      "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "efbfd6f81346ae53520998aa3ac39b3ba2c4a0c4855d7a6892ad28b330f80055",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 9301,
+      "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_label.txt",
+      "sha256": "477781c82aa1a95242afeac3a51c200c31ad5cf5f0f4ecfb8fb5ee775b6cc113",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_label.txt"
+    },
+    {
+      "bytes": 72020,
+      "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "7d39ad7805f078a0481455d74ae9b75292beef3314f74394c22056f3768c00b4",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 76868,
+      "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "f2718ee4ca41a214390435a378438c3bc40c5f557b80ccf23a5505884b0a026b",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "error": "HTTPError: HTTP Error 404: Not Found",
+      "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_label.txt",
+      "status": "failed",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_label.txt"
+    },
+    {
+      "bytes": 3610868,
+      "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T.nii",
+      "sha256": "e79ee80b0a9c698e3c7257785f288cff6a68cfee8802830cb2a1b7141d10740f",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T.nii"
+    },
+    {
+      "bytes": 40632,
+      "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_1mm.nii.gz",
+      "sha256": "d6caf2c3760264dd4dd4a06b156f12fef44cad6cedf611ca9cd48d8e261e9447",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_1mm.nii.gz"
+    },
+    {
+      "bytes": 9087,
+      "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_2009cAsym.nii.gz",
+      "sha256": "8ba4adc6b50fc68f9ccc70c16e627486e6bb44306997af578cc3682f8103fa58",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_2009cAsym.nii.gz"
+    },
+    {
+      "bytes": 996104,
+      "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_32k.dscalar.nii",
+      "sha256": "1d52095f85afa7767bf738dcb56571d8cf953902b642e9d6bc8cbeacf4b884a9",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_32k.dscalar.nii"
+    },
+    {
+      "bytes": 496,
+      "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_COG.txt",
+      "sha256": "b3e53e4920f85a0a2761935799c92ab93f20436d3d17dc4d0184627fd69badf6",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_COG.txt"
+    },
+    {
+      "bytes": 285,
+      "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_label.txt",
+      "sha256": "f1c498182107b1a3ceae737f3c140e8053e045d0e9ec0a71bfa05ae8a17d2be5",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S2_3T_label.txt"
+    },
+    {
+      "bytes": 62865,
+      "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 67782,
+      "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 9773,
+      "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt",
+      "sha256": "3e1d352b2b65ba1c76b9847302c2ed0376ecc23884993474172af6af2ed03ee5",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt"
+    },
+    {
+      "bytes": 72501,
+      "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 77431,
+      "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 18843,
+      "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_label.txt",
+      "sha256": "e3d88e764a96b7a18dc3da2bfec48dc1657fde3b084a4ff199d633455a6e3354",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_label.txt"
+    },
+    {
+      "bytes": 3610868,
+      "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T.nii",
+      "sha256": "df86741fedcf5814cf9c91817f794f19b92e149f057335a5568b5fc32bb17bc7",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T.nii"
+    },
+    {
+      "bytes": 41787,
+      "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_1mm.nii.gz",
+      "sha256": "9a27efe66b4ebda412887f2a28187d9bbdf81f44b78c9dc051ab7c88c8f6798f",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_1mm.nii.gz"
+    },
+    {
+      "bytes": 9653,
+      "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_2009cAsym.nii.gz",
+      "sha256": "f996886fe9cc497b29b0502b8a202022152868c3880f7df8c4f0b07eddb2fd04",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_2009cAsym.nii.gz"
+    },
+    {
+      "bytes": 996104,
+      "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_32k.dscalar.nii",
+      "sha256": "a6cb0ab54d0905806aae5a778ca408e42c495637d9b6f05e012f693e82c9b070",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_32k.dscalar.nii"
+    },
+    {
+      "bytes": 779,
+      "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_COG.txt",
+      "sha256": "0ad4d21da08765d98d16a9bbca8cd03e32bcb6313aca688e48e8774197ab43e5",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_COG.txt"
+    },
+    {
+      "bytes": 533,
+      "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_label.txt",
+      "sha256": "66f0415163459e4b9e8524efeff138b8889a04f635c6e053f663c93fbacb215d",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S3_3T_label.txt"
+    },
+    {
+      "bytes": 63677,
+      "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "8028b3ab90a421fe3bac8f8a59cd59263c8d1c1e11107f4865eb5ac85fea3dd1",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 68540,
+      "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "ddbed68c55f9ad006ebea203a319364839e13f0d7f35ac3fdc683ed387f67330",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 10375,
+      "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_label.txt",
+      "sha256": "c118939a8d81bed1ba495923383b6a05871e996b3617e23b19de45a99c11119a",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_label.txt"
+    },
+    {
+      "bytes": 73288,
+      "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "a6568b75ec7920bc60262d8b10dfaf9bb9fdbddd518c7313b48ae7465b687d7f",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 78238,
+      "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "aa42d2ae2ae34f735391c8d36c327db88d662dc0ebc4ed370dff69b3560a2487",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 19445,
+      "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_label.txt",
+      "sha256": "98653ec054aacf4513fa828e49c9e22991b2d15f4200ecf134ba31c7e5af6869",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_label.txt"
+    },
+    {
+      "bytes": 3610868,
+      "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T.nii",
+      "sha256": "07346e8a5203147da617995bdeb57c91f61e36dc65c6407bf94d5d87bfc31ce3",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T.nii"
+    },
+    {
+      "bytes": 41880,
+      "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_1mm.nii.gz",
+      "sha256": "baef44adc46b9f4a5ebe1e2ac180693a9c63fc80af7b08743829d2dc4c1f9622",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_1mm.nii.gz"
+    },
+    {
+      "bytes": 9745,
+      "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_2009cAsym.nii.gz",
+      "sha256": "b7cbc4a73df19e2f0e00afb03e0bc8a112be934699ab61b9a07cf171f92d029a",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_2009cAsym.nii.gz"
+    },
+    {
+      "bytes": 996104,
+      "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_32k.dscalar.nii",
+      "sha256": "fb15eff2cece261c2c9b8e9debc188aec23bb3b8932b2f9449d18877395b0ad5",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_32k.dscalar.nii"
+    },
+    {
+      "bytes": 841,
+      "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_COG.txt",
+      "sha256": "d15c46610bf6a2c43f7c80298720c89bec58bd0c39df9693a3f0f0ba009e6ec2",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_COG.txt"
+    },
+    {
+      "bytes": 591,
+      "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_label.txt",
+      "sha256": "cf83c88cddc3254ced389be1788cd172db4a01cb00f205fdd428804d994b930b",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Tian_Subcortex_S4_3T_label.txt"
+    },
+    {
+      "bytes": 63810,
+      "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "f38a5a6d871b42c5ba837f77913d19bf474b6da839a812d3c04e7923be50a6db",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 68614,
+      "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "d62021b57de34ae9180e22bbac875a134921b87e3a7b273cca656d71e0ab67ec",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 10507,
+      "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_label.txt",
+      "sha256": "f6700621b90e174518b48951f242ce93d014277343af8bd7ed6e92040d678b95",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_label.txt"
+    },
+    {
+      "bytes": 73387,
+      "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+      "sha256": "900debf9864014c76bfc0c566f8a35348db4dcdecc4f01fe547723af0cf409bd",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz"
+    },
+    {
+      "bytes": 78323,
+      "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+      "sha256": "b105e68db7b716885c11cb80fc4fc147bc14d117a39850a34936fddee70728f6",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/MNIvolumetric/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz"
+    },
+    {
+      "bytes": 19577,
+      "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_label.txt",
+      "sha256": "0a7b8932e11687889d4230224b611dd6d856ff7a53315b6f6f3898cd95a04c88",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Cortex-Subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_label.txt"
+    },
+    {
+      "bytes": 12413,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/tian/yetianmed-subcortex_README.md",
+      "sha256": "c18e0c02aa182c212f94580f3e6cabc8dde1165ed2ebb6d4d8a06d0b495cefcd",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/README.md"
+    },
+    {
+      "bytes": 634,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/tian/MelbourneSubcortexAtlas_license.txt",
+      "sha256": "741ff060f1ab7a731edb6376fc43717139267e3841b82f4ab5ec402a6994b773",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/license.txt"
+    },
+    {
+      "bytes": 3255,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/tian/Group-Parcellation_README.md",
+      "sha256": "514c23a4ee0b57fa614d4b2e66c991e4c7371c6d41a79182fedbc077c9e0dc99",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/README.md"
+    },
+    {
+      "bytes": 288,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/tian/Group-Parcellation_3T_README.md",
+      "sha256": "4c56073b1dd64870b2cb290117721eba783beafd992a0ac03cb2b05708b40846",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/README.md"
+    },
+    {
+      "bytes": 81540,
+      "path": "docs/developer/atlas-preparation/subcortical/sources/tian/Nomenclature-subcortex-parcellation-hierarchy-3T.pdf",
+      "sha256": "8e485c27c8f5c9d23cde56cb90975c987232f97d594097d1182de50d2e7f04a1",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa/Group-Parcellation/3T/Subcortex-Only/Nomenclature-subcortex-parcellation-hierarchy-3T.pdf"
+    },
+    {
+      "bytes": 1091,
+      "path": "atlases/subcortical/cit168-probabilistic/source/CIT168_LICENSE.md",
+      "sha256": "ed9dd551a6777da0eb6489f4ccc71d2d3d6b2e2b7386701f5327f2705c8a0356",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/jmtyszka/CIT168-SubCorticalAtlas/master/LICENSE.md"
+    },
+    {
+      "bytes": 318,
+      "path": "atlases/subcortical/cit168-probabilistic/source/CIT168_repo_README.md",
+      "sha256": "366fb3fae0cbd168111813486e28d6d1917df869b0e74326b8d6ffb5b9650763",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/jmtyszka/CIT168-SubCorticalAtlas/master/README.md"
+    },
+    {
+      "bytes": 5317,
+      "path": "atlases/subcortical/cit168-probabilistic/source/CIT168_ITK-SNAP_labels.txt",
+      "sha256": "fdcd7c11b9b122740921f6f7911cd7e4028ad7116d6abb3425dff38aa92e2fff",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/jmtyszka/CIT168-SubCorticalAtlas/master/Contributions/labels.txt"
+    },
+    {
+      "bytes": 286,
+      "path": "atlases/subcortical/cit168-probabilistic/source/CIT168_Contributions_README.md",
+      "sha256": "4239647e32d9ed026f6a638a031c6ec08ab181170da49472b64dcff89ad31771",
+      "status": "downloaded",
+      "url": "https://raw.githubusercontent.com/jmtyszka/CIT168-SubCorticalAtlas/master/Contributions/README.md"
+    }
+  ],
+  "generated_by": "tmp/scripts/subcortical_pack/fetch_sources.py",
+  "n_failed": 1,
+  "n_jobs": 57,
+  "tian_source": {
+    "branch": "master",
+    "commit": "dcad93421ea8021d6c5738df0a915a2223cd82aa",
+    "raw_base": "https://raw.githubusercontent.com/yetianmed/subcortex/dcad93421ea8021d6c5738df0a915a2223cd82aa",
+    "repository": "https://github.com/yetianmed/subcortex"
+  }
+}

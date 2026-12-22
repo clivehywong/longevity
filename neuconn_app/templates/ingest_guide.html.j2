@@ -1,0 +1,501 @@
+{#-
+  Trusted template for the standalone in-app DICOM ingest guide.
+
+  Rendered ONLY by script/build_ingest_guide_html.py. The generator performs
+  every Markdown conversion and every HTML escaping step before it reaches this
+  template, so the template itself never escapes or re-formats content.
+
+  The template owns presentation only: the document shell, the inline CSS and
+  the single minimal inline script used for in-frame task navigation and the
+  colour-theme control. There is no external stylesheet, script, font or image.
+
+  The template also owns the document's single <h1>. Every heading the
+  generator produces is an <h2> or deeper, so the page title is never
+  competed with by a source-document title.
+
+  Output format
+  ------------
+  The rendered document is a **well-formed XHTML** document, not an HTML5
+  document. Streamlit's static file handler forces
+  ``Content-Type: text/plain`` + ``X-Content-Type-Options: nosniff`` for every
+  extension outside its safe list, and ``.html`` is not in that list, so an
+  ``.html`` artifact would be shown as source instead of rendered. ``.xml`` is
+  in the safe list, so the artifact is emitted as ``ingest_guide.xml`` with the
+  XHTML namespace.
+
+  Because of that, the CSS and the script must never contain a bare ``<`` or
+  ``&``: they stay PCDATA-safe and need no CDATA section, which also keeps the
+  file parseable as HTML5 if it is ever opened locally.
+-#}
+<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{{ title }}</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #4d5560;
+  --border: #d0d7de;
+  --surface: #f6f8fa;
+  --surface-strong: #f2f4f7;
+  --link: #0b5cad;
+  --link-underline: #a5c4e2;
+  --on-link: #ffffff;
+  --code-bg: #f2f4f7;
+  --code-border: #e2e6ea;
+  --pre-bg: #f6f8fa;
+  --pre-border: #d8dee4;
+  --table-head: #f2f4f7;
+  --nav-bg: #f6f8fa;
+  --focus: #0b5cad;
+  --shot-surface: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --fg: #e6edf3;
+    --muted: #9aa7b4;
+    --border: #30363d;
+    --surface: #161b22;
+    --surface-strong: #21262d;
+    --link: #6cb6ff;
+    --link-underline: #2f5d8a;
+    --on-link: #0d1117;
+    --code-bg: #21262d;
+    --code-border: #30363d;
+    --pre-bg: #161b22;
+    --pre-border: #30363d;
+    --table-head: #21262d;
+    --nav-bg: #161b22;
+    --focus: #6cb6ff;
+    --shot-surface: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --fg: #e6edf3;
+  --muted: #9aa7b4;
+  --border: #30363d;
+  --surface: #161b22;
+  --surface-strong: #21262d;
+  --link: #6cb6ff;
+  --link-underline: #2f5d8a;
+  --on-link: #0d1117;
+  --code-bg: #21262d;
+  --code-border: #30363d;
+  --pre-bg: #161b22;
+  --pre-border: #30363d;
+  --table-head: #21262d;
+  --nav-bg: #161b22;
+  --focus: #6cb6ff;
+  --shot-surface: #ffffff;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.guide {
+  box-sizing: border-box;
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 4rem 1.5rem;
+  overflow-wrap: break-word;
+}
+.guide-head {
+  border-bottom: 2px solid var(--border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.guide-title {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.75rem;
+  line-height: 1.25;
+}
+.guide-lede {
+  margin: 0 0 0.75rem 0;
+  color: var(--muted);
+}
+.guide-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.guide-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  font-size: 0.95rem;
+}
+.guide-nav a {
+  color: var(--link);
+  text-decoration: none;
+  border-bottom: 1px solid var(--link-underline);
+}
+.guide-nav a:hover,
+.guide-nav a:focus-visible {
+  text-decoration: underline;
+}
+.theme-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+.theme-control-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+.theme-control button {
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+}
+.theme-control button[aria-pressed="true"] {
+  background: var(--link);
+  color: var(--on-link);
+  border-color: var(--link);
+  font-weight: 600;
+}
+.guide-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 2rem;
+}
+.task-index-nav {
+  position: sticky;
+  top: 1rem;
+  flex: 0 0 17.5rem;
+  width: 17.5rem;
+  max-width: 18.75rem;
+  box-sizing: border-box;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--nav-bg);
+  font-size: 0.875rem;
+}
+.task-index-nav h2 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+}
+.task-index-list {
+  list-style: none;
+  margin: 0 0 0.75rem 0;
+  padding: 0;
+}
+.task-index-list li {
+  margin: 0 0 0.4rem 0;
+}
+.task-index-list a,
+.task-index-extra a {
+  color: var(--link);
+  text-decoration: none;
+}
+.task-index-list a:hover,
+.task-index-list a:focus-visible,
+.task-index-extra a:hover,
+.task-index-extra a:focus-visible {
+  text-decoration: underline;
+}
+.task-index-extra {
+  margin: 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}
+.guide-content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.guide section {
+  display: block;
+}
+h1, h2, h3, h4, h5, h6 {
+  line-height: 1.3;
+  margin: 1.75rem 0 0.5rem 0;
+  scroll-margin-top: 0.5rem;
+}
+h1 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+h2 { font-size: 1.3rem; }
+h3 { font-size: 1.12rem; }
+h4 { font-size: 1rem; }
+p {
+  margin: 0 0 0.75rem 0;
+}
+a {
+  color: var(--link);
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.backlink {
+  margin: 0 0 0.75rem 0;
+  font-size: 0.85rem;
+}
+.backlink a {
+  color: var(--link);
+  text-decoration: none;
+}
+.backlink a:hover,
+.backlink a:focus-visible {
+  text-decoration: underline;
+}
+ul, ol {
+  margin: 0 0 0.9rem 0;
+  padding-left: 1.5rem;
+}
+li {
+  margin: 0 0 0.35rem 0;
+}
+li > p {
+  margin-bottom: 0.5rem;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.9em;
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  border-radius: 3px;
+  padding: 0.05em 0.3em;
+}
+pre {
+  margin: 0 0 1rem 0;
+  padding: 0.75rem 0.9rem;
+  background: var(--pre-bg);
+  border: 1px solid var(--pre-border);
+  border-radius: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  white-space: pre;
+  display: block;
+}
+.table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 1rem 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+}
+th, td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+th {
+  background: var(--table-head);
+  font-weight: 600;
+}
+figure.shot {
+  margin: 0 0 1rem 0;
+}
+figure.shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--shot-surface);
+}
+figure.shot figcaption {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.repo-path {
+  white-space: nowrap;
+}
+@media (max-width: 60rem) {
+  .guide {
+    padding: 1rem 1rem 3rem 1rem;
+  }
+  .guide-layout {
+    display: block;
+  }
+  .task-index-nav {
+    position: static;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    margin: 0 0 1.5rem 0;
+  }
+  .task-index-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .task-index-list li {
+    margin: 0;
+  }
+}
+</style>
+</head>
+<body>
+<main class="guide">
+<header class="guide-head">
+<h1 class="guide-title">{{ title }}</h1>
+<p class="guide-lede">{{ lede }}</p>
+<div class="guide-toolbar">
+<nav class="guide-nav" aria-label="Guide sections">
+{% for item in nav_items -%}
+<a href="#{{ item.id }}">{{ item.label }}</a>
+{% endfor -%}
+</nav>
+<div class="theme-control" role="group" aria-label="Colour theme">
+<span class="theme-control-label">Theme</span>
+<button type="button" data-theme-option="light" aria-pressed="false">Light</button>
+<button type="button" data-theme-option="dark" aria-pressed="false">Dark</button>
+<button type="button" data-theme-option="system" aria-pressed="true">System</button>
+</div>
+</div>
+</header>
+<div class="guide-layout">
+<nav class="task-index-nav" aria-labelledby="task-index-nav-heading">
+<h2 id="task-index-nav-heading">Tasks</h2>
+<ol class="task-index-list">
+{% for item in task_nav_items -%}
+<li><a href="#{{ item.id }}">{{ item.label }}</a></li>
+{% endfor -%}
+</ol>
+<p class="task-index-extra"><a href="#{{ detail_section_id }}">{{ detail_section_label }}</a></p>
+</nav>
+<div class="guide-content">
+{{ body }}
+</div>
+</div>
+</main>
+<script type="text/javascript">
+(function () {
+  "use strict";
+  var STORAGE_KEY = "{{ theme_storage_key }}";
+  var root = document.documentElement;
+
+  function readStored() {
+    try {
+      return window.localStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function writeStored(value) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, value);
+    } catch (error) {
+      return;
+    }
+  }
+
+  function isExplicitTheme(value) {
+    if (value === "light") { return true; }
+    if (value === "dark") { return true; }
+    return false;
+  }
+
+  function syncButtons(preference) {
+    var buttons = document.querySelectorAll("[data-theme-option]");
+    var index = 0;
+    while (index !== buttons.length) {
+      var button = buttons[index];
+      var selected = button.getAttribute("data-theme-option") === preference;
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+      index = index + 1;
+    }
+  }
+
+  function apply(preference) {
+    if (isExplicitTheme(preference)) {
+      root.setAttribute("data-theme", preference);
+    } else {
+      root.removeAttribute("data-theme");
+    }
+    syncButtons(preference);
+  }
+
+  var stored = readStored();
+  if (!isExplicitTheme(stored)) {
+    if (stored !== "system") {
+      stored = "system";
+    }
+  }
+  apply(stored);
+
+  document.addEventListener("click", function (event) {
+    var node = event.target;
+    while (node) {
+      if (node.nodeType === 1) { break; }
+      node = node.parentNode;
+    }
+    if (!node) { return; }
+
+    var option = node.closest ? node.closest("[data-theme-option]") : null;
+    if (option) {
+      var preference = option.getAttribute("data-theme-option");
+      writeStored(preference);
+      apply(preference);
+      return;
+    }
+
+    var anchor = node.closest ? node.closest("a[href]") : null;
+    if (!anchor) { return; }
+    var href = anchor.getAttribute("href") || "";
+    if (href.charAt(0) !== "#") { return; }
+    if (href.length === 1) { return; }
+    var target = document.getElementById(href.slice(1));
+    if (!target) { return; }
+    event.preventDefault();
+    target.scrollIntoView({ block: "start", inline: "nearest" });
+  });
+})();
+</script>
+</body>
+</html>

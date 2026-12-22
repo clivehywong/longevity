@@ -1,0 +1,109 @@
+{
+  "deviations": [
+    {
+      "approved_file_hashes": {
+        "script/cal_voxel_design.py": "f81188a02d7367513ccf0c80435c746cd5c0e3e76e29c261a7c53d453d8dd724",
+        "script/cal_voxel_generate.py": "2283596f0b1da6a347d262cadd3f5445df21dc6eb62e6b0a9e0e73c6ece1ccb3"
+      },
+      "authorisation": "CAL-VOXEL closeout instruction of 2026-12-22 (scientific review / validator notes): keep the baseline_score deviation allowed with an explicit record, and record the baseline constants in a dated deviation note without editing the preregistration.",
+      "behaviour": {
+        "earliest_retained_artefact_utc": "2026-12-22T02:18:14Z",
+        "earliest_retained_run_postdates_fix": true,
+        "fix_applied_utc": "2026-12-22T02:17:52Z",
+        "scalar_is_inert": "The scalar column is a compile-time cohort pre-check only. The engine rebuilds the per-voxel baseline regressor from the baseline map; the scalar is never the regressor.",
+        "separate_rng_stream": "baseline_score is drawn from `numpy.random.default_rng([seed, 20261222])`, a stream that is independent of the map stream, so the declared map draw order is untouched."
+      },
+      "change": "Three constants were added to `script/cal_voxel_design.py` and the generator now writes a `baseline_score` column to participants.tsv.",
+      "constants_added": {
+        "script/cal_voxel_design.py": {
+          "BASELINE_SCORE_MEAN": 100.0,
+          "BASELINE_SCORE_SD": 15.0,
+          "BASELINE_SCORE_STREAM_TAG": 20261222
+        }
+      },
+      "dated": "2026-12-22",
+      "does_not_change": [
+        "any acceptance criterion (C1/C2/C3/C4)",
+        "any seed (null, effect, supplementary, pilot)",
+        "the planted effect (shape, sigma, amplitude, centre, placement)",
+        "the mask, the bounding box and the geometry",
+        "the cohort size, group balance and the declared missingness",
+        "any estimator configuration or spec",
+        "any retained run result, record, log or raw map"
+      ],
+      "files": [
+        "script/cal_voxel_design.py",
+        "script/cal_voxel_generate.py"
+      ],
+      "id": "DEV-01-baseline-score-column",
+      "reason": "The preregistered ANCOVA spec declares a baseline covariate named `baseline_score` and lists it in `main_effects`. The shipped compiler additionally requires a column of that name to be present in the analysis table as a cohort pre-check; the first ANCOVA run failed with `[missing_column] model variable 'baseline_score' is not present in the analysis table`. The generator did not supply the column.",
+      "reviewed": true,
+      "verification": {
+        "at_the_time": "Immediately after the fix, the regenerated effect-seed-21000 dataset was compared map by map against the pre-fix dataset: all 77 maps were bit-identical. That comparison ran in a temporary directory and the pre-fix dataset has since been deleted, so it is NOT universally auditable now and is reported as a statement of what was checked at the time.",
+        "independently_reconstructible": "The current generator can be re-run for any sampled seed and its maps compared bit-for-bit against the retained dataset (`python script/cal_voxel_harness.py verify-dataset --work ... --seed <seed> [--effect]`). This reproduces the retained simulated data, which is what makes the retained study results auditable for the sampled seeds; it does not re-prove the original pre-fix comparison.",
+        "sampled_reconstruction": "See tmp/test-results/cal-voxel-closeout-fixes-20261222/ for the sampled-seed reconstruction evidence produced during the 2026-12-22 closeout."
+      }
+    },
+    {
+      "approved_file_hashes": {
+        "script/cal_voxel_harness.py": "b5a33107dbcc3bc8464cc9dd9e2595b943cd282677a1d98fcfe2190c982b8dbe"
+      },
+      "authorisation": "CAL-VOXEL closeout instruction of 2026-12-22 (scientific review / validator notes): add a code/criteria/seed/spec integrity gate, read verdict thresholds from the frozen preregistration, and do not retroactively invalidate retained results.",
+      "behaviour": {
+        "aggregate_output": "`aggregate` accepts `--output`, so the retained evidence file is never overwritten by a re-aggregation.",
+        "code_hash_drift_reporting": "The evidence records executed-versus-preregistered code hashes and lists the files that changed.",
+        "contrast_df_map": "The per-contrast df map is read from `contrast_df.nii.gz` (falling back to `df.nii.gz`).",
+        "failure_policy_runs": "A run refused by the failure-fraction policy is recorded as `inference_refused_by_failure_policy` and is reported, never silently dropped from the C1/C2 denominator. No run in this study hit that state.",
+        "frozen_thresholds": "Verdict thresholds are read from the frozen preregistration payload, never from the live `design.CRITERIA` mapping.",
+        "integrity_gate": "Before `prepare` (when a preregistration already exists), `run-one` and `run-all`, the harness compares the current code hashes, criteria constants, seed sets and estimator-spec hashes against the frozen preregistration and refuses on any uncovered drift. A drift is covered only by a record in `docs/developer/cal-voxel-deviations.json` carrying `reviewed: true` and a non-empty `authorisation`.",
+        "verify_dataset": "A `verify-dataset` subcommand reconstructs a sampled seed's dataset into a temporary directory and compares every map bit-for-bit against the retained dataset."
+      },
+      "change": "Aggregation and integrity corrections in `script/cal_voxel_harness.py`.",
+      "dated": "2026-12-22",
+      "does_not_change": [
+        "any acceptance criterion (C1/C2/C3/C4)",
+        "any seed (null, effect, supplementary, pilot)",
+        "the planted effect (shape, sigma, amplitude, centre, placement)",
+        "the mask, the bounding box and the geometry",
+        "the cohort size, group balance and the declared missingness",
+        "any estimator configuration or spec",
+        "any retained run result, record, log or raw map",
+        "the retained evidence file tmp/cal-voxel/evidence/cal-voxel-evidence.json"
+      ],
+      "executed_harness": {
+        "current_harness_is_not_the_executed_one": true,
+        "record_level_equivalence": {
+          "established_by": [
+            "independent recomputation from the retained maps (generator re-run for sampled seeds, every map compared bit-for-bit: 5 seeds, 77/77 each)",
+            "exact re-aggregation of the retained per-seed records with the current frozen-threshold code, reproducing verdicts, null summaries and effect entries identical to the retained evidence"
+          ],
+          "limitation": "This is a statement that the retained records are reproducible from the retained inputs and records. It is not a claim that the executed source can be re-inspected, and it does not make the current harness the executed one.",
+          "not_established_by": "retaining or re-inspecting the intermediate harness source"
+        },
+        "recorded_in": "tmp/cal-voxel/evidence/cal-voxel-evidence.json -> code_hashes.executed['script/cal_voxel_harness.py']",
+        "sha256": "8a98ad7b8dbc803d04b431708b172936dc0278146538dad01b929ddb39b3fbbc",
+        "statement": "The harness that actually executed the study is this intermediate version. It is NOT the harness currently in this worktree, and its source is not archived: the file was edited again during the closeout and the intermediate content was not preserved."
+      },
+      "files": [
+        "script/cal_voxel_harness.py"
+      ],
+      "id": "DEV-02-harness-integrity-and-aggregation",
+      "interim_aggregation": {
+        "created_utc": "2026-12-22T02:37Z",
+        "last_source_change_before_interim_utc": {
+          "script/cal_voxel_design.py": "2026-12-22T02:17:58Z",
+          "script/cal_voxel_generate.py": "2026-12-22T02:17:52Z",
+          "script/cal_voxel_harness.py": "2026-12-22T02:13:56Z"
+        },
+        "no_tuning_possible": "No code, design constant or estimator spec changed between the interim aggregation and the final one, so no tuning was possible from having seen the interim numbers. Run chronology is unchanged.",
+        "overwritten_utc": "2026-12-22T04:48Z",
+        "statement": "An interim aggregation was created while the MixedLM null batch was still running and the retained evidence file was later overwritten by the final aggregation after all runs completed. The interim payload is not retained."
+      },
+      "reason": "The harness was corrected after the preregistration was frozen. None of the corrections touches the analysis, the data or the criteria.",
+      "reviewed": true
+    }
+  ],
+  "note": "Dated deviation records for the CAL-VOXEL study. The immutable preregistration is never edited; every difference between the current sources and the code hashes frozen in the preregistration must be covered by a record here, and the harness refuses to prepare, run or aggregate when a drift is not covered. A record is only honoured when it carries `reviewed: true` and a non-empty `authorisation` string.",
+  "preregistration_sha256": "6472ab3c64bfcc7a6881c61f1619cbad135fbc76df4ec9123f9441222f8878f4",
+  "study_id": "CAL-VOXEL-2026-12-22"
+}

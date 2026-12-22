@@ -25,7 +25,6 @@ sys.path.insert(0, str(REPO_ROOT))
 from utils import ui_help  # noqa: E402
 
 from tests.e2e import conftest as cf  # noqa: E402
-from tests.ui_inventory import a1_native_probe as probe  # noqa: E402
 
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 pytestmark = pytest.mark.slow
@@ -72,10 +71,12 @@ def graph_app(tmp_path_factory):
     )
 
     # The page's subject/session pickers are driven by XcpdDiscovery, and the
-    # page resolves bids_root from paths.bids_dir, so every derivative tree must
-    # live under bids/.
+    # viewer resolves its root through the canonical
+    # ``neuconn_app.config.get_project_root``, so every derivative tree lives
+    # under the project root — never under ``bids/``, which is what
+    # ``paths.bids_dir`` names.
     xcpd = (
-        bids
+        project_root
         / "derivatives"
         / "preprocessing"
         / "xcpd"
@@ -93,7 +94,7 @@ def graph_app(tmp_path_factory):
     # A synthetic symmetric relmat TSV: first column is a row index, the header
     # carries the parcel labels.
     net_dir = (
-        bids
+        project_root
         / "derivatives"
         / "connectivity"
         / PIPELINE
@@ -212,17 +213,6 @@ def _open_network_viewer(page):
     page.wait_for_timeout(6_000)
 
 
-def _page_factory(browser):
-    session = probe.BrowserSession.from_browser(browser)
-    context = session.ensure()
-    page = context.new_page()
-    # Fail on any non-local request. An iframe assertion alone would not catch
-    # an external script, stylesheet, font or image fetch, so every request is
-    # inspected.
-    page.on("request", _record_external_request)
-    return session, page
-
-
 #: Populated by :func:`_record_external_request` for the current page.
 EXTERNAL_REQUESTS: list[str] = []
 
@@ -247,82 +237,74 @@ def _assert_no_external_requests() -> None:
     )
 
 
-def test_graph_presentation_renders_with_canonical_help(browser, graph_app) -> None:
+def test_graph_presentation_renders_with_canonical_help(graph_app, probe_page) -> None:
     """The optional Graph presentation and its four new controls."""
     EXTERNAL_REQUESTS.clear()
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, graph_app)
-        _open_network_viewer(page)
+    session, page = probe_page(_record_external_request)
+    _sign_in(page, graph_app)
+    _open_network_viewer(page)
 
-        expect(page.get_by_text("Network Connectivity", exact=False).first).to_be_visible(
+    expect(page.get_by_text("Network Connectivity", exact=False).first).to_be_visible(
+        timeout=60_000
+    )
+    # The synthetic relmat really loaded (Streamlit renders **bold** as
+    # actual bold, so match the rendered text, not the markdown source).
+    expect(page.get_by_text("Atlas:", exact=False).first).to_be_visible(
+        timeout=60_000
+    )
+    assert ATLAS in page.locator("body").inner_text()
+
+    page.get_by_text("Graph presentation", exact=False).first.click()
+    page.wait_for_timeout(4_000)
+
+    for label in GRAPH_TOOLTIPS:
+        expect(page.get_by_text(label, exact=True).first).to_be_visible(
             timeout=60_000
         )
-        # The synthetic relmat really loaded (Streamlit renders **bold** as
-        # actual bold, so match the rendered text, not the markdown source).
-        expect(page.get_by_text("Atlas:", exact=False).first).to_be_visible(
-            timeout=60_000
+
+    # Hover each control's own tooltip icon and assert the exact canonical
+    # tooltip text, because Streamlit 1.51 renders help= only on hover.
+    for label, tooltip in GRAPH_TOOLTIPS.items():
+        testid = (
+            "stSelectbox"
+            if label in ("Graph level", "Graph layout")
+            else ("stSlider" if "threshold" in label else "stNumberInput")
         )
-        assert ATLAS in page.locator("body").inner_text()
+        widget = (
+            page.locator(f'[data-testid="{testid}"]')
+            .filter(has_text=label)
+            .first
+        )
+        icon = widget.locator('[data-testid="stTooltipHoverTarget"]').first
+        icon.hover()
+        page.wait_for_timeout(1_500)
+        assert tooltip in page.locator("body").inner_text(), (
+            f"canonical help for {label!r} not rendered: {tooltip!r}"
+        )
 
-        page.get_by_text("Graph presentation", exact=False).first.click()
-        page.wait_for_timeout(4_000)
-
-        for label in GRAPH_TOOLTIPS:
-            expect(page.get_by_text(label, exact=True).first).to_be_visible(
-                timeout=60_000
-            )
-
-        # Hover each control's own tooltip icon and assert the exact canonical
-        # tooltip text, because Streamlit 1.51 renders help= only on hover.
-        for label, tooltip in GRAPH_TOOLTIPS.items():
-            testid = (
-                "stSelectbox"
-                if label in ("Graph level", "Graph layout")
-                else ("stSlider" if "threshold" in label else "stNumberInput")
-            )
-            widget = (
-                page.locator(f'[data-testid="{testid}"]')
-                .filter(has_text=label)
-                .first
-            )
-            icon = widget.locator('[data-testid="stTooltipHoverTarget"]').first
-            icon.hover()
-            page.wait_for_timeout(1_500)
-            assert tooltip in page.locator("body").inner_text(), (
-                f"canonical help for {label!r} not rendered: {tooltip!r}"
-            )
-
-        # A plotly figure is present, no iframe was introduced, and no
-        # non-local request of any kind was made.
-        assert page.locator(".js-plotly-plot").count() >= 1
-        assert page.locator("iframe").count() == 0
-        _assert_no_external_requests()
-    finally:
-        page.close()
-        session.close()
+    # A plotly figure is present, no iframe was introduced, and no
+    # non-local request of any kind was made.
+    assert page.locator(".js-plotly-plot").count() >= 1
+    assert page.locator("iframe").count() == 0
+    _assert_no_external_requests()
 
 
-def test_existing_selectors_and_top_edges_are_unchanged(browser, graph_app) -> None:
+def test_existing_selectors_and_top_edges_are_unchanged(graph_app, probe_page) -> None:
     """Stage A must not disturb the pre-existing Network Viewer behaviour."""
     EXTERNAL_REQUESTS.clear()
-    session, page = _page_factory(browser)
-    try:
-        _sign_in(page, graph_app)
-        _open_network_viewer(page)
+    session, page = probe_page(_record_external_request)
+    _sign_in(page, graph_app)
+    _open_network_viewer(page)
 
-        for label in ("Atlas", "Measure", "Top edges"):
-            expect(page.get_by_text(label, exact=True).first).to_be_visible(
-                timeout=60_000
-            )
+    for label in ("Atlas", "Measure", "Top edges"):
+        expect(page.get_by_text(label, exact=True).first).to_be_visible(
+            timeout=60_000
+        )
 
-        page.get_by_text("Top 30 edges by |value|", exact=False).first.click()
-        page.wait_for_timeout(3_000)
-        assert "parcel_i" in page.content()
+    page.get_by_text("Top 30 edges by |value|", exact=False).first.click()
+    page.wait_for_timeout(3_000)
+    assert "parcel_i" in page.content()
 
-        # The atlas-aware aggregation expander still exists.
-        assert "Network aggregation" in page.content()
-        _assert_no_external_requests()
-    finally:
-        page.close()
-        session.close()
+    # The atlas-aware aggregation expander still exists.
+    assert "Network aggregation" in page.content()
+    _assert_no_external_requests()

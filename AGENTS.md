@@ -18,8 +18,11 @@ Only these files may exist at the repository root:
 | `QUICK_START.md` | User-facing navigation entry point |
 | `pytest.ini` | Pytest configuration |
 | `.gitignore` | Git ignore rules |
+| `.streamlit/config.toml` | Intentional static-guide configuration: `enableStaticServing` so Streamlit serves `neuconn_app/static/` at `/app/static/` when the app is launched from the repository root (the E2E lane and CI use this form). The published set is an exact allowlist of the three generated, synthetic-only task guides; see `docs/developer/task-guide-architecture.md`. |
 
 **Note**: Study metadata is in `bids/participants.tsv` (BIDS standard). Root files `.coverage` and `qc_status.json` are gitignored.
+
+`.streamlit/` is the **only** root directory permitted by this whitelist, and it exists solely to carry that one file.
 
 ### Hard rules
 
@@ -189,12 +192,21 @@ All connectivity analysis outputs are organized by:
 
 ### Subject-level seed-to-whole-brain
 
+The runtime layout is **subject-first**: `<pipeline>/sub-<ID>/ses-<session>/seed/<seed-id>/`.
+The atlas and the seed are encoded inside the seed directory and the filenames, not
+as path levels. This is what `script/compute_seed_connectivity_xcpd.py` writes and
+what the app's viewer reads; see
+`docs/user/workflows/connectivity-analysis.md`.
+
 ```
-derivatives/connectivity/<pipeline>/<atlas>/<seed>/sub-<ID>/ses-<session>/
-    *_zmap.nii.gz           # Fisher z-transformed correlation map
-    *_mask.nii.gz           # Seed mask used
-    metadata.json           # Processing parameters
+derivatives/connectivity/<pipeline>/sub-<ID>/ses-<session>/seed/<seed-id>/
+    *_atlas-<atlas>_measure-<measure>_seed-to-parcel.tsv
+    *_measure-<measure>_seed-to-voxel_zmap.nii.gz   # Fisher z-transformed correlation map
+    *_meta.json                                     # Processing parameters, incl. the mask used
 ```
+
+`<seed-id>` is the filesystem-safe identifier derived from the seed spec
+(`atlas-<atlas>:<parcel>`, `sphere:…` or `nifti:…`).
 
 ### Group-level seed-to-whole-brain
 
@@ -225,15 +237,16 @@ New model types (e.g. `longitudinal/`, `covariate_age/`) should be added as addi
 
 ### Network connectivity (atlas-based)
 
-```
-derivatives/connectivity/<pipeline>/<atlas>/network/sub-<ID>/ses-<session>/
-    connectivity_matrix.h5  # Full ROI×ROI matrix
-    network_stats.csv       # Network-level summary statistics
+Subject-level matrices are subject-first as well, with the atlas as a directory
+under `network/`:
 
-derivatives/connectivity/<pipeline>/<atlas>/network/group/
-    group_matrix.h5         # Group-level connectivity matrices
-    group_stats.csv         # Statistical comparisons
 ```
+derivatives/connectivity/<pipeline>/sub-<ID>/ses-<session>/network/atlas-<atlas>/
+    <subject>_<session>_atlas-<atlas>_measure-<measure>_relmat[-z].tsv
+```
+
+Group-level matrix outputs live under
+`derivatives/connectivity/<pipeline>/group/matrix/<kind>/…`.
 
 ### Key: networks are defined by predefined atlases (sets of ROIs), NOT individual seeds.
 
@@ -281,6 +294,7 @@ longevity/
 ├── QUICK_START.md         # User navigation entry point
 ├── group.csv              # Study design metadata
 ├── pytest.ini             # Test configuration
+├── .streamlit/            # Intentional static-guide configuration (config.toml only)
 │
 ├── bids/                  # BIDS raw data (sub-033 to sub-082)
 ├── derivatives/           # All analysis outputs

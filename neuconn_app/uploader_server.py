@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlparse
 
-from .utils.auth import audit_event, load_users
+from .utils.auth import audit_event, can_access_project, current_account
 from .utils.ingest_jobs import (
     create_job,
     job_paths,
@@ -59,8 +59,8 @@ from .utils.uploader_auth import verify_token
 MAX_TOTAL_BYTES = int(float(os.environ.get("NEUCONN_UPLOAD_MAX_GB", "20")) * 1024**3)
 MAX_FILES = int(os.environ.get("NEUCONN_UPLOAD_MAX_FILES", "50000"))
 MAX_CHUNK_BYTES = int(os.environ.get("NEUCONN_UPLOAD_CHUNK_MB", "64")) * 1024**2
-# Subject/session folders may carry extra text, e.g. "sub-002 dicom".
-# The captured labels are normalized to sub-002 / ses-01.
+# Subject/session folders may carry extra text, e.g. "sub-962 dicom".
+# The captured labels are normalized to sub-962 / ses-01.
 SUBJECT_SESSION_RE = re.compile(
     r"(?:^|/)(sub-[A-Za-z0-9]+)[^/]*/(ses-[A-Za-z0-9]+)[^/]*(?:/|$)",
     re.IGNORECASE,
@@ -95,17 +95,24 @@ def _save_manifest(project, upload_id: str, data: Dict[str, Any]) -> None:
 
 
 def _authorise(project, payload: Dict[str, Any]) -> Dict[str, Any]:
+    """Authorise an upload request against a freshly resolved account.
+
+    Every preflight/init/chunk/finish request re-reads the users file, so a
+    signed token cannot outlive a disabled, deleted, malformed or role-invalid
+    account, nor a revoked project assignment. There is no role fallback: the
+    audit role always comes from the current account record.
+    """
+
     auth = auth_settings()
-    users = load_users(auth)
     username = str(payload.get("u", ""))
-    record = users.get(username)
-    if not record or record.get("disabled"):
+    user = current_account(auth, username)
+    if user is None:
         raise PermissionError("Account is not active.")
-    if record.get("role") != "admin" and project.id not in record.get("projects", []):
+    if not can_access_project(user, project.id):
         raise PermissionError("Account is not assigned to this project.")
     return {
-        "username": username,
-        "role": record.get("role", "ra"),
+        "username": user["username"],
+        "role": user["role"],
         "auth": auth,
     }
 
@@ -154,7 +161,7 @@ def _group_files(
             sample = "\n".join(unmatched[:8])
             raise ValueError(
                 "Batch uploads require a sub-*/ses-* path. "
-                "Extra folder text such as 'sub-002 dicom' is allowed. "
+                "Extra folder text such as 'sub-962 dicom' is allowed. "
                 f"{len(unmatched)} file(s) did not match, for example:\n{sample}"
             )
     else:

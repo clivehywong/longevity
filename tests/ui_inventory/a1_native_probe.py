@@ -288,6 +288,52 @@ def synthetic_server(root: Path, port: int) -> Iterator[str]:
             proc.wait(timeout=15)
 
 
+#: How many nested ``requestAnimationFrame`` callbacks must fire before a
+#: screenshot is attempted. Two frames guarantee that at least one frame has
+#: been committed by the compositor and that the following frame's callbacks
+#: have been scheduled against it. The chain is strictly bounded: it resolves
+#: after exactly this many frames and can never loop.
+PAINT_READY_FRAMES = 2
+
+#: Injected into the page immediately before the single screenshot call.
+PAINT_READY_EXPRESSION = """\
+(frames) => new Promise((resolve) => {
+  let remaining = frames;
+  const step = () => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      resolve(remaining);
+      return;
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+})
+"""
+
+
+def await_paint_readiness(page, name: str) -> None:
+    """Block until the renderer has committed a frame for *page*.
+
+    This is **synchronization, not a screenshot-failure workaround**: it does
+    not retry, does not substitute an alternative capture path, does not sleep
+    and does not weaken any assertion. It only removes a first-paint race in
+    which ``Page.captureScreenshot`` can be issued before the compositor has
+    produced a frame for a freshly created page.
+
+    A readiness failure is surfaced loudly as :class:`ScreenshotCaptureError`
+    and the caller must NOT then attempt a screenshot: an unsynchronized
+    capture would be exactly the degraded evidence this module refuses to
+    produce.
+    """
+    try:
+        page.evaluate(PAINT_READY_EXPRESSION, PAINT_READY_FRAMES)
+    except Exception as exc:  # noqa: BLE001
+        raise ScreenshotCaptureError(
+            f"paint-readiness synchronization failed for {name}: {exc}"
+        ) from exc
+
+
 def capture_failure_screenshot(
     page,
     name: str,
@@ -300,6 +346,12 @@ def capture_failure_screenshot(
     Per repository policy, screenshot failures must never be worked around.
     Callers must treat a raised error as a distinct, immediate failure.
 
+    Before the single ``page.screenshot(...)`` call the page is synchronized
+    with :func:`await_paint_readiness` so a frame has been committed. That is
+    synchronization only: the capture itself is unchanged (one call, same path,
+    ``full_page=True``), and a readiness failure aborts *before* any screenshot
+    is attempted.
+
     ``capture_log`` is a CALLER-OWNED per-run list. Only captures appended to it
     become native evidence. This module deliberately never globs the shared
     result directory: unrelated or historical artifacts must never influence the
@@ -310,6 +362,7 @@ def capture_failure_screenshot(
     target_dir = directory if directory is not None else SCREENSHOT_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
     target = target_dir / f"{name}.png"
+    await_paint_readiness(page, name)
     try:
         page.screenshot(path=str(target), full_page=True)
     except Exception as exc:  # noqa: BLE001

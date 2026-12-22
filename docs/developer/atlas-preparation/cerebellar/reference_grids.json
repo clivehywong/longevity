@@ -1,0 +1,1206 @@
+{
+  "live_root_used": "/home/clivewong/proj/longevity",
+  "templateflow_root_used": "/home/clivewong/.cache/templateflow",
+  "pack_used": "/tmp/opencode/longevity-neuconn-remediation/atlases/cerebellum",
+  "docs_out_used": "/tmp/opencode/longevity-neuconn-remediation/docs/developer/atlas-preparation/cerebellar",
+  "references": {
+    "tpl-MNI152NLin6AsymC": {
+      "path": "/tmp/opencode/longevity-neuconn-remediation/atlases/cerebellum/templates/tpl-MNI152NLin6AsymC_T1w.nii",
+      "shape": [
+        153,
+        103,
+        84
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          76.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -108.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "LAS",
+      "qform_code": 2,
+      "sform_code": 2,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "cropped",
+      "sform_code_meaning": "aligned_anat",
+      "id": "tpl-MNI152NLin6AsymC",
+      "available": true,
+      "space": "MNI152NLin6AsymC",
+      "note": "cerebellar-only crop, DiedrichsenLab, in this pack",
+      "origin": "pack",
+      "world_box": {
+        "min": [
+          -76.0,
+          -108.0,
+          -72.0
+        ],
+        "max": [
+          76.0,
+          -6.0,
+          11.0
+        ]
+      }
+    },
+    "tpl-MNI152NLin2009cSymC": {
+      "path": "/tmp/opencode/longevity-neuconn-remediation/atlases/cerebellum/templates/tpl-MNI152NLin2009cSymC_T1w.nii",
+      "shape": [
+        153,
+        100,
+        79
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -76.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -103.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -70.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 2,
+      "sform_code": 2,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "cropped",
+      "sform_code_meaning": "aligned_anat",
+      "id": "tpl-MNI152NLin2009cSymC",
+      "available": true,
+      "space": "MNI152NLin2009cSymC",
+      "note": "cerebellar-only crop of the 2009c symmetric template, in this pack",
+      "origin": "pack",
+      "world_box": {
+        "min": [
+          -76.0,
+          -103.0,
+          -70.0
+        ],
+        "max": [
+          76.0,
+          -4.0,
+          8.0
+        ]
+      }
+    },
+    "tpl-SUIT": {
+      "path": "/tmp/opencode/longevity-neuconn-remediation/atlases/cerebellum/templates/tpl-SUIT_T1w.nii",
+      "shape": [
+        141,
+        95,
+        87
+      ],
+      "dtype": "float64",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -70.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -100.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -75.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 2,
+      "sform_code": 2,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "warped spm - algebra",
+      "sform_code_meaning": "aligned_anat",
+      "id": "tpl-SUIT",
+      "available": true,
+      "space": "SUIT",
+      "note": "Diedrichsen cerebellar-only template, in this pack",
+      "origin": "pack",
+      "world_box": {
+        "min": [
+          -70.0,
+          -100.0,
+          -75.0
+        ],
+        "max": [
+          70.0,
+          -6.0,
+          11.0
+        ]
+      }
+    },
+    "templateflow-MNI152NLin6Asym-res01": {
+      "path": "/home/clivewong/.cache/templateflow/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-01_desc-brain_T1w.nii.gz",
+      "shape": [
+        182,
+        218,
+        182
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -91.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "FSL3.3",
+      "sform_code_meaning": "mni_152",
+      "id": "templateflow-MNI152NLin6Asym-res01",
+      "available": true,
+      "space": "MNI152NLin6Asym",
+      "note": "TemplateFlow full-brain 1 mm (desc-brain variant; the plain T1w in the local cache is a 0-byte placeholder)",
+      "origin": "templateflow",
+      "world_box": {
+        "min": [
+          -91.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          91.0,
+          109.0
+        ]
+      }
+    },
+    "templateflow-MNI152NLin6Asym-res01-schaefer": {
+      "path": "/home/clivewong/.cache/templateflow/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-01_atlas-Schaefer2018_desc-400Parcels7Networks_dseg.nii.gz",
+      "shape": [
+        182,
+        218,
+        182
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -91.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "FreeSurfer May 13 2013",
+      "sform_code_meaning": "mni_152",
+      "id": "templateflow-MNI152NLin6Asym-res01-schaefer",
+      "available": true,
+      "space": "MNI152NLin6Asym",
+      "note": "TemplateFlow 1 mm atlas on the same grid, used to cross-check the T1w grid",
+      "origin": "templateflow",
+      "world_box": {
+        "min": [
+          -91.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          91.0,
+          109.0
+        ]
+      }
+    },
+    "templateflow-MNI152NLin6Asym-res02-schaefer": {
+      "path": "/home/clivewong/.cache/templateflow/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_res-02_atlas-Schaefer2018_desc-400Parcels7Networks_dseg.nii.gz",
+      "shape": [
+        91,
+        109,
+        91
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -90.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "FreeSurfer May 13 2013",
+      "sform_code_meaning": "mni_152",
+      "id": "templateflow-MNI152NLin6Asym-res02-schaefer",
+      "available": true,
+      "space": "MNI152NLin6Asym",
+      "note": "TemplateFlow 2 mm atlas grid",
+      "origin": "templateflow",
+      "world_box": {
+        "min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          90.0,
+          108.0
+        ]
+      }
+    },
+    "templateflow-MNI152NLin2009cAsym-res01-hocpa": {
+      "path": "/home/clivewong/.cache/templateflow/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-01_atlas-HOCPA_desc-th0_dseg.nii.gz",
+      "shape": [
+        193,
+        229,
+        193
+      ],
+      "dtype": "uint8",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          -0.0,
+          -96.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          -132.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -78.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "",
+      "sform_code_meaning": "mni_152",
+      "id": "templateflow-MNI152NLin2009cAsym-res01-hocpa",
+      "available": true,
+      "space": "MNI152NLin2009cAsym",
+      "note": "TemplateFlow 1 mm atlas grid (plain T1w in the local cache is a 0-byte placeholder)",
+      "origin": "templateflow",
+      "world_box": {
+        "min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "max": [
+          96.0,
+          96.0,
+          114.0
+        ]
+      }
+    },
+    "templateflow-MNI152NLin2009cAsym-res02-mask": {
+      "path": "/home/clivewong/.cache/templateflow/tpl-MNI152NLin2009cAsym/tpl-MNI152NLin2009cAsym_res-02_desc-brain_mask.nii.gz",
+      "shape": [
+        97,
+        115,
+        97
+      ],
+      "dtype": "float64",
+      "zooms_mm": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -96.5
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -132.5
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -78.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "FreeSurfer May 13 2013",
+      "sform_code_meaning": "mni_152",
+      "id": "templateflow-MNI152NLin2009cAsym-res02-mask",
+      "available": true,
+      "space": "MNI152NLin2009cAsym",
+      "note": "TemplateFlow 2 mm grid",
+      "origin": "templateflow",
+      "world_box": {
+        "min": [
+          -96.5,
+          -132.5,
+          -78.5
+        ],
+        "max": [
+          95.5,
+          95.5,
+          113.5
+        ]
+      }
+    },
+    "templateflow-MNI152NLin2009cSym-res1": {
+      "id": "templateflow-MNI152NLin2009cSym-res1",
+      "path": "/home/clivewong/.cache/templateflow/tpl-MNI152NLin2009cSym/tpl-MNI152NLin2009cSym_res-1_T1w.nii.gz",
+      "available": false,
+      "space": "MNI152NLin2009cSym",
+      "note": "TemplateFlow full-brain 1 mm symmetric",
+      "origin": "templateflow",
+      "unavailable_reason": "0-byte placeholder"
+    },
+    "qsirecon-atlas-4S456Parcels-res01": {
+      "path": "/home/clivewong/proj/longevity/derivatives/preprocessing/qsirecon/atlases/atlas-4S456Parcels/atlas-4S456Parcels_space-MNI152NLin2009cAsym_res-01_dseg.nii.gz",
+      "shape": [
+        193,
+        229,
+        193
+      ],
+      "dtype": "uint32",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -96.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -132.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -78.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 0,
+      "sform_code": 2,
+      "qform_equals_sform": null,
+      "xyzt_units": [
+        "unknown",
+        "unknown"
+      ],
+      "descrip": "",
+      "sform_code_meaning": "aligned_anat",
+      "id": "qsirecon-atlas-4S456Parcels-res01",
+      "available": true,
+      "space": "MNI152NLin2009cAsym",
+      "note": "QSIRecon atlas grid actually used by this project",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "max": [
+          96.0,
+          96.0,
+          114.0
+        ]
+      }
+    },
+    "qsirecon-atlas-Buckner7Cereb-res01": {
+      "path": "/home/clivewong/proj/longevity/derivatives/preprocessing/qsirecon/atlases/atlas-Buckner7Cereb/atlas-Buckner7Cereb_space-MNI152NLin2009cAsym_res-01_dseg.nii.gz",
+      "shape": [
+        193,
+        229,
+        193
+      ],
+      "dtype": "float64",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          -0.0,
+          -96.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          -132.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -78.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 1,
+      "sform_code": 1,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "",
+      "sform_code_meaning": "scanner_anat",
+      "id": "qsirecon-atlas-Buckner7Cereb-res01",
+      "available": true,
+      "space": "MNI152NLin2009cAsym",
+      "note": "existing project cerebellar atlas on the QSIRecon grid",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "max": [
+          96.0,
+          96.0,
+          114.0
+        ]
+      }
+    },
+    "qsirecon-atlas-ZonesCereb-res01": {
+      "path": "/home/clivewong/proj/longevity/derivatives/preprocessing/qsirecon/atlases/atlas-ZonesCereb/atlas-ZonesCereb_space-MNI152NLin2009cAsym_res-01_dseg.nii.gz",
+      "shape": [
+        193,
+        229,
+        193
+      ],
+      "dtype": "float64",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "affine": [
+        [
+          1.0,
+          0.0,
+          -0.0,
+          -96.0
+        ],
+        [
+          0.0,
+          1.0,
+          -0.0,
+          -132.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -78.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 1,
+      "sform_code": 1,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "",
+      "sform_code_meaning": "scanner_anat",
+      "id": "qsirecon-atlas-ZonesCereb-res01",
+      "available": true,
+      "space": "MNI152NLin2009cAsym",
+      "note": "existing project cerebellar atlas on the QSIRecon grid",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -96.0,
+          -132.0,
+          -78.0
+        ],
+        "max": [
+          96.0,
+          96.0,
+          114.0
+        ]
+      }
+    },
+    "project-4S256Parcels-res02": {
+      "path": "/home/clivewong/proj/longevity/atlases/xcpd_atlases/tpl-MNI152NLin6Asym/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.nii.gz",
+      "shape": [
+        91,
+        109,
+        91,
+        1
+      ],
+      "dtype": "float64",
+      "zooms_mm": [
+        2.0,
+        2.0,
+        2.0,
+        1.0
+      ],
+      "affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -90.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "xform matrices modified by ApplyTransforms (niworkflows v1.14.4).",
+      "sform_code_meaning": "mni_152",
+      "id": "project-4S256Parcels-res02",
+      "available": true,
+      "space": "MNI152NLin6Asym",
+      "note": "project XCP-D atlas, 2 mm",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          90.0,
+          108.0
+        ]
+      }
+    },
+    "project-MNI152NLin2009cAsym-res02": {
+      "path": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin2009cAsym_res-02_T1w.nii.gz",
+      "shape": [
+        97,
+        115,
+        97
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -96.5
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -132.5
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -78.5
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "FreeSurfer May 13 2013",
+      "sform_code_meaning": "mni_152",
+      "id": "project-MNI152NLin2009cAsym-res02",
+      "available": true,
+      "space": "MNI152NLin2009cAsym",
+      "note": "project copy of the TemplateFlow 2 mm template",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -96.5,
+          -132.5,
+          -78.5
+        ],
+        "max": [
+          95.5,
+          95.5,
+          113.5
+        ]
+      }
+    },
+    "project-MNI152NLin6Asym-res02": {
+      "path": "/home/clivewong/proj/longevity/atlases/tpl-MNI152NLin6Asym_res-02_T1w.nii.gz",
+      "shape": [
+        91,
+        109,
+        91
+      ],
+      "dtype": "int16",
+      "zooms_mm": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "affine": [
+        [
+          2.0,
+          0.0,
+          0.0,
+          -90.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "RAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "unknown"
+      ],
+      "descrip": "FSL5.0",
+      "sform_code_meaning": "mni_152",
+      "id": "project-MNI152NLin6Asym-res02",
+      "available": true,
+      "space": "MNI152NLin6Asym",
+      "note": "project copy of the TemplateFlow 2 mm template",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          90.0,
+          108.0
+        ]
+      }
+    },
+    "project-FSL-MNI152-2mm-mask": {
+      "path": "/home/clivewong/proj/longevity/atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz",
+      "shape": [
+        91,
+        109,
+        91
+      ],
+      "dtype": "uint8",
+      "zooms_mm": [
+        2.0,
+        2.0,
+        2.0
+      ],
+      "affine": [
+        [
+          -2.0,
+          0.0,
+          0.0,
+          90.0
+        ],
+        [
+          0.0,
+          2.0,
+          0.0,
+          -126.0
+        ],
+        [
+          0.0,
+          0.0,
+          2.0,
+          -72.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "LAS",
+      "qform_code": 4,
+      "sform_code": 4,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "sec"
+      ],
+      "descrip": "FSL3.3",
+      "sform_code_meaning": "mni_152",
+      "id": "project-FSL-MNI152-2mm-mask",
+      "available": true,
+      "space": "MNI152NLin6Asym",
+      "note": "FSL MNI152 2 mm dilated brain mask used by the project",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -90.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          90.0,
+          108.0
+        ]
+      }
+    },
+    "project-Buckner-FreeSurferConformed1mm": {
+      "path": "/home/clivewong/proj/longevity/atlases/buckner_cerebellum/Buckner2011_7Networks_MNI152_FreeSurferConformed1mm_TightMask.nii.gz",
+      "shape": [
+        256,
+        256,
+        256,
+        1
+      ],
+      "dtype": "float32",
+      "zooms_mm": [
+        1.0,
+        1.0,
+        1.0,
+        0.0
+      ],
+      "affine": [
+        [
+          -1.0,
+          0.0,
+          0.0,
+          127.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -145.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0,
+          147.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "orientation": "LIA",
+      "qform_code": 1,
+      "sform_code": 1,
+      "qform_equals_sform": true,
+      "xyzt_units": [
+        "mm",
+        "msec"
+      ],
+      "descrip": "FreeSurfer matlab                                                               ",
+      "sform_code_meaning": "scanner_anat",
+      "id": "project-Buckner-FreeSurferConformed1mm",
+      "available": true,
+      "space": "MNI152 FreeSurfer conformed 1 mm",
+      "note": "MGH conformed grid of the local Buckner maps",
+      "origin": "live-checkout",
+      "world_box": {
+        "min": [
+          -128.0,
+          -145.0,
+          -108.0
+        ],
+        "max": [
+          127.0,
+          110.0,
+          147.0
+        ]
+      }
+    }
+  },
+  "reference_crosschecks": [
+    {
+      "a": "templateflow-MNI152NLin6Asym-res01",
+      "b": "templateflow-MNI152NLin6Asym-res01-schaefer",
+      "why": "the desc-brain T1w and the Schaefer atlas share one grid, so the desc-brain file may stand in for the plain T1w as a grid reference",
+      "identical_grid": true,
+      "a_shape": [
+        182,
+        218,
+        182
+      ],
+      "b_shape": [
+        182,
+        218,
+        182
+      ],
+      "pass": true
+    },
+    {
+      "a": "templateflow-MNI152NLin2009cAsym-res01-hocpa",
+      "b": "qsirecon-atlas-4S456Parcels-res01",
+      "why": "the TemplateFlow 2009cAsym 1 mm grid and the project's QSIRecon atlas grid are the same grid",
+      "identical_grid": true,
+      "a_shape": [
+        193,
+        229,
+        193
+      ],
+      "b_shape": [
+        193,
+        229,
+        193
+      ],
+      "pass": true
+    },
+    {
+      "a": "templateflow-MNI152NLin2009cAsym-res02-mask",
+      "b": "project-MNI152NLin2009cAsym-res02",
+      "why": "the TemplateFlow 2 mm mask and the project's 2 mm template copy share one grid",
+      "identical_grid": true,
+      "a_shape": [
+        97,
+        115,
+        97
+      ],
+      "b_shape": [
+        97,
+        115,
+        97
+      ],
+      "pass": true
+    },
+    {
+      "a": "templateflow-MNI152NLin6Asym-res02-schaefer",
+      "b": "project-4S256Parcels-res02",
+      "why": "the TemplateFlow 2 mm grid and the project 4S atlas grid are the same grid",
+      "identical_grid": true,
+      "a_shape": [
+        91,
+        109,
+        91
+      ],
+      "b_shape": [
+        91,
+        109,
+        91,
+        1
+      ],
+      "pass": true
+    }
+  ],
+  "crop_vs_full_brain": [
+    {
+      "crop": "tpl-MNI152NLin6AsymC",
+      "full": "templateflow-MNI152NLin6Asym-res01",
+      "available": true,
+      "identical_grid": false,
+      "voxel_transform_is_integer": true,
+      "crop_inside_full_brain_box": true,
+      "crop_world_box": {
+        "min": [
+          -76.0,
+          -108.0,
+          -72.0
+        ],
+        "max": [
+          76.0,
+          -6.0,
+          11.0
+        ]
+      },
+      "full_world_box": {
+        "min": [
+          -91.0,
+          -126.0,
+          -72.0
+        ],
+        "max": [
+          90.0,
+          91.0,
+          109.0
+        ]
+      },
+      "conclusion": "the C template is a voxel-aligned crop of the full-brain template: same world space and same anatomy, different voxel sampling"
+    },
+    {
+      "crop": "tpl-MNI152NLin2009cSymC",
+      "full": "templateflow-MNI152NLin2009cSym-res1",
+      "available": false,
+      "reason": "0-byte placeholder",
+      "conclusion": "cannot cross-check this C template against a full-brain reference"
+    }
+  ]
+}

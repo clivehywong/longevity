@@ -183,11 +183,26 @@ def auth_settings(registry: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
 def available_projects(
     projects: Dict[str, Project], user: Optional[Dict[str, Any]]
 ) -> List[Project]:
-    if not user:
+    """Return the projects a currently valid account may open.
+
+    A missing or disabled account and an unknown role get nothing. A valid
+    ``admin`` keeps every project; ``ra`` and ``analyst`` need an explicit
+    assignment.
+    """
+
+    from .auth import user_role  # local import keeps this module cycle-free
+
+    if not user or user.get("disabled"):
         return []
-    if user.get("role") == "admin":
+    role = user_role(user)
+    if not role:
+        return []
+    if role == "admin":
         return list(projects.values())
-    allowed = set(user.get("projects", []))
+    raw = user.get("projects")
+    if not isinstance(raw, (list, tuple, set)):
+        return []
+    allowed = {str(item) for item in raw}
     return [p for p in projects.values() if p.id in allowed]
 
 

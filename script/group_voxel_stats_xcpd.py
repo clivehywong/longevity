@@ -33,8 +33,13 @@ Usage example
         --contrast ses-02_minus_ses-01 \\
         --method tfce --n-permutations 5000 \\
         --group-csv /home/clivewong/proj/longevity/bids/participants.tsv \\
-        --mask /home/clivewong/proj/longevity/atlases/MNI152NLin6Asym_res-2_brainmask.nii.gz \\
+        --mask /home/clivewong/proj/longevity/atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz \\
         --out derivatives/connectivity/group/voxel/fc/ses-02_minus_ses-01/alff/tfce/
+
+``--mask`` above is the project policy asset: whole-brain voxelwise analyses
+must apply ``atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz``.  Passing any other
+mask — or letting the script fall back to its cached / derived mask — produces a
+run whose ``report.json`` ``mask_policy`` block is labelled ``NONCOMPLIANT``.
 """
 
 from __future__ import annotations
@@ -59,6 +64,12 @@ from scipy import stats as scipy_stats
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO_ROOT / "neuconn_app"))
 
+from utils.brain_mask_policy import (  # noqa: E402
+    BRAIN_MASK_FILENAME,
+    SOURCE_PROJECT,
+    classify_brain_mask_path,
+    read_brain_mask_provenance,
+)
 from utils.xcpd_outputs import XcpdDiscovery  # noqa: E402
 
 logging.basicConfig(
@@ -92,6 +103,102 @@ DEFAULT_N_PERMS = 5000
 GROUP_MASK_PATH = (
     "derivatives/connectivity/group/masks/MNI152NLin6Asym_res-2_brainmask.nii.gz"
 )
+
+# ---------------------------------------------------------------------------
+# Brain-mask policy provenance
+# ---------------------------------------------------------------------------
+#
+# Resolution is unchanged; these labels only make the branch that was taken
+# explicit, so a group result computed with anything other than the project
+# dilated MNI mask can never be read back as policy-compliant.
+
+MASK_SOURCE_EXPLICIT = "explicit_argument"
+MASK_SOURCE_PROJECT = "project_dilated_mni"
+MASK_SOURCE_CACHED = "cached_group_mask"
+MASK_SOURCE_DERIVED = "derived_from_maps"
+
+#: Only the project dilated MNI mask satisfies the policy (AGENTS.md §6); the
+#: branch name alone never decides it, the recorded path does.
+POLICY_COMPLIANT_MASK_SOURCES = frozenset({MASK_SOURCE_PROJECT})
+
+
+def mask_policy_block(
+    bids_root: Path,
+    mask_arg: Optional[Path],
+    mask_source: str,
+) -> Dict[str, object]:
+    """Describe the mask a run actually used, and whether policy was met.
+
+    Compliance is decided by the recorded path, not by the branch name: an
+    explicit ``--mask`` that points at the project dilated MNI mask is
+    compliant, and one that points at the FSL standard copy is not.
+    """
+
+    if mask_source == MASK_SOURCE_EXPLICIT:
+        path: Optional[str] = str(mask_arg) if mask_arg is not None else None
+    elif mask_source == MASK_SOURCE_PROJECT:
+        path = str(Path(bids_root) / "atlases" / BRAIN_MASK_FILENAME)
+    else:
+        path = str(Path(bids_root) / GROUP_MASK_PATH)
+
+    classification = classify_brain_mask_path(path)
+    compliant = classification == SOURCE_PROJECT
+    return {
+        "source": mask_source,
+        "path": path,
+        "path_classification": classification,
+        "policy_compliant": compliant,
+        "label": "POLICY-COMPLIANT" if compliant else "NONCOMPLIANT",
+        "policy": (
+            "whole-brain voxelwise analyses must apply "
+            f"atlases/{BRAIN_MASK_FILENAME}"
+        ),
+    }
+
+
+def input_map_mask_policy(measure: str, map_paths: Sequence[Path]) -> Dict[str, object]:
+    """Summarise the mask provenance of the input maps of a run.
+
+    Only seed-to-voxel measures carry a ``*_meta.json`` sidecar next to the map,
+    so ALFF / ReHo inputs are reported as not applicable rather than guessed.
+    A seed map masked with the legacy FSL fallback (or with no mask at all)
+    makes every result derived from it NONCOMPLIANT.
+    """
+
+    if not measure.startswith("seed-"):
+        return {
+            "applicable": False,
+            "n_maps": len(map_paths),
+            "n_noncompliant": 0,
+            "policy_compliant": True,
+            "label": "NOT-APPLICABLE",
+            "sources": [],
+        }
+
+    sources: Dict[str, int] = {}
+    n_noncompliant = 0
+    for map_path in map_paths:
+        meta_files = sorted(Path(map_path).parent.glob("*_meta.json"))
+        meta = None
+        if meta_files:
+            try:
+                meta = json.loads(meta_files[0].read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                meta = None
+        prov = read_brain_mask_provenance(meta)
+        sources[prov.source] = sources.get(prov.source, 0) + 1
+        if not prov.policy_compliant:
+            n_noncompliant += 1
+
+    compliant = n_noncompliant == 0
+    return {
+        "applicable": True,
+        "n_maps": len(map_paths),
+        "n_noncompliant": n_noncompliant,
+        "policy_compliant": compliant,
+        "label": "POLICY-COMPLIANT" if compliant else "NONCOMPLIANT",
+        "sources": sorted(sources.items()),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -310,11 +417,27 @@ def load_or_derive_mask(
       3. Previously cached derived mask (GROUP_MASK_PATH)
       4. Derive fresh from map_paths and cache it
     """
+    mask_data, mask_img, _source = load_or_derive_mask_with_source(
+        bids_root, mask_arg, map_paths
+    )
+    return mask_data, mask_img
+
+
+def load_or_derive_mask_with_source(
+    bids_root: Path,
+    mask_arg: Optional[Path],
+    map_paths: List[Path],
+) -> Tuple[np.ndarray, nib.Nifti1Image, str]:
+    """Same resolution as :func:`load_or_derive_mask`, plus the branch taken.
+
+    The third element names the branch so the report can state whether the run
+    satisfied the project dilated-MNI policy.  Resolution itself is unchanged.
+    """
     if mask_arg is not None and Path(mask_arg).exists():
         img = nib.load(str(mask_arg))
         mask_data = np.asarray(img.get_fdata(), dtype=bool)
         logger.info("Loaded mask from %s  (%d voxels)", mask_arg, mask_data.sum())
-        return mask_data, img
+        return mask_data, img, MASK_SOURCE_EXPLICIT
 
     # Prefer project dilated mask before data-derived fallback
     dilated = bids_root / "atlases" / "MNI152_T1_2mm_brain_mask_dil.nii.gz"
@@ -322,17 +445,17 @@ def load_or_derive_mask(
         img = nib.load(str(dilated))
         mask_data = np.asarray(img.get_fdata(), dtype=bool)
         logger.info("Using project dilated MNI mask  (%d voxels)", mask_data.sum())
-        return mask_data, img
+        return mask_data, img, MASK_SOURCE_PROJECT
 
     cached_path = bids_root / GROUP_MASK_PATH
     if cached_path.exists():
         img = nib.load(str(cached_path))
         mask_data = np.asarray(img.get_fdata(), dtype=bool)
         logger.info("Loaded cached mask  (%d voxels)", mask_data.sum())
-        return mask_data, img
+        return mask_data, img, MASK_SOURCE_CACHED
 
     mask_data, mask_img = derive_mask(map_paths, cached_path)
-    return mask_data, mask_img
+    return mask_data, mask_img, MASK_SOURCE_DERIVED
 
 
 # ---------------------------------------------------------------------------
@@ -982,8 +1105,29 @@ def run_group_voxel_stats(
     # ------------------------------------------------------------------
     # Mask
     # ------------------------------------------------------------------
-    mask_data, mask_img = load_or_derive_mask(bids_root, mask_path, all_map_paths)
+    mask_data, mask_img, mask_source = load_or_derive_mask_with_source(
+        bids_root, mask_path, all_map_paths
+    )
     ref_img = nib.load(str(all_map_paths[0]))
+
+    group_mask_policy = mask_policy_block(bids_root, mask_path, mask_source)
+    input_policy = input_map_mask_policy(measure, all_map_paths)
+    group_mask_policy["input_maps"] = input_policy
+    group_mask_policy["policy_compliant"] = bool(
+        group_mask_policy["policy_compliant"] and input_policy["policy_compliant"]
+    )
+    group_mask_policy["label"] = (
+        "POLICY-COMPLIANT"
+        if group_mask_policy["policy_compliant"]
+        else "NONCOMPLIANT"
+    )
+    if not group_mask_policy["policy_compliant"]:
+        logger.warning(
+            "NONCOMPLIANT: this run does not satisfy the project dilated-MNI "
+            "mask policy (group mask source=%s, non-compliant input maps=%s)",
+            mask_source,
+            input_policy["n_noncompliant"],
+        )
 
     # ------------------------------------------------------------------
     # Statistics
@@ -1029,6 +1173,7 @@ def run_group_voxel_stats(
         "p_thresh": p_thresh if method == "grf" else None,
         "out_dir": str(out_dir),
         "timestamp": datetime.utcnow().isoformat(),
+        "mask_policy": group_mask_policy,
         **stats_meta,
     }
     save_report_json(out_dir, report_data)
@@ -1070,8 +1215,11 @@ def _parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--out", required=True, type=Path,
                         help="Output directory.")
     parser.add_argument("--mask", type=Path, default=None,
-                        help="Brain mask NIfTI (MNI152NLin6Asym res-2). "
-                             "Auto-derived from maps if not supplied.")
+                        help="Brain mask NIfTI. Project policy requires "
+                             "atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz; any "
+                             "other mask, or the cached / derived fallback used "
+                             "when this is omitted, is recorded as NONCOMPLIANT "
+                             "in report.json mask_policy.")
     parser.add_argument("--n-permutations", type=int, default=DEFAULT_N_PERMS,
                         help=f"Number of permutations for TFCE/GRF (default: {DEFAULT_N_PERMS}).")
     parser.add_argument("--z-thresh", type=float, default=GRF_Z_THRESH,

@@ -1,0 +1,4736 @@
+{
+  "atlases": {
+    "4s256parcels": {
+      "atlas_id": "4s256parcels",
+      "component_counts": {
+        "4S256": 200,
+        "CIT168Subcortical": 28,
+        "Cerebellum": 10,
+        "SubcorticalHCP": 4,
+        "ThalamusHCP": 14
+      },
+      "component_index_ranges": {
+        "4S256": [
+          1,
+          200
+        ],
+        "CIT168Subcortical": [
+          201,
+          228
+        ],
+        "Cerebellum": [
+          247,
+          256
+        ],
+        "SubcorticalHCP": [
+          243,
+          246
+        ],
+        "ThalamusHCP": [
+          229,
+          242
+        ]
+      },
+      "expected_total": 256,
+      "min_voxels": 8,
+      "missing_labels_in_volume": [],
+      "n_labels_in_volume": 256,
+      "n_non_cortical": 56,
+      "qc": [
+        {
+          "bytes": 61240,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            0.2,
+            -44.9,
+            -25.5
+          ],
+          "png": "atlases/subcortical/4s256parcels/qc/subcortical_and_cerebellar_56_ortho.png"
+        }
+      ],
+      "tiny_labels_2mm": [
+        {
+          "index": 210,
+          "name": "LH-VeP",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 16
+        },
+        {
+          "index": 211,
+          "name": "LH-HN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 10
+        },
+        {
+          "index": 213,
+          "name": "LH-MN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 9
+        },
+        {
+          "index": 224,
+          "name": "RH-VeP",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 19
+        },
+        {
+          "index": 225,
+          "name": "RH-HN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 8
+        },
+        {
+          "index": 227,
+          "name": "RH-MN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 17
+        }
+      ],
+      "tsv_indices_equal_volume_labels": true,
+      "tsv_path": "atlases/subcortical/4s256parcels/source/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.tsv",
+      "tsv_rows": 256,
+      "volume": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 171251,
+        "dtype": "float64",
+        "label_max": 256,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "n_labels": 256,
+        "n_nonzero_voxels": 163348,
+        "path": "atlases/subcortical/4s256parcels/source/tpl-MNI152NLin6Asym_atlas-4S256Parcels_res-2_dseg.nii.gz",
+        "sha256": "807865593fedb540d7ad4ba2ff62a5f326fd9dc45baff1140ee8e1d135113938",
+        "shape": [
+          91,
+          109,
+          91,
+          1
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "4s456parcels": {
+      "atlas_id": "4s456parcels",
+      "component_counts": {
+        "4S456": 400,
+        "CIT168Subcortical": 28,
+        "Cerebellum": 10,
+        "SubcorticalHCP": 4,
+        "ThalamusHCP": 14
+      },
+      "component_index_ranges": {
+        "4S456": [
+          1,
+          400
+        ],
+        "CIT168Subcortical": [
+          401,
+          428
+        ],
+        "Cerebellum": [
+          447,
+          456
+        ],
+        "SubcorticalHCP": [
+          443,
+          446
+        ],
+        "ThalamusHCP": [
+          429,
+          442
+        ]
+      },
+      "expected_total": 456,
+      "min_voxels": 8,
+      "missing_labels_in_volume": [],
+      "n_labels_in_volume": 456,
+      "n_non_cortical": 56,
+      "qc": [
+        {
+          "bytes": 61135,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            0.2,
+            -44.9,
+            -25.5
+          ],
+          "png": "atlases/subcortical/4s456parcels/qc/subcortical_and_cerebellar_56_ortho.png"
+        }
+      ],
+      "tiny_labels_2mm": [
+        {
+          "index": 410,
+          "name": "LH-VeP",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 16
+        },
+        {
+          "index": 411,
+          "name": "LH-HN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 10
+        },
+        {
+          "index": 413,
+          "name": "LH-MN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 9
+        },
+        {
+          "index": 424,
+          "name": "RH-VeP",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 19
+        },
+        {
+          "index": 425,
+          "name": "RH-HN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 8
+        },
+        {
+          "index": 427,
+          "name": "RH-MN",
+          "source_atlas": "CIT168Subcortical",
+          "voxels": 17
+        }
+      ],
+      "tsv_indices_equal_volume_labels": true,
+      "tsv_path": "atlases/subcortical/4s456parcels/source/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.tsv",
+      "tsv_rows": 456,
+      "volume": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 182885,
+        "dtype": "float64",
+        "label_max": 456,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "n_labels": 456,
+        "n_nonzero_voxels": 163348,
+        "path": "atlases/subcortical/4s456parcels/source/tpl-MNI152NLin6Asym_atlas-4S456Parcels_res-2_dseg.nii.gz",
+        "sha256": "b09c50feca4c1e6afb39c70e9aff3ee3e56dffafc7687660169302a4700adf7a",
+        "shape": [
+          91,
+          109,
+          91,
+          1
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "brainnetome246": {
+      "atlas_id": "brainnetome246",
+      "labels_missing_in_project_volume": [],
+      "min_voxels_subcortical": 86,
+      "n_labels_tsv": 246,
+      "n_subcortical_211_246": 36,
+      "project_volume": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 63171,
+        "dtype": "uint8",
+        "label_max": 246,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "n_labels": 246,
+        "n_nonzero_voxels": 140680,
+        "path": "atlases/subcortical/brainnetome246/project/BN_Atlas_246_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "fa505178494c0b1c0f25d7aa0eea4a69816bb293e56335db86a92018af8fcfd8",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "qc": [
+        {
+          "bytes": 52544,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            -0.2,
+            -8.3,
+            -1.3
+          ],
+          "png": "atlases/subcortical/brainnetome246/qc/brainnetome_subcortical_211_246_ortho.png"
+        }
+      ],
+      "source_volume": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 41140,
+        "dtype": "uint8",
+        "label_max": 246,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "n_labels": 246,
+        "n_nonzero_voxels": 140680,
+        "path": "atlases/subcortical/brainnetome246/source/BN_Atlas_246_2mm.nii.gz",
+        "sha256": "fe5f69ed40875ad88687fe53302391c0b24a87fa6145bf72b2377e49521c65a5",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "subcortical_indices": [
+        211,
+        246
+      ],
+      "tiny_subcortical_labels": []
+    },
+    "cit168-probabilistic": {
+      "all_maps_share_one_grid": true,
+      "argmax_label_counts": {
+        "1": 23588,
+        "2": 1079,
+        "3": 3430,
+        "4": 2175,
+        "5": 419,
+        "6": 4784,
+        "7": 407,
+        "8": 1899,
+        "9": 659,
+        "10": 22681,
+        "11": 1465,
+        "12": 544,
+        "13": 1919,
+        "14": 832,
+        "15": 376,
+        "16": 511
+      },
+      "argmax_structure_map": {
+        "1": "Ca.nii",
+        "2": "EXA.nii",
+        "3": "GPe.nii",
+        "4": "GPi.nii",
+        "5": "HN.nii",
+        "6": "HTH.nii",
+        "7": "MN.nii",
+        "8": "NAC.nii",
+        "9": "PBP.nii",
+        "10": "Pu.nii",
+        "11": "RN.nii",
+        "12": "SNc.nii",
+        "13": "SNr.nii",
+        "14": "STH.nii",
+        "15": "VTA.nii",
+        "16": "VeP.nii"
+      },
+      "atlas_id": "cit168-probabilistic",
+      "grid": [
+        [
+          193,
+          229,
+          193
+        ]
+      ],
+      "n_maps": 16,
+      "qc": [
+        {
+          "bytes": 56202,
+          "cut_coords_mm": [
+            1.3,
+            -0.5,
+            1.2
+          ],
+          "png": "atlases/subcortical/cit168-probabilistic/qc/cit168_prob_argmax_1mm_ortho.png"
+        }
+      ],
+      "rows": [
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__Ca.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 11259,
+          "n_voxels_gt0": 25911,
+          "sha256": "6e60919d9a24281a2b80da3935329b56ceec5cb0208ac8f1f88717a6a28ead57",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "Ca.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 11259.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__EXA.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 280,
+          "n_voxels_gt0": 2104,
+          "sha256": "86ab795c99483ab60a58e0d9a48813618aad3371a1a7d3584629b751d6ae8541",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "EXA.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 280.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__GPe.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 1823,
+          "n_voxels_gt0": 4994,
+          "sha256": "f7ce940602b7aba3d38298dfe0c7dc35d09506e66404764817b3704a03ad70f5",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "GPe.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 1823.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__GPi.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 950,
+          "n_voxels_gt0": 2693,
+          "sha256": "0d2f2b16712f0802e1bb9c5d28eaafb33b2cad4326fe6f9a50ebfffc65fb6107",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "GPi.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 950.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__HN.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 75,
+          "n_voxels_gt0": 419,
+          "sha256": "2b6b5e215e6a77fc41435c42a4e93188e93948ca67ec1103cf0ccda85fba6d71",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "HN.nii",
+          "tiny_ge_0p5": true,
+          "volume_mm3_ge_0p5": 75.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__HTH.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 1449,
+          "n_voxels_gt0": 5950,
+          "sha256": "0dd46502494a747df58eaf4ebc0a0057c2a1827158b1a2365d672f9f1d7b36fb",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "HTH.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 1449.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__MN.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 165,
+          "n_voxels_gt0": 680,
+          "sha256": "587821da4a20440eb6bcc250f26ce52b9992ccdc955d181757a0dff24b8b0489",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "MN.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 165.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__NAC.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 935,
+          "n_voxels_gt0": 3697,
+          "sha256": "60165ef5cb1adab12a50a5e36b6a09dfc4db8e54cc4ab75f2b834735eb5cf87a",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "NAC.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 935.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__PBP.nii.gz",
+          "max": 0.9480449557304382,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 128,
+          "n_voxels_gt0": 1747,
+          "sha256": "318cd98651df9e3c13a05b5d79c1eb1ccc5ecf68bfce1d31c8e0afe1c61e2810",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "PBP.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 128.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__Pu.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 13315,
+          "n_voxels_gt0": 25207,
+          "sha256": "b5b12433c936993fd3788f31f565ed963e926199e00da396df3292dcf4183148",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "Pu.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 13315.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__RN.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 731,
+          "n_voxels_gt0": 1742,
+          "sha256": "7d5bd7c613126a192cc099a7e95b51cfe2396408ef13ad05f0e719a506524aa5",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "RN.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 731.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__SNc.nii.gz",
+          "max": 0.9917793869972229,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 249,
+          "n_voxels_gt0": 1686,
+          "sha256": "be89b9f520f18e116113cd22d4a6459047bda334004de5ee886fcc012b34e979",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "SNc.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 249.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__SNr.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 576,
+          "n_voxels_gt0": 3017,
+          "sha256": "17c006884bfe4e71e10470ba1b7ccf3e8a6e71f013296c73e0e46753f8f503b0",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "SNr.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 576.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__STH.nii.gz",
+          "max": 1.0,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 333,
+          "n_voxels_gt0": 1520,
+          "sha256": "9087e66f010bd1d30c8c8810050164c90ab3a0b0353ac9ad94d09df11b230137",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "STH.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 333.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__VTA.nii.gz",
+          "max": 0.8536157011985779,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 29,
+          "n_voxels_gt0": 791,
+          "sha256": "02cf496663b665ccad16b164d087a3022bf60a2fe466f2521ac2c7efb7bca181",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "VTA.nii",
+          "tiny_ge_0p5": true,
+          "volume_mm3_ge_0p5": 29.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "axcodes": "RAS",
+          "file": "CIT168toMNI152_prob_atlas_bilat_1mm__VeP.nii.gz",
+          "max": 0.9767422080039978,
+          "min": 0.0,
+          "n_voxels_ge_0p5": 144,
+          "n_voxels_gt0": 1119,
+          "sha256": "d06ea3505a752f991a62a15865e30b36be14e14d0edb7a29130dcb565dbb34c5",
+          "shape": [
+            193,
+            229,
+            193
+          ],
+          "structure": "VeP.nii",
+          "tiny_ge_0p5": false,
+          "volume_mm3_ge_0p5": 144.0,
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "structures": [
+        "Ca.nii",
+        "EXA.nii",
+        "GPe.nii",
+        "GPi.nii",
+        "HN.nii",
+        "HTH.nii",
+        "MN.nii",
+        "NAC.nii",
+        "PBP.nii",
+        "Pu.nii",
+        "RN.nii",
+        "SNc.nii",
+        "SNr.nii",
+        "STH.nii",
+        "VTA.nii",
+        "VeP.nii"
+      ],
+      "voxel_sizes_mm": [
+        [
+          "1.0",
+          "1.0",
+          "1.0"
+        ]
+      ]
+    },
+    "freesurfer-fastsurfer-aseg": {
+      "aseg_subcortical_labels_expected": [
+        "Brain-Stem",
+        "Left-Accumbens-area",
+        "Left-Amygdala",
+        "Left-Caudate",
+        "Left-Cerebellum-Cortex",
+        "Left-Cerebellum-White-Matter",
+        "Left-Hippocampus",
+        "Left-Pallidum",
+        "Left-Putamen",
+        "Left-Substancia-Nigra",
+        "Left-Thalamus",
+        "Left-VentralDC",
+        "Right-Accumbens-area",
+        "Right-Amygdala",
+        "Right-Caudate",
+        "Right-Cerebellum-Cortex",
+        "Right-Cerebellum-White-Matter",
+        "Right-Hippocampus",
+        "Right-Pallidum",
+        "Right-Putamen",
+        "Right-Substancia-Nigra",
+        "Right-Thalamus",
+        "Right-VentralDC"
+      ],
+      "aseg_subcortical_labels_missing": [],
+      "aseg_subcortical_labels_present": [
+        "Brain-Stem",
+        "Left-Accumbens-area",
+        "Left-Amygdala",
+        "Left-Caudate",
+        "Left-Cerebellum-Cortex",
+        "Left-Cerebellum-White-Matter",
+        "Left-Hippocampus",
+        "Left-Pallidum",
+        "Left-Putamen",
+        "Left-Substancia-Nigra",
+        "Left-Thalamus",
+        "Left-VentralDC",
+        "Right-Accumbens-area",
+        "Right-Amygdala",
+        "Right-Caudate",
+        "Right-Cerebellum-Cortex",
+        "Right-Cerebellum-White-Matter",
+        "Right-Hippocampus",
+        "Right-Pallidum",
+        "Right-Putamen",
+        "Right-Substancia-Nigra",
+        "Right-Thalamus",
+        "Right-VentralDC"
+      ],
+      "atlas_id": "freesurfer-fastsurfer-aseg",
+      "cerebnet_lut_rows": 29,
+      "fastsurfer_bundled_lut_entries": 1791,
+      "fastsurfer_colorlut_columns": [
+        "ID",
+        "LabelName",
+        "R",
+        "G",
+        "B",
+        "A"
+      ],
+      "fastsurfer_colorlut_rows": [
+        {
+          "A": "0",
+          "B": "0",
+          "G": "0",
+          "ID": "0",
+          "LabelName": "Background",
+          "R": "0"
+        },
+        {
+          "A": "0",
+          "B": "245",
+          "G": "245",
+          "ID": "2",
+          "LabelName": "Left-Cerebral-White-Matter",
+          "R": "245"
+        },
+        {
+          "A": "0",
+          "B": "134",
+          "G": "18",
+          "ID": "4",
+          "LabelName": "Left-Lateral-Ventricle",
+          "R": "120"
+        },
+        {
+          "A": "0",
+          "B": "250",
+          "G": "58",
+          "ID": "5",
+          "LabelName": "Left-Inf-Lat-Vent",
+          "R": "196"
+        },
+        {
+          "A": "0",
+          "B": "164",
+          "G": "248",
+          "ID": "7",
+          "LabelName": "Left-Cerebellum-White-Matter",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "34",
+          "G": "148",
+          "ID": "8",
+          "LabelName": "Left-Cerebellum-Cortex",
+          "R": "230"
+        },
+        {
+          "A": "0",
+          "B": "14",
+          "G": "118",
+          "ID": "10",
+          "LabelName": "Left-Thalamus",
+          "R": "0"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "186",
+          "ID": "11",
+          "LabelName": "Left-Caudate",
+          "R": "122"
+        },
+        {
+          "A": "0",
+          "B": "176",
+          "G": "13",
+          "ID": "12",
+          "LabelName": "Left-Putamen",
+          "R": "236"
+        },
+        {
+          "A": "0",
+          "B": "255",
+          "G": "48",
+          "ID": "13",
+          "LabelName": "Left-Pallidum",
+          "R": "12"
+        },
+        {
+          "A": "0",
+          "B": "142",
+          "G": "182",
+          "ID": "14",
+          "LabelName": "3rd-Ventricle",
+          "R": "204"
+        },
+        {
+          "A": "0",
+          "B": "164",
+          "G": "204",
+          "ID": "15",
+          "LabelName": "4th-Ventricle",
+          "R": "42"
+        },
+        {
+          "A": "0",
+          "B": "176",
+          "G": "159",
+          "ID": "16",
+          "LabelName": "Brain-Stem",
+          "R": "119"
+        },
+        {
+          "A": "0",
+          "B": "20",
+          "G": "216",
+          "ID": "17",
+          "LabelName": "Left-Hippocampus",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "255",
+          "G": "255",
+          "ID": "18",
+          "LabelName": "Left-Amygdala",
+          "R": "103"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "60",
+          "ID": "24",
+          "LabelName": "CSF",
+          "R": "60"
+        },
+        {
+          "A": "0",
+          "B": "0",
+          "G": "165",
+          "ID": "26",
+          "LabelName": "Left-Accumbens-area",
+          "R": "255"
+        },
+        {
+          "A": "0",
+          "B": "42",
+          "G": "42",
+          "ID": "28",
+          "LabelName": "Left-VentralDC",
+          "R": "165"
+        },
+        {
+          "A": "0",
+          "B": "200",
+          "G": "200",
+          "ID": "31",
+          "LabelName": "Left-choroid-plexus",
+          "R": "0"
+        },
+        {
+          "A": "0",
+          "B": "245",
+          "G": "245",
+          "ID": "41",
+          "LabelName": "Right-Cerebral-White-Matter",
+          "R": "245"
+        },
+        {
+          "A": "0",
+          "B": "134",
+          "G": "18",
+          "ID": "43",
+          "LabelName": "Right-Lateral-Ventricle",
+          "R": "120"
+        },
+        {
+          "A": "0",
+          "B": "250",
+          "G": "58",
+          "ID": "44",
+          "LabelName": "Right-Inf-Lat-Vent",
+          "R": "196"
+        },
+        {
+          "A": "0",
+          "B": "164",
+          "G": "248",
+          "ID": "46",
+          "LabelName": "Right-Cerebellum-White-Matter",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "34",
+          "G": "148",
+          "ID": "47",
+          "LabelName": "Right-Cerebellum-Cortex",
+          "R": "230"
+        },
+        {
+          "A": "0",
+          "B": "14",
+          "G": "118",
+          "ID": "49",
+          "LabelName": "Right-Thalamus",
+          "R": "0"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "186",
+          "ID": "50",
+          "LabelName": "Right-Caudate",
+          "R": "122"
+        },
+        {
+          "A": "0",
+          "B": "176",
+          "G": "13",
+          "ID": "51",
+          "LabelName": "Right-Putamen",
+          "R": "236"
+        },
+        {
+          "A": "0",
+          "B": "255",
+          "G": "48",
+          "ID": "52",
+          "LabelName": "Right-Pallidum",
+          "R": "13"
+        },
+        {
+          "A": "0",
+          "B": "20",
+          "G": "216",
+          "ID": "53",
+          "LabelName": "Right-Hippocampus",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "255",
+          "G": "255",
+          "ID": "54",
+          "LabelName": "Right-Amygdala",
+          "R": "103"
+        },
+        {
+          "A": "0",
+          "B": "0",
+          "G": "165",
+          "ID": "58",
+          "LabelName": "Right-Accumbens-area",
+          "R": "255"
+        },
+        {
+          "A": "0",
+          "B": "42",
+          "G": "42",
+          "ID": "60",
+          "LabelName": "Right-VentralDC",
+          "R": "165"
+        },
+        {
+          "A": "0",
+          "B": "221",
+          "G": "200",
+          "ID": "63",
+          "LabelName": "Right-choroid-plexus",
+          "R": "0"
+        },
+        {
+          "A": "0",
+          "B": "255",
+          "G": "70",
+          "ID": "77",
+          "LabelName": "WM-hypointensities",
+          "R": "200"
+        },
+        {
+          "A": "0",
+          "B": "160",
+          "G": "100",
+          "ID": "1002",
+          "LabelName": "ctx-lh-caudalanteriorcingulate",
+          "R": "125"
+        },
+        {
+          "A": "0",
+          "B": "0",
+          "G": "25",
+          "ID": "1003",
+          "LabelName": "ctx-lh-caudalmiddlefrontal",
+          "R": "100"
+        },
+        {
+          "A": "0",
+          "B": "100",
+          "G": "20",
+          "ID": "1005",
+          "LabelName": "ctx-lh-cuneus",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "10",
+          "G": "20",
+          "ID": "1006",
+          "LabelName": "ctx-lh-entorhinal",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "220",
+          "ID": "1007",
+          "LabelName": "ctx-lh-fusiform",
+          "R": "180"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "60",
+          "ID": "1008",
+          "LabelName": "ctx-lh-inferiorparietal",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "120",
+          "G": "40",
+          "ID": "1009",
+          "LabelName": "ctx-lh-inferiortemporal",
+          "R": "180"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "20",
+          "ID": "1010",
+          "LabelName": "ctx-lh-isthmuscingulate",
+          "R": "140"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "30",
+          "ID": "1011",
+          "LabelName": "ctx-lh-lateraloccipital",
+          "R": "20"
+        },
+        {
+          "A": "0",
+          "B": "50",
+          "G": "75",
+          "ID": "1012",
+          "LabelName": "ctx-lh-lateralorbitofrontal",
+          "R": "35"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "140",
+          "ID": "1013",
+          "LabelName": "ctx-lh-lingual",
+          "R": "225"
+        },
+        {
+          "A": "0",
+          "B": "75",
+          "G": "35",
+          "ID": "1014",
+          "LabelName": "ctx-lh-medialorbitofrontal",
+          "R": "200"
+        },
+        {
+          "A": "0",
+          "B": "50",
+          "G": "100",
+          "ID": "1015",
+          "LabelName": "ctx-lh-middletemporal",
+          "R": "160"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "220",
+          "ID": "1016",
+          "LabelName": "ctx-lh-parahippocampal",
+          "R": "20"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "220",
+          "ID": "1017",
+          "LabelName": "ctx-lh-paracentral",
+          "R": "60"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "180",
+          "ID": "1018",
+          "LabelName": "ctx-lh-parsopercularis",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "50",
+          "G": "100",
+          "ID": "1019",
+          "LabelName": "ctx-lh-parsorbitalis",
+          "R": "20"
+        },
+        {
+          "A": "0",
+          "B": "20",
+          "G": "60",
+          "ID": "1020",
+          "LabelName": "ctx-lh-parstriangularis",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "100",
+          "ID": "1021",
+          "LabelName": "ctx-lh-pericalcarine",
+          "R": "120"
+        },
+        {
+          "A": "0",
+          "B": "20",
+          "G": "20",
+          "ID": "1022",
+          "LabelName": "ctx-lh-postcentral",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "180",
+          "ID": "1023",
+          "LabelName": "ctx-lh-posteriorcingulate",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "20",
+          "ID": "1024",
+          "LabelName": "ctx-lh-precentral",
+          "R": "60"
+        },
+        {
+          "A": "0",
+          "B": "180",
+          "G": "140",
+          "ID": "1025",
+          "LabelName": "ctx-lh-precuneus",
+          "R": "160"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "20",
+          "ID": "1026",
+          "LabelName": "ctx-lh-rostralanteriorcingulate",
+          "R": "80"
+        },
+        {
+          "A": "0",
+          "B": "125",
+          "G": "50",
+          "ID": "1027",
+          "LabelName": "ctx-lh-rostralmiddlefrontal",
+          "R": "75"
+        },
+        {
+          "A": "0",
+          "B": "160",
+          "G": "220",
+          "ID": "1028",
+          "LabelName": "ctx-lh-superiorfrontal",
+          "R": "20"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "180",
+          "ID": "1029",
+          "LabelName": "ctx-lh-superiorparietal",
+          "R": "20"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "220",
+          "ID": "1030",
+          "LabelName": "ctx-lh-superiortemporal",
+          "R": "140"
+        },
+        {
+          "A": "0",
+          "B": "20",
+          "G": "160",
+          "ID": "1031",
+          "LabelName": "ctx-lh-supramarginal",
+          "R": "80"
+        },
+        {
+          "A": "0",
+          "B": "200",
+          "G": "150",
+          "ID": "1034",
+          "LabelName": "ctx-lh-transversetemporal",
+          "R": "150"
+        },
+        {
+          "A": "0",
+          "B": "32",
+          "G": "192",
+          "ID": "1035",
+          "LabelName": "ctx-lh-insula",
+          "R": "255"
+        },
+        {
+          "A": "0",
+          "B": "160",
+          "G": "100",
+          "ID": "2002",
+          "LabelName": "ctx-rh-caudalanteriorcingulate",
+          "R": "125"
+        },
+        {
+          "A": "0",
+          "B": "100",
+          "G": "20",
+          "ID": "2005",
+          "LabelName": "ctx-rh-cuneus",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "20",
+          "ID": "2010",
+          "LabelName": "ctx-rh-isthmuscingulate",
+          "R": "140"
+        },
+        {
+          "A": "0",
+          "B": "50",
+          "G": "75",
+          "ID": "2012",
+          "LabelName": "ctx-rh-lateralorbitofrontal",
+          "R": "35"
+        },
+        {
+          "A": "0",
+          "B": "140",
+          "G": "140",
+          "ID": "2013",
+          "LabelName": "ctx-rh-lingual",
+          "R": "225"
+        },
+        {
+          "A": "0",
+          "B": "75",
+          "G": "35",
+          "ID": "2014",
+          "LabelName": "ctx-rh-medialorbitofrontal",
+          "R": "200"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "220",
+          "ID": "2016",
+          "LabelName": "ctx-rh-parahippocampal",
+          "R": "20"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "220",
+          "ID": "2017",
+          "LabelName": "ctx-rh-paracentral",
+          "R": "60"
+        },
+        {
+          "A": "0",
+          "B": "60",
+          "G": "100",
+          "ID": "2021",
+          "LabelName": "ctx-rh-pericalcarine",
+          "R": "120"
+        },
+        {
+          "A": "0",
+          "B": "20",
+          "G": "20",
+          "ID": "2022",
+          "LabelName": "ctx-rh-postcentral",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "180",
+          "ID": "2023",
+          "LabelName": "ctx-rh-posteriorcingulate",
+          "R": "220"
+        },
+        {
+          "A": "0",
+          "B": "220",
+          "G": "20",
+          "ID": "2024",
+          "LabelName": "ctx-rh-precentral",
+          "R": "60"
+        },
+        {
+          "A": "0",
+          "B": "180",
+          "G": "140",
+          "ID": "2025",
+          "LabelName": "ctx-rh-precuneus",
+          "R": "160"
+        },
+        {
+          "A": "0",
+          "B": "160",
+          "G": "220",
+          "ID": "2028",
+          "LabelName": "ctx-rh-superiorfrontal",
+          "R": "20"
+        }
+      ],
+      "fastsurfer_ref": "v2.5.4 (project-pinned singularity image)",
+      "freesurfer_lut_entries": 1436,
+      "freesurfer_ref": "v7.3.2 (bundled by fMRIPrep 25.2.5, the project-pinned image)",
+      "hipposf_lookup_table_lines": 40,
+      "hypothalamic_subunits_lut_lines": 10,
+      "hypvinn_lut_lines": [
+        "#No. Label Name:                R   G   B   A",
+        "0   Background                  0   0   0   0",
+        "1   R-N.opticus                 70  130 180 0",
+        "2   L-N.opticus                 130 180 70  0",
+        "3   R-C.mammilare               205 62  78  0",
+        "4   R-Optic-tract               80  120 134 0",
+        "5   L-Optic-tract               196 58  250 0",
+        "6   L-C.mammilare               0   148 0   0",
+        "7   R-Chiasma-Opticum           220 248 164 0",
+        "8   L-Chiasma-Opticum           230 148 34  0",
+        "9   Ant-Commisure               10  180 225 0",
+        "10  3rd-Ventricle               118 0   100 0",
+        "11  R-Fornix                    122 200 120 0",
+        "12  L-Fornix                    236 13  176 0",
+        "13  R-Globus-Pallidus           48  255 0   0",
+        "14  Epiphysis                   204 182 142 0",
+        "16  Hypophysis                  119 159 176 0",
+        "17  Infundibulum                220 216 20  0",
+        "20  L-Globus-pallidus           60  58  210 0",
+        "122 Tuberal-Region              120 60  110 0",
+        "126 L-Med-Hypothalamus          165 255 0   0",
+        "127 L-Lat-Hypothalamus          0   255 127 0",
+        "128 L-Ant-Hypothalamus          165 42  42  0",
+        "129 L-Post-Hypothalamus         255 215 0   0",
+        "226 R-Med-Hypothalamus          115 255 0   0",
+        "227 R-Lat-Hypothalamus          60  255 127 0",
+        "228 R-Ant-Hypothalamus          165 142 42  0",
+        "229 R-Post-Hypothalamus         255 170 20  0"
+      ],
+      "id_name_conflicts": [
+        33,
+        34,
+        66
+      ],
+      "ids_only_in_fastsurfer_copy": [
+        75,
+        76,
+        183,
+        184,
+        230,
+        267,
+        270,
+        271,
+        272,
+        273,
+        274,
+        275,
+        276,
+        277,
+        278,
+        279,
+        280,
+        281,
+        370,
+        371,
+        372,
+        373,
+        374,
+        375,
+        376,
+        377,
+        559,
+        630,
+        631,
+        632,
+        901,
+        902,
+        906,
+        907,
+        908,
+        909,
+        911,
+        912,
+        914,
+        915,
+        916,
+        917,
+        920,
+        930,
+        951,
+        952,
+        961,
+        962,
+        963,
+        964
+      ],
+      "ids_only_in_freesurfer_7_3_2": [
+        7301,
+        7401
+      ],
+      "n_ids_only_in_fastsurfer": 357,
+      "n_ids_only_in_freesurfer": 2,
+      "thalamicnuclei_lookup_table_lines": 66
+    },
+    "tian-3t-s1": {
+      "atlas_id": "tian-3t-s1",
+      "cifti": {
+        "cortex_all_zero": true,
+        "labels_equal_expected": true,
+        "labels_found": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "n_elements": 91282,
+        "n_labels": 16,
+        "n_maps": 1,
+        "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_32k.dscalar.nii",
+        "sha256": "a4221601a9bf1c01b19535c95dfb57edc1deb6e3d0aa0973101c2bc41aaaa8dc",
+        "structures": [
+          {
+            "n_elements": 29696,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_LEFT"
+          },
+          {
+            "n_elements": 29716,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_RIGHT"
+          },
+          {
+            "n_elements": 135,
+            "n_labels": 1,
+            "n_nonzero": 69,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_LEFT"
+          },
+          {
+            "n_elements": 140,
+            "n_labels": 1,
+            "n_nonzero": 54,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_RIGHT"
+          },
+          {
+            "n_elements": 315,
+            "n_labels": 2,
+            "n_nonzero": 260,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_LEFT"
+          },
+          {
+            "n_elements": 332,
+            "n_labels": 1,
+            "n_nonzero": 269,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_RIGHT"
+          },
+          {
+            "n_elements": 3472,
+            "n_labels": 1,
+            "n_nonzero": 1,
+            "structure": "CIFTI_STRUCTURE_BRAIN_STEM"
+          },
+          {
+            "n_elements": 728,
+            "n_labels": 4,
+            "n_nonzero": 518,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_LEFT"
+          },
+          {
+            "n_elements": 755,
+            "n_labels": 2,
+            "n_nonzero": 462,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_RIGHT"
+          },
+          {
+            "n_elements": 8709,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_LEFT"
+          },
+          {
+            "n_elements": 9144,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_RIGHT"
+          },
+          {
+            "n_elements": 706,
+            "n_labels": 3,
+            "n_nonzero": 18,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_LEFT"
+          },
+          {
+            "n_elements": 712,
+            "n_labels": 2,
+            "n_nonzero": 10,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_RIGHT"
+          },
+          {
+            "n_elements": 764,
+            "n_labels": 3,
+            "n_nonzero": 582,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_LEFT"
+          },
+          {
+            "n_elements": 795,
+            "n_labels": 3,
+            "n_nonzero": 633,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_RIGHT"
+          },
+          {
+            "n_elements": 297,
+            "n_labels": 2,
+            "n_nonzero": 242,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_LEFT"
+          },
+          {
+            "n_elements": 260,
+            "n_labels": 2,
+            "n_nonzero": 214,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_RIGHT"
+          },
+          {
+            "n_elements": 1060,
+            "n_labels": 2,
+            "n_nonzero": 789,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_LEFT"
+          },
+          {
+            "n_elements": 1010,
+            "n_labels": 3,
+            "n_nonzero": 846,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_RIGHT"
+          },
+          {
+            "n_elements": 1288,
+            "n_labels": 3,
+            "n_nonzero": 1149,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_LEFT"
+          },
+          {
+            "n_elements": 1248,
+            "n_labels": 4,
+            "n_nonzero": 1161,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_RIGHT"
+          }
+        ]
+      },
+      "cog_max_delta_mm_2mm_NLin6": 1.354,
+      "expected_n_regions_3T": 16,
+      "label_set_matches_expected": true,
+      "labels_contiguous": true,
+      "median_voxels_2mm": 411.0,
+      "min_voxels_2mm": 198,
+      "official_cog_rows": 16,
+      "official_label_names_n": 16,
+      "qc": [
+        {
+          "bytes": 50848,
+          "cmap": "tab20",
+          "cut_coords_mm": [
+            1.0,
+            -7.9,
+            -0.9
+          ],
+          "png": "atlases/subcortical/tian-3t-s1/qc/tian_s1_subcortex_2mm_NLin6_ortho.png"
+        },
+        {
+          "bytes": 53409,
+          "cmap": "tab20",
+          "cut_coords_mm": [
+            -0.6,
+            -8.1,
+            -1.8
+          ],
+          "png": "atlases/subcortical/tian-3t-s1/qc/tian_s1_subcortex_2mm_2009c_ortho.png"
+        },
+        {
+          "bytes": 51527,
+          "cmap": "tab20",
+          "cut_coords_mm": [
+            1.5,
+            -8.4,
+            -1.4
+          ],
+          "png": "atlases/subcortical/tian-3t-s1/qc/tian_s1_subcortex_1mm_NLin6_ortho.png"
+        }
+      ],
+      "tiny_labels_2mm": [],
+      "variants": {
+        "subcortex_1mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 39427,
+          "dtype": "float32",
+          "label_max": 16,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 16,
+          "n_nonzero_voxels": 63872,
+          "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_1mm.nii.gz",
+          "sha256": "cac4fe559304ce97c5e6905c33e7eeff0139750a51dbfdbd1b933c5f6ba10c42",
+          "shape": [
+            182,
+            218,
+            182
+          ],
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin2009cAsym": {
+          "affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "RAS",
+          "bytes": 8477,
+          "dtype": "float32",
+          "label_max": 16,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 16,
+          "n_nonzero_voxels": 8562,
+          "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T_2009cAsym.nii.gz",
+          "sha256": "8dfc445aebd2177c30e4f116dba4aee6be0dd96a0dfc522a95037e5ab09cf36a",
+          "shape": [
+            97,
+            115,
+            97
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -2.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 3610868,
+          "dtype": "float32",
+          "label_max": 16,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 16,
+          "n_nonzero_voxels": 7984,
+          "path": "atlases/subcortical/tian-3t-s1/source/Tian_Subcortex_S1_3T.nii",
+          "sha256": "a6f2e6ac166d1c2a960d193e9d91ca7d5de8b8382db7702c304ac89e3760e212",
+          "shape": [
+            91,
+            109,
+            91
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        }
+      }
+    },
+    "tian-3t-s2": {
+      "atlas_id": "tian-3t-s2",
+      "cifti": {
+        "cortex_all_zero": true,
+        "labels_equal_expected": true,
+        "labels_found": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32
+        ],
+        "n_elements": 91282,
+        "n_labels": 32,
+        "n_maps": 1,
+        "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_32k.dscalar.nii",
+        "sha256": "1d52095f85afa7767bf738dcb56571d8cf953902b642e9d6bc8cbeacf4b884a9",
+        "structures": [
+          {
+            "n_elements": 29696,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_LEFT"
+          },
+          {
+            "n_elements": 29716,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_RIGHT"
+          },
+          {
+            "n_elements": 135,
+            "n_labels": 2,
+            "n_nonzero": 69,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_LEFT"
+          },
+          {
+            "n_elements": 140,
+            "n_labels": 2,
+            "n_nonzero": 54,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_RIGHT"
+          },
+          {
+            "n_elements": 315,
+            "n_labels": 3,
+            "n_nonzero": 260,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_LEFT"
+          },
+          {
+            "n_elements": 332,
+            "n_labels": 2,
+            "n_nonzero": 269,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_RIGHT"
+          },
+          {
+            "n_elements": 3472,
+            "n_labels": 1,
+            "n_nonzero": 1,
+            "structure": "CIFTI_STRUCTURE_BRAIN_STEM"
+          },
+          {
+            "n_elements": 728,
+            "n_labels": 6,
+            "n_nonzero": 518,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_LEFT"
+          },
+          {
+            "n_elements": 755,
+            "n_labels": 4,
+            "n_nonzero": 462,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_RIGHT"
+          },
+          {
+            "n_elements": 8709,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_LEFT"
+          },
+          {
+            "n_elements": 9144,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_RIGHT"
+          },
+          {
+            "n_elements": 706,
+            "n_labels": 4,
+            "n_nonzero": 18,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_LEFT"
+          },
+          {
+            "n_elements": 712,
+            "n_labels": 2,
+            "n_nonzero": 10,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_RIGHT"
+          },
+          {
+            "n_elements": 764,
+            "n_labels": 5,
+            "n_nonzero": 582,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_LEFT"
+          },
+          {
+            "n_elements": 795,
+            "n_labels": 5,
+            "n_nonzero": 633,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_RIGHT"
+          },
+          {
+            "n_elements": 297,
+            "n_labels": 4,
+            "n_nonzero": 242,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_LEFT"
+          },
+          {
+            "n_elements": 260,
+            "n_labels": 4,
+            "n_nonzero": 214,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_RIGHT"
+          },
+          {
+            "n_elements": 1060,
+            "n_labels": 4,
+            "n_nonzero": 789,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_LEFT"
+          },
+          {
+            "n_elements": 1010,
+            "n_labels": 5,
+            "n_nonzero": 846,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_RIGHT"
+          },
+          {
+            "n_elements": 1288,
+            "n_labels": 5,
+            "n_nonzero": 1149,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_LEFT"
+          },
+          {
+            "n_elements": 1248,
+            "n_labels": 6,
+            "n_nonzero": 1161,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_RIGHT"
+          }
+        ]
+      },
+      "cog_max_delta_mm_2mm_NLin6": 1.52,
+      "expected_n_regions_3T": 32,
+      "label_set_matches_expected": true,
+      "labels_contiguous": true,
+      "median_voxels_2mm": 195.5,
+      "min_voxels_2mm": 90,
+      "official_cog_rows": 32,
+      "official_label_names_n": 32,
+      "qc": [
+        {
+          "bytes": 51096,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            1.0,
+            -7.9,
+            -0.9
+          ],
+          "png": "atlases/subcortical/tian-3t-s2/qc/tian_s2_subcortex_2mm_NLin6_ortho.png"
+        },
+        {
+          "bytes": 53904,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            -0.6,
+            -8.1,
+            -1.8
+          ],
+          "png": "atlases/subcortical/tian-3t-s2/qc/tian_s2_subcortex_2mm_2009c_ortho.png"
+        },
+        {
+          "bytes": 51826,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            1.5,
+            -8.4,
+            -1.4
+          ],
+          "png": "atlases/subcortical/tian-3t-s2/qc/tian_s2_subcortex_1mm_NLin6_ortho.png"
+        }
+      ],
+      "tiny_labels_2mm": [],
+      "variants": {
+        "subcortex_1mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 40632,
+          "dtype": "float32",
+          "label_max": 32,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 32,
+          "n_nonzero_voxels": 63872,
+          "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_1mm.nii.gz",
+          "sha256": "d6caf2c3760264dd4dd4a06b156f12fef44cad6cedf611ca9cd48d8e261e9447",
+          "shape": [
+            182,
+            218,
+            182
+          ],
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin2009cAsym": {
+          "affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "RAS",
+          "bytes": 9087,
+          "dtype": "float32",
+          "label_max": 32,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 32,
+          "n_nonzero_voxels": 8562,
+          "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T_2009cAsym.nii.gz",
+          "sha256": "8ba4adc6b50fc68f9ccc70c16e627486e6bb44306997af578cc3682f8103fa58",
+          "shape": [
+            97,
+            115,
+            97
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -2.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 3610868,
+          "dtype": "float32",
+          "label_max": 32,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 32,
+          "n_nonzero_voxels": 7984,
+          "path": "atlases/subcortical/tian-3t-s2/source/Tian_Subcortex_S2_3T.nii",
+          "sha256": "e79ee80b0a9c698e3c7257785f288cff6a68cfee8802830cb2a1b7141d10740f",
+          "shape": [
+            91,
+            109,
+            91
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        }
+      }
+    },
+    "tian-3t-s3": {
+      "atlas_id": "tian-3t-s3",
+      "cifti": {
+        "cortex_all_zero": true,
+        "labels_equal_expected": true,
+        "labels_found": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50
+        ],
+        "n_elements": 91282,
+        "n_labels": 50,
+        "n_maps": 1,
+        "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_32k.dscalar.nii",
+        "sha256": "a6cb0ab54d0905806aae5a778ca408e42c495637d9b6f05e012f693e82c9b070",
+        "structures": [
+          {
+            "n_elements": 29696,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_LEFT"
+          },
+          {
+            "n_elements": 29716,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_RIGHT"
+          },
+          {
+            "n_elements": 135,
+            "n_labels": 2,
+            "n_nonzero": 69,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_LEFT"
+          },
+          {
+            "n_elements": 140,
+            "n_labels": 2,
+            "n_nonzero": 54,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_RIGHT"
+          },
+          {
+            "n_elements": 315,
+            "n_labels": 4,
+            "n_nonzero": 260,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_LEFT"
+          },
+          {
+            "n_elements": 332,
+            "n_labels": 2,
+            "n_nonzero": 269,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_RIGHT"
+          },
+          {
+            "n_elements": 3472,
+            "n_labels": 1,
+            "n_nonzero": 1,
+            "structure": "CIFTI_STRUCTURE_BRAIN_STEM"
+          },
+          {
+            "n_elements": 728,
+            "n_labels": 8,
+            "n_nonzero": 518,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_LEFT"
+          },
+          {
+            "n_elements": 755,
+            "n_labels": 6,
+            "n_nonzero": 462,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_RIGHT"
+          },
+          {
+            "n_elements": 8709,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_LEFT"
+          },
+          {
+            "n_elements": 9144,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_RIGHT"
+          },
+          {
+            "n_elements": 706,
+            "n_labels": 4,
+            "n_nonzero": 18,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_LEFT"
+          },
+          {
+            "n_elements": 712,
+            "n_labels": 2,
+            "n_nonzero": 10,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_RIGHT"
+          },
+          {
+            "n_elements": 764,
+            "n_labels": 7,
+            "n_nonzero": 582,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_LEFT"
+          },
+          {
+            "n_elements": 795,
+            "n_labels": 7,
+            "n_nonzero": 633,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_RIGHT"
+          },
+          {
+            "n_elements": 297,
+            "n_labels": 5,
+            "n_nonzero": 242,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_LEFT"
+          },
+          {
+            "n_elements": 260,
+            "n_labels": 5,
+            "n_nonzero": 214,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_RIGHT"
+          },
+          {
+            "n_elements": 1060,
+            "n_labels": 6,
+            "n_nonzero": 789,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_LEFT"
+          },
+          {
+            "n_elements": 1010,
+            "n_labels": 7,
+            "n_nonzero": 846,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_RIGHT"
+          },
+          {
+            "n_elements": 1288,
+            "n_labels": 8,
+            "n_nonzero": 1149,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_LEFT"
+          },
+          {
+            "n_elements": 1248,
+            "n_labels": 10,
+            "n_nonzero": 1161,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_RIGHT"
+          }
+        ]
+      },
+      "cog_max_delta_mm_2mm_NLin6": 1.52,
+      "expected_n_regions_3T": 50,
+      "label_set_matches_expected": true,
+      "labels_contiguous": true,
+      "median_voxels_2mm": 160.0,
+      "min_voxels_2mm": 42,
+      "official_cog_rows": 50,
+      "official_label_names_n": 50,
+      "qc": [
+        {
+          "bytes": 51520,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            1.0,
+            -7.9,
+            -0.9
+          ],
+          "png": "atlases/subcortical/tian-3t-s3/qc/tian_s3_subcortex_2mm_NLin6_ortho.png"
+        },
+        {
+          "bytes": 54187,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            -0.6,
+            -8.1,
+            -1.8
+          ],
+          "png": "atlases/subcortical/tian-3t-s3/qc/tian_s3_subcortex_2mm_2009c_ortho.png"
+        },
+        {
+          "bytes": 52280,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            1.5,
+            -8.4,
+            -1.4
+          ],
+          "png": "atlases/subcortical/tian-3t-s3/qc/tian_s3_subcortex_1mm_NLin6_ortho.png"
+        }
+      ],
+      "tiny_labels_2mm": [],
+      "variants": {
+        "subcortex_1mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 41787,
+          "dtype": "float32",
+          "label_max": 50,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 50,
+          "n_nonzero_voxels": 63872,
+          "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_1mm.nii.gz",
+          "sha256": "9a27efe66b4ebda412887f2a28187d9bbdf81f44b78c9dc051ab7c88c8f6798f",
+          "shape": [
+            182,
+            218,
+            182
+          ],
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin2009cAsym": {
+          "affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "RAS",
+          "bytes": 9653,
+          "dtype": "float32",
+          "label_max": 50,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 50,
+          "n_nonzero_voxels": 8562,
+          "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T_2009cAsym.nii.gz",
+          "sha256": "f996886fe9cc497b29b0502b8a202022152868c3880f7df8c4f0b07eddb2fd04",
+          "shape": [
+            97,
+            115,
+            97
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -2.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 3610868,
+          "dtype": "float32",
+          "label_max": 50,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 50,
+          "n_nonzero_voxels": 7984,
+          "path": "atlases/subcortical/tian-3t-s3/source/Tian_Subcortex_S3_3T.nii",
+          "sha256": "df86741fedcf5814cf9c91817f794f19b92e149f057335a5568b5fc32bb17bc7",
+          "shape": [
+            91,
+            109,
+            91
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        }
+      }
+    },
+    "tian-3t-s4": {
+      "atlas_id": "tian-3t-s4",
+      "cifti": {
+        "cortex_all_zero": true,
+        "labels_equal_expected": true,
+        "labels_found": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54
+        ],
+        "n_elements": 91282,
+        "n_labels": 54,
+        "n_maps": 1,
+        "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_32k.dscalar.nii",
+        "sha256": "fb15eff2cece261c2c9b8e9debc188aec23bb3b8932b2f9449d18877395b0ad5",
+        "structures": [
+          {
+            "n_elements": 29696,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_LEFT"
+          },
+          {
+            "n_elements": 29716,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CORTEX_RIGHT"
+          },
+          {
+            "n_elements": 135,
+            "n_labels": 2,
+            "n_nonzero": 69,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_LEFT"
+          },
+          {
+            "n_elements": 140,
+            "n_labels": 2,
+            "n_nonzero": 54,
+            "structure": "CIFTI_STRUCTURE_ACCUMBENS_RIGHT"
+          },
+          {
+            "n_elements": 315,
+            "n_labels": 4,
+            "n_nonzero": 260,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_LEFT"
+          },
+          {
+            "n_elements": 332,
+            "n_labels": 2,
+            "n_nonzero": 269,
+            "structure": "CIFTI_STRUCTURE_AMYGDALA_RIGHT"
+          },
+          {
+            "n_elements": 3472,
+            "n_labels": 1,
+            "n_nonzero": 1,
+            "structure": "CIFTI_STRUCTURE_BRAIN_STEM"
+          },
+          {
+            "n_elements": 728,
+            "n_labels": 8,
+            "n_nonzero": 518,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_LEFT"
+          },
+          {
+            "n_elements": 755,
+            "n_labels": 6,
+            "n_nonzero": 462,
+            "structure": "CIFTI_STRUCTURE_CAUDATE_RIGHT"
+          },
+          {
+            "n_elements": 8709,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_LEFT"
+          },
+          {
+            "n_elements": 9144,
+            "n_labels": 0,
+            "n_nonzero": 0,
+            "structure": "CIFTI_STRUCTURE_CEREBELLUM_RIGHT"
+          },
+          {
+            "n_elements": 706,
+            "n_labels": 4,
+            "n_nonzero": 18,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_LEFT"
+          },
+          {
+            "n_elements": 712,
+            "n_labels": 2,
+            "n_nonzero": 10,
+            "structure": "CIFTI_STRUCTURE_DIENCEPHALON_VENTRAL_RIGHT"
+          },
+          {
+            "n_elements": 764,
+            "n_labels": 8,
+            "n_nonzero": 582,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_LEFT"
+          },
+          {
+            "n_elements": 795,
+            "n_labels": 8,
+            "n_nonzero": 633,
+            "structure": "CIFTI_STRUCTURE_HIPPOCAMPUS_RIGHT"
+          },
+          {
+            "n_elements": 297,
+            "n_labels": 5,
+            "n_nonzero": 242,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_LEFT"
+          },
+          {
+            "n_elements": 260,
+            "n_labels": 5,
+            "n_nonzero": 214,
+            "structure": "CIFTI_STRUCTURE_PALLIDUM_RIGHT"
+          },
+          {
+            "n_elements": 1060,
+            "n_labels": 6,
+            "n_nonzero": 789,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_LEFT"
+          },
+          {
+            "n_elements": 1010,
+            "n_labels": 7,
+            "n_nonzero": 846,
+            "structure": "CIFTI_STRUCTURE_PUTAMEN_RIGHT"
+          },
+          {
+            "n_elements": 1288,
+            "n_labels": 9,
+            "n_nonzero": 1149,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_LEFT"
+          },
+          {
+            "n_elements": 1248,
+            "n_labels": 11,
+            "n_nonzero": 1161,
+            "structure": "CIFTI_STRUCTURE_THALAMUS_RIGHT"
+          }
+        ]
+      },
+      "cog_max_delta_mm_2mm_NLin6": 1.52,
+      "expected_n_regions_3T": 54,
+      "label_set_matches_expected": true,
+      "labels_contiguous": true,
+      "median_voxels_2mm": 139.0,
+      "min_voxels_2mm": 42,
+      "official_cog_rows": 54,
+      "official_label_names_n": 54,
+      "qc": [
+        {
+          "bytes": 51056,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            1.0,
+            -7.9,
+            -0.9
+          ],
+          "png": "atlases/subcortical/tian-3t-s4/qc/tian_s4_subcortex_2mm_NLin6_ortho.png"
+        },
+        {
+          "bytes": 53894,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            -0.6,
+            -8.1,
+            -1.8
+          ],
+          "png": "atlases/subcortical/tian-3t-s4/qc/tian_s4_subcortex_2mm_2009c_ortho.png"
+        },
+        {
+          "bytes": 51795,
+          "cmap": "nipy_spectral",
+          "cut_coords_mm": [
+            1.5,
+            -8.4,
+            -1.4
+          ],
+          "png": "atlases/subcortical/tian-3t-s4/qc/tian_s4_subcortex_1mm_NLin6_ortho.png"
+        }
+      ],
+      "tiny_labels_2mm": [],
+      "variants": {
+        "subcortex_1mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -1.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 41880,
+          "dtype": "float32",
+          "label_max": 54,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 54,
+          "n_nonzero_voxels": 63872,
+          "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_1mm.nii.gz",
+          "sha256": "baef44adc46b9f4a5ebe1e2ac180693a9c63fc80af7b08743829d2dc4c1f9622",
+          "shape": [
+            182,
+            218,
+            182
+          ],
+          "voxel_sizes_mm": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin2009cAsym": {
+          "affine": [
+            [
+              2.0,
+              0.0,
+              0.0,
+              -96.5
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -132.5
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -78.5
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "RAS",
+          "bytes": 9745,
+          "dtype": "float32",
+          "label_max": 54,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 54,
+          "n_nonzero_voxels": 8562,
+          "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T_2009cAsym.nii.gz",
+          "sha256": "b7cbc4a73df19e2f0e00afb03e0bc8a112be934699ab61b9a07cf171f92d029a",
+          "shape": [
+            97,
+            115,
+            97
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        },
+        "subcortex_2mm_MNI152NLin6Asym": {
+          "affine": [
+            [
+              -2.0,
+              0.0,
+              0.0,
+              90.0
+            ],
+            [
+              0.0,
+              2.0,
+              0.0,
+              -126.0
+            ],
+            [
+              0.0,
+              0.0,
+              2.0,
+              -72.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "axcodes": "LAS",
+          "bytes": 3610868,
+          "dtype": "float32",
+          "label_max": 54,
+          "label_min": 1,
+          "labels_contiguous_1_to_n": true,
+          "n_labels": 54,
+          "n_nonzero_voxels": 7984,
+          "path": "atlases/subcortical/tian-3t-s4/source/Tian_Subcortex_S4_3T.nii",
+          "sha256": "07346e8a5203147da617995bdeb57c91f61e36dc65c6407bf94d5d87bfc31ce3",
+          "shape": [
+            91,
+            109,
+            91
+          ],
+          "voxel_sizes_mm": [
+            2.0,
+            2.0,
+            2.0
+          ]
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "tian S1 exact region count == 16",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": 16,
+        "subcortex_2mm_MNI152NLin2009cAsym": 16,
+        "subcortex_2mm_MNI152NLin6Asym": 16
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S1 labels contiguous 1..N",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": true,
+        "subcortex_2mm_MNI152NLin2009cAsym": true,
+        "subcortex_2mm_MNI152NLin6Asym": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S1 official label file has 16 names",
+      "detail": {
+        "n": 16
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S1 CIFTI label set equals NIfTI label set",
+      "detail": {
+        "cifti_n": 16,
+        "cortex_zero": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S1 computed COG matches official COG file (<2 mm)",
+      "detail": {
+        "max_delta_mm": 1.354
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S2 exact region count == 32",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": 32,
+        "subcortex_2mm_MNI152NLin2009cAsym": 32,
+        "subcortex_2mm_MNI152NLin6Asym": 32
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S2 labels contiguous 1..N",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": true,
+        "subcortex_2mm_MNI152NLin2009cAsym": true,
+        "subcortex_2mm_MNI152NLin6Asym": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S2 official label file has 32 names",
+      "detail": {
+        "n": 32
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S2 CIFTI label set equals NIfTI label set",
+      "detail": {
+        "cifti_n": 32,
+        "cortex_zero": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S2 computed COG matches official COG file (<2 mm)",
+      "detail": {
+        "max_delta_mm": 1.52
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S3 exact region count == 50",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": 50,
+        "subcortex_2mm_MNI152NLin2009cAsym": 50,
+        "subcortex_2mm_MNI152NLin6Asym": 50
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S3 labels contiguous 1..N",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": true,
+        "subcortex_2mm_MNI152NLin2009cAsym": true,
+        "subcortex_2mm_MNI152NLin6Asym": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S3 official label file has 50 names",
+      "detail": {
+        "n": 50
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S3 CIFTI label set equals NIfTI label set",
+      "detail": {
+        "cifti_n": 50,
+        "cortex_zero": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S3 computed COG matches official COG file (<2 mm)",
+      "detail": {
+        "max_delta_mm": 1.52
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S4 exact region count == 54",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": 54,
+        "subcortex_2mm_MNI152NLin2009cAsym": 54,
+        "subcortex_2mm_MNI152NLin6Asym": 54
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S4 labels contiguous 1..N",
+      "detail": {
+        "subcortex_1mm_MNI152NLin6Asym": true,
+        "subcortex_2mm_MNI152NLin2009cAsym": true,
+        "subcortex_2mm_MNI152NLin6Asym": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S4 official label file has 54 names",
+      "detail": {
+        "n": 54
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S4 CIFTI label set equals NIfTI label set",
+      "detail": {
+        "cifti_n": 54,
+        "cortex_zero": true
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S4 computed COG matches official COG file (<2 mm)",
+      "detail": {
+        "max_delta_mm": 1.52
+      },
+      "ok": true
+    },
+    {
+      "check": "tian hierarchy S1->S2: child mask inside parent mask and fully covering",
+      "detail": {
+        "child_mask_subset_of_parent_mask": true,
+        "child_voxels": 7984,
+        "parent_voxels": 7984,
+        "parent_voxels_without_child_label": 0
+      },
+      "ok": true
+    },
+    {
+      "check": "tian hierarchy S2->S3: child mask inside parent mask and fully covering",
+      "detail": {
+        "child_mask_subset_of_parent_mask": true,
+        "child_voxels": 7984,
+        "parent_voxels": 7984,
+        "parent_voxels_without_child_label": 0
+      },
+      "ok": true
+    },
+    {
+      "check": "tian hierarchy S3->S4: child mask inside parent mask and fully covering",
+      "detail": {
+        "child_mask_subset_of_parent_mask": true,
+        "child_voxels": 7984,
+        "parent_voxels": 7984,
+        "parent_voxels_without_child_label": 0
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S1 cortex-subcortex totals (Schaefer200/400 + 16)",
+      "detail": {
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz": 216,
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz": 216,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz": 416,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz": 416
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S2 cortex-subcortex totals (Schaefer200/400 + 32)",
+      "detail": {
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": 232,
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": 232,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": 432,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": 432
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S3 cortex-subcortex totals (Schaefer200/400 + 50)",
+      "detail": {
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz": 250,
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz": 250,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz": 450,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz": 450
+      },
+      "ok": true
+    },
+    {
+      "check": "tian S4 cortex-subcortex totals (Schaefer200/400 + 54)",
+      "detail": {
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz": 254,
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz": 254,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz": 454,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz": 454
+      },
+      "ok": true
+    },
+    {
+      "check": "live atlases/tian S2 files are byte-identical to official yetianmed blobs",
+      "detail": {
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": true,
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": true,
+        "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt": true,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": true,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": true,
+        "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_label.txt": true
+      },
+      "ok": true
+    },
+    {
+      "check": "XCP-D atlas-Tian (50) volume is voxel-identical to official Tian 3T S3",
+      "detail": {
+        "mismatch_voxels": 0,
+        "n_name_differences": 3,
+        "voxel_identical": true
+      },
+      "ok": true
+    },
+    {
+      "check": "XCP-D atlas-Tian label names match official S3 names",
+      "detail": {
+        "differences": [
+          {
+            "index": 27,
+            "official": "HIP-head-l-lh",
+            "xcp_d": "HIP-head-l-l"
+          },
+          {
+            "index": 28,
+            "official": "HIP-body-lh",
+            "xcp_d": "HIP-body-l"
+          },
+          {
+            "index": 37,
+            "official": "PUT-DA-lh",
+            "xcp_d": "PUT-DA-l"
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "check": "4s256parcels: 256 labels in volume and TSV",
+      "detail": {
+        "tsv": 256,
+        "volume": 256
+      },
+      "ok": true
+    },
+    {
+      "check": "4s256parcels: every TSV index survives at 2 mm",
+      "detail": {
+        "missing": []
+      },
+      "ok": true
+    },
+    {
+      "check": "4s256parcels: TSV indices == volume labels",
+      "detail": {},
+      "ok": true
+    },
+    {
+      "check": "4s456parcels: 456 labels in volume and TSV",
+      "detail": {
+        "tsv": 456,
+        "volume": 456
+      },
+      "ok": true
+    },
+    {
+      "check": "4s456parcels: every TSV index survives at 2 mm",
+      "detail": {
+        "missing": []
+      },
+      "ok": true
+    },
+    {
+      "check": "4s456parcels: TSV indices == volume labels",
+      "detail": {},
+      "ok": true
+    },
+    {
+      "check": "4S256 and 4S456 share voxel-identical 56 non-cortical labels",
+      "detail": {
+        "diffs": 0,
+        "pairs": 56
+      },
+      "ok": true
+    },
+    {
+      "check": "CIT168 probabilistic: 16 maps on one shared grid",
+      "detail": {
+        "grids": 1,
+        "n": 16
+      },
+      "ok": true
+    },
+    {
+      "check": "CIT168 probabilistic: all maps in [0,1]",
+      "detail": {
+        "max": 1.0,
+        "min": 0.0
+      },
+      "ok": true
+    },
+    {
+      "check": "Brainnetome: 246 labels present in project volume",
+      "detail": 246,
+      "ok": true
+    },
+    {
+      "check": "Brainnetome: all 36 subcortical labels (211-246) survive at 2 mm",
+      "detail": {
+        "missing": []
+      },
+      "ok": true
+    },
+    {
+      "check": "FreeSurfer 7.3.2 LUT parses and contains the ASEG subcortical labels",
+      "detail": {
+        "entries": 1436,
+        "missing": []
+      },
+      "ok": true
+    },
+    {
+      "check": "FastSurfer 2.5.4 bundled FreeSurfer LUT vs FreeSurfer 7.3.2 LUT compared",
+      "detail": {
+        "name_conflicts": 3,
+        "only_in_fastsurfer": 357,
+        "only_in_fs": 2
+      },
+      "ok": true
+    }
+  ],
+  "fourS_non_cortical_identity": {
+    "all_identical": true,
+    "differences": [],
+    "n_pairs": 56
+  },
+  "live_reuse_tian_s2": {
+    "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+      "byte_identical": true,
+      "live_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+      "official_sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78"
+    },
+    "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": {
+      "byte_identical": true,
+      "live_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+      "official_sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c"
+    },
+    "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_label.txt": {
+      "byte_identical": true,
+      "live_sha256": "3e1d352b2b65ba1c76b9847302c2ed0376ecc23884993474172af6af2ed03ee5",
+      "official_sha256": "3e1d352b2b65ba1c76b9847302c2ed0376ecc23884993474172af6af2ed03ee5"
+    },
+    "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+      "byte_identical": true,
+      "live_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+      "official_sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701"
+    },
+    "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": {
+      "byte_identical": true,
+      "live_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+      "official_sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a"
+    },
+    "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_label.txt": {
+      "byte_identical": true,
+      "live_sha256": "e3d88e764a96b7a18dc3da2bfec48dc1657fde3b084a4ff199d633455a6e3354",
+      "official_sha256": "e3d88e764a96b7a18dc3da2bfec48dc1657fde3b084a4ff199d633455a6e3354"
+    }
+  },
+  "n_checks": 43,
+  "n_failed_checks": 1,
+  "tian_cortex_subcortex": {
+    "s1": {
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 67272,
+        "dtype": "float32",
+        "expected_total_labels": 216,
+        "label_max": 216,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 216,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "efbfd6f81346ae53520998aa3ac39b3ba2c4a0c4855d7a6892ad28b330f80055",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 62522,
+        "dtype": "float32",
+        "expected_total_labels": 216,
+        "label_max": 216,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 216,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "22d1ea7759e2152c5f750029ead9c7455753ffbe22c25cc64b9fc812a3e0a94c",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 76868,
+        "dtype": "float32",
+        "expected_total_labels": 416,
+        "label_max": 416,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 416,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "f2718ee4ca41a214390435a378438c3bc40c5f557b80ccf23a5505884b0a026b",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 72020,
+        "dtype": "float32",
+        "expected_total_labels": 416,
+        "label_max": 416,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 416,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s1/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S1_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "7d39ad7805f078a0481455d74ae9b75292beef3314f74394c22056f3768c00b4",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "s2": {
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 67782,
+        "dtype": "float32",
+        "expected_total_labels": 232,
+        "label_max": 232,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 232,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "6ee562eb645d2d8b2f00211b86a870327ef3a8f3128d98706b9ad1d260d29b78",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 62865,
+        "dtype": "float32",
+        "expected_total_labels": 232,
+        "label_max": 232,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 232,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "b7a002de22360014c12b5376ef7c8d711b2ede442ef15e3959724486259df58c",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 77431,
+        "dtype": "float32",
+        "expected_total_labels": 432,
+        "label_max": 432,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 432,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "05e421c68d9ad15d5fa3373ef6dfc70c9f06d658ad79d18fbaeed012c2c44701",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 72501,
+        "dtype": "float32",
+        "expected_total_labels": 432,
+        "label_max": 432,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 432,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s2/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "703d08945b5116af0f91603c96f315c6618d17183e766d0622ecf50f7a00f72a",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "s3": {
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 68540,
+        "dtype": "float32",
+        "expected_total_labels": 250,
+        "label_max": 250,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 250,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "ddbed68c55f9ad006ebea203a319364839e13f0d7f35ac3fdc683ed387f67330",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 63677,
+        "dtype": "float32",
+        "expected_total_labels": 250,
+        "label_max": 250,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 250,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "8028b3ab90a421fe3bac8f8a59cd59263c8d1c1e11107f4865eb5ac85fea3dd1",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 78238,
+        "dtype": "float32",
+        "expected_total_labels": 450,
+        "label_max": 450,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 450,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "aa42d2ae2ae34f735391c8d36c327db88d662dc0ebc4ed370dff69b3560a2487",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 73288,
+        "dtype": "float32",
+        "expected_total_labels": 450,
+        "label_max": 450,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 450,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s3/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S3_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "a6568b75ec7920bc60262d8b10dfaf9bb9fdbddd518c7313b48ae7465b687d7f",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    },
+    "s4": {
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 68614,
+        "dtype": "float32",
+        "expected_total_labels": 254,
+        "label_max": 254,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 254,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "d62021b57de34ae9180e22bbac875a134921b87e3a7b273cca656d71e0ab67ec",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 63810,
+        "dtype": "float32",
+        "expected_total_labels": 254,
+        "label_max": 254,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 254,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_200Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "f38a5a6d871b42c5ba837f77913d19bf474b6da839a812d3c04e7923be50a6db",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz": {
+        "affine": [
+          [
+            2.0,
+            0.0,
+            0.0,
+            -96.5
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -132.5
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -78.5
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "RAS",
+        "bytes": 78323,
+        "dtype": "float32",
+        "expected_total_labels": 454,
+        "label_max": 454,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 454,
+        "n_nonzero_voxels": 145904,
+        "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_3T_MNI152NLin2009cAsym_2mm.nii.gz",
+        "sha256": "b105e68db7b716885c11cb80fc4fc147bc14d117a39850a34936fddee70728f6",
+        "shape": [
+          97,
+          115,
+          97
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      },
+      "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz": {
+        "affine": [
+          [
+            -2.0,
+            0.0,
+            0.0,
+            90.0
+          ],
+          [
+            0.0,
+            2.0,
+            0.0,
+            -126.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.0,
+            -72.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "axcodes": "LAS",
+        "bytes": 73387,
+        "dtype": "float32",
+        "expected_total_labels": 454,
+        "label_max": 454,
+        "label_min": 1,
+        "labels_contiguous_1_to_n": true,
+        "matches_expected": true,
+        "n_labels": 454,
+        "n_nonzero_voxels": 139942,
+        "path": "atlases/subcortical/tian-3t-s4/cortex-subcortex/Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S4_MNI152NLin6Asym_2mm.nii.gz",
+        "sha256": "900debf9864014c76bfc0c566f8a35348db4dcdecc4f01fe547723af0cf409bd",
+        "shape": [
+          91,
+          109,
+          91
+        ],
+        "voxel_sizes_mm": [
+          2.0,
+          2.0,
+          2.0
+        ]
+      }
+    }
+  },
+  "tian_hierarchy": {
+    "S1->S2": {
+      "child_labels_per_parent_label": {
+        "1": [
+          1,
+          2
+        ],
+        "2": [
+          3,
+          4
+        ],
+        "3": [
+          5,
+          6
+        ],
+        "4": [
+          7,
+          8
+        ],
+        "5": [
+          9,
+          10
+        ],
+        "6": [
+          11,
+          12
+        ],
+        "7": [
+          13,
+          14
+        ],
+        "8": [
+          15,
+          16
+        ],
+        "9": [
+          17,
+          18
+        ],
+        "10": [
+          19,
+          20
+        ],
+        "11": [
+          21,
+          22
+        ],
+        "12": [
+          23,
+          24
+        ],
+        "13": [
+          25,
+          26
+        ],
+        "14": [
+          27,
+          28
+        ],
+        "15": [
+          29,
+          30
+        ],
+        "16": [
+          31,
+          32
+        ]
+      },
+      "child_mask_subset_of_parent_mask": true,
+      "child_voxels": 7984,
+      "n_labels_child": 32,
+      "n_labels_parent": 16,
+      "parent_voxels": 7984,
+      "parent_voxels_without_child_label": 0
+    },
+    "S2->S3": {
+      "child_labels_per_parent_label": {
+        "1": [
+          1,
+          2
+        ],
+        "2": [
+          3,
+          4
+        ],
+        "3": [
+          19
+        ],
+        "4": [
+          20
+        ],
+        "5": [
+          21
+        ],
+        "6": [
+          5,
+          6
+        ],
+        "7": [
+          7,
+          8
+        ],
+        "8": [
+          9,
+          10
+        ],
+        "9": [
+          22
+        ],
+        "10": [
+          23
+        ],
+        "11": [
+          24
+        ],
+        "12": [
+          25
+        ],
+        "13": [
+          11,
+          12
+        ],
+        "14": [
+          13,
+          14
+        ],
+        "15": [
+          15,
+          16
+        ],
+        "16": [
+          17,
+          18
+        ],
+        "17": [
+          26,
+          27
+        ],
+        "18": [
+          28,
+          29
+        ],
+        "19": [
+          44
+        ],
+        "20": [
+          45
+        ],
+        "21": [
+          46
+        ],
+        "22": [
+          30,
+          31
+        ],
+        "23": [
+          32,
+          33
+        ],
+        "24": [
+          34,
+          35
+        ],
+        "25": [
+          47
+        ],
+        "26": [
+          48
+        ],
+        "27": [
+          49
+        ],
+        "28": [
+          50
+        ],
+        "29": [
+          36,
+          37
+        ],
+        "30": [
+          38,
+          39
+        ],
+        "31": [
+          40,
+          41
+        ],
+        "32": [
+          42,
+          43
+        ]
+      },
+      "child_mask_subset_of_parent_mask": true,
+      "child_voxels": 7984,
+      "n_labels_child": 50,
+      "n_labels_parent": 32,
+      "parent_voxels": 7984,
+      "parent_voxels_without_child_label": 0
+    },
+    "S3->S4": {
+      "child_labels_per_parent_label": {
+        "1": [
+          1,
+          2
+        ],
+        "2": [
+          5
+        ],
+        "3": [
+          6
+        ],
+        "4": [
+          7
+        ],
+        "5": [
+          8
+        ],
+        "6": [
+          9
+        ],
+        "7": [
+          3,
+          4
+        ],
+        "8": [
+          10
+        ],
+        "9": [
+          11
+        ],
+        "10": [
+          12
+        ],
+        "11": [
+          13
+        ],
+        "12": [
+          14
+        ],
+        "13": [
+          15
+        ],
+        "14": [
+          16
+        ],
+        "15": [
+          17
+        ],
+        "16": [
+          18
+        ],
+        "17": [
+          19
+        ],
+        "18": [
+          20
+        ],
+        "19": [
+          21
+        ],
+        "20": [
+          22
+        ],
+        "21": [
+          23
+        ],
+        "22": [
+          24
+        ],
+        "23": [
+          25
+        ],
+        "24": [
+          26
+        ],
+        "25": [
+          27
+        ],
+        "26": [
+          28,
+          29
+        ],
+        "27": [
+          32
+        ],
+        "28": [
+          33
+        ],
+        "29": [
+          34
+        ],
+        "30": [
+          35
+        ],
+        "31": [
+          36
+        ],
+        "32": [
+          30,
+          31
+        ],
+        "33": [
+          37
+        ],
+        "34": [
+          38
+        ],
+        "35": [
+          39
+        ],
+        "36": [
+          40
+        ],
+        "37": [
+          41
+        ],
+        "38": [
+          42
+        ],
+        "39": [
+          43
+        ],
+        "40": [
+          44
+        ],
+        "41": [
+          45
+        ],
+        "42": [
+          46
+        ],
+        "43": [
+          47
+        ],
+        "44": [
+          48
+        ],
+        "45": [
+          49
+        ],
+        "46": [
+          50
+        ],
+        "47": [
+          51
+        ],
+        "48": [
+          52
+        ],
+        "49": [
+          53
+        ],
+        "50": [
+          54
+        ]
+      },
+      "child_mask_subset_of_parent_mask": true,
+      "child_voxels": 7984,
+      "n_labels_child": 54,
+      "n_labels_parent": 50,
+      "parent_voxels": 7984,
+      "parent_voxels_without_child_label": 0
+    }
+  },
+  "xcpd_tian_vs_official_s3": {
+    "label_names_identical": false,
+    "n_labels_official": 50,
+    "n_labels_xcp": 50,
+    "n_voxel_mismatches": 0,
+    "name_differences": [
+      {
+        "index": 27,
+        "official": "HIP-head-l-lh",
+        "xcp_d": "HIP-head-l-l"
+      },
+      {
+        "index": 28,
+        "official": "HIP-body-lh",
+        "xcp_d": "HIP-body-l"
+      },
+      {
+        "index": 37,
+        "official": "PUT-DA-lh",
+        "xcp_d": "PUT-DA-l"
+      }
+    ],
+    "official_names_head": [
+      "HIP-head-m-rh",
+      "HIP-head-l-rh",
+      "HIP-body-rh",
+      "HIP-tail-rh",
+      "THA-VPm-rh"
+    ],
+    "same_world_affine_after_canonical": true,
+    "shape_official": [
+      91,
+      109,
+      91
+    ],
+    "shape_xcp": [
+      91,
+      109,
+      91
+    ],
+    "voxel_identical": true,
+    "xcp_names_head": [
+      "HIP-head-m-rh",
+      "HIP-head-l-rh",
+      "HIP-body-rh",
+      "HIP-tail-rh",
+      "THA-VPm-rh"
+    ]
+  }
+}

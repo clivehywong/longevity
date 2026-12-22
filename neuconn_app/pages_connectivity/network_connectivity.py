@@ -28,6 +28,7 @@ from utils.connectivity_viewer import (
     list_available_measures,
     load_relmat,
     network_dir,
+    resolve_project_root,
 )
 
 PAGE_KEY = "net_conn"
@@ -360,11 +361,11 @@ def render() -> None:
     """Main page render function."""
     st.header("🧩 Network Connectivity")
 
-    config = st.session_state.get("config", {})
-    bids_root = Path(
-        config.get("paths", {}).get("bids_dir", "")
-        or Path(__file__).resolve().parents[3]
-    )
+    # Every helper below resolves ``<root>/derivatives/...``, so this must be
+    # the project root. ``paths.bids_dir`` is the BIDS subdirectory and has no
+    # derivatives of its own; the repository-parent fallback would read an
+    # unrelated tree. ``resolve_project_root`` is the single canonical source.
+    bids_root = resolve_project_root(st.session_state.get("config"))
 
     # ── Top selector row ──────────────────────────────────────────────────
     pipeline = pipeline_picker(PAGE_KEY)

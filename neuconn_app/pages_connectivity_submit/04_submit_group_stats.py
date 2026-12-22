@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils import ui_help
 from utils.config import load_config
 from utils.connectivity_workflow import ConnectivityWorkflowManager
-from utils.xcpd_outputs import KNOWN_PIPELINES
+from utils.xcpd_outputs import KNOWN_PIPELINES, discover_atlas_ids
 from utils.seed_catalog import SeedCatalog, Seed
 from utils.seed_viz import make_seed_preview_png, cli_token_to_seed_dir_name
 from utils.group_stats_design import MixedDesignBuilder
@@ -86,6 +86,16 @@ def _scan_seed_ids(bids_root: str, pipeline: str) -> list[str]:
         if p.is_dir():
             seed_ids.add(p.name)
     return sorted(seed_ids)
+
+
+@st.cache_data(ttl=60, show_spinner=False)
+def _discover_atlas_ids(bids_root: str, pipeline: str) -> list[str]:
+    """Atlas IDs actually present in XCP-D outputs for *pipeline*.
+
+    Empty when no outputs exist; no hardcoded atlas list is substituted, so the
+    page never offers an atlas that has no data behind it.
+    """
+    return discover_atlas_ids(Path(bids_root), pipeline)
 
 
 def _read_group_csv_columns(csv_path: str) -> list[str]:
@@ -2130,26 +2140,26 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             "Voxel-level Group Stats (existing)",
             "Matrix-level Group Stats (existing)",
             "Mixed-Design Group Analysis (pre/post × 2 groups)",
+            "Custom Voxel Model (structured builder)",
         ],
-        index=0 if st.session_state.get(f"{STATE_PREFIX}template") == "Voxel" else (
-            1 if st.session_state.get(f"{STATE_PREFIX}template") == "Matrix" else 2
-        ),
+        index=0 if st.session_state.get(f"{STATE_PREFIX}template") == "Voxel" else 1 if st.session_state.get(f"{STATE_PREFIX}template") == "Matrix" else 2 if st.session_state.get(f"{STATE_PREFIX}template") == "MixedDesign" else 3,
         key=f"{STATE_PREFIX}template_widget",
         help=ui_help.resolve_tooltip("control.select_view"),
 )
     
-    # Map template to kind
-    if "Voxel" in template:
-        st.session_state[f"{STATE_PREFIX}template"] = "Voxel"
-        kind = "Voxel"
-    elif "Matrix" in template:
-        st.session_state[f"{STATE_PREFIX}template"] = "Matrix"
-        kind = "Matrix"
-    else:
-        st.session_state[f"{STATE_PREFIX}template"] = "MixedDesign"
-        kind = "MixedDesign"
+    # Map template to kind.  "Custom Voxel Model" is tested first because its
+    # label also contains "Voxel"; the ordering below is therefore significant.
+    kind = "CustomVoxel" if "Custom Voxel Model" in template else "Voxel" if "Voxel" in template else "Matrix" if "Matrix" in template else "MixedDesign"
+    st.session_state[f"{STATE_PREFIX}template"] = kind
     
     st.markdown("---")
+
+    # ===== Custom voxel model (structured builder) =====
+    if kind == "CustomVoxel":
+        from utils.group_voxel_builder_ui import render_custom_voxel_builder
+
+        render_custom_voxel_builder(config, bids_root)
+        return
 
     # ===== Mixed-Design TFCE =====
     if kind == "MixedDesign":
@@ -2293,15 +2303,27 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 )
         st.session_state[f"{STATE_PREFIX}matrix_kind"] = matrix_kind
 
-        from utils.xcpd_outputs import KNOWN_ATLASES
-
         if matrix_kind == "network":
-            atlas = st.selectbox(
-                "Atlas",
-                list(KNOWN_ATLASES),
-                index=0,
-                key=f"{STATE_PREFIX}atlas_widget",
-                help=ui_help.resolve_tooltip("control.select_subject_session"),
+            available_atlases = _discover_atlas_ids(str(bids_root), pipeline)
+            if available_atlases:
+                atlas = st.selectbox(
+                    "Atlas",
+                    available_atlases,
+                    index=0,
+                    key=f"{STATE_PREFIX}atlas_widget",
+                    help=ui_help.resolve_tooltip("control.select_subject_session"),
+)
+            else:
+                st.warning(
+                    "No XCP-D atlas outputs were found for this pipeline, so no atlas "
+                    "is listed. Nothing is pre-selected: enter the atlas ID to use, "
+                    "or run XCP-D first."
+                )
+                atlas = st.text_input(
+                    "Atlas (no XCP-D outputs found on disk, enter manually)",
+                    value=st.session_state.get(f"{STATE_PREFIX}atlas", ""),
+                    key=f"{STATE_PREFIX}atlas_manual",
+                    help=ui_help.resolve_tooltip("control.enter_pattern"),
 )
             st.session_state[f"{STATE_PREFIX}atlas"] = atlas
             seed_id_val = None
