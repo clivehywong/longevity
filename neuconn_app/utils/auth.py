@@ -99,6 +99,7 @@ def public_user(username: str, record: Dict[str, Any]) -> Dict[str, Any]:
         "role": record.get("role", "ra"),
         "projects": list(record.get("projects", [])),
         "disabled": bool(record.get("disabled", False)),
+        "permissions": list(user_permissions(record)),
     }
 
 
@@ -262,6 +263,49 @@ def set_disabled(auth: Dict[str, Any], username: str, disabled: bool) -> None:
         users[username]["disabled"] = bool(disabled)
         save_users(auth, users)
     audit_event(auth, "user_disabled" if disabled else "user_enabled", username=username)
+
+
+VALID_PERMISSIONS: Tuple[str, ...] = ("identity_confirm",)
+
+
+def user_permissions(user: Optional[Dict[str, Any]]) -> Tuple[str, ...]:
+    """Return recognized optional capabilities, ignoring malformed entries."""
+
+    raw = (user or {}).get("permissions") or []
+    if not isinstance(raw, (list, tuple, set)):
+        return ()
+    values = {str(item).strip() for item in raw}
+    return tuple(permission for permission in VALID_PERMISSIONS if permission in values)
+
+
+def set_permissions(
+    auth: Dict[str, Any], username: str, permissions: list[str]
+) -> None:
+    """Replace an account's optional capabilities without changing its role."""
+
+    normalized: list[str] = []
+    for item in permissions:
+        permission = str(item).strip()
+        if not permission:
+            continue
+        if permission not in VALID_PERMISSIONS:
+            raise ValueError(
+                f"Unknown permission: {permission}. "
+                "Valid permissions: " + ", ".join(VALID_PERMISSIONS) + "."
+            )
+        if permission not in normalized:
+            normalized.append(permission)
+
+    path = _users_path(auth)
+    with file_lock(path.with_suffix(".lock")):
+        users = load_users(auth)
+        if username not in users:
+            raise KeyError(f"Unknown user: {username}")
+        users[username]["permissions"] = normalized
+        save_users(auth, users)
+    audit_event(
+        auth, "user_permissions_updated", username=username, permissions=normalized
+    )
 
 
 def init_admin(
@@ -452,6 +496,21 @@ def can_access_project(user: Optional[Dict[str, Any]], project_id: str) -> bool:
 
 def is_admin(user: Optional[Dict[str, Any]]) -> bool:
     return bool(user and user.get("role") == "admin")
+
+
+def can_confirm_identity(user: Optional[Dict[str, Any]]) -> bool:
+    """Whether this enabled account may confirm a strong identity conflict.
+
+    Administrators always may. Other recognized ingest roles need the explicit
+    ``identity_confirm`` capability; it grants no other administrator privilege.
+    """
+
+    if not user or user.get("disabled"):
+        return False
+    role = str(user.get("role") or "").strip()
+    if role == "admin":
+        return True
+    return role == "ra" and "identity_confirm" in user_permissions(user)
 
 
 def require_admin(user: Optional[Dict[str, Any]]) -> None:

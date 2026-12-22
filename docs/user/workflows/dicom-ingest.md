@@ -327,16 +327,31 @@ through:
 3. **Scanner paperwork** — PatientName and identity differences across sessions.
 4. **Reviewer decision** — nothing is preselected. Add a note of at least 10
    characters, then choose:
-   - **Keep / confirm same participant** (strong conflicts require an admin);
+   - **Keep / confirm same participant** (strong conflicts require an admin or
+     an authorized identity reviewer);
    - **Set flagged series aside** (pending jobs only, with specific candidates);
    - **Escalate / ask a senior** (remains unresolved and blocks commit).
+
+An administrator can delegate strong-conflict review without granting full
+administrator access:
+
+```bash
+python script/neuconn_users.py set-permissions --username <username> --permissions identity_confirm
+```
+
+Use `--permissions ""` to clear the account's optional capabilities. The user
+must sign out and sign back in after either change. The permission also allows
+the stored DICOM identity-key correction in **Review & Commit**; it does not
+grant Settings, user management, re-ingest, or other administrator overrides.
 
 Setting a series aside changes only its proposed mapping and refreshes the DICOM
 checks. It does not delete DICOMs. The original finding disappears from current
 work, but the resolved case remains available as read-only history under
 **Resolved**, even after its issue is gone. Historical cases never participate in
-commit gating or hide newer findings. Committed sessions are read-only and require
-a separate administrator backup/quarantine review.
+commit gating or hide newer findings. **Remove & upload again** cancels the old
+attempt: its decision remains in the append-only audit ledger, but the cancelled
+attempt no longer reappears in the identity case queue. Committed sessions are
+read-only and require a separate administrator backup/quarantine review.
 
 Decisions are hash-chained in `.neuconn/audit/identity_review.jsonl` and bound to
 the current mapping actions and check artifacts. If another page or upload changes

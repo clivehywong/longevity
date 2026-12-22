@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 
 import streamlit as st
 
-from utils.auth import audit_event, is_admin
+from utils.auth import audit_event, can_confirm_identity, is_admin
 from utils.bids_commit import CommitError, commit_job
 from utils.bids_history import committed_bids_history
 from utils.bids_recovery import RecoveryError, apply_bids_recovery, plan_bids_recovery
@@ -154,7 +154,7 @@ def _render_identity(
         project is not None
         and job
         and job_dir is not None
-        and is_admin(user)
+        and can_confirm_identity(user)
         and status in ("warn", "fail")
         and _identity_key_mismatch(identity)
     ):
@@ -170,12 +170,12 @@ def _render_identity_key_update(
     identity: Dict[str, Any],
     user: Dict[str, Any],
 ) -> None:
-    """Admin action: adopt the current DICOM identity key for this subject.
+    """Authorized reviewer action: adopt this job's DICOM identity key.
 
     Older registry entries used a name-inclusive key, so a legitimate spelling
-    change (LIANG vs KIANG) shows up as a key mismatch even when the T1 image
-    check passes. The admin confirms once per subject and the registry is
-    rewritten; the decision is recorded in the job directory.
+    change shows up as a key mismatch even when the T1 image check passes. An
+    administrator or delegated identity reviewer confirms once per subject and
+    the registry is rewritten; the decision is recorded in the job directory.
     """
 
     subject = str(job.get("subject", ""))
@@ -189,7 +189,7 @@ def _render_identity_key_update(
         and entry.get("identity_hash")
     }
 
-    with st.expander("🔑 Administrator: update the stored identity key"):
+    with st.expander("🔑 Identity reviewer: update the stored identity key"):
         st.caption(
             "Use this only when the DICOM identifiers are correct for this "
             "participant and the T1 images match. The subject's stored identity "
@@ -221,6 +221,11 @@ def _render_identity_key_update(
             key=f"identity_key_button_{key_suffix}",
             help=ui_help.resolve_tooltip("admin.update_identity_key"),
         ):
+            if not can_confirm_identity(user):
+                st.error(
+                    "Administrator or authorized identity reviewer access is required."
+                )
+                return
             try:
                 validate_review_note(reason, job_dir)
             except ValueError as exc:
