@@ -2,7 +2,7 @@
   "schema_version": 1,
   "guide": "docs/user/workflows/dicom-ingest.md",
   "generated_by": "tests/e2e/ingest_doc_capture.py",
-  "harness_sha256": "7f993e59654ed8a39148093e9f1efcb0c9cd1343b721419f91b73ba6ef429619",
+  "harness_sha256": "807d1c5c97ebd03415002df6b1f732929ec63157d43cb7eadcc7d37b6d442c26",
   "provenance_note": "Staged synthetic demo: the harness drives the real app on an isolated synthetic project. No real conversion, registration or quarantine review ran.",
   "coverage_rules": {
     "dispositions": [

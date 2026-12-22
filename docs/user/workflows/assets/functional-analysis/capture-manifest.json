@@ -7,7 +7,7 @@
   ],
   "capture_document_rule": "Each capture row lists every document that embeds it, with the anchor of the section that embeds it. A capture that no document embeds is an orphan and must not be promoted.",
   "generated_by": "tests/e2e/functional_doc_capture.py",
-  "harness_sha256": "af1deff6cb6af7a92dde1b8ed0eab1585e33b9438656bf8d619fb2887ede8330",
+  "harness_sha256": "4392f4624ad3d1bb4ba2958a98fce12d98368732c2393e271f59d6b705770b9f",
   "harness_note": "The harness reuses the pure capture-safety helpers of tests/e2e/ingest_doc_capture.py (identifier scan, controlled environment guard, region measurement, text-cut guard and screenshot writer). It never clicks Submit, Run, Approve, Cancel, Delete, Cleanup, Upload, Download or the FD approval control; success states that would need one of those are staged on disk and recorded as 'staged' provenance. On 2026-12-22 every capture in this manifest was re-verified against HEAD d44161410777bb36db64ab7b7223f7fe5e734688 by a fresh opt-in harness run at the canonical default staging root; only a20-custom-run-calibration.png was promoted, and every other capture was intentionally reused after a pixel comparison.",
   "provenance_note": "Staged synthetic demo: the harness drives the real app on an isolated synthetic project. No real project, cluster, cohort, job or analysis is involved.",
   "capture_layout": {
