@@ -107,7 +107,7 @@ def test_build_subject_level_command_seed_analysis(tmp_path):
     )
     parts = shlex.split(cmd)
 
-    assert parts[:2] == ["python", str(tmp_path / "project" / "script" / "hpc_submit_subject_level.py")]
+    assert parts[:2] == ["python3", str(tmp_path / "project" / "script" / "hpc_submit_subject_level.py")]
     assert "--analysis" in parts and parts[parts.index("--analysis") + 1] == "seed"
     assert "--pipeline" in parts and parts[parts.index("--pipeline") + 1] == "fc"
     assert "--measures" in parts and parts[parts.index("--measures") + 1] == "pearson,spearman"
@@ -196,7 +196,7 @@ def test_build_group_level_command_voxel_kind(tmp_path):
     )
     parts = shlex.split(cmd)
 
-    assert parts[:2] == ["python", str(tmp_path / "project" / "script" / "hpc_submit_group_level.py")]
+    assert parts[:2] == ["python3", str(tmp_path / "project" / "script" / "hpc_submit_group_level.py")]
     assert parts[parts.index("--kind") + 1] == "voxel"
     assert parts[parts.index("--pipeline") + 1] == "fc"
     assert parts[parts.index("--measure") + 1] == "alff"
@@ -249,11 +249,41 @@ def test_build_group_level_command_legacy_tfce_options(tmp_path):
     )
     parts = shlex.split(cmd)
 
-    assert parts[:2] == ["python", str(tmp_path / "project" / "script" / "hpc_submit_group_level.py")]
+    assert parts[:2] == ["python3", str(tmp_path / "project" / "script" / "hpc_submit_group_level.py")]
     assert parts[parts.index("--subject-job-id") + 1] == "12345"
     assert parts[parts.index("--correction-method") + 1] == "tfce"
     assert parts[parts.index("--n-permutations") + 1] == "5000"
     assert "--test-mode" in parts
+
+
+def test_build_commands_use_python3_interpreter(tmp_path):
+    """Both subject and group commands invoke python3 (HPC has no bare python)."""
+    manager = ConnectivityWorkflowManager(make_config(tmp_path))
+    subject_cmd = manager.build_subject_level_command(
+        "network_connectivity",
+        {
+            "pipeline": "fc",
+            "measures": "pearson",
+            "atlases": ["4S256Parcels"],
+            "bids_root": "/data",
+        },
+        ["sub-033"],
+    )
+    group_cmd = manager.build_group_level_command(
+        {
+            "kind": "voxel",
+            "pipeline": "fc",
+            "measure": "alff",
+            "contrast": "ses-02_vs_ses-01",
+            "method": "tfce",
+            "n_permutations": 1000,
+            "group_csv": "bids/participants.tsv",
+            "out": "results/group_voxel",
+        }
+    )
+
+    assert shlex.split(subject_cmd)[0] == "python3"
+    assert shlex.split(group_cmd)[0] == "python3"
 
 
 def test_dry_run_submit_returns_record_and_persists_under_bids_parent(tmp_path):
