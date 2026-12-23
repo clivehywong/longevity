@@ -890,6 +890,10 @@ def test_active_e2e_lane_is_clean(scanner) -> None:
         REPO_ROOT / "tests" / "test_functional_guide_launcher.py",
         REPO_ROOT / "tests" / "test_functional_doc_capture_safety.py",
         REPO_ROOT / "tests" / "e2e" / "test_functional_guides.py",
+        REPO_ROOT / "tests" / "seed_catalog_fixtures.py",
+        REPO_ROOT / "tests" / "test_seed_catalog.py",
+        REPO_ROOT / "tests" / "test_seed_catalog_real_data_integration.py",
+        REPO_ROOT / "docs" / "developer" / "seed-catalog-test-fixtures.md",
         GROUP_SUBMIT_WRAPPER,
     ]
     findings = scanner.scan(paths, scan_ports=True)
@@ -949,6 +953,30 @@ def test_group_submit_wrapper_is_covered_by_the_ci_privacy_gate() -> None:
     assert "script/hpc_submit_group_level.py" in gate_block
     # And it must also be covered by this module's own gate test above.
     assert GROUP_SUBMIT_WRAPPER.is_file()
+
+
+def test_seed_catalog_fixture_is_covered_by_the_ci_privacy_gate(scanner) -> None:
+    """The synthetic seed-catalog fixture and its tests must be scanned by CI.
+
+    The fixture writes a synthetic XCP-D tree with real atlas label
+    vocabularies, so it has to stay inside the source privacy gate: a real
+    subject label or an absolute user path must never creep into it.
+    """
+    workflow = WORKFLOW_PATH.read_text(encoding="utf-8")
+    gate_block = workflow.split("Source privacy gate", 1)[1].split("A3 registry check", 1)[0]
+    listed = [
+        "tests/seed_catalog_fixtures.py",
+        "tests/test_seed_catalog.py",
+        "tests/test_seed_catalog_real_data_integration.py",
+        "docs/developer/seed-catalog-test-fixtures.md",
+    ]
+    for relative in listed:
+        assert relative in gate_block, relative
+        path = REPO_ROOT / relative
+        assert path.is_file(), path
+        findings = scanner.scan([path], scan_ports=True)
+        errors = [f for f in findings if f.severity == "error"]
+        assert errors == [], [f"{f.path}:{f.line}:{f.rule}:{f.detail}" for f in errors]
 
 
 def test_group_submit_wrapper_has_no_hardcoded_project_or_user_path(scanner) -> None:

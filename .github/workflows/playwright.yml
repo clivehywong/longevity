@@ -207,6 +207,10 @@ jobs:
           docs/user/workflows/assets/functional-analysis \
           neuconn_app/static/functional_preprocessing_guide.xml \
           neuconn_app/static/functional_analysis_guide.xml \
+          tests/seed_catalog_fixtures.py \
+          tests/test_seed_catalog.py \
+          tests/test_seed_catalog_real_data_integration.py \
+          docs/developer/seed-catalog-test-fixtures.md \
           tests/ingest
 
     - name: Guide artifacts are not stale
@@ -238,6 +242,7 @@ jobs:
           tests/test_b1_connectivity_visualization_help.py \
           tests/test_b1_papaya_help.py \
           tests/test_graph_integration.py \
+          tests/test_seed_catalog.py \
           tests/test_ingest_docs.py \
           tests/test_ingest_guide_html.py \
           tests/test_analyst_guide.py \
