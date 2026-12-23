@@ -383,7 +383,7 @@ a SLURM string, never uploads and never submits. Concretely:
 Changing these controls changes what a **future** planner call would do. It
 changes nothing that is running, and it does not create a FastSurfer job.
 
-### There is no FastSurfer workflow and no orchestrator
+### There is no FastSurfer workflow in the app, and no orchestrator
 
 * No app page plans, generates, uploads, submits, monitors, downloads or
   retries a FastSurfer segmentation or surface job. The preprocessing pages
@@ -395,6 +395,10 @@ changes nothing that is running, and it does not create a FastSurfer job.
   fMRIPrep and XCP-D pages are separate, pre-existing per-workflow features.
   They are manual, they are not orchestrated together, and they know nothing
   about FastSurfer or about `hpc.resources`.
+* A **separate, later** adaptive FastSurfer backend exists as a library (see
+  section 7): it is not wired into any page, it has no UI, and it has never run
+  a real container or a real SLURM job. Everything in sections 0-6 above
+  describes the planner library and the legacy generator, which are unchanged.
 
 ### How Save Configuration writes
 
@@ -516,3 +520,302 @@ through `replace_config` under the same hash and lock.
   controlled change (see section 4).
 * `fastsurfer.longitudinal` is declarative only; nothing reads it, and the
   current helpers are cross-sectional.
+
+## 7. The adaptive FastSurfer workflow and `hpc.fastsurfer`
+
+Sections 0-6 describe the **planner library** (`hpc_resources.py`) and its one
+untracked legacy generator. A separate, later backend implements an adaptive
+FastSurfer workflow as a library:
+
+| Module | Role |
+|---|---|
+| `neuconn_app/utils/fastsurfer_spec.py` | pure run specification, validation and hashing (stage 1) |
+| `neuconn_app/utils/fastsurfer_slurm.py` | stage DAG, manifests and SLURM script rendering (stage 1) |
+| `neuconn_app/utils/fastsurfer_scheduler.py` | pure submission controller over scheduler snapshots (stage 1) |
+| `neuconn_app/utils/fastsurfer_state.py` | atomic, compare-and-swap run state (stage 1) |
+| `neuconn_app/utils/fastsurfer_refusals.py` | stage-2 refusal value objects and code registries |
+| `neuconn_app/utils/fastsurfer_workflow.py` | cohort roster, image pin, run-spec wrapper (facade over the modules below) |
+| `neuconn_app/utils/fastsurfer_t1.py` | T1 run enumeration, work-copy preparation plan, evidence verification |
+| `neuconn_app/utils/fastsurfer_qc.py` | segmentation / surface QC verdict |
+| `neuconn_app/utils/fastsurfer_hpc_adapter.py` | injected-connection adapter: discovery, snapshot, remote locks, two-phase submit, reconciliation |
+| `neuconn_app/utils/fastsurfer_transfer.py` | download verification and staging cleanup |
+
+There is **no UI**, no page calls these modules, and nothing here has ever run a
+real container or a real SLURM job. The adapter never opens a transport: it
+calls an injected connection object that follows the real
+`HPCConnection.execute(command, timeout=...) -> (stdout, stderr, exit_code)`
+surface. The real `HPCConnection` has **no rsync method**, so a download
+requires an injected `download_runner(local_dest, remote_specs)`;
+`fastsurfer_transfer.make_rsync_download_runner()` builds one that shells out
+to `rsync` with a list argv (never `shell=True`) and imports `subprocess`
+inside the factory only.
+
+A hung `sbatch` cannot be detected by this adapter: `HPCConnection.execute`
+waits for the remote exit status, so a command that never returns simply blocks
+until the transport gives up. An unconfirmed submission is therefore recorded
+as `uncertain` and reconciled by an operator through `squeue` / `sacct`; it is
+never marked failed, never voided and never resubmitted.
+
+### Which configuration the adaptive workflow reads
+
+The adaptive workflow reads `hpc.resources`, `hpc.remote_paths`,
+`hpc.singularity_images`, `hpc.slurm.account` / `.file_group` / `.umask`, and
+the new **non-duplicate** `hpc.fastsurfer` block:
+
+```yaml
+hpc:
+  fastsurfer:
+    entrypoint: "run_fastsurfer.sh"
+    seg_extra_args: []
+    surf_extra_args: []
+    image:
+      reference: "docker://deepmi/fastsurfer:cu126-v2.6.1"
+      image_version: "2.6.1"
+      registry_index_digest: "sha256:d0a8afc6..."
+      manifest_digest: "sha256:00c6f6e1..."
+      manifest_platform: "linux/amd64"
+    t1_tool:
+      method: "fsl_flirt_fslmerge_mean"
+      module: "fsl/6.0.7"
+      fsm_version_note: "verified module name from HPC skill"
+```
+
+`hpc.fastsurfer` deliberately carries **no** `cpus`, `mem`, `time`,
+`max_concurrent`, pool or module value. Stage resources, pools and environment
+modules come from `hpc.resources`; remote paths come from `hpc.remote_paths`;
+the container comes from `hpc.singularity_images`. Duplicating any of them here
+would create two sources of truth.
+
+### What is *not* read by the adaptive workflow
+
+* the legacy top-level `fastsurfer` block (`mode`, `allow_cpu_fallback`) — it
+  belongs to the planner library and to Settings;
+* the legacy `hpc.slurm.fastsurfer_partition` / `fastsurfer_cpus` /
+  `fastsurfer_memory` / `fastsurfer_time` keys;
+* the global `hpc.slurm.max_concurrent_jobs`.
+
+Those keys keep their existing meaning for the planner library and the legacy
+generator, and they are unchanged by the adaptive workflow. The legacy pinned
+image path (`hpc.singularity_images.fastsurfer`, still `2.5.4`) is also
+unchanged, so nothing that reads it changes behaviour.
+
+### The three different digests
+
+`hpc.fastsurfer.image` records **target pin metadata only**:
+
+| Value | What it identifies |
+|---|---|
+| `registry_index_digest` | the multi-architecture registry index of the tag |
+| `manifest_digest` (`linux/amd64`) | the platform image manifest that actually runs |
+| *(not configured)* SIF SHA-256 | the local Singularity file that will be executed |
+
+The SIF path and the SIF hash are **explicit caller input**; they are never
+derived from a registry digest, and a SIF hash equal to either configured
+digest is refused. None of these digests is capability evidence: capability
+evidence is supplied separately as recorded `ImageCapabilityEvidence` objects,
+and synthetic evidence is refused for real execution.
+
+### The within-session T1 preparation
+
+`hpc.fastsurfer.t1_tool` names the approved method
+(`fsl_flirt_fslmerge_mean`) and the environment module. The **actual tool
+version is never configured**: it is recorded from `flirt -version` in the
+preparation evidence, and an evidence document without it fails. Multi-run
+sessions align every non-reference run to run 0 with `flirt -dof 6` into a
+named matrix, merge the aligned runs followed by the reference with
+`fslmerge -t` and average with `fslmaths -Tmean`; the reference run is never
+transformed. A single-run session is a byte copy with a SHA-256 equality check
+and needs an explicitly approved exception. Nothing in the Python layer
+executes any of this: it renders script strings and verifies evidence against
+real file hashes.
+
+
+### The original BIDS tree is read-only
+
+The within-session T1 average is **never** written into the original BIDS tree.
+Every preparation plan targets an isolated, per-inventory work copy:
+
+```
+<hpc.remote_paths.work>/fastsurfer/t1prep/<CohortInventory.inventory_hash>/bids
+    sub-<id>/ses-<id>/anat/.fastsurfer_t1_prep/
+        <sub>_<ses>_T1w_avg.nii.gz
+```
+
+* sources are **read** from `hpc.remote_paths.bids`;
+* the spec's `hpc.remote_paths.bids` is projected to the work-copy root, so
+  every T1 path the renderer emits resolves inside the work copy;
+* the work copy is keyed by `inventory_hash` (not by `spec_hash`, because the
+  spec itself embeds the preparation BIDS root);
+* the rendered script re-checks the guard at run time with `realpath -m`: the
+  work prefix (`<work_root>/fastsurfer`) and the read-only source BIDS prefix
+  are themselves canonicalised with `realpath -m` before comparison, so a
+  symlinked home base works while any target resolving outside the canonical
+  work prefix or inside the canonical source BIDS root is refused;
+* `sources.sha256` lists `<sha>  <full original remote source path>` and the
+  script runs `sha256sum -c "$SOURCES_FILE"` **before** `flirt`, so a truncated
+  or corrupt upload fails before any registration;
+* `fslmaths "$MERGED" -Tmean -odt float "$OUT"` forces a float output, and the
+  provenance document records the source root, the work-copy root, the method,
+  the tool module, the input hashes and the output hash.
+
+### Remote locks and pre-sbatch recovery
+
+The remote run lock (`mkdir`, atomic) is acquired **before** any local state is
+written, and its owner document (owner token, hostname, pid, timestamp,
+submission key) is written and hash-verified before the operation continues. A
+held lock reads the owner metadata, refuses with it, and writes **no** local
+planned record.
+
+The script is rendered **before** the lock and before any state is written, so
+a render refusal leaves no planned record at all. A failure that provably
+happened **after** `begin_submission` but **before** `sbatch` -- the plan
+timestamp write, the staging directory creation, the script write, the remote
+SHA-256 verification, or the atomic rename -- voids the planned record through
+`reconcile_unconfirmed(..., proven_absent, ...)` so the same operator may retry
+with a **new attempt id**. An unconfirmed `sbatch` leaves the record
+`uncertain`.
+
+`release_stale_remote_lock()` releases a lock left by a dead controller for an
+exactly matching owner token plus an approval id; with an owner document it
+removes the owner file and then `rmdir`, and with **no** owner document it
+attempts `rmdir` only (safe, because `rmdir` refuses a non-empty directory).
+Every exit code is checked and a failed removal is reported as "lock still
+present" -- never as a silent success -- and `rm -rf` is never used on a lock
+directory. The controller's own lock release checks both the owner-file `rm`
+and the `rmdir` exit codes and appends a structured warning
+(`lock_still_present: true`) to the returned diagnostics and command evidence
+when the lock remains; it never reports the lock as released while it is still
+present.
+
+### Reconciliation window
+
+Reconciliation by job name uses `sacct -X -S <window start> --name=<name>`.
+The window start comes from the local plan record (ISO `YYYY-MM-DDTHH:MM:SS`)
+**widened backwards by 24 hours by default** (`window_margin_hours`) so a
+controller/cluster clock skew can never hide a job that was submitted just
+before the recorded plan timestamp; the original plan timestamp and the widened
+`sacct_starttime` / `window` are both returned. The documented fallback when no
+plan timestamp exists is `1970-01-01T00:00:00`, which is never widened further.
+A query that exits non-zero is a command failure and is never read as "no job
+exists". A known job id is still queried with `-j`.
+
+### Download provenance and staging cleanup
+
+Declared download file names are relative POSIX names only. The adapter hashes
+the files **on the remote side** (`sha256sum` inside the validated remote stage
+output root), writes `remote-sha256.json` next to the downloads, verifies every
+local file against that **remote** map, and records the remote manifest hash,
+both maps and a timestamp in `DOWNLOAD_VERIFIED.json`. Caller-supplied hashes
+are never trusted, and a corrupt `remote-sha256.json` is a structured refusal
+rather than a raw parse error.
+
+`download_and_verify(connection, request, runner=None)` and
+`cleanup_staging(connection, request)` take a `DownloadRequest` /
+`CleanupRequest`; the cleanup request names the session and the run state, and
+cleanup refuses while that session still has an active or non-terminal record.
+The run state itself is **required**: omitting it or passing `None` is refused,
+never treated as idle, so cleanup never proceeds with an unknown session state.
+
+**How a `submitted` record is resolved.** Stage 1 keeps
+`SubmissionRecord.phase == "submitted"` **forever**:
+`fastsurfer_state.apply_decision()` merges scheduler observations into
+`state.tasks` and never changes a submission phase. A `submitted` record is
+therefore resolved through the matching `(task_key, attempt_id)` observation in
+`state.tasks`, not through the phase alone:
+
+| submission phase | matching task observation | treated as |
+|---|---|---|
+| `planned` / `uncertain` | any (even `completed`) | **active** |
+| `submitted` | none | **active** (never idle) |
+| `submitted` | `pending` / `running` / `unknown` | **active** |
+| `submitted` | `completed` / `failed` / `cancelled` | inactive |
+| `voided` | any | inactive |
+
+`ACTIVE_SUBMISSION_PHASES` is still exported unchanged for compatibility; the
+`submitted` entry in it means "a submitted record that has not been observed
+terminal yet". An unobserved submission is never treated as idle, and a
+`planned` or `uncertain` record blocks even when the task says `completed`.
+
+A missing `runner` is refused **before** the connection is touched at all, so
+not even a stage-manifest read happens; `dry_run=True` needs no runner and makes
+zero remote calls.
+
+The injected runner is `download_runner(local_dest, remote_root,
+relative_names)`. `make_rsync_download_runner()` sources every file as
+`<user>@<host>:<root>/./<relative_name>` with `-R`, so a nested path such as
+`mri/aseg.mgz` lands at `<local_dest>/mri/aseg.mgz` instead of being flattened,
+and it passes `-e "ssh -p <port> -o BatchMode=yes"` with the port taken from
+`connection.config.port` (default 22, validated to 1..65535).
+
+Stage logs land in the **sibling** directory `<local_root>/stage_logs`, never
+mixed into the subject-file relative paths, and are recorded in their own
+`stage_logs` map of the marker. A declared name equal to `DOWNLOAD_VERIFIED.json`
+or `remote-sha256.json` is refused (`adapter_declared_file_invalid`), so a subject
+file can never shadow a verification marker. A pre-existing
+`<local_root>/stage_logs` that is a symlink, is not a directory, contains an entry
+the current remote listing does not name (`adapter_download_log_stale`), or holds
+a symlinked target log path is refused: a verified marker must never sit next to
+unreferenced artefacts, so the operator must use a clean per-task `local_root`.
+
+`cleanup_staging` removes only a directory under
+`<work_root>/fastsurfer/staging` or `<work_root>/fastsurfer/t1prep`. It never
+removes the output root, a shared `subjects` root or an attempt result
+directory; it resolves **both** the target and its staging prefix with
+`realpath`, so a symlinked base (for example `/home`) is accepted while a
+symlinked component that escapes the prefix is refused; and it removes the
+target only after the marker, the remote map, the local files and the session
+state all still verify. The legacy `cleanup_work` wrapper refuses an output-root
+target outright.
+
+### Atomic lock-probe + removal
+
+The execute path first probes the remote active-lock sentinel with the
+diagnostic `test ! -e <quoted path>` -- `<target>/lock` for the shared run
+staging directory, and `<target>/.prep.lock` for a T1 preparation directory,
+where the T1 prep runner (stage 2b) holds `.prep.lock` while its prep job is
+active. A non-zero probe (lock present or absence unverifiable, including
+transport or permission failure) refuses with `adapter_cleanup_lock_present` and
+removes nothing.
+
+The removal itself is then a **single compound remote command**:
+
+```
+test ! -e <quoted sentinel> && rm -rf -- <quoted normalised target>
+```
+
+The sentinel test and the removal are evaluated by **one** remote shell
+invocation, so a lock acquired between the separate diagnostic probe and the
+removal can never be removed: the compound command fails as a whole and cleanup
+refuses with `adapter_cleanup_command_failed` (exit code plus a stdout/stderr
+tail), the local `CLEANED` marker is never written, and no separate `rm -rf` is
+ever run. `CleanupResult.command` is the full executed command string; a dry run
+builds exactly the same string and makes zero remote calls. The remaining
+contract is the lock itself: `submit_action` creates `<spec_hash>/lock` with
+`mkdir`, and the UI must offer cleanup only for an idle run and disable new
+submissions while cleanup is offered (UI gate in stage 2b).
+
+### Controller ordering with `apply_decision` and `submit_action`
+
+Stage 1's `apply_decision` records **every** action in `decision.actions` as
+`planned` via `begin_submission`, whereas stage 2a's `submit_action` refuses
+any task that already has a submission record (including a `planned` one) and
+performs its own two-phase `begin_submission` -> `sbatch` -> `mark_submitted`.
+A `planned` record created for an action that was never submitted blocks both
+`submit_action` and cleanup until reconciliation voids it (`proven_absent` plus
+an explicit approval id) and a **new** attempt id is approved.
+
+Callers using `submit_action` therefore must never pass unexecuted actions to
+`apply_decision`. Merge poll observations only with an observation-only
+decision (`actions=()`, for example `dataclasses.replace(decision, actions=())`),
+and submit approved actions individually through `submit_action`.
+
+### QC ranges and required files
+
+`CortexVol` 200-650 mL and `MeanThickness` 1.5-3.5 mm are **project
+operational review ranges**, not biological cut-offs: a value outside them is a
+review flag and never an automatic exclusion. A missing required file, a parse
+failure, a non-finite value and a **missing unit** are failures.
+`act_hsvs_ready` always requires the full default `HSVS_FINAL_FILES` set; a
+caller may add files but a shrunk set is refused. The default file names come
+from the FastSurfer 2.6.1 "Output Files" documentation; a local 2.6.1 subject
+directory was **not** available to cross-check them.

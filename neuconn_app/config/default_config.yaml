@@ -123,6 +123,34 @@ hpc:
     # triggers a fallback, and there is no runtime GPU-failure rerun.
     workloads: {}
 
+  # Non-duplicate FastSurfer metadata for the adaptive workflow.
+  #
+  # This block deliberately carries NO cpus / mem / time / pool / module
+  # values: stage resources, pools and modules come from `hpc.resources`,
+  # remote paths from `hpc.remote_paths` and the container from
+  # `hpc.singularity_images`. The legacy top-level `fastsurfer` block and the
+  # `hpc.slurm.fastsurfer_*` keys are NOT read by the adaptive workflow.
+  fastsurfer:
+    entrypoint: "run_fastsurfer.sh"
+    seg_extra_args: []
+    surf_extra_args: []
+    # Target pin metadata only. Neither digest is a SIF hash, and neither is
+    # capability evidence: the SIF path and SIF hash are supplied explicitly by
+    # the caller, and capability evidence is supplied as recorded evidence.
+    image:
+      reference: "docker://deepmi/fastsurfer:cu126-v2.6.1"
+      image_version: "2.6.1"
+      registry_index_digest: "sha256:d0a8afc6bd7f1156411836b6b1aa34f48ea22dfba695f783846ee748bda502ef"
+      manifest_digest: "sha256:00c6f6e126f203f9d9e6b254a96634c7d2dd7f62bc54a4cec2a6b6ae2063f917"
+      manifest_platform: "linux/amd64"
+    # Within-session T1 preparation. The module name is configuration; the
+    # actual tool version is recorded from `flirt -version` in the preparation
+    # evidence and its absence fails that evidence.
+    t1_tool:
+      method: "fsl_flirt_fslmerge_mean"
+      module: "fsl/6.0.7"
+      fsm_version_note: "verified module name from HPC skill"
+
 software:
   singularity_images:
     fmriprep: "~/software/fmriprep-25.1.4.simg"
