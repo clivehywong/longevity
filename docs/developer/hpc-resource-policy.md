@@ -819,3 +819,186 @@ failure, a non-finite value and a **missing unit** are failures.
 caller may add files but a shrunk set is refused. The default file names come
 from the FastSurfer 2.6.1 "Output Files" documentation; a local 2.6.1 subject
 directory was **not** available to cross-check them.
+
+### Stage 2b-i service layer contracts
+
+Four pure-Python service modules sit between the stage-1 / stage-2a libraries and
+the (not yet written) pages. None of them imports `streamlit`, `paramiko` or
+`utils.hpc` at module import time, and none opens a transport: a connection
+object is only ever received as an argument.
+
+| Module | Role |
+|---|---|
+| `neuconn_app/utils/fastsurfer_approvals.py` | append-only approval ledger and currency verification |
+| `neuconn_app/utils/fastsurfer_cohort_view.py` | read-only local identity / exclusion / participants view |
+| `neuconn_app/utils/fastsurfer_t1_runner.py` | T1 source upload, preparation script, two-phase preparation state |
+| `neuconn_app/utils/fastsurfer_run_service.py` | project stores, run directories, poll / submit / reconcile / download / cleanup |
+
+**One refusal type.** `fastsurfer_approvals.ServiceRefusal(RuntimeError)` carries
+`.code`, `.details` and an optional `.refusals` tuple. The other three modules
+import it. A public entry point wraps malformed caller input in a
+`ServiceRefusal` and lets an upstream `SpecRefused` / `AdapterRefusal` /
+`WorkflowRefusal` pass through unchanged; a raw `AttributeError`, `TypeError` or
+`KeyError` never escapes a public boundary.
+
+**Approval ledger.** `fastsurfer_approvals.jsonl` lives in `project.audit_dir`,
+is written under an exclusive `utils.paths.file_lock`, is appended with
+`flush` + `os.fsync` and is `0o600`. Every event carries `prev_hash` and an
+`event_hash` over the canonical JSON of the event minus `event_hash`
+(`json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)`,
+the `identity_ledger.py` pattern). `read_events` **fails closed**: a blank line,
+a non-JSON line (including a torn final line), a non-object line, a broken
+`prev_hash` link, a wrong schema version, an unknown kind and an `event_hash`
+mismatch all raise `approval_ledger_corrupt`. Nothing is repaired, truncated or
+skipped. `verify_ledger` returns `False` instead of raising.
+
+Kinds are `geometry_input`, `identity_input`, `single_run_exception` and
+`pilot_include`; a revocation is a separate `revocation` event whose
+`payload["target_approval_id"]` names the approval it revokes (that field is the
+**only** place the target id is recorded). The actor of every recorded approval
+is resolved **fresh** through `utils.auth.current_account`; a session-supplied
+role string is never trusted.
+
+**Currency.** `require_current_input_approvals` verifies the ledger first, then
+requires a current `geometry_input` whose `payload["runs"]` equals the canonical
+(current path, run id, hash) list of the current runs -- both sides sorted by
+`relative_path`, so reordering can neither cause a false mismatch nor hide a
+change -- and whose `payload["method"]` is exactly
+`fastsurfer_t1.T1_PREP_METHOD` (`"fsl_flirt_fslmerge_mean"`, the averaging tool
+method; the stage-1 `APPROVED_AVERAGING_METHOD` value is the `T1Input` field and
+is deliberately not what a geometry approval records). Identity currency binds
+the current `identity_evidence_sha256`: an approval recorded against different
+evidence is stale. A `pilot_include` supplies identity only when
+`allow_pilot_identity=True` and only while its own recorded
+`identity_evidence_sha256` still matches. `rejected` and `unknown` are never
+approvable and never overridable. When `auth` is supplied, the recorded approver
+is re-resolved: a disabled, demoted or de-assigned approver invalidates the
+approval (`approval_actor_invalidated`).
+
+**Cohort view is read-only.** `build_identity_cases(project)` with no summary
+calls `build_ingest_summary`, which writes the DICOM PatientName caches and the
+protocol-check caches, so `fastsurfer_cohort_view` instead builds a read-only
+summary (`identity_only=True` with an explicitly supplied identity context,
+which skips every cache write and every protocol check) and passes it to
+`build_identity_cases(project, summary=...)`. Those imports are function-local,
+so importing the module loads no UI and no process spawner. An `approved`
+identity record always carries `flags=()` -- stage 2a downgrades an approved
+record that still carries flags -- and human text goes into `note`. The local
+exclusion reader emits a label only when `bids_excluded` names it and the BIDS
+tree does not, so a stale `bids_excluded` entry left behind after data was moved
+back never silently drops live data.
+
+**`.prep.lock` lifecycle.** The rendered preparation script acquires
+`<prep_root>/.prep.lock` with `mkdir` (a pre-existing lock makes the script exit
+**before** the trap is installed, so a lock this job does not own is never
+removed), then installs an `EXIT` trap that removes only its own `owner.json`
+with `rm -f --` and the directory with `rmdir --`. No `rm -rf` is ever emitted by
+this module. `release_stale_prep_lock` is administrator-only, requires an
+approval id, a reason of at least ten characters and an exact `owner_token`
+match, and reports `t1_prep_lock_still_present` when `rmdir` fails.
+
+**`actions.jsonl`.** Every run directory carries a hash-chained
+`actions.jsonl` (`poll`, `submit`, `submit_uncertain`, `submit_refused`,
+`reconcile`, `new_attempt`, `download`, `cleanup`, `release_lock`). A corrupt
+chain refuses the whole run (`run_audit_corrupt`); nothing is skipped.
+
+**Image target, capability evidence and pool inventory.** `image_target.json`,
+`capability_evidence.json` and `pool_inventory.json` live under
+`<project.root>/.neuconn/fastsurfer/` with append-only `*_history.jsonl`
+siblings. A `recorded` capability record requires an administrator; a `synthetic`
+one may be recorded by an analyst and still blocks `intent="execute"`. The store
+refuses a duplicate `(image_version, image_sha256, device)`, a record for another
+image version, another image SHA or another SIF than the recorded target, and
+`load_capability_evidence` raises on a corrupt store instead of returning an
+empty set. `caps_limit_snapshot` reads only the five configured cap fields, so a
+caller may pass a full `LimitSnapshot.to_dict()` without tripping the
+double-external refusal of `build_scheduler_snapshot`.
+
+**Controller ordering.** `poll_run` merges observations with an
+observation-only decision (`actions=()`) and therefore never creates a `planned`
+submission; the recommended actions are returned for the caller to approve.
+`submit_approved_action` always builds an `intent="execute"` DAG -- even for a dry
+run, so synthetic evidence refuses before the connection is touched -- and
+submits only the action `plan_submissions` recommended **verbatim**; a mutated
+partition, pool, GRES or attempt is refused with `action_not_ready` and zero
+`sbatch`. A poll that raises writes nothing locally. Cleanup and submission are
+serialised by a local `cleanup.lock` plus a `cleaning` flag in `run_meta.json`:
+`submit_approved_action` refuses while a cleanup is in progress.
+
+### Stage 2b-i review fixes
+
+**Remote SLURM log directories are created before `sbatch`.** SLURM opens the
+`--output` and `--error` files *before* it runs the batch script, so a missing
+directory fails the job only after `sbatch` has already accepted it -- and an
+accepted job that cannot start is exactly the state the two-phase protocol
+cannot classify. `fastsurfer_hpc_adapter.submit_action` therefore creates
+`task.log_dir` (the parent directory of the rendered `--output` / `--error`
+paths) with `mkdir -p` inside its existing **pre-sbatch** block: after the
+`planned` record is persisted and the staged script's remote SHA-256 is
+verified, and before `sbatch`. A failure there voids the planned record and
+releases the remote lock exactly like a staging failure, so the operator may
+retry with a **new attempt id**. `fastsurfer_t1_runner.submit_t1_prep` does the
+same for `<plan.prep_root>/logs`. `dry_run=True` returns before any of this and
+creates nothing.
+
+**Idempotent identical approvals.** When `approve_geometry_input`,
+`approve_identity_input`, `approve_pilot_include` or
+`approve_single_run_exception` is called with a canonical payload **identical**
+to the current latest *active* (non-revoked) approval for the same
+`(kind, subject, session)`, the ledger returns the existing event and appends
+nothing. The fresh actor resolution, the reason check and every payload
+validation still run first, so an unauthorised caller or a reason shorter than
+ten characters is refused even on a duplicate. The active-payload comparison
+and the append happen inside **one** exclusive ledger-lock acquisition, so
+concurrent identical calls produce exactly one event. A *different* payload
+always appends and therefore supersedes; a revoked approval never counts as
+active, so re-approving after a revocation appends a fresh event. Because
+`current_approval` returns the latest **non-revoked** event, revoking a
+superseding approval naturally restores the earlier still-active approval --
+and with it the currency of a T1 input that was prepared under that earlier
+approval id.
+
+**Cleanup preview / execute parity.** `preview_cleanup` now enforces every
+local pre-condition of `execute_cleanup` with the same code: a fresh
+administrator account, a non-empty `approval_id`, a reason of at least ten
+characters, the exact typed token `CLEANUP <cleanup_id>`, an absent local
+cleanup marker, and -- through `cleanup_staging(dry_run=True)` -- the token,
+marker, session-idle and state-binding gates. A preview still takes **no**
+connection (it calls `cleanup_staging(None, request)`) and writes nothing. Only
+the remote-only checks (`realpath`, the remote lock probe, the removal itself)
+and the `cleaning` serialisation flag are exclusive to the execution path. Every
+cleanup needs a **fresh** `cleanup_id`: a local marker file is never
+overwritten.
+
+**Stuck `cleaning` flag.** If a controller dies between setting the flag and
+clearing it, the run can no longer submit or clean up.
+`clear_stuck_cleaning_flag(project, spec_hash, *, reason, approval_id, auth,
+username)` is administrator-only, takes the same local `cleanup.lock` (so it
+serialises with a live cleanup and then observes an already-cleared flag as an
+idempotent no-op with no audit event), and otherwise CAS-clears the flag and
+appends a `clear_cleaning_flag` event to `actions.jsonl`.
+
+**Upload preflight cap.** `upload_t1_sources` takes `max_file_bytes`
+(default 512 MiB) and runs *every* local check -- containment under the local
+BIDS root, existence, a non-empty size, the cap and a fresh SHA-256 equal to the
+approved hash -- for *every* item **before** the connection is touched, so a
+too-large or tampered file in the last item cannot leave a partially uploaded
+batch behind. An oversized file is refused with `t1_source_too_large` and zero
+connection calls.
+
+**`bids_excluded` T1 rules.** Besides the directory rules, an
+`exclusion_manifest.json` entry naming an `anat` `*_T1w.nii` / `*_T1w.nii.gz`
+file that is no longer in the BIDS tree while the session directory still is now
+emits a `sub-X/ses-Y` session exclusion, so a session whose T1w run was moved
+out is refused as `cohort_subject_excluded` instead of being included and
+failing later with `t1_runs_absent`. A fieldmap or functional exclusion never
+excludes a T1 session, and a single-file manifest entry never emits a
+whole-subject exclusion. `bids_excluded_session_labels(project, config)` maps
+each excluded label to `bids_excluded_subject_dir`,
+`bids_excluded_session_dir` or `bids_excluded_t1_manifest`, so the UI can show
+*Excluded* where `CohortEntry` only carries `cohort_session_absent`. A manifest
+that cannot be parsed fails closed with `cohort_exclusion_manifest_invalid`.
+Excluding the session when even one of several T1w runs was moved out is
+deliberate: averaging only the remaining runs would silently drop the excluded
+run and could reclassify a two-run session as single-run. Proceeding requires an
+explicit pilot include plus a single-run exception if one run remains.

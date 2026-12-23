@@ -1722,12 +1722,18 @@ def submit_action(
        hash-verified -- a held lock writes no local state at all;
     3. ``begin_submission`` + ``save_state`` record the planned submission;
     4. the script is written to a staging path confined to the work root, its
-       remote SHA-256 is verified and it is renamed atomically;
+       remote SHA-256 is verified and it is renamed atomically, and the remote
+       SLURM log directory (``task.log_dir``, the parent of the rendered
+       ``--output`` / ``--error`` paths) is created -- SLURM opens those files
+       before it runs the batch script, so a missing directory would fail the
+       job only after ``sbatch`` had already accepted it;
     5. ``sbatch`` runs and an exact ``Submitted batch job <digits>`` line marks
        the record submitted.
 
     A failure in step 4 -- where ``sbatch`` was provably never called -- voids
     the planned record so the same operator may retry with a **new attempt id**.
+    ``dry_run=True`` returns before any of this and makes zero remote calls, so
+    it never creates the log directory either.
     A timeout or an unparsable ``sbatch`` answer in step 5 leaves the record
     ``uncertain`` and raises :class:`ReconciliationRequired`; nothing is
     resubmitted.
@@ -1795,6 +1801,7 @@ def submit_action(
                     target=target,
                     action=action,
                     spec=spec,
+                    task=task,
                     state_path=target,
                     sequence=sequence,
                     base=base,
@@ -1828,6 +1835,7 @@ def _submit_locked(
     target: Path,
     action: SubmissionAction,
     spec: FastSurferSpec,
+    task: StageTask,
     state_path: Path,
     sequence: int,
     base: str,
@@ -1897,6 +1905,12 @@ def _submit_locked(
             f"mv -f -- {_quote(temporary_path)} {_quote(final_path)}"
         )
         ops.require_ok(move, what="the atomic rename of the staging script")
+        # SLURM opens --output / --error before it runs the batch script, so the
+        # log directory must already exist on the remote side; otherwise sbatch
+        # accepts the job and the job then fails to start.  This is still inside
+        # the pre-sbatch block, so a failure here voids the planned record and
+        # releases the remote lock exactly like a staging failure.
+        ops.mkdir_p(task.log_dir, operation="create remote SLURM log directory")
     except Exception as exc:  # noqa: BLE001 - re-raised after voiding
         # Nothing in this block can have called sbatch, so the planned record
         # must not block a retry with a new attempt id.  The original error is
