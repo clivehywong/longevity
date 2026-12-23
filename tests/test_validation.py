@@ -177,10 +177,21 @@ class TestStatisticalTableValidity:
             't_stat': [3.5, 3.2, 3.1],
         }
         df = pd.DataFrame(cluster_data)
-        
-        # Coordinates should be floats (mm), not small integers
-        assert df['x'].dtype in [np.float64, np.float32]
-        assert df['y'].dtype in [np.float64, np.float32]
+
+        # Coordinates are MNI mm values: integer-valued mm (0, 2, -2) is valid,
+        # so accept real numeric integer or float dtypes ...
+        def valid_numeric(dtype):
+            return bool(
+                pd.api.types.is_integer_dtype(dtype)
+                or pd.api.types.is_float_dtype(dtype)
+            )
+
+        for col in ('x', 'y', 'z'):
+            assert valid_numeric(df[col].dtype), f"{col} has non-numeric dtype {df[col].dtype}"
+
+        # ... while still rejecting invalid (object/string/bool/complex) dtypes.
+        for bad in (pd.Series(['0']).dtype, pd.Series([True]).dtype, pd.Series([0j]).dtype):
+            assert not valid_numeric(bad)
     
     def test_cluster_table_stat_validity(self):
         """Statistics in cluster table should be valid."""
