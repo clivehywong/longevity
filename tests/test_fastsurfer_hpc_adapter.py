@@ -29,6 +29,7 @@ from neuconn_app.utils.fastsurfer_state import (  # noqa: E402
     load_state,
     save_state,
 )
+from tests.fastsurfer_service_fixtures import RecordingFakeConnection  # noqa: E402
 from tests.fastsurfer_adapter_fixtures import (  # noqa: E402
     SINFO_ROWS,
     SYNTH_ATTEMPT_ID,
@@ -1481,3 +1482,168 @@ def test_a_failing_plan_timestamp_write_voids_the_planned_record(tmp_path):
     assert not any(command.startswith("sbatch ") for command in conn.calls)
     lock_dir, _owner_file = _lock_paths(spec)
     assert any(command == f"rmdir -- {lock_dir}" for command in conn.calls)
+
+
+# ---------------------------------------------------------------------------
+# Remote SLURM log directory pre-creation (stage 2b-i review fix)
+# ---------------------------------------------------------------------------
+
+
+def _log_dir_and_rendered_paths(spec, dag, action):
+    """``(task.log_dir, output_parent, error_parent)`` of one action's script."""
+
+    task = next(
+        item
+        for item in dag.tasks
+        if item.task_key == action.task_key
+        and item.attempt.attempt_id == action.attempt_id
+    )
+    script = ad.render_action_script(spec=spec, action=action, task=task)
+    output = next(
+        line for line in script.splitlines() if line.startswith("#SBATCH --output=")
+    )
+    error = next(
+        line for line in script.splitlines() if line.startswith("#SBATCH --error=")
+    )
+    return (
+        task.log_dir,
+        output.split("=", 1)[1].rsplit("/", 1)[0],
+        error.split("=", 1)[1].rsplit("/", 1)[0],
+    )
+
+
+def test_rendered_output_and_error_parent_is_the_task_log_dir(tmp_path):
+    spec = adaptive_spec()
+    dag = adaptive_dag(spec)
+    action = first_action(spec, dag)
+    log_dir, output_parent, error_parent = _log_dir_and_rendered_paths(
+        spec, dag, action
+    )
+    assert output_parent == log_dir
+    assert error_parent == log_dir
+
+
+def test_submit_creates_the_remote_log_dir_before_sbatch(tmp_path):
+    spec = adaptive_spec()
+    dag = adaptive_dag(spec)
+    action = first_action(spec, dag)
+    log_dir, _output_parent, _error_parent = _log_dir_and_rendered_paths(
+        spec, dag, action
+    )
+    seen = {}
+
+    def on_sbatch(conn, command):
+        seen["log_dir_exists"] = log_dir in conn.dirs
+        seen["sbatch_command"] = command
+
+    conn = RecordingFakeConnection(
+        with_write_api=False,
+        on_sbatch=on_sbatch,
+        responses=[("Submitted batch job 4242\n", "", 0)],
+    )
+    outcome = _submit(tmp_path, conn, spec=spec, dag=dag, action=action)
+    assert outcome.phase == "submitted"
+    assert seen["log_dir_exists"] is True
+    mkdir_index = next(
+        index
+        for index, command in enumerate(conn.calls)
+        if command == f"mkdir -p -- {log_dir}"
+    )
+    sbatch_index = next(
+        index for index, command in enumerate(conn.calls) if command.startswith("sbatch ")
+    )
+    assert mkdir_index < sbatch_index
+
+
+def test_submit_creates_the_log_dir_through_the_write_api(tmp_path):
+    spec = adaptive_spec()
+    dag = adaptive_dag(spec)
+    action = first_action(spec, dag)
+    log_dir, _output_parent, _error_parent = _log_dir_and_rendered_paths(
+        spec, dag, action
+    )
+    conn = RecordingFakeConnection(responses=[("Submitted batch job 4242\n", "", 0)])
+    _submit(tmp_path, conn, spec=spec, dag=dag, action=action)
+    assert log_dir in conn.dirs
+    mkdir_index = next(
+        index
+        for index, command in enumerate(conn.calls)
+        if command == f"mkdir -p -- {log_dir}"
+    )
+    sbatch_index = next(
+        index for index, command in enumerate(conn.calls) if command.startswith("sbatch ")
+    )
+    assert mkdir_index < sbatch_index
+
+
+def test_submit_voids_the_record_when_the_log_dir_cannot_be_created(tmp_path):
+    spec = adaptive_spec()
+    dag = adaptive_dag(spec)
+    action = first_action(spec, dag)
+    log_dir, _output_parent, _error_parent = _log_dir_and_rendered_paths(
+        spec, dag, action
+    )
+    conn = RecordingFakeConnection(
+        with_write_api=False,
+        fail_mkdir_substrings=[log_dir],
+        responses=[("Submitted batch job 4242\n", "", 0)],
+    )
+    with pytest.raises(ad.AdapterRefused) as excinfo:
+        _submit(tmp_path, conn, spec=spec, dag=dag, action=action)
+    assert "adapter_command_failed" in _codes(excinfo.value)
+    assert not any(command.startswith("sbatch ") for command in conn.calls)
+    state = load_state(tmp_path / "state.json")
+    assert state.submissions[0].phase == "voided"
+    lock_dir, _owner_file = _lock_paths(spec)
+    assert any(command == f"rmdir -- {lock_dir}" for command in conn.calls)
+
+
+def test_a_failed_log_dir_allows_a_new_attempt(tmp_path):
+    spec = adaptive_spec()
+    dag = adaptive_dag(spec)
+    action = first_action(spec, dag)
+    log_dir, _output_parent, _error_parent = _log_dir_and_rendered_paths(
+        spec, dag, action
+    )
+    failing = RecordingFakeConnection(
+        with_write_api=False,
+        fail_mkdir_substrings=[log_dir],
+        responses=[("Submitted batch job 4242\n", "", 0)],
+    )
+    with pytest.raises(ad.AdapterRefused):
+        _submit(tmp_path, failing, spec=spec, dag=dag, action=action)
+
+    dag2 = adaptive_dag(spec, attempt_id="attempt-02")
+    retry = RecordingFakeConnection(responses=[("Submitted batch job 777\n", "", 0)])
+    outcome = ad.submit_action(
+        retry,
+        state_path=tmp_path / "state.json",
+        action=first_action(spec, dag2),
+        spec=spec,
+        dag=dag2,
+        sequence=2,
+        work_root=SYNTH_WORK_ROOT,
+        approval_id="appr-2",
+        hostname=SYNTH_HOSTNAME,
+        now="2026-12-23T23:59:30",
+    )
+    assert outcome.job_id == "777"
+    state = load_state(tmp_path / "state.json")
+    phases = {record.submission_key: record.phase for record in state.submissions}
+    assert phases["sub-001/ses-01/seg|attempt-01"] == "voided"
+    assert phases["sub-001/ses-01/seg|attempt-02"] == "submitted"
+
+
+def test_dry_run_creates_no_log_dir_and_makes_no_call(tmp_path):
+    spec = adaptive_spec()
+    dag = adaptive_dag(spec)
+    action = first_action(spec, dag)
+    log_dir, _output_parent, _error_parent = _log_dir_and_rendered_paths(
+        spec, dag, action
+    )
+    conn = RecordingFakeConnection()
+    outcome = _submit(tmp_path, conn, spec=spec, dag=dag, action=action, dry_run=True)
+    assert outcome.dry_run is True
+    assert conn.calls == []
+    assert conn.dirs == []
+    assert log_dir not in conn.dirs
