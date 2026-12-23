@@ -308,6 +308,15 @@ jobs:
           tests/test_group_custom_run_results.py \
           -q
 
+    - name: Adaptive FastSurfer unit and synthetic runtime tests (no packs, no HPC)
+      run: |
+        # Stage 1 planning backend and stage 2a workflow/HPC adapter against
+        # synthetic fixtures and fake connections.  One test drives the real
+        # local rsync binary through a local wrapper (no SSH), so assert rsync
+        # is present up front rather than letting that test fail obscurely.
+        command -v rsync
+        python -m pytest tests/test_fastsurfer*.py -q -p no:randomly
+
     - name: Run synthetic Python Playwright lane
       run: |
         python -m pytest tests/e2e tests/ui_inventory \
