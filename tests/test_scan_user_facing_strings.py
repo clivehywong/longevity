@@ -143,8 +143,8 @@ def test_report_covers_a1_canonical_sources(scanner) -> None:
     assert set(report["scope"]["a3_shared_helper_sources"]) == helpers
     assert set(report["scope"]["canonical_sources"]) == (a1_expected | helpers)
     assert set(report["scope"]["scanned_sources"]) == (a1_expected | helpers)
-    assert len(a1_expected) == 37
-    assert len(report["scope"]["canonical_sources"]) == 45
+    assert len(a1_expected) == 43
+    assert len(report["scope"]["canonical_sources"]) == 51
     assert report["scope"]["includes_native_pages"] is True
     assert report["scope"]["includes_a3_shared_helpers"] is True
     assert report["policy"]["allowlist_applied"] is False

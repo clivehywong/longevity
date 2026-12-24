@@ -1219,6 +1219,87 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "Shared helper scope and review: "
             "docs/developer/ui-help-registries.md",
         ),
+        # ------------------------------------------------------------------
+        # FastSurfer ACT-HSVS workflow (stage 2b-ii)
+        # ------------------------------------------------------------------
+        _entry(
+            "page.fastsurfer",
+            "FastSurfer ACT-HSVS workflow pages.",
+            "Not an action; documentation only.",
+            "Not applicable.",
+            "FastSurfer ACT-HSVS workflow documentation: "
+            "docs/user/workflows/fastsurfer-act-hsvs.md",
+        ),
+        _entry(
+            "gating.approve_fastsurfer_input",
+            "Records a FastSurfer input approval in the local ledger.",
+            "An approval event is appended to the project's local FastSurfer "
+            "approval ledger, bound to the current inputs and to the session "
+            "identity evidence. No BIDS file and no configuration file is "
+            "written.",
+            "An identical payload is reused without appending. A different "
+            "payload supersedes the active approval, and preparation done under "
+            "a superseded approval id needs re-preparation or a revocation.",
+            "FastSurfer ACT-HSVS workflow documentation: "
+            "docs/user/workflows/fastsurfer-act-hsvs.md",
+        ),
+        _entry(
+            "gating.revoke_fastsurfer_approval",
+            "Deactivates one recorded FastSurfer approval.",
+            "A revocation event is appended to the project's local FastSurfer "
+            "approval ledger, which deactivates the selected approval so an "
+            "earlier still-unrevoked approval can become active again. No file "
+            "is deleted and no BIDS or configuration file is written.",
+            "Record a new approval if one is still needed, then verify the "
+            "preparation evidence again before any submission.",
+            "FastSurfer ACT-HSVS workflow documentation: "
+            "docs/user/workflows/fastsurfer-act-hsvs.md",
+        ),
+        _entry(
+            "side_effect.write_fastsurfer_local_state",
+            "Writes a record to local FastSurfer state files.",
+            "Writes the selected metadata, capability record, run specification "
+            "state, attempt record or cleaning flag to local project state under "
+            "the project's audit directories. BIDS files and configuration YAML "
+            "files are not modified and no scheduler job is submitted. A "
+            "read-only remote directory existence check may run first for run "
+            "creation; nothing is written on the cluster.",
+            "Local run and approval records are append-oriented and are never "
+            "overwritten in place. Corrections are made by recording a "
+            "superseding approval or a new run or attempt with new identifiers "
+            "and their own approvals; prior local audit records remain in the "
+            "history.",
+            "FastSurfer ACT-HSVS workflow documentation: "
+            "docs/user/workflows/fastsurfer-act-hsvs.md",
+        ),
+        _entry(
+            "side_effect.void_fastsurfer_unconfirmed",
+            "Marks an unconfirmed job record void after scheduler checks.",
+            "Marks the selected unconfirmed local submission record as voided "
+            "after read-only scheduler and accounting queries over the stated "
+            "time window find no matching job. No remote files are deleted and "
+            "no replacement job is submitted.",
+            "A voided attempt identifier is never reused. Register a new "
+            "attempt with a new attempt identifier and its own approval id, "
+            "then submit it explicitly.",
+            "FastSurfer ACT-HSVS workflow documentation: "
+            "docs/user/workflows/fastsurfer-act-hsvs.md",
+        ),
+        _entry(
+            "side_effect.release_fastsurfer_remote_lock",
+            "Releases an owner-matched stale remote lock directory.",
+            "On the cluster, a recorded owner file inside the matching run lock "
+            "directory is removed with rm and the lock directory itself is "
+            "removed with rmdir; an empty lock directory is removed with rmdir "
+            "alone. rm -rf is never used. No job is cancelled, no result or "
+            "subjects directory is deleted, and nothing is resubmitted.",
+            "Releasing a lock that a live controller still uses can allow "
+            "overlapping submissions. If a submission outcome is uncertain "
+            "after a lock is released, reconcile that submission before "
+            "submitting any new attempt so no job is duplicated.",
+            "FastSurfer ACT-HSVS workflow documentation: "
+            "docs/user/workflows/fastsurfer-act-hsvs.md",
+        ),
     )
 }
 

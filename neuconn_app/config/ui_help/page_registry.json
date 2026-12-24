@@ -1,6 +1,6 @@
 {
   "counts": {
-    "pages": 37,
+    "pages": 43,
     "reviewed_exclusions": 5,
     "shared_helpers": 8,
     "shared_renderers": 2
@@ -473,6 +473,193 @@
         "adds unlabelled subjects"
       ],
       "source_path": "neuconn_app/pages_general_qc/08_subject_data.py"
+    },
+    {
+      "documentation_key": "page.fastsurfer",
+      "family": "dmri-analysis",
+      "id": "custom/dmri-analysis/preprocessing/fastsurfer-cleanup",
+      "inputs": [
+        "verified download marker",
+        "local run state",
+        "cluster connection"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔗 dMRI Analysis",
+        "🔧 Preprocessing",
+        "FastSurfer Cleanup"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "cleanup audit marker",
+        "removed remote staging"
+      ],
+      "purpose": "Remove remote staging or T1 preparation directories after a verified download.",
+      "side_effects": [
+        "removes the remote run staging directory or one T1 preparation directory",
+        "writes the local CLEANED audit marker",
+        "appends a cleanup action audit event to the local run action log",
+        "clears a stuck staging-cleanup flag"
+      ],
+      "source_path": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py"
+    },
+    {
+      "documentation_key": "page.fastsurfer",
+      "family": "dmri-analysis",
+      "id": "custom/dmri-analysis/preprocessing/fastsurfer-dashboard",
+      "inputs": [
+        "local BIDS tree",
+        "identity review ledger",
+        "local FastSurfer run state"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔗 dMRI Analysis",
+        "🔧 Preprocessing",
+        "FastSurfer Dashboard"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "completion table",
+        "cohort refusal list",
+        "local run summary"
+      ],
+      "purpose": "Per-session FastSurfer completion, identity and approval status from a cached local scan.",
+      "side_effects": [
+        "caches the local completion scan in session state",
+        "recomputes that cached scan on an explicit rescan"
+      ],
+      "source_path": "neuconn_app/pages_fastsurfer/00_fastsurfer_dashboard.py"
+    },
+    {
+      "documentation_key": "page.fastsurfer",
+      "family": "dmri-analysis",
+      "id": "custom/dmri-analysis/preprocessing/fastsurfer-download",
+      "inputs": [
+        "local run state",
+        "remote subject outputs",
+        "cluster connection"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔗 dMRI Analysis",
+        "🔧 Preprocessing",
+        "FastSurfer Download"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "QC report",
+        "verified local outputs",
+        "DOWNLOAD_VERIFIED.json marker"
+      ],
+      "purpose": "Evaluate remote task QC and download one completed attempt with full hash verification.",
+      "side_effects": [
+        "reads remote subject files and statistics",
+        "copies verified outputs from the cluster to local storage",
+        "writes the local verified-download marker and action log"
+      ],
+      "source_path": "neuconn_app/pages_fastsurfer/04_fastsurfer_download.py"
+    },
+    {
+      "documentation_key": "page.fastsurfer",
+      "family": "dmri-analysis",
+      "id": "custom/dmri-analysis/preprocessing/fastsurfer-monitoring",
+      "inputs": [
+        "local run state",
+        "cluster connection"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔗 dMRI Analysis",
+        "🔧 Preprocessing",
+        "FastSurfer Monitoring"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "merged task observations",
+        "reconciliation outcome",
+        "new attempt registration"
+      ],
+      "purpose": "Poll the scheduler read-only, reconcile unconfirmed submissions and register new attempts.",
+      "side_effects": [
+        "updates the local run state JSON with merged scheduler observations",
+        "reconciles and voids unconfirmed submission records",
+        "registers a new attempt id for one task",
+        "appends action audit events to the local run action log",
+        "reads and releases the remote run lock"
+      ],
+      "source_path": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py"
+    },
+    {
+      "documentation_key": "page.fastsurfer",
+      "family": "dmri-analysis",
+      "id": "custom/dmri-analysis/preprocessing/fastsurfer-processing",
+      "inputs": [
+        "verified T1 bundle",
+        "image target",
+        "capability evidence",
+        "pool inventory",
+        "cluster connection"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔗 dMRI Analysis",
+        "🔧 Preprocessing",
+        "FastSurfer Processing"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "image target record",
+        "capability evidence record",
+        "pool inventory",
+        "run record",
+        "submitted jobs"
+      ],
+      "purpose": "Record image and pool gates, build the fixed-roster run spec and submit approved FastSurfer actions.",
+      "side_effects": [
+        "writes the local image-target metadata file and its history",
+        "writes the local capability-evidence metadata file and its history",
+        "writes the local pool-inventory metadata file and its history",
+        "creates the local run record of a spec",
+        "submits approved actions to the remote scheduler",
+        "appends action audit events to the local run action log",
+        "clears a stuck staging-cleanup flag"
+      ],
+      "source_path": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py"
+    },
+    {
+      "documentation_key": "page.fastsurfer",
+      "family": "dmri-analysis",
+      "id": "custom/dmri-analysis/preprocessing/fastsurfer-upload-t1-prep",
+      "inputs": [
+        "local BIDS tree",
+        "identity review ledger",
+        "approval ledger",
+        "cluster connection"
+      ],
+      "kind": "custom",
+      "labels": [
+        "🔗 dMRI Analysis",
+        "🔧 Preprocessing",
+        "FastSurfer Upload & T1 Prep"
+      ],
+      "metadata_scope": "page_specific",
+      "outputs": [
+        "approval ledger events",
+        "remote source copy",
+        "T1 preparation jobs",
+        "verified T1 bundle"
+      ],
+      "purpose": "Record FastSurfer input approvals, transfer approved T1w runs and drive T1 preparation jobs plus their evidence.",
+      "side_effects": [
+        "appends approval and revocation events to the local approval ledger",
+        "uploads approved T1w runs to the isolated remote source copy",
+        "submits T1 preparation jobs to the remote scheduler",
+        "reconciles and voids T1 preparation records",
+        "writes local T1 preparation submission state files under the project .neuconn state",
+        "writes the local verified T1 bundle JSON under the project .neuconn state"
+      ],
+      "source_path": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py"
     },
     {
       "documentation_key": "page.analysis",
