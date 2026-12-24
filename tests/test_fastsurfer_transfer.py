@@ -8,10 +8,13 @@ behind.
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import shlex
 import shutil
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -34,6 +37,7 @@ from tests.fastsurfer_adapter_fixtures import (  # noqa: E402
     SYNTH_WORK_ROOT,
     FakeConnection,
     adaptive_dag,
+    adaptive_sessions,
     adaptive_spec,
 )
 
@@ -340,11 +344,43 @@ def test_download_refuses_a_missing_remote_digest(tmp_path):
     assert "adapter_remote_sha256_missing" in _codes(excinfo.value)
 
 
-def test_download_refuses_a_failed_remote_sha256sum(tmp_path):
+def test_download_refuses_a_missing_remote_file_before_hashing(tmp_path):
+    """A declared file that is absent is refused before ``sha256sum`` runs."""
+
     setup = _setup(tmp_path)
     setup["connection"].remote_files.pop(f"{REMOTE_ROOT}/stats/aseg.stats")
     with pytest.raises(tr.AdapterRefused) as excinfo:
         _download(setup)
+    assert "adapter_declared_file_invalid" in _codes(excinfo.value)
+    assert setup["calls"] == []
+    assert not any(
+        command.startswith("sha256sum") for command in setup["connection"].calls
+    )
+
+
+def test_download_refuses_a_failed_remote_sha256sum(tmp_path):
+    """A validated file whose ``sha256sum`` fails is still refused."""
+
+    setup = _setup(tmp_path)
+
+    class FailingShaConnection(FakeConnection):
+        def execute(self, command, timeout=60):
+            if command.startswith("sha256sum -- "):
+                self.calls.append(command)
+                self.timeouts.append(timeout)
+                return ("", "sha256sum: simulated failure", 1)
+            return super().execute(command, timeout)
+
+    connection = FailingShaConnection()
+    connection.remote_files.update(setup["connection"].remote_files)
+    request = tr.DownloadRequest(
+        **{
+            field: getattr(setup["request"], field)
+            for field in tr.DownloadRequest.__dataclass_fields__
+        }
+    )
+    with pytest.raises(tr.AdapterRefused) as excinfo:
+        tr.download_and_verify(connection, request, setup["runner"])
     assert "adapter_command_failed" in _codes(excinfo.value)
     assert setup["calls"] == []
 
@@ -504,6 +540,297 @@ def test_real_rsync_preserves_the_nested_layout(tmp_path):
     # nothing was flattened into the destination root
     assert not (dest / "aseg.mgz").exists()
     assert not (dest / "lh.white").exists()
+
+
+def test_rsync_argv_materialises_approved_internal_symlinks():
+    """``--copy-links`` keeps the list argv, ``-R`` and the port guard intact."""
+
+    captured: list = []
+    runner = tr.make_rsync_download_runner(
+        None,
+        host="h",
+        user="u",
+        port=2222,
+        runner_override=lambda argv: captured.append(list(argv)) or ("", "", 0),
+    )
+    runner("/local/dest", "/remote/root", ["stats/aseg+DKT.stats"])
+    argv = captured[0]
+    assert isinstance(argv, list)
+    assert "--copy-links" in argv
+    assert "-R" in argv
+    assert argv[argv.index("-e") + 1] == "ssh -p 2222 -o BatchMode=yes"
+    assert "u@h:/remote/root/./stats/aseg+DKT.stats" in argv
+    assert argv[-1] == "/local/dest"
+    assert argv.index("--") < argv.index(
+        "u@h:/remote/root/./stats/aseg+DKT.stats"
+    )
+
+
+# ---------------------------------------------------------------------------
+# Real FastSurfer 2.6.1 symlink layout (stats/aseg+DKT.stats)
+# ---------------------------------------------------------------------------
+#
+# FastSurfer 2.6.1 writes ``stats/aseg+DKT.stats`` as a **relative symlink**
+# to ``aseg+DKT.VINN.stats`` inside the subject root.  The tests below drive the
+# production code against a **real** local directory tree (real symlinks, real
+# coreutils) through a fake HPC connection, and the accepted case additionally
+# drives the **real** ``rsync`` binary through the factory.
+
+_REAL_BINARIES = ("find", "realpath", "sha256sum", "test")
+
+
+class _RealRemoteConnection:
+    """A fake HPC whose remote file system is a **real** local directory tree.
+
+    Every command the module issues is answered by the real coreutils binaries
+    after the remote prefix has been rewritten to the local tree, and every
+    path in the output is rewritten back.  ``find -type l``, ``realpath``,
+    ``test -f`` and ``sha256sum`` through a link therefore carry the real POSIX
+    semantics -- no symlink behaviour is simulated.
+    """
+
+    def __init__(self, root: Path, *, prefix: str) -> None:
+        self.root = Path(root).resolve()
+        self.prefix = str(prefix).rstrip("/")
+        self.calls: list = []
+        self.reads: list = []
+
+    def _to_local(self, token: str) -> str:
+        if token == self.prefix or token.startswith(self.prefix + "/"):
+            return str(self.root / token[len(self.prefix) :].lstrip("/"))
+        return token
+
+    def _to_remote(self, text: str) -> str:
+        return str(text).replace(str(self.root), self.prefix)
+
+    def execute(self, command: str, timeout: int = 60):
+        self.calls.append(command)
+        parts = shlex.split(command.strip())
+        if parts and parts[0] in _REAL_BINARIES:
+            parts[0] = shutil.which(parts[0]) or parts[0]
+        parts = [self._to_local(token) for token in parts]
+        completed = subprocess.run(  # noqa: S603 - list argv, shell=False
+            parts, shell=False, capture_output=True, text=True
+        )
+        return (
+            self._to_remote(completed.stdout),
+            self._to_remote(completed.stderr),
+            completed.returncode,
+        )
+
+    def read_file(self, remote_path: str) -> str:
+        self.reads.append(remote_path)
+        return Path(self._to_local(remote_path)).read_text(encoding="utf-8")
+
+
+_REAL_RSYNC_WRAPPER = """#!/bin/bash
+# Rewrites the remote argv of make_rsync_download_runner into a local rsync
+# call against the real temporary "remote" tree of the test.
+REMOTE_ROOT='__REMOTE_ROOT__'
+LOCAL_ROOT='__LOCAL_ROOT__'
+args=()
+skip=0
+for a in "$@"; do
+  if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+  case "$a" in
+    -e) skip=1; continue ;;
+    u@h:*) a="${a#u@h:}" ;;
+  esac
+  a="${a/#$REMOTE_ROOT/$LOCAL_ROOT}"
+  args+=("$a")
+done
+exec __RSYNC__ "${args[@]}"
+"""
+
+
+def _real_symlink_setup(
+    tmp_path,
+    *,
+    link_target: str = "aseg+DKT.VINN.stats",
+    create_target: bool = True,
+    target_is_directory: bool = False,
+    target_outside_root: bool = False,
+):
+    """Build a real subject tree whose ``stats/aseg+DKT.stats`` is a symlink."""
+
+    spec = adaptive_spec(sessions=adaptive_sessions(("sub-901",)))
+    dag = adaptive_dag(spec)
+    task = dag.task("sub-901/ses-01/seg")
+    document = build_stage_manifest(
+        spec=spec, task=task, partition="synth_pool_gpu_a",
+        pool="synth_pool_gpu_a", gres="gpu:1",
+    )
+    expected = manifest_expected_fields(document)
+
+    remote_dir = tmp_path / "remote"
+    required = qc.SEG_INTERMEDIATE_FILES
+    alias = "stats/aseg+DKT.stats"
+    for name in required:
+        if name == alias:
+            continue
+        path = remote_dir / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"content-of-{name}", encoding="utf-8")
+
+    stats_dir = remote_dir / "stats"
+    stats_dir.mkdir(parents=True, exist_ok=True)
+    alias_path = stats_dir / "aseg+DKT.stats"
+    if target_outside_root:
+        outside = tmp_path / "outside"
+        outside.mkdir(parents=True, exist_ok=True)
+        target_path = outside / "aseg+DKT.VINN.stats"
+        target_path.write_text("external content", encoding="utf-8")
+        alias_path.symlink_to(os.path.relpath(target_path, stats_dir))
+    elif target_is_directory:
+        target_path = stats_dir / "aseg+DKT.VINN.stats"
+        target_path.mkdir(parents=True, exist_ok=True)
+        alias_path.symlink_to(link_target)
+    else:
+        if create_target:
+            target_path = (stats_dir / link_target).resolve()
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text("vinn content", encoding="utf-8")
+        alias_path.symlink_to(link_target)
+
+    connection = _RealRemoteConnection(remote_dir, prefix=REMOTE_ROOT)
+    local = tmp_path / "download"
+    local.mkdir(parents=True, exist_ok=True)
+    report = qc.evaluate_fastsurfer_qc(
+        stage=task.stage, present_files=required, surf_complete=False
+    )
+    request = tr.DownloadRequest(
+        spec=spec,
+        task=task,
+        attempt_id=SYNTH_ATTEMPT_ID,
+        remote_root=REMOTE_ROOT,
+        local_root=local,
+        declared_files={name: "" for name in required},
+        manifest_expected=expected,
+        qc_report=report,
+        manifest_document=document,
+        now="2026-12-23T00:00:00Z",
+        include_stage_logs=False,
+    )
+    return {
+        "connection": connection,
+        "request": request,
+        "task": task,
+        "local": local,
+        "remote_dir": remote_dir,
+        "alias": alias,
+    }
+
+
+def _real_rsync_runner(tmp_path, remote_dir):
+    wrapper = tmp_path / "rsync-real"
+    wrapper.write_text(
+        _REAL_RSYNC_WRAPPER.replace("__REMOTE_ROOT__", REMOTE_ROOT)
+        .replace("__LOCAL_ROOT__", str(Path(remote_dir).resolve()))
+        .replace("__RSYNC__", shutil.which("rsync") or "/usr/bin/rsync"),
+        encoding="utf-8",
+    )
+    wrapper.chmod(wrapper.stat().st_mode | stat.S_IEXEC)
+    return tr.make_rsync_download_runner(
+        None, host="h", user="u", port=2222, rsync_binary=str(wrapper)
+    )
+
+
+@pytest.mark.parametrize(
+    "link_target", ["aseg+DKT.VINN.stats", "../aseg+DKT.VINN.stats"]
+)
+def test_download_accepts_and_materialises_the_real_stats_symlink(tmp_path, link_target):
+    """The real 2.6.1 layout downloads, and the alias lands as a regular file."""
+
+    assert RSYNC_PRESENT, "rsync is not installed; the materialisation test cannot run"
+    setup = _real_symlink_setup(tmp_path, link_target=link_target)
+    runner = _real_rsync_runner(tmp_path, setup["remote_dir"])
+
+    result = tr.download_and_verify(setup["connection"], setup["request"], runner)
+
+    alias_local = setup["local"] / "stats" / "aseg+DKT.stats"
+    assert alias_local.is_file()
+    assert not alias_local.is_symlink()
+    assert alias_local.read_text(encoding="utf-8") == "vinn content"
+
+    expected = hashlib.sha256(b"vinn content").hexdigest()
+    files = dict(result.files)
+    assert files[setup["alias"]] == expected
+    marker = json.loads(Path(result.verified_path).read_text(encoding="utf-8"))
+    assert marker["remote"][setup["alias"]] == expected
+    assert marker["local"][setup["alias"]] == expected
+    # the declared-name map is preserved: the target file itself is not declared
+    assert setup["alias"] in files
+
+
+def test_download_refuses_a_symlink_that_escapes_the_remote_root(tmp_path):
+    setup = _real_symlink_setup(tmp_path, target_outside_root=True)
+    calls: list = []
+
+    def runner(local_dest, remote_root, relative_names):
+        calls.append((local_dest, remote_root, list(relative_names)))
+        return ("", "", 0)
+
+    with pytest.raises(tr.AdapterRefused) as excinfo:
+        tr.download_and_verify(setup["connection"], setup["request"], runner)
+    assert "adapter_realpath_mismatch" in _codes(excinfo.value)
+    assert calls == []
+    assert not any(
+        command.startswith("sha256sum") for command in setup["connection"].calls
+    )
+
+
+def test_download_refuses_a_broken_declared_symlink(tmp_path):
+    setup = _real_symlink_setup(tmp_path, create_target=False)
+    calls: list = []
+
+    def runner(local_dest, remote_root, relative_names):
+        calls.append((local_dest, remote_root, list(relative_names)))
+        return ("", "", 0)
+
+    with pytest.raises(tr.AdapterRefused) as excinfo:
+        tr.download_and_verify(setup["connection"], setup["request"], runner)
+    assert "adapter_declared_file_invalid" in _codes(excinfo.value)
+    assert calls == []
+    assert not any(
+        command.startswith("sha256sum") for command in setup["connection"].calls
+    )
+
+
+def test_download_refuses_a_declared_symlink_to_a_directory(tmp_path):
+    setup = _real_symlink_setup(tmp_path, target_is_directory=True)
+    calls: list = []
+
+    def runner(local_dest, remote_root, relative_names):
+        calls.append((local_dest, remote_root, list(relative_names)))
+        return ("", "", 0)
+
+    with pytest.raises(tr.AdapterRefused) as excinfo:
+        tr.download_and_verify(setup["connection"], setup["request"], runner)
+    assert "adapter_declared_file_invalid" in _codes(excinfo.value)
+    assert calls == []
+
+
+def test_download_refuses_a_local_symlink_after_the_transfer(tmp_path):
+    """A downloaded alias that is still a symlink is never accepted."""
+
+    setup = _real_symlink_setup(tmp_path)
+
+    def link_runner(local_dest, remote_root, relative_names):
+        dest = Path(local_dest)
+        dest.mkdir(parents=True, exist_ok=True)
+        for name in relative_names:
+            source = setup["remote_dir"] / name
+            target = dest / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists() or target.is_symlink():
+                target.unlink()
+            target.symlink_to(source)
+        return ("", "", 0)
+
+    with pytest.raises(tr.AdapterRefused) as excinfo:
+        tr.download_and_verify(setup["connection"], setup["request"], link_runner)
+    assert "adapter_declared_file_invalid" in _codes(excinfo.value)
+    assert not (setup["local"] / tr.DOWNLOAD_VERIFIED_FILENAME).exists()
 
 
 # ---------------------------------------------------------------------------

@@ -19,11 +19,22 @@ runner and a request object:
 Trust model
 -----------
 * declared file names are relative POSIX names only -- absolute paths, ``..``,
-  backslashes and symlinked components are refused;
+  backslashes and symlinked **local** components are refused (distinct from an
+  approved internal remote link);
+* before anything is hashed, **every** declared file must canonicalise
+  (``realpath``) to a **regular file strictly inside the canonical remote root**:
+  a valid internal symlink -- FastSurfer 2.6.1 writes ``stats/aseg+DKT.stats``
+  as a relative symlink to ``aseg+DKT.VINN.stats`` inside the subject root -- is
+  accepted and its canonical target is what gets hashed, while a symlink or a
+  symlinked directory component that escapes the canonical root, a broken link,
+  a missing file and any other non-regular file are refused outright;
 * the adapter computes the **remote** SHA-256 of every file inside the remote
   stage output root and parses ``64hex  filename`` lines; caller-supplied
   hashes are never trusted;
 * every downloaded file is hashed locally and compared with the **remote** map;
+  the rsync runner materialises an approved internal symlink with
+  ``--copy-links``, so a downloaded alias is a regular file and a local symlink
+  is never accepted;
 * ``remote-sha256.json`` is written next to the downloads (never inside the
   document being hashed) and ``DOWNLOAD_VERIFIED.json`` records the SHA-256 of
   that remote manifest, the remote map, the local map and a timestamp;
@@ -390,13 +401,125 @@ def _list_remote_stage_log_names(ops: ConnectionOps, *, log_dir: str) -> Tuple[s
 # ---------------------------------------------------------------------------
 
 
+def _first_output_line(text: str) -> str:
+    """The first non-empty, stripped line of a command's stdout."""
+
+    for line in str(text).splitlines():
+        candidate = line.strip()
+        if candidate:
+            return candidate
+    return ""
+
+
+def _canonical_remote_root(ops: ConnectionOps, root: str) -> str:
+    """The canonical (fully resolved) remote path of *root*.
+
+    The root itself may live under a symlinked **base** (for example ``/home``),
+    which is accepted; resolving it here is what makes the containment check of
+    :func:`_assert_declared_file_resolves_inside` exact.
+    """
+
+    result = ops.execute(f"realpath -- {shlex.quote(root)}")
+    ops.require_ok(result, what=f"resolving the remote root {root!r}")
+    canonical = _first_output_line(result.stdout)
+    if not canonical:
+        raise _refuse(
+            "adapter_output_malformed",
+            f"realpath of the remote root {root!r} produced no path.",
+            root=root,
+        )
+    return canonical
+
+
+def _assert_declared_file_resolves_inside(
+    ops: ConnectionOps,
+    *,
+    name: str,
+    lexical: str,
+    root: str,
+    canonical_root: str,
+) -> str:
+    """Return the canonical path of one declared file, or refuse.
+
+    Every declared file must canonicalise to a **regular file strictly inside
+    the canonical remote root** before anything is hashed:
+
+    * a valid internal symlink (FastSurfer 2.6.1 writes
+      ``stats/aseg+DKT.stats`` as a relative symlink to ``aseg+DKT.VINN.stats``
+      inside the subject root) is accepted and its **canonical** target is the
+      path that gets hashed;
+    * a symlink -- or a symlinked directory component -- whose canonical target
+      escapes the canonical root is refused, so external content is never
+      hashed and never downloaded;
+    * a broken link, a missing file, a directory or any other non-regular file
+      is refused here, before ``sha256sum`` runs at all.
+
+    ``realpath`` alone is **not** enough: GNU ``realpath`` happily prints a path
+    for a dangling symlink and for a missing last component, so the regular-file
+    test below is what actually rejects a broken link.
+    """
+
+    resolved_result = ops.execute(f"realpath -- {shlex.quote(lexical)}")
+    if not resolved_result.ok:
+        raise _refuse(
+            "adapter_declared_file_invalid",
+            f"declared file {name!r} could not be resolved inside the remote root "
+            f"{root!r}; an unresolvable path (for example a symlink loop) is refused "
+            "before anything is hashed.",
+            file=name,
+            path=lexical,
+            root=root,
+            exit_code=resolved_result.exit_code,
+        )
+    resolved = _first_output_line(resolved_result.stdout)
+    if not resolved:
+        raise _refuse(
+            "adapter_output_malformed",
+            f"realpath of the declared file {name!r} produced no path.",
+            file=name,
+            path=lexical,
+            root=root,
+        )
+    if not resolved.startswith(canonical_root.rstrip("/") + "/"):
+        raise _refuse(
+            "adapter_realpath_mismatch",
+            f"declared file {name!r} canonicalises to {resolved!r}, which is outside "
+            f"the canonical remote root {canonical_root!r}; a symlink that escapes "
+            "the remote root is never hashed and never downloaded.",
+            file=name,
+            path=lexical,
+            resolved=resolved,
+            root=canonical_root,
+        )
+    regular = ops.execute(f"test -f {shlex.quote(resolved)}")
+    if not regular.ok:
+        raise _refuse(
+            "adapter_declared_file_invalid",
+            f"declared file {name!r} canonicalises to {resolved!r}, which is not a "
+            "regular file inside the canonical remote root; a missing file, a broken "
+            "symlink, a directory or any other non-regular file is refused before "
+            "anything is hashed.",
+            file=name,
+            path=lexical,
+            resolved=resolved,
+            root=canonical_root,
+            exit_code=regular.exit_code,
+        )
+    return resolved
+
+
 def _remote_file_hashes(
     ops: ConnectionOps, *, remote_root: str, names: Sequence[str]
 ) -> Dict[str, str]:
-    """Hash the declared files on the remote side and parse the digests."""
+    """Validate every declared file remotely, then hash it and parse the digests.
+
+    The returned map is keyed by the **declared** relative name, so the
+    declared-name map and the stage-log behaviour are unchanged; only the path
+    that is actually hashed is the validated canonical path.
+    """
 
     root = posixpath.normpath(str(remote_root))
-    paths: List[str] = []
+    lexical_paths: List[str] = []
     for name in names:
         candidate = posixpath.normpath(posixpath.join(root, name))
         if not candidate.startswith(root.rstrip("/") + "/"):
@@ -406,7 +529,24 @@ def _remote_file_hashes(
                 f"root {root!r}.",
                 file=name,
             )
-        paths.append(candidate)
+        lexical_paths.append(candidate)
+
+    canonical_root = _canonical_remote_root(ops, root)
+
+    resolved_by_name: Dict[str, str] = {}
+    names_by_canonical: Dict[str, List[str]] = {}
+    for name, lexical in zip(names, lexical_paths):
+        resolved = _assert_declared_file_resolves_inside(
+            ops,
+            name=name,
+            lexical=lexical,
+            root=root,
+            canonical_root=canonical_root,
+        )
+        resolved_by_name[name] = resolved
+        names_by_canonical.setdefault(resolved, []).append(name)
+
+    paths = [resolved_by_name[name] for name in names]
     command = "sha256sum -- " + " ".join(shlex.quote(path) for path in paths)
     result = ops.execute(command)
     ops.require_ok(result, what="the remote sha256sum of the stage output")
@@ -416,8 +556,8 @@ def _remote_file_hashes(
         if not match:
             continue
         path = match.group("name").strip()
-        if path in paths:
-            found[posixpath.relpath(path, root)] = match.group("sha")
+        for name in names_by_canonical.get(path, ()):
+            found[name] = match.group("sha")
     missing = [name for name in names if name not in found]
     if missing:
         raise _refuse(
@@ -1150,6 +1290,22 @@ def make_rsync_download_runner(
     and is passed with ``-e "ssh -p <port> -o BatchMode=yes"``, so a tunnel on
     ``localhost:2222`` really uses port 2222.
 
+    ``--copy-links`` is always passed, so a declared file that is a **symlink
+    on the remote side** -- FastSurfer 2.6.1 writes ``stats/aseg+DKT.stats`` as
+    a relative symlink to ``aseg+DKT.VINN.stats`` inside the subject root -- is
+    **materialised** as a regular local file holding the referent's content.
+    Without it the downloaded alias would still be a symlink and
+    :func:`_verify_local_files` would refuse the whole download.  Materialising
+    is safe because :func:`_remote_file_hashes` has already refused every
+    declared file that does not canonicalise to a regular file inside the
+    canonical remote root, and because the local hash is still compared with
+    the remote digest of that canonical target.  A local symlink is never
+    accepted.  A validate/transfer retarget race (the remote link changing
+    between ``realpath`` validation and ``rsync --copy-links``) is theoretical:
+    local hash verification refuses any mismatch and no
+    ``DOWNLOAD_VERIFIED.json`` is written in that case; already-downloaded
+    unverified files are preserved for diagnosis.
+
     ``rsync_binary`` lets a test point at a wrapper, and ``runner_override``
     lets a test capture the exact argv instead of executing it.
     """
@@ -1180,6 +1336,10 @@ def make_rsync_download_runner(
             "-az",
             "--checksum",
             "-R",
+            # Materialise an approved internal symlink into a regular file so
+            # _verify_local_files sees a regular file; the remote side was
+            # already validated to resolve inside the canonical remote root.
+            "--copy-links",
             "-e",
             f"ssh -p {resolved_port} -o BatchMode=yes",
             *extras,

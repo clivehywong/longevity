@@ -1684,6 +1684,165 @@ def test_qc_refuses_a_non_task(project, auth, config, spec):
 
 
 # ---------------------------------------------------------------------------
+# Remote QC over the real FastSurfer 2.6.1 symlink layout
+# ---------------------------------------------------------------------------
+#
+# FastSurfer 2.6.1 writes ``stats/aseg+DKT.stats`` as a **relative symlink**
+# to ``aseg+DKT.VINN.stats`` inside the subject root, so a required file may
+# legitimately be a link.  These tests drive the production QC against a
+# **real** local directory tree (real symlinks, real coreutils) through a fake
+# HPC connection, so no symlink behaviour is simulated.
+
+
+class _RealRemoteConnection:
+    """A fake HPC whose remote file system is a **real** local directory tree."""
+
+    def __init__(self, root, *, prefix):
+        self.root = Path(root).resolve()
+        self.prefix = str(prefix).rstrip("/")
+        self.calls = []
+        self.reads = []
+
+    def _to_local(self, token):
+        if token == self.prefix or token.startswith(self.prefix + "/"):
+            return str(self.root / token[len(self.prefix) :].lstrip("/"))
+        return token
+
+    def _to_remote(self, text):
+        return str(text).replace(str(self.root), self.prefix)
+
+    def execute(self, command, timeout=60):
+        import shlex
+        import shutil
+
+        self.calls.append(command)
+        parts = shlex.split(command.strip())
+        if parts and parts[0] in ("find", "realpath", "test", "sha256sum"):
+            parts[0] = shutil.which(parts[0]) or parts[0]
+        parts = [self._to_local(token) for token in parts]
+        completed = subprocess.run(  # noqa: S603 - list argv, shell=False
+            parts, shell=False, capture_output=True, text=True
+        )
+        return (
+            self._to_remote(completed.stdout),
+            self._to_remote(completed.stderr),
+            completed.returncode,
+        )
+
+    def read_file(self, remote_path):
+        self.reads.append(remote_path)
+        return Path(self._to_local(remote_path)).read_text(encoding="utf-8")
+
+
+def _real_qc_tree(
+    tmp_path,
+    task,
+    *,
+    link_target="aseg+DKT.VINN.stats",
+    create_target=True,
+    target_outside_root=False,
+    stats_text="# Measure CortexVol, CortexVol, 450000.0, mm^3\n",
+):
+    """A real subject tree whose ``stats/aseg+DKT.stats`` is a symlink."""
+
+    import os
+
+    subject = tmp_path / "subject"
+    alias = "stats/aseg+DKT.stats"
+    for name in _stage_required_files(STAGE_SEG):
+        if name == alias:
+            continue
+        path = subject / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("content", encoding="utf-8")
+    stats_dir = subject / "stats"
+    stats_dir.mkdir(parents=True, exist_ok=True)
+    alias_path = stats_dir / "aseg+DKT.stats"
+    if target_outside_root:
+        outside = tmp_path / "outside"
+        outside.mkdir(parents=True, exist_ok=True)
+        target_path = outside / "aseg+DKT.VINN.stats"
+        target_path.write_text(stats_text, encoding="utf-8")
+        alias_path.symlink_to(os.path.relpath(target_path, stats_dir))
+    else:
+        if create_target:
+            target_path = (stats_dir / link_target).resolve()
+            target_path.parent.mkdir(parents=True, exist_ok=True)
+            target_path.write_text(stats_text, encoding="utf-8")
+        alias_path.symlink_to(link_target)
+    return _RealRemoteConnection(subject, prefix=task.subject_dir)
+
+
+@pytest.mark.parametrize(
+    "link_target", ["aseg+DKT.VINN.stats", "../aseg+DKT.VINN.stats"]
+)
+def test_qc_accepts_the_real_internal_stats_symlink(
+    project, auth, config, spec, tmp_path, link_target
+):
+    _record_evidence(project, auth, config, EVIDENCE_RECORDED)
+    _create_run(project, auth, config, spec)
+    run = rs.load_run(project, spec.spec_hash)
+    task = _qc_task(project, run)
+    conn = _real_qc_tree(tmp_path, task, link_target=link_target)
+
+    report = rs.evaluate_remote_task_qc(conn, project, spec.spec_hash, task=task)
+
+    assert report.status == "pass"
+    assert report.missing_files == ()
+    # the stats were read from the validated canonical target, not through the link
+    assert any("aseg+DKT.VINN.stats" in read for read in conn.reads)
+
+
+def test_qc_refuses_a_symlink_that_escapes_the_subject_root(
+    project, auth, config, spec, tmp_path
+):
+    _record_evidence(project, auth, config, EVIDENCE_RECORDED)
+    _create_run(project, auth, config, spec)
+    run = rs.load_run(project, spec.spec_hash)
+    task = _qc_task(project, run)
+    conn = _real_qc_tree(tmp_path, task, target_outside_root=True)
+
+    with pytest.raises(ServiceRefusal) as excinfo:
+        rs.evaluate_remote_task_qc(conn, project, spec.spec_hash, task=task)
+    assert excinfo.value.code == "qc_remote_symlink_escape"
+    assert excinfo.value.details["file"] == "stats/aseg+DKT.stats"
+    # external content is never read
+    assert conn.reads == []
+
+
+def test_qc_fails_on_a_broken_required_symlink(
+    project, auth, config, spec, tmp_path
+):
+    _record_evidence(project, auth, config, EVIDENCE_RECORDED)
+    _create_run(project, auth, config, spec)
+    run = rs.load_run(project, spec.spec_hash)
+    task = _qc_task(project, run)
+    conn = _real_qc_tree(tmp_path, task, create_target=False)
+
+    report = rs.evaluate_remote_task_qc(conn, project, spec.spec_hash, task=task)
+
+    assert report.status == "fail"
+    assert "stats/aseg+DKT.stats" in report.missing_files
+
+
+def test_qc_still_ignores_hidden_entries(project, auth, config, spec, tmp_path):
+    """A hidden out-of-root link is skipped by the unchanged hidden-file rule."""
+
+    _record_evidence(project, auth, config, EVIDENCE_RECORDED)
+    _create_run(project, auth, config, spec)
+    run = rs.load_run(project, spec.spec_hash)
+    task = _qc_task(project, run)
+    conn = _real_qc_tree(tmp_path, task)
+    hidden = conn.root / "stats" / ".hidden-link"
+    hidden.symlink_to("../../../outside.txt")
+
+    report = rs.evaluate_remote_task_qc(conn, project, spec.spec_hash, task=task)
+    assert report.status == "pass"
+    assert report.missing_files == ()
+    assert any("aseg+DKT.VINN.stats" in read for read in conn.reads)
+
+
+# ---------------------------------------------------------------------------
 # Download
 # ---------------------------------------------------------------------------
 

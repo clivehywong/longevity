@@ -2135,6 +2135,32 @@ def release_run_remote_lock(
 # ---------------------------------------------------------------------------
 
 
+def _first_output_line(text: str) -> str:
+    """The first non-empty, stripped line of a remote command's stdout."""
+
+    for line in str(text).splitlines():
+        candidate = line.strip()
+        if candidate:
+            return candidate
+    return ""
+
+
+def _remote_realpath(ops: ConnectionOps, path: str) -> Optional[str]:
+    """The canonical remote path of *path*, or ``None`` when it does not resolve.
+
+    GNU ``realpath`` still prints a path for a dangling symlink and for a
+    missing last component, but fails when a parent component is missing, so a
+    ``None`` here means "unresolvable" (for example a symlink loop or a missing
+    parent component), not "broken" -- the regular-file test of the caller is
+    what rejects a broken link.
+    """
+
+    result = ops.execute("realpath -- " + shlex.quote(path))
+    if not result.ok:
+        return None
+    return _first_output_line(result.stdout) or None
+
+
 def evaluate_remote_task_qc(
     connection: Any,
     project: Any,
@@ -2143,7 +2169,29 @@ def evaluate_remote_task_qc(
     task: StageTask,
     timeout: int = 60,
 ) -> QcReport:
-    """Evaluate QC from the **current** remote subject files and stats."""
+    """Evaluate QC from the **current** remote subject files and stats.
+
+    The remote subject tree is listed twice: ``find ... -type f`` for regular
+    files and ``find ... -type l`` for symlinks.  Real FastSurfer 2.6.1 writes
+    ``stats/aseg+DKT.stats`` as a **relative symlink** to ``aseg+DKT.VINN.stats``
+    inside the subject root, so a required file may legitimately be a link.
+
+    A link is counted as present only when it canonicalises (``realpath``) to a
+    **regular file strictly inside the canonical subject root**:
+
+    * a valid internal link is accepted, and its stats are read from the
+      validated canonical target -- never through the link blindly;
+    * a link whose canonical target escapes the canonical subject root is
+      **refused** (``qc_remote_symlink_escape``): external content is never
+      followed, never read and never counted as present;
+    * a broken link, a symlink loop and a link to anything that is not a
+      regular file are simply not present, so a broken **required** link fails
+      QC through the ordinary missing-file finding.
+
+    The lexical ``subject_dir`` prefix and the hidden-file rules are unchanged,
+    and a symlinked **base** (for example ``/home``) is still accepted because
+    containment is checked against the canonical root.
+    """
 
     if not isinstance(task, StageTask):
         raise refuse(
@@ -2157,10 +2205,30 @@ def evaluate_remote_task_qc(
     present: List[str] = []
     stats_texts: Dict[str, str] = {}
     if probe.exit_code == 0:
+        root_result = ops.execute("realpath -- " + shlex.quote(subject_dir))
+        ops.require_ok(
+            root_result, what=f"resolving the remote subject directory {subject_dir!r}"
+        )
+        canonical_root = _first_output_line(root_result.stdout)
+        if not canonical_root:
+            raise refuse(
+                "qc_remote_listing_failed",
+                f"realpath of the remote subject directory {subject_dir!r} produced "
+                "no path; QC is refused rather than evaluated against an unknown "
+                "root.",
+                subject_dir=subject_dir,
+            )
         listing = ops.execute(
             "find " + shlex.quote(subject_dir) + " -maxdepth 5 -type f"
         )
         ops.require_ok(listing, what=f"listing the remote subject directory {subject_dir!r}")
+        link_listing = ops.execute(
+            "find " + shlex.quote(subject_dir) + " -maxdepth 5 -type l"
+        )
+        ops.require_ok(
+            link_listing,
+            what=f"listing the remote subject symlinks of {subject_dir!r}",
+        )
         prefix = subject_dir.rstrip("/") + "/"
         for line in listing.stdout.splitlines():
             path = line.strip()
@@ -2176,6 +2244,43 @@ def evaluate_remote_task_qc(
             present.append(relative)
             if relative.startswith("stats/") and relative.endswith(".stats"):
                 text = ops.read_file(path, operation="read remote stats file")
+                if text is not None:
+                    stats_texts[relative] = text
+        for line in link_listing.stdout.splitlines():
+            path = line.strip()
+            if not path or not path.startswith(prefix):
+                continue
+            relative = posixpath.relpath(path, subject_dir)
+            if (
+                relative.startswith("..")
+                or relative.startswith(".")
+                or "/." in relative
+            ):
+                continue
+            resolved = _remote_realpath(ops, path)
+            if resolved is None:
+                # unresolvable (for example a symlink loop): never present
+                continue
+            if not resolved.startswith(canonical_root.rstrip("/") + "/"):
+                raise refuse(
+                    "qc_remote_symlink_escape",
+                    f"the remote subject file {relative!r} is a symlink whose "
+                    f"canonical target {resolved!r} is outside the canonical subject "
+                    f"root {canonical_root!r}; external content is never followed, "
+                    "never read and never counted as present.",
+                    subject_dir=subject_dir,
+                    canonical_root=canonical_root,
+                    file=relative,
+                    path=path,
+                    resolved=resolved,
+                )
+            regular = ops.execute("test -f " + shlex.quote(resolved))
+            if not regular.ok:
+                # broken link or a non-regular target: never followed
+                continue
+            present.append(relative)
+            if relative.startswith("stats/") and relative.endswith(".stats"):
+                text = ops.read_file(resolved, operation="read remote stats file")
                 if text is not None:
                     stats_texts[relative] = text
     elif probe.exit_code == 1 and not probe.stderr.strip():

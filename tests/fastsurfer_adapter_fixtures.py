@@ -278,6 +278,13 @@ class FakeConnection:
                 if self.test_probe_failure:
                     return ("", f"test: {path}: simulated probe failure", 1)
                 return ("", "", 1 if self._path_exists(path) else 0)
+            # The read-only regular-file probe of the download path.  It follows
+            # symlinks exactly like POSIX ``test -f``: a declared file is a
+            # regular file when its canonical target is a regular file.
+            if len(parts) == 3 and parts[0] == "test" and parts[1] == "-f":
+                path = parts[2]
+                regular = self.files.get(path, self.remote_files.get(path))
+                return ("", "", 0 if regular is not None else 1)
             return ("", f"unsupported or malformed test command in fixture: {text}", 1)
 
         if text.startswith("rm "):
