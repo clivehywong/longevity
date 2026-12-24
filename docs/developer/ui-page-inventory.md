@@ -37,10 +37,10 @@ Native URL slugs use Streamlit's own `page_icon_and_name`, so
 
 | Quantity | Count |
 |---|---|
-| Custom-navigation routes (runtime pages) | **37** |
-| Unique source files behind them | **35** |
-| `spec_from_file_location` dispatch sites in `app.py` | **22** |
-| Declared sidebar options with no `app.py` dispatch | 19 |
+| Custom-navigation routes (runtime pages) | **43** |
+| Unique source files behind them | **41** |
+| `spec_from_file_location` dispatch sites in `app.py` | **23** |
+| Declared sidebar options with no `app.py` dispatch | 18 |
 | Active native `neuconn_app/pages/` routes | **0** |
 | Retired native tombstones (files DELETED) | 8 |
 | Reviewed shared renderers | 2 |
@@ -49,8 +49,8 @@ Native URL slugs use Streamlit's own `page_icon_and_name`, so
 The provisional **765 / 136** scan counts are **not** used; all counts above
 are derived and asserted by tests.
 
-Two navigation options legitimately resolve to the same file, which is why 37
-routes map to 35 files:
+Two navigation options legitimately resolve to the same file, which is why 43
+routes map to 41 files:
 
 * `custom/data-qc/anatomical/dimension-table` and
   `custom/data-qc/functional/dimension-table` → `pages_general_qc/03_dimension_table.py`

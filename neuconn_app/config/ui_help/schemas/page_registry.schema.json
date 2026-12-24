@@ -124,6 +124,7 @@
             "data-qc",
             "fmri-preprocessing",
             "fmri-analysis",
+            "dmri-analysis",
             "settings",
             "native"
           ]

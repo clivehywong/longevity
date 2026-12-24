@@ -575,7 +575,47 @@ def render_dmri_analysis():
         key="dmri_stage"
     )
 
-    st.info("🚧 dMRI pages coming in Phase 12")
+    # Local import: the module-level import list is left untouched so the A3
+    # control anchors of the pre-existing sidebar widgets keep their line
+    # numbers (and therefore their stable control ids).
+    from utils import ui_help
+
+    if stage == "🔧 Preprocessing":
+        import importlib.util
+
+        options = [
+            "FastSurfer Dashboard",
+            "FastSurfer Upload & T1 Prep",
+            "FastSurfer Processing",
+            "FastSurfer Monitoring",
+            "FastSurfer Download",
+            "FastSurfer Cleanup",
+        ]
+        page = st.sidebar.selectbox(
+            "Preprocessing:",
+            options,
+            key="dmri_fs_page",
+            help=ui_help.resolve_tooltip("control.navigate_to_page"),
+        )
+        modules = {
+            "FastSurfer Dashboard": ("fastsurfer_dashboard", "00_fastsurfer_dashboard.py"),
+            "FastSurfer Upload & T1 Prep": ("fastsurfer_upload", "01_fastsurfer_upload.py"),
+            "FastSurfer Processing": ("fastsurfer_processing", "02_fastsurfer_processing.py"),
+            "FastSurfer Monitoring": ("fastsurfer_monitoring", "03_fastsurfer_monitoring.py"),
+            "FastSurfer Download": ("fastsurfer_download", "04_fastsurfer_download.py"),
+            "FastSurfer Cleanup": ("fastsurfer_cleanup", "05_fastsurfer_cleanup.py"),
+        }
+        module_name, filename = modules[page]
+        spec = importlib.util.spec_from_file_location(
+            module_name,
+            Path(__file__).parent / "pages_fastsurfer" / filename,
+        )
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        spec.loader.exec_module(module)
+        module.render()
+    else:
+        st.info("🚧 dMRI pages coming in Phase 12")
 
 
 def render_settings():

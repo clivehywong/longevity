@@ -717,6 +717,13 @@ _LEADING_DECORATION_RE = re.compile(r"^[^\w(]+", re.UNICODE)
 #: the ordering is what keeps a specific rule such as the HPC download rule
 #: ahead of the generic ``\bdownload\b`` rule.
 KEY_RULES: tuple[tuple[str, str], ...] = (
+    # --- FastSurfer approval ledger (stage 2b-ii) -----------------------
+    # These must precede the generic ``\bapprove\b`` rule below: a FastSurfer
+    # approval appends an event to the project's local approval ledger and
+    # writes no BIDS or configuration file, so gating.approve_threshold would
+    # be untrue. Both rules are anchored at the start of the primary text.
+    (r"^approve fastsurfer\b", "gating.approve_fastsurfer_input"),
+    (r"^revoke fastsurfer\b", "gating.revoke_fastsurfer_approval"),
     # --- attestation checkboxes -------------------------------------------
     (r"^i (confirm|reviewed|have reviewed)\b", "gating.confirm_attestation"),
     # --- confirmation / reason inputs that gate a destructive action --------
@@ -1264,6 +1271,101 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
             "adds, updates and deletes ROI and profile definitions",
         ],
         "documentation_key": "page.settings",
+    },
+    # --- dMRI preprocessing: FastSurfer ACT-HSVS --------------------------
+    "custom/dmri-analysis/preprocessing/fastsurfer-dashboard": {
+        "purpose": "Per-session FastSurfer completion, identity and approval "
+                   "status from a cached local scan.",
+        "inputs": ["local BIDS tree", "identity review ledger",
+                   "local FastSurfer run state"],
+        "outputs": ["completion table", "cohort refusal list",
+                    "local run summary"],
+        "side_effects": [
+            "caches the local completion scan in session state",
+            "recomputes that cached scan on an explicit rescan",
+        ],
+        "documentation_key": "page.fastsurfer",
+    },
+    "custom/dmri-analysis/preprocessing/fastsurfer-upload-t1-prep": {
+        "purpose": "Record FastSurfer input approvals, transfer approved T1w "
+                   "runs and drive T1 preparation jobs plus their evidence.",
+        "inputs": ["local BIDS tree", "identity review ledger",
+                   "approval ledger", "cluster connection"],
+        "outputs": ["approval ledger events", "remote source copy",
+                    "T1 preparation jobs", "verified T1 bundle"],
+        "side_effects": [
+            "appends approval and revocation events to the local approval ledger",
+            "uploads approved T1w runs to the isolated remote source copy",
+            "submits T1 preparation jobs to the remote scheduler",
+            "reconciles and voids T1 preparation records",
+            "writes local T1 preparation submission state files under the "
+            "project .neuconn state",
+            "writes the local verified T1 bundle JSON under the project .neuconn "
+            "state",
+        ],
+        "documentation_key": "page.fastsurfer",
+    },
+    "custom/dmri-analysis/preprocessing/fastsurfer-processing": {
+        "purpose": "Record image and pool gates, build the fixed-roster run "
+                   "spec and submit approved FastSurfer actions.",
+        "inputs": ["verified T1 bundle", "image target", "capability evidence",
+                   "pool inventory", "cluster connection"],
+        "outputs": ["image target record", "capability evidence record",
+                    "pool inventory", "run record", "submitted jobs"],
+        "side_effects": [
+            "writes the local image-target metadata file and its history",
+            "writes the local capability-evidence metadata file and its history",
+            "writes the local pool-inventory metadata file and its history",
+            "creates the local run record of a spec",
+            "submits approved actions to the remote scheduler",
+            "appends action audit events to the local run action log",
+            "clears a stuck staging-cleanup flag",
+        ],
+        "documentation_key": "page.fastsurfer",
+    },
+    "custom/dmri-analysis/preprocessing/fastsurfer-monitoring": {
+        "purpose": "Poll the scheduler read-only, reconcile unconfirmed "
+                   "submissions and register new attempts.",
+        "inputs": ["local run state", "cluster connection"],
+        "outputs": ["merged task observations", "reconciliation outcome",
+                    "new attempt registration"],
+        "side_effects": [
+            "updates the local run state JSON with merged scheduler observations",
+            "reconciles and voids unconfirmed submission records",
+            "registers a new attempt id for one task",
+            "appends action audit events to the local run action log",
+            "reads and releases the remote run lock",
+        ],
+        "documentation_key": "page.fastsurfer",
+    },
+    "custom/dmri-analysis/preprocessing/fastsurfer-download": {
+        "purpose": "Evaluate remote task QC and download one completed attempt "
+                   "with full hash verification.",
+        "inputs": ["local run state", "remote subject outputs",
+                   "cluster connection"],
+        "outputs": ["QC report", "verified local outputs",
+                    "DOWNLOAD_VERIFIED.json marker"],
+        "side_effects": [
+            "reads remote subject files and statistics",
+            "copies verified outputs from the cluster to local storage",
+            "writes the local verified-download marker and action log",
+        ],
+        "documentation_key": "page.fastsurfer",
+    },
+    "custom/dmri-analysis/preprocessing/fastsurfer-cleanup": {
+        "purpose": "Remove remote staging or T1 preparation directories after a "
+                   "verified download.",
+        "inputs": ["verified download marker", "local run state",
+                   "cluster connection"],
+        "outputs": ["cleanup audit marker", "removed remote staging"],
+        "side_effects": [
+            "removes the remote run staging directory or one T1 preparation "
+            "directory",
+            "writes the local CLEANED audit marker",
+            "appends a cleanup action audit event to the local run action log",
+            "clears a stuck staging-cleanup flag",
+        ],
+        "documentation_key": "page.fastsurfer",
     },
 
 }
@@ -2165,6 +2267,8 @@ def _page_family(route_id: str) -> str:
         return "settings"
     if category == "fmri-analysis":
         return "fmri-analysis"
+    if category == "dmri-analysis":
+        return "dmri-analysis"
     return "settings"
 
 

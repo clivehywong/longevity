@@ -38,6 +38,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_appr_id_btn",
+        "label": "Approve FastSurfer identity",
+        "line": 739,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "gating.approve_fastsurfer_input",
+      "control_id": "ctl_04b25a67171e79c6",
+      "required_consequence_key": "gating.approve_fastsurfer_input",
+      "required_documentation_key": "gating.approve_fastsurfer_input",
+      "required_recovery_key": "gating.approve_fastsurfer_input",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "identity_case_uncommit_",
         "label": "Uncommit",
         "line": 1167,
@@ -164,6 +182,24 @@
     },
     {
       "anchor": {
+        "key": "fs_tfer_reason",
+        "label": "Transfer reason",
+        "line": 318,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/04_fastsurfer_download.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_15fc1b0fa624392e",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "submit_seed_scan_clean_all",
         "label": null,
         "line": 1156,
@@ -251,6 +287,24 @@
       "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_up_xfer_reason",
+        "label": "Action decision reason",
+        "line": 872,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_217bb7118826f129",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -637,6 +691,24 @@
     },
     {
       "anchor": {
+        "key": "fs_pr_pool_reason",
+        "label": "Pool reason",
+        "line": 717,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_38cc5a83e4acfa40",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": null,
         "line": 129,
@@ -655,6 +727,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_revoke_btn",
+        "label": "Revoke FastSurfer approval",
+        "line": 811,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "gating.revoke_fastsurfer_approval",
+      "control_id": "ctl_3b9a220628e0bbe7",
+      "required_consequence_key": "gating.revoke_fastsurfer_approval",
+      "required_documentation_key": "gating.revoke_fastsurfer_approval",
+      "required_recovery_key": "gating.revoke_fastsurfer_approval",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "dashboard_replace_",
         "label": "Remove & upload again",
         "line": 785,
@@ -669,6 +759,24 @@
       "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_up_prep_reason",
+        "label": "Prep action reason",
+        "line": 940,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_3f5b9a9e3a9d883e",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -781,6 +889,24 @@
     },
     {
       "anchor": {
+        "key": "fs_pr_submit_btn",
+        "label": "Submit selected FastSurfer actions",
+        "line": 929,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_44855104447af454",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "clear_cache",
         "label": "Clear Cache",
         "line": 241,
@@ -795,6 +921,24 @@
       "required_recovery_key": "destructive.clear_cache",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_tfer_btn",
+        "label": "Download verified outputs from HPC",
+        "line": 323,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/04_fastsurfer_download.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_4b80e38c3bc06ac0",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -849,6 +993,24 @@
       "required_recovery_key": "side_effect.scan_hpc",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_pr_ev_reason",
+        "label": "Capability reason",
+        "line": 604,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_526f01c2d85aeba7",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -1214,6 +1376,24 @@
     },
     {
       "anchor": {
+        "key": "fs_cl_exec_btn",
+        "label": "Clean up HPC work files",
+        "line": 326,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.remove_remote_files",
+      "control_id": "ctl_7061ca2328877590",
+      "required_consequence_key": "destructive.remove_remote_files",
+      "required_documentation_key": "destructive.remove_remote_files",
+      "required_recovery_key": "destructive.remove_remote_files",
+      "risk_families": [
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
         "key": "_autorun_missing",
         "label": "🔍 Generate missing ( selected)",
         "line": 1132,
@@ -1304,6 +1484,24 @@
     },
     {
       "anchor": {
+        "key": "fs_mon_void_confirm",
+        "label": "I confirm accounting absence was checked",
+        "line": 282,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.confirm_attestation",
+      "control_id": "ctl_7470b5a221553373",
+      "required_consequence_key": "gating.confirm_attestation",
+      "required_documentation_key": "gating.confirm_attestation",
+      "required_recovery_key": "gating.confirm_attestation",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "dashboard_not_expected_",
         "label": "Not expected (dropout)",
         "line": 718,
@@ -1372,6 +1570,24 @@
       "required_recovery_key": "destructive.cancel_job",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_mon_void_reason",
+        "label": "Void decision reason",
+        "line": 277,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_7b80d72e6a3b12c8",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -1556,6 +1772,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_prep_submit_btn",
+        "label": "Submit T1 prep job",
+        "line": 993,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_897984772670d163",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Start Upload",
         "line": 757,
@@ -1718,6 +1952,24 @@
     },
     {
       "anchor": {
+        "key": "fs_pr_clr_reason",
+        "label": "Cleaning reset reason",
+        "line": 825,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_9c447e368db6a071",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Apply EC Method Settings",
         "line": 1739,
@@ -1787,6 +2039,24 @@
       "risk_families": [
         "admin",
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_mon_retry_reason",
+        "label": "Retry decision reason",
+        "line": 344,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_a24bf4729cd4a99d",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -1953,6 +2223,42 @@
     },
     {
       "anchor": {
+        "key": "fs_up_void_confirm",
+        "label": "I confirm absence was verified in accounting records",
+        "line": 1064,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.confirm_attestation",
+      "control_id": "ctl_acbbd578ca93613d",
+      "required_consequence_key": "gating.confirm_attestation",
+      "required_documentation_key": "gating.confirm_attestation",
+      "required_recovery_key": "gating.confirm_attestation",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_up_xfer_btn",
+        "label": "Upload T1 runs to HPC",
+        "line": 877,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.upload_to_hpc",
+      "control_id": "ctl_af0be5dc819188bf",
+      "required_consequence_key": "side_effect.upload_to_hpc",
+      "required_documentation_key": "side_effect.upload_to_hpc",
+      "required_recovery_key": "side_effect.upload_to_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "⚡ Force Enable Download",
         "line": 1557,
@@ -2063,6 +2369,42 @@
     },
     {
       "anchor": {
+        "key": "fs_mon_lock_reason",
+        "label": "Lock release reason",
+        "line": 397,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_b52ddc2eb372f106",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_pr_scan_btn",
+        "label": "Scan HPC resources",
+        "line": 722,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.scan_hpc",
+      "control_id": "ctl_b5845903176a1d23",
+      "required_consequence_key": "side_effect.scan_hpc",
+      "required_documentation_key": "side_effect.scan_hpc",
+      "required_recovery_key": "side_effect.scan_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "submit_seed_scan_confirm_clean_all",
         "label": "Confirm remove from HPC",
         "line": 1150,
@@ -2155,6 +2497,24 @@
     },
     {
       "anchor": {
+        "key": "fs_pr_run_reason",
+        "label": "Run reason",
+        "line": 750,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_bb8acdc71a85fce3",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "upload_xcpd_btn",
         "label": "📤 Upload  subject(s) to HPC",
         "line": 536,
@@ -2223,6 +2583,42 @@
       "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_up_appr_geo_btn",
+        "label": "Approve FastSurfer geometry",
+        "line": 723,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "gating.approve_fastsurfer_input",
+      "control_id": "ctl_c4defb8a75c9ca2f",
+      "required_consequence_key": "gating.approve_fastsurfer_input",
+      "required_documentation_key": "gating.approve_fastsurfer_input",
+      "required_recovery_key": "gating.approve_fastsurfer_input",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_up_void_reason",
+        "label": "Void reason",
+        "line": 1059,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_c53c9224aa5375fe",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -2443,6 +2839,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_revoke_reason",
+        "label": "Revoke reason",
+        "line": 806,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_d25cfebd09e32b5f",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Export current issues as CSV",
         "line": 1109,
@@ -2515,6 +2929,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_appr_sre_btn",
+        "label": "Approve FastSurfer single-run exception",
+        "line": 755,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "gating.approve_fastsurfer_input",
+      "control_id": "ctl_d5e0d692d3efc409",
+      "required_consequence_key": "gating.approve_fastsurfer_input",
+      "required_documentation_key": "gating.approve_fastsurfer_input",
+      "required_recovery_key": "gating.approve_fastsurfer_input",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "upload_fmriprep_",
         "label": "📤 Upload fMRIPrep to HPC",
         "line": 1095,
@@ -2583,6 +3015,24 @@
       "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_pr_act_reason",
+        "label": "Action decision reason",
+        "line": 924,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_db40dce65423628b",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -2804,6 +3254,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_appr_pilot_btn",
+        "label": "Approve FastSurfer pilot include",
+        "line": 777,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "gating.approve_fastsurfer_input",
+      "control_id": "ctl_eca4c00eb8ec1f09",
+      "required_consequence_key": "gating.approve_fastsurfer_input",
+      "required_documentation_key": "gating.approve_fastsurfer_input",
+      "required_recovery_key": "gating.approve_fastsurfer_input",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Delete ROI",
         "line": 1866,
@@ -2859,6 +3327,24 @@
     },
     {
       "anchor": {
+        "key": "fs_up_appr_reason",
+        "label": "Approval reason",
+        "line": 717,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_f1e2c24734d0a961",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Administrator override: import despite DICOM data-check failure",
         "line": 1567,
@@ -2907,6 +3393,24 @@
       "required_consequence_key": "gating.force_enable_session",
       "required_documentation_key": "gating.force_enable_session",
       "required_recovery_key": "gating.force_enable_session",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_cl_clr_reason",
+        "label": "Cleaning reset reason",
+        "line": 353,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_f8409e5266285b41",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
       ]
@@ -2981,6 +3485,42 @@
       "required_recovery_key": "side_effect.download_to_local",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_pr_img_reason",
+        "label": "Image target reason",
+        "line": 544,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_fdee9424d475a026",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "fs_cl_reason",
+        "label": "Action decision reason",
+        "line": 280,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_fdf33cf4d7eff78b",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -3190,7 +3730,7 @@
     }
   ],
   "counts": {
-    "high_risk_actions": 167
+    "high_risk_actions": 197
   },
   "high_risk_overrides": [
     {
@@ -3203,6 +3743,14 @@
     }
   ],
   "key_rules": [
+    {
+      "canonical_help_key": "gating.approve_fastsurfer_input",
+      "pattern": "^approve fastsurfer\\b"
+    },
+    {
+      "canonical_help_key": "gating.revoke_fastsurfer_approval",
+      "pattern": "^revoke fastsurfer\\b"
+    },
     {
       "canonical_help_key": "gating.confirm_attestation",
       "pattern": "^i (confirm|reviewed|have reviewed)\\b"

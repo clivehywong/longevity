@@ -212,6 +212,12 @@ EXPECTED_CUSTOM_ROUTES = {
     "custom/fmri-analysis/subject-level/seed-connectivity-viewer": "neuconn_app/pages_connectivity/02_Seed_Connectivity.py",
     "custom/fmri-analysis/subject-level/submit-network-connectivity": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
     "custom/fmri-analysis/subject-level/submit-seed-connectivity": "neuconn_app/pages_connectivity_submit/02_submit_seed_connectivity.py",
+    "custom/dmri-analysis/preprocessing/fastsurfer-dashboard": "neuconn_app/pages_fastsurfer/00_fastsurfer_dashboard.py",
+    "custom/dmri-analysis/preprocessing/fastsurfer-upload-t1-prep": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+    "custom/dmri-analysis/preprocessing/fastsurfer-processing": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+    "custom/dmri-analysis/preprocessing/fastsurfer-monitoring": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py",
+    "custom/dmri-analysis/preprocessing/fastsurfer-download": "neuconn_app/pages_fastsurfer/04_fastsurfer_download.py",
+    "custom/dmri-analysis/preprocessing/fastsurfer-cleanup": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py",
     "custom/settings": "neuconn_app/pages_settings/settings_page.py",
 }
 
@@ -225,7 +231,6 @@ EXPECTED_PLACEHOLDER_IDS = (
     "custom/data-qc/field-maps/papaya-viewer",
     "custom/data-qc/functional/papaya-viewer",
     "custom/dmri-analysis/group-level",
-    "custom/dmri-analysis/preprocessing",
     "custom/dmri-analysis/subject-level",
     "custom/fmri-analysis/group-level/graph-theory",
     "custom/fmri-analysis/group-level/roi-analysis",
@@ -254,12 +259,12 @@ EXPECTED_SHARED_RENDERERS = (
 )
 
 EXPECTED_COUNTS = {
-    "custom_routes": 37,
-    "custom_unique_source_files": 35,
-    "dispatch_sites": 22,
+    "custom_routes": 43,
+    "custom_unique_source_files": 41,
+    "dispatch_sites": 23,
     "native_routes": 0,
     "retired_native_page_modules": 8,
-    "placeholder_routes": 19,
+    "placeholder_routes": 18,
     "shared_renderers": 2,
 }
 

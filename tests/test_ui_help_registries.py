@@ -205,7 +205,7 @@ def test_page_registry_covers_exactly_a1_routes() -> None:
 
     assert len(actual) == len(set(actual)), "duplicate page ids"
     assert set(actual) == expected
-    assert len(actual) == 37
+    assert len(actual) == 43
 
 
 def test_page_registry_source_paths_match_a1() -> None:
@@ -2398,7 +2398,7 @@ def test_scanner_scope_excludes_retired_native_pages() -> None:
     sources = scanner.canonical_sources(baseline)
     assert not any(source.startswith("neuconn_app/pages/") for source in sources)
     assert not any("legacy_pages" in source for source in sources)
-    assert len(sources) == 37
+    assert len(sources) == 43
 
 
 def test_scanner_fails_closed_on_syntax_error(tmp_path: Path) -> None:

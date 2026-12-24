@@ -26,7 +26,7 @@
     },
     {
       "path": "neuconn_app/app.py",
-      "sha256": "dda07cefa2c4452f866f152a52df86caaec9f7f611f521546c12f9847e3af9c2"
+      "sha256": "79c51f31046e60180b33cfb036f65235949e3cde8d1802dd0abcafc4c7dec905"
     },
     {
       "path": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
@@ -67,6 +67,30 @@
     {
       "path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
       "sha256": "2e930b656f7e523e715fc26539da2169c930dfbde6ed67a527cafd042182b3ea"
+    },
+    {
+      "path": "neuconn_app/pages_fastsurfer/00_fastsurfer_dashboard.py",
+      "sha256": "191b5359586a0577d8198245d10e79a4741cda99b8a15a86ec5e4cbadbea6836"
+    },
+    {
+      "path": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py",
+      "sha256": "cbfac3c6350b51a000c7f70bb6875321964b63d5298fa2356248a542522f4290"
+    },
+    {
+      "path": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py",
+      "sha256": "1b626c9e948b71dde010b8ae076f2a3e1f64e0812ab58f844c5ae26377e36555"
+    },
+    {
+      "path": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py",
+      "sha256": "bac0437119d57b6015c122baf51fb1df42d16b0e18fd850c43d059fc2a79a260"
+    },
+    {
+      "path": "neuconn_app/pages_fastsurfer/04_fastsurfer_download.py",
+      "sha256": "acc14403eb4e4cf208b1a5c271172d4252bdf09a31d10ed5ab8eb919145f17cf"
+    },
+    {
+      "path": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py",
+      "sha256": "ef53b250c3d7e53d3bced2c7050295e2a6d27f8368c29556e3333d33c0534d25"
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/00_fmri_dashboard.py",
@@ -179,11 +203,11 @@
   ],
   "inventory": {
     "counts": {
-      "custom_routes": 37,
-      "custom_unique_source_files": 35,
-      "dispatch_sites": 22,
+      "custom_routes": 43,
+      "custom_unique_source_files": 41,
+      "dispatch_sites": 23,
       "native_routes": 0,
-      "placeholder_routes": 19,
+      "placeholder_routes": 18,
       "retired_native_page_modules": 8,
       "shared_renderers": 2,
       "unreferenced_page_modules": 19
@@ -483,6 +507,102 @@
         "source_path": "neuconn_app/pages_general_qc/08_subject_data.py"
       },
       {
+        "category": "🔗 dMRI Analysis",
+        "dispatch_function": "render_dmri_analysis",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/dmri-analysis/preprocessing/fastsurfer-cleanup",
+        "kind": "custom",
+        "label": "FastSurfer Cleanup",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing",
+          "FastSurfer Cleanup"
+        ],
+        "load_site_line": 609,
+        "module_name": "fastsurfer_cleanup",
+        "source_path": "neuconn_app/pages_fastsurfer/05_fastsurfer_cleanup.py"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "dispatch_function": "render_dmri_analysis",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/dmri-analysis/preprocessing/fastsurfer-dashboard",
+        "kind": "custom",
+        "label": "FastSurfer Dashboard",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing",
+          "FastSurfer Dashboard"
+        ],
+        "load_site_line": 609,
+        "module_name": "fastsurfer_dashboard",
+        "source_path": "neuconn_app/pages_fastsurfer/00_fastsurfer_dashboard.py"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "dispatch_function": "render_dmri_analysis",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/dmri-analysis/preprocessing/fastsurfer-download",
+        "kind": "custom",
+        "label": "FastSurfer Download",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing",
+          "FastSurfer Download"
+        ],
+        "load_site_line": 609,
+        "module_name": "fastsurfer_download",
+        "source_path": "neuconn_app/pages_fastsurfer/04_fastsurfer_download.py"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "dispatch_function": "render_dmri_analysis",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/dmri-analysis/preprocessing/fastsurfer-monitoring",
+        "kind": "custom",
+        "label": "FastSurfer Monitoring",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing",
+          "FastSurfer Monitoring"
+        ],
+        "load_site_line": 609,
+        "module_name": "fastsurfer_monitoring",
+        "source_path": "neuconn_app/pages_fastsurfer/03_fastsurfer_monitoring.py"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "dispatch_function": "render_dmri_analysis",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/dmri-analysis/preprocessing/fastsurfer-processing",
+        "kind": "custom",
+        "label": "FastSurfer Processing",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing",
+          "FastSurfer Processing"
+        ],
+        "load_site_line": 609,
+        "module_name": "fastsurfer_processing",
+        "source_path": "neuconn_app/pages_fastsurfer/02_fastsurfer_processing.py"
+      },
+      {
+        "category": "🔗 dMRI Analysis",
+        "dispatch_function": "render_dmri_analysis",
+        "dispatch_pattern": "dict_dispatch",
+        "id": "custom/dmri-analysis/preprocessing/fastsurfer-upload-t1-prep",
+        "kind": "custom",
+        "label": "FastSurfer Upload & T1 Prep",
+        "labels": [
+          "🔗 dMRI Analysis",
+          "🔧 Preprocessing",
+          "FastSurfer Upload & T1 Prep"
+        ],
+        "load_site_line": 609,
+        "module_name": "fastsurfer_upload",
+        "source_path": "neuconn_app/pages_fastsurfer/01_fastsurfer_upload.py"
+      },
+      {
         "category": "🧠 fMRI Analysis",
         "dispatch_function": "render_fmri_analysis",
         "dispatch_pattern": "branch_assignment",
@@ -764,7 +884,7 @@
         "labels": [
           "⚙️ Settings"
         ],
-        "load_site_line": 585,
+        "load_site_line": 625,
         "module_name": "settings_page",
         "source_path": "neuconn_app/pages_settings/settings_page.py"
       }
@@ -853,6 +973,12 @@
         "pattern": "inline_constant"
       },
       {
+        "expanded_routes": 6,
+        "function": "render_dmri_analysis",
+        "line": 609,
+        "pattern": "dict_dispatch"
+      },
+      {
         "expanded_routes": 1,
         "function": "render_fmri_analysis",
         "line": 416,
@@ -915,7 +1041,7 @@
       {
         "expanded_routes": 1,
         "function": "render_settings",
-        "line": 585,
+        "line": 625,
         "pattern": "inline_constant"
       }
     ],
@@ -1024,17 +1150,6 @@
         "labels": [
           "🔗 dMRI Analysis",
           "👥 Group-Level"
-        ],
-        "reason": "declared sidebar navigation option with no app.py dispatch"
-      },
-      {
-        "category": "🔗 dMRI Analysis",
-        "id": "custom/dmri-analysis/preprocessing",
-        "kind": "placeholder",
-        "label": "🔧 Preprocessing",
-        "labels": [
-          "🔗 dMRI Analysis",
-          "🔧 Preprocessing"
         ],
         "reason": "declared sidebar navigation option with no app.py dispatch"
       },
@@ -1260,7 +1375,7 @@
           136
         ],
         "defined_in": "neuconn_app/app.py",
-        "definition_line": 627,
+        "definition_line": 667,
         "id": "shared:render_pipeline_gate_summary",
         "name": "render_pipeline_gate_summary",
         "reachable_as_route": false,
@@ -1297,7 +1412,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "6e06c0bb200d32b532dd6c839e8c3e0f58e652fea23343c6913fa6ee662c01aa",
+  "payload_sha256": "954732d57984a76f8c5a8f1a743c077ae291e29f166be475acbfa52c9a86fbdc",
   "schema_version": "1.0.0",
   "stage": "A1"
 }
