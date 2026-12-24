@@ -36,7 +36,6 @@ PAGE_FILES = sorted(PAGES_DIR.glob("*.py"))
 HELPER = REPO_ROOT / "neuconn_app" / "utils" / "fastsurfer_ui_helpers.py"
 APP = REPO_ROOT / "neuconn_app" / "app.py"
 DOC = REPO_ROOT / "docs" / "user" / "workflows" / "fastsurfer-act-hsvs.md"
-BASELINE_COMMIT = "09be4f0361d2f25a03fa861fcbc7c487b80ea886"
 
 ACTIONABLE = registry.ACTIONABLE_WIDGETS
 NEW_ROUTE_IDS = (
@@ -379,26 +378,47 @@ def test_the_page_registry_contains_every_new_route():
 
 
 def test_the_ratchet_baseline_did_not_grow():
-    current = json.loads(
+    # Hermetic literal pins: never call ``git show`` here.  CI checks out with
+    # actions/checkout default fetch-depth=1 (no base commit object), and
+    # exported source archives have no ``.git`` directory at all.
+    baseline = json.loads(
         (REPO_ROOT / "neuconn_app" / "config" / "ui_help" / "ratchet_baseline.json").read_text(
             encoding="utf-8"
         )
     )
-    original = subprocess.run(
-        [
-            "git",
-            "show",
-            f"{BASELINE_COMMIT}:neuconn_app/config/ui_help/ratchet_baseline.json",
-        ],
-        cwd=str(REPO_ROOT),
-        capture_output=True,
-        text=True,
+    expected_current = {
+        "actionable_control_help": 16,
+        "canonical_text": 1,
+        "high_risk_documentation": 0,
+        "page_documentation": 0,
+        "privacy": 0,
+    }
+    assert baseline["current"] == expected_current
+    assert baseline["exception_id_digest"] == (
+        "3a39869fc7a832b6e4cdc4ce9f5be5f6d500df59907c34aabd488a5fc6192878"
     )
-    assert original.returncode == 0, original.stderr
-    before = json.loads(original.stdout)
-    assert current["current"] == before["current"]
-    assert current["exception_id_digest"] == before["exception_id_digest"]
-    assert len(current["history"]) == len(before["history"])
+    assert len(baseline["history"]) == 25
+    assert baseline["history"][-1]["counts"] == baseline["current"]
+
+    exceptions = json.loads(
+        (REPO_ROOT / "neuconn_app" / "config" / "ui_help" / "exception_registry.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert baseline["current"] == exceptions["ratchet_limits"]
+
+
+def test_fastsurfer_tests_do_not_require_git_history():
+    tests_dir = REPO_ROOT / "tests"
+    offenders = []
+    self_path = Path(__file__).resolve()
+    for path in sorted(tests_dir.glob("test_fastsurfer*.py")):
+        if path.resolve() == self_path:
+            continue
+        text = path.read_text(encoding="utf-8")
+        if "git show" in text or '"git"' in text or "'git'" in text:
+            offenders.append(path.name)
+    assert offenders == [], offenders
 
 
 def test_the_new_canonical_keys_are_privacy_and_style_clean():
