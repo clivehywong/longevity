@@ -202,6 +202,8 @@ def _write_targets(command: str):
     if command.startswith("fslmerge -t "):
         return parts[2:3]
     if command.startswith("fslmaths "):
+        if "-odt" in parts:
+            return parts[parts.index("-odt") - 1 : parts.index("-odt")]
         return parts[-1:]
     if command.startswith("flirt "):
         targets = []
@@ -384,7 +386,7 @@ def test_plan_uses_float_output_for_the_mean(tmp_path):
     mean = next(
         item for item in plan.commands if item.startswith("fslmaths ")
     )
-    assert "-Tmean -odt float" in mean
+    assert f"-Tmean {plan.output_path} -odt float" in mean
 
 
 def test_plan_never_transforms_the_reference_run(tmp_path):

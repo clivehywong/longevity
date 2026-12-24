@@ -168,7 +168,7 @@ def _stub_bin(tmp_path: Path) -> Path:
         "fslmerge": (
             "#!/bin/sh\n"
             'echo "fslmerge $*" >> "${STUB_LOG:-/dev/null}"\n'
-            "shift 2\n"
+            "shift\n"
             'out="$1"; shift\n'
             ': > "$out"\n'
             'for f in "$@"; do cat "$f" >> "$out"; done\n'
@@ -177,8 +177,12 @@ def _stub_bin(tmp_path: Path) -> Path:
         "fslmaths": (
             "#!/bin/sh\n"
             'echo "fslmaths $*" >> "${STUB_LOG:-/dev/null}"\n'
-            'in="$1"; out=""\n'
-            'for a in "$@"; do out="$a"; done\n'
+            'in="$1"; out=""; prev=""; last=""\n'
+            'for a in "$@"; do\n'
+            '  if [ "$a" = "-odt" ]; then out="$prev"; fi\n'
+            '  prev="$a"; last="$a"\n'
+            "done\n"
+            '[ -z "$out" ] && out="$last"\n'
             "printf 'MEAN:' >> \"$out\"\n"
             'cat "$in" >> "$out"\n'
             "exit 0\n"

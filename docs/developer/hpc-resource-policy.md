@@ -654,7 +654,7 @@ Every preparation plan targets an isolated, per-inventory work copy:
 * `sources.sha256` lists `<sha>  <full original remote source path>` and the
   script runs `sha256sum -c "$SOURCES_FILE"` **before** `flirt`, so a truncated
   or corrupt upload fails before any registration;
-* `fslmaths "$MERGED" -Tmean -odt float "$OUT"` forces a float output, and the
+* `fslmaths "$MERGED" -Tmean "$OUT" -odt float` places `-odt float` **after** the output file (FSL's documented usage) and forces a float output, and the
   provenance document records the source root, the work-copy root, the method,
   the tool module, the input hashes and the output hash.
 

@@ -521,7 +521,9 @@ def test_approval_gate_reason_and_hash_chained_ledger(page, logs):
     reason.wait_for(timeout=30_000)
     reason.fill("short")
     page.get_by_role("button", name="Approve FastSurfer geometry", exact=True).click()
-    expect(page.get_by_text("reason", exact=False).first).to_be_visible(timeout=30_000)
+    expect(
+        page.get_by_text("reason must document at least 10 characters", exact=False).first
+    ).to_be_visible(timeout=30_000)
     after_short = [
         json.loads(line) for line in ledger.read_text(encoding="utf-8").splitlines()
     ]

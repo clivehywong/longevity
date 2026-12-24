@@ -453,7 +453,7 @@ def test_the_user_guide_documents_the_six_pages_and_the_navigation():
         "runs[0]",
         "-dof 6",
         "fslmerge -t",
-        "fslmaths -Tmean -odt float",
+        "-odt float",
         "aligned runs, followed by the reference run",
         ".prep.lock",
         "act_hsvs_ready",
@@ -462,3 +462,4 @@ def test_the_user_guide_documents_the_six_pages_and_the_navigation():
         "rsync -R",
     ):
         assert needle in text, needle
+    assert "-Tmean -odt float" not in text
