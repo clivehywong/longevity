@@ -78,6 +78,8 @@ WORKFLOW_REFUSAL_CODES: Tuple[str, ...] = (
     "qc_cortex_volume_out_of_range",
     "qc_mean_thickness_out_of_range",
     "qc_required_files_reduced",
+    "qc_remote_symlink_escape",
+    "qc_remote_listing_failed",
 )
 
 #: Every refusal code the adapter and the transfer module can emit.

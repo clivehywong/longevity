@@ -214,17 +214,50 @@ image identity.
   Review-range findings (`CortexVol` / `MeanThickness`) do **not** block
   `act_hsvs_ready`. The required file set is never reduced.
 
+### 7.1 Symlinked output files (FastSurfer 2.6.1)
+
+Real FastSurfer **2.6.1** writes `stats/aseg+DKT.stats` as a **relative
+symlink** to `aseg+DKT.VINN.stats` inside the subject root, so a required file
+may legitimately be a link rather than a regular file. Remote QC therefore
+lists regular files **and** symlinks, and a link counts as present only when it
+resolves (`realpath`) to a **regular file strictly inside the canonical subject
+root**:
+
+| Link state | Result |
+|---|---|
+| resolves to a regular file inside the subject root | accepted; its stats are read from the validated canonical target |
+| resolves outside the canonical subject root | **refused** (`qc_remote_symlink_escape`) — external content is never followed, read or counted |
+| broken link (including a missing parent component), symlink loop, or a target that is not a regular file | not present, so a broken **required** link fails QC through the ordinary missing-file finding |
+
+A symlinked **base** (for example `/home`) is still accepted, because
+containment is checked against the canonical root. Hidden entries keep being
+ignored.
+
 ---
 
 ## 8. Verified download
 
 A download copies one completed task attempt to local storage:
 
-1. the remote SHA-256 map is read first (provenance);
-2. the files are transferred with `rsync -R`;
-3. every local file is re-hashed and compared;
-4. a `DOWNLOAD_VERIFIED.json` marker is written and bound to the spec, the
+1. every declared file is validated remotely: it must canonicalise to a
+   **regular file inside the canonical remote root** — a valid internal link is
+   accepted and its canonical target is what gets hashed, while a link that
+   escapes the root, a broken link, a missing file or a non-regular file is
+   refused **before** anything is hashed;
+2. the remote SHA-256 map is read (provenance) and stays keyed by the
+   **declared** file names;
+3. the files are transferred with `rsync -R --copy-links`, so an approved
+   internal symlink is **materialised** into a regular local file holding the
+   referent's content — a local symlink is never accepted;
+4. every local file is re-hashed and compared with the remote digest;
+5. a `DOWNLOAD_VERIFIED.json` marker is written and bound to the spec, the
    session and the attempt.
+
+A validate/transfer retarget race (the remote link changing between `realpath`
+validation and `rsync --copy-links`) is theoretical only: local hash
+verification refuses any mismatch and no `DOWNLOAD_VERIFIED.json` is written
+in that case, while already-downloaded unverified files are preserved for
+diagnosis.
 
 The local BIDS tree is never a download target. The marker is what later
 authorises a staging cleanup.
