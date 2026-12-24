@@ -743,8 +743,9 @@ def _multi_run_commands(
     commands.append(
         "fslmaths "
         + shlex.quote(merged)
-        + " -Tmean -odt float "
+        + " -Tmean "
         + shlex.quote(output_path)
+        + " -odt float"
     )
     return commands, matrices, aligned, merged
 

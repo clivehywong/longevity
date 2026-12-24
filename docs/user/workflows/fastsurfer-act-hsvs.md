@@ -109,7 +109,7 @@ Multi-run sessions are averaged **unbiased**. The reference is the first run
    `flirt -in <run> -ref <reference> -dof 6 -omat <matrix> -out <aligned>`;
 2. the aligned runs are concatenated with `fslmerge -t` in the order **the
    aligned runs, followed by the reference run**;
-3. the mean is taken with `fslmaths -Tmean -odt float`.
+3. the mean is taken with `fslmaths -Tmean <output> -odt float` (the output file comes before `-odt float`, as FSL expects).
 
 A single-run session is copied instead, and only with a current
 `single_run_exception` approval.
