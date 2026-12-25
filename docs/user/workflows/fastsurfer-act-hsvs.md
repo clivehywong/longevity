@@ -206,6 +206,21 @@ image identity.
   automatic exclusion.
 * A missing required file, a parse failure, a non-finite value or a missing
   unit is a QC **failure**.
+* Stats parsing accepts both the legacy four-field line
+  `# Measure <name>, <short>, <value>, <unit>` and the real FastSurfer 2.6.1
+  five-field line `# Measure <name>, <short>, <description>, <value>, <unit>`.
+  Fields are parsed from the right, so a description may contain commas; the
+  name is strictly validated (hyphens are allowed, e.g. `BrainSegVol-to-eTIV`)
+  and a malformed line, an empty short name, a non-numeric or non-finite value,
+  or an empty unit is refused. Parsed measures are looked up by the **short**
+  field (field 2), which real output uses for `MeanThickness` and `CortexVol`;
+  the first name field is preserved as each entry's `name` attribute. Upstream
+  numeric fields are expected to use `%g` / `%f` formatting without thousands
+  separators.
+* Range and unit checks run **per stats file**, so an outlier in one file is
+  never masked by a normal value for the same measure in another file. Each
+  finding's message and details identify the source `file` (bare `stats_values`
+  are range-checked as one supplied mapping).
 * `act_hsvs_ready` requires **all** of: a final-stage (surface) task, a
   completed surface stage, the full default `HSVS_FINAL_FILES` set present, and
   a QC status that is **not** `fail` — a missing required file, a parse error, a

@@ -12,6 +12,10 @@ Rules
   **review** findings.  These two ranges are **project operational review
   ranges**, chosen to make a human look at an unusual value; they are not
   biological cut-offs and they never exclude a subject automatically;
+* range and unit checks run **per stats file**, so an outlier in one file is
+  never masked by a normal value for the same measure in another file; each
+  finding's message and details label the source ``file`` (bare ``stats_values``
+  are checked as one supplied mapping);
 * ``act_hsvs_ready`` is true only when the surface stage is complete, the full
   default :data:`HSVS_FINAL_FILES` set is present and nothing failed.  A
   caller may add files to the required set but may never shrink it: a reduced
@@ -25,8 +29,15 @@ https://deep-mi.org/FastSurfer/stable/overview/OUTPUT_FILES.html
 
 A local 2.6.1 subject directory was **not** available when these sets were
 written, so they are a documented default contract derived from the published
-documentation and were not cross-checked against a real output tree.  A caller
-that has a real tree may pass a **larger** ``required_files`` set.
+documentation and were not cross-checked against a real output tree.  The
+``# Measure`` line format was subsequently cross-checked against real FastSurfer
+2.6.1 smoke output, which writes five fields (``name, short, DESCRIPTION, value,
+unit``); ``parse_stats_measures`` accepts that form as well as the legacy
+four-field form.  Parsed measures are looked up by the ``short`` field (for
+example ``CortexVol`` and ``MeanThickness``); the first ``name`` field is kept
+as an attribute.  Upstream numeric fields are expected to use ``%g`` / ``%f``
+formatting without thousands separators.  A caller that has a real tree may
+pass a **larger** ``required_files`` set.
 """
 
 from __future__ import annotations
@@ -103,10 +114,8 @@ CORTEX_VOLUME_RANGE_ML: Tuple[float, float] = (200.0, 650.0)
 #: NOT a biological cut-off: a value outside it asks for a human look.
 MEAN_THICKNESS_RANGE_MM: Tuple[float, float] = (1.5, 3.5)
 
-_MEASURE_RE = re.compile(
-    r"^#\s*Measure\s+(?P<name>[A-Za-z0-9_]+)\s*,\s*(?P<short>[^,]*),\s*"
-    r"(?P<value>[^,]*),\s*(?P<unit>.*)$"
-)
+_MEASURE_LINE_RE = re.compile(r"^#\s*Measure\s+(?P<body>.*)$")
+_MEASURE_NAME_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 _NON_FINITE_TOKENS = ("nan", "inf", "-inf", "+inf", "infinity")
 
 
@@ -165,12 +174,25 @@ class QcReport:
 
 
 def parse_stats_measures(text: str) -> Dict[str, Dict[str, Any]]:
-    """Parse ``# Measure <name>, <short>, <value>, <unit>`` lines.
+    """Parse ``# Measure`` lines in both legacy and real FastSurfer formats.
+
+    Accepts both the legacy four-field form
+    ``# Measure <name>, <short>, <value>, <unit>`` and the FastSurfer 2.6.1
+    five-field form
+    ``# Measure <name>, <short>, <description>, <value>, <unit>``.  Fields are
+    taken from the right so a description may itself contain commas.
+
+    The returned mapping is keyed by the ``short`` field (field 2), which is
+    what real output uses for measures such as ``CortexVol`` and
+    ``MeanThickness``; the first ``name`` field is preserved as the entry's
+    ``name`` attribute.  Upstream numeric fields are expected to use ``%g`` /
+    ``%f`` formatting without thousands separators.  An empty short name is
+    refused.
 
     Raises:
-        WorkflowRefused: when a ``# Measure`` line is malformed, its value is
-            not a finite number, or its unit is empty.  A parse failure is a QC
-            **fail**, never a silently skipped measure.
+        WorkflowRefused: when a ``# Measure`` line is malformed, its short name
+            is empty, its value is not a finite number, or its unit is empty.
+            A parse failure is a QC **fail**, never a silently skipped measure.
     """
 
     measures: Dict[str, Dict[str, Any]] = {}
@@ -180,8 +202,18 @@ def parse_stats_measures(text: str) -> Dict[str, Dict[str, Any]]:
             continue
         if not line.lstrip("#").strip().startswith("Measure"):
             continue
-        match = _MEASURE_RE.match(line)
-        if match is None:
+        match = _MEASURE_LINE_RE.match(line)
+        parts = (
+            [part.strip() for part in match.group("body").split(",")]
+            if match is not None
+            else []
+        )
+        if (
+            match is None
+            or len(parts) < 4
+            or not _MEASURE_NAME_RE.match(parts[0])
+            or not parts[1]
+        ):
             raise _refuse(
                 "qc_parse_failed",
                 f"stats line {line_number} is not a parseable Measure line: "
@@ -189,14 +221,15 @@ def parse_stats_measures(text: str) -> Dict[str, Dict[str, Any]]:
                 line=raw,
                 line_number=line_number,
             )
-        name = match.group("name")
-        unit = match.group("unit").strip()
-        value_text = match.group("value").strip()
+        name = parts[0]
+        short = parts[1]
+        unit = parts[-1]
+        value_text = parts[-2]
         if value_text.lower() in _NON_FINITE_TOKENS:
             raise _refuse(
                 "qc_non_finite",
-                f"measure {name!r} carries the non-finite value {value_text!r}.",
-                measure=name,
+                f"measure {short!r} carries the non-finite value {value_text!r}.",
+                measure=short,
                 value=value_text,
             )
         try:
@@ -204,26 +237,31 @@ def parse_stats_measures(text: str) -> Dict[str, Dict[str, Any]]:
         except (TypeError, ValueError) as exc:
             raise _refuse(
                 "qc_parse_failed",
-                f"measure {name!r} has a non-numeric value {value_text!r}.",
-                measure=name,
+                f"measure {short!r} has a non-numeric value {value_text!r}.",
+                measure=short,
                 value=value_text,
             ) from exc
         if value != value or value in (float("inf"), float("-inf")):
             raise _refuse(
                 "qc_non_finite",
-                f"measure {name!r} is not finite.",
-                measure=name,
+                f"measure {short!r} is not finite.",
+                measure=short,
                 value=value_text,
             )
         if not unit:
             raise _refuse(
                 "qc_unit_missing",
-                f"measure {name!r} declares no unit; a unitless measure cannot be "
+                f"measure {short!r} declares no unit; a unitless measure cannot be "
                 "compared with a review range.",
-                measure=name,
+                measure=short,
                 line=raw,
             )
-        measures[name] = {"short": match.group("short").strip(), "value": value, "unit": unit}
+        measures[short] = {
+            "name": name,
+            "short": short,
+            "value": value,
+            "unit": unit,
+        }
     return measures
 
 
@@ -269,6 +307,18 @@ def _required_set(stage: str, required_files: Optional[Sequence[str]]) -> Tuple[
 _DEFAULT_MEASURE_UNITS: Mapping[str, str] = {"CortexVol": "mm^3", "MeanThickness": "mm"}
 
 
+def _file_details(
+    details: Dict[str, Any], source_file: Optional[str]
+) -> Dict[str, Any]:
+    if source_file is None:
+        return details
+    return {"file": source_file, **details}
+
+
+def _file_message(message: str, source_file: Optional[str]) -> str:
+    return message if source_file is None else f"{source_file}: {message}"
+
+
 def _collect_measures(
     stats_texts: Optional[Mapping[str, str]],
     stats_values: Optional[Mapping[str, Any]],
@@ -277,7 +327,7 @@ def _collect_measures(
     measures: Dict[str, Dict[str, Any]] = {}
     for name, text in (stats_texts or {}).items():
         try:
-            measures.update(parse_stats_measures(text))
+            parsed = parse_stats_measures(text)
         except WorkflowRefused as exc:
             for refusal in exc.refusals:
                 findings.append(
@@ -288,15 +338,21 @@ def _collect_measures(
                         details={"file": name, **dict(refusal.details)},
                     )
                 )
+            continue
+        _check_cortex_volume(parsed, findings, source_file=name)
+        _check_mean_thickness(parsed, findings, source_file=name)
+        measures.update(parsed)
+    supplied: Dict[str, Dict[str, Any]] = {}
     for name, raw in (stats_values or {}).items():
+        measure_name = str(name)
         value = _numeric(raw)
         if value is None:
             findings.append(
                 QcFinding(
                     code="qc_parse_failed",
                     severity=QC_FAIL,
-                    message=f"stat {name!r} is not a number.",
-                    details={"measure": name, "value": str(raw)},
+                    message=f"stat {measure_name!r} is not a number.",
+                    details={"measure": measure_name, "value": str(raw)},
                 )
             )
             continue
@@ -305,20 +361,29 @@ def _collect_measures(
                 QcFinding(
                     code="qc_non_finite",
                     severity=QC_FAIL,
-                    message=f"stat {name!r} is not finite.",
-                    details={"measure": name, "value": str(raw)},
+                    message=f"stat {measure_name!r} is not finite.",
+                    details={"measure": measure_name, "value": str(raw)},
                 )
             )
             continue
-        measures[name] = {
+        supplied[measure_name] = {
+            "name": measure_name,
             "value": value,
-            "unit": _DEFAULT_MEASURE_UNITS.get(str(name), ""),
-            "short": str(name),
+            "unit": _DEFAULT_MEASURE_UNITS.get(measure_name, ""),
+            "short": measure_name,
         }
+    _check_cortex_volume(supplied, findings)
+    _check_mean_thickness(supplied, findings)
+    measures.update(supplied)
     return measures
 
 
-def _check_cortex_volume(measures: Mapping[str, Dict[str, Any]], findings: List[QcFinding]) -> None:
+def _check_cortex_volume(
+    measures: Mapping[str, Dict[str, Any]],
+    findings: List[QcFinding],
+    *,
+    source_file: Optional[str] = None,
+) -> None:
     cortex = measures.get("CortexVol")
     if cortex is None:
         return
@@ -328,9 +393,12 @@ def _check_cortex_volume(measures: Mapping[str, Dict[str, Any]], findings: List[
             QcFinding(
                 code="qc_unit_missing",
                 severity=QC_FAIL,
-                message="CortexVol declares no unit; the review range is defined in "
-                "millilitres and an unknown unit is never silently converted.",
-                details={"measure": "CortexVol"},
+                message=_file_message(
+                    "CortexVol declares no unit; the review range is defined in "
+                    "millilitres and an unknown unit is never silently converted.",
+                    source_file,
+                ),
+                details=_file_details({"measure": "CortexVol"}, source_file),
             )
         )
         return
@@ -339,11 +407,14 @@ def _check_cortex_volume(measures: Mapping[str, Dict[str, Any]], findings: List[
             QcFinding(
                 code="qc_unit_unexpected",
                 severity=QC_FAIL,
-                message=(
+                message=_file_message(
                     f"CortexVol is reported in {unit!r}; the review range is defined "
-                    "in millilitres and an unknown unit is never silently converted."
+                    "in millilitres and an unknown unit is never silently converted.",
+                    source_file,
                 ),
-                details={"measure": "CortexVol", "unit": unit},
+                details=_file_details(
+                    {"measure": "CortexVol", "unit": unit}, source_file
+                ),
             )
         )
         return
@@ -353,23 +424,30 @@ def _check_cortex_volume(measures: Mapping[str, Dict[str, Any]], findings: List[
             QcFinding(
                 code="qc_cortex_volume_out_of_range",
                 severity=QC_REVIEW,
-                message=(
+                message=_file_message(
                     f"CortexVol {millilitres:.1f} mL is outside the project "
                     f"operational review range {CORTEX_VOLUME_RANGE_ML[0]}-"
                     f"{CORTEX_VOLUME_RANGE_ML[1]} mL; this is a review flag, not an "
-                    "automatic exclusion and not a biological cut-off."
+                    "automatic exclusion and not a biological cut-off.",
+                    source_file,
                 ),
-                details={
-                    "measure": "CortexVol",
-                    "value_ml": millilitres,
-                    "range_ml": list(CORTEX_VOLUME_RANGE_ML),
-                },
+                details=_file_details(
+                    {
+                        "measure": "CortexVol",
+                        "value_ml": millilitres,
+                        "range_ml": list(CORTEX_VOLUME_RANGE_ML),
+                    },
+                    source_file,
+                ),
             )
         )
 
 
 def _check_mean_thickness(
-    measures: Mapping[str, Dict[str, Any]], findings: List[QcFinding]
+    measures: Mapping[str, Dict[str, Any]],
+    findings: List[QcFinding],
+    *,
+    source_file: Optional[str] = None,
 ) -> None:
     thickness = measures.get("MeanThickness")
     if thickness is None:
@@ -380,9 +458,12 @@ def _check_mean_thickness(
             QcFinding(
                 code="qc_unit_missing",
                 severity=QC_FAIL,
-                message="MeanThickness declares no unit; the review range is defined "
-                "in millimetres.",
-                details={"measure": "MeanThickness"},
+                message=_file_message(
+                    "MeanThickness declares no unit; the review range is defined "
+                    "in millimetres.",
+                    source_file,
+                ),
+                details=_file_details({"measure": "MeanThickness"}, source_file),
             )
         )
         return
@@ -391,11 +472,14 @@ def _check_mean_thickness(
             QcFinding(
                 code="qc_unit_unexpected",
                 severity=QC_FAIL,
-                message=(
+                message=_file_message(
                     f"MeanThickness is reported in {unit!r}; the review range is "
-                    "defined in millimetres."
+                    "defined in millimetres.",
+                    source_file,
                 ),
-                details={"measure": "MeanThickness", "unit": unit},
+                details=_file_details(
+                    {"measure": "MeanThickness", "unit": unit}, source_file
+                ),
             )
         )
         return
@@ -405,17 +489,21 @@ def _check_mean_thickness(
             QcFinding(
                 code="qc_mean_thickness_out_of_range",
                 severity=QC_REVIEW,
-                message=(
+                message=_file_message(
                     f"MeanThickness {value:.2f} mm is outside the project operational "
                     f"review range {MEAN_THICKNESS_RANGE_MM[0]}-"
                     f"{MEAN_THICKNESS_RANGE_MM[1]} mm; this is a review flag, not an "
-                    "automatic exclusion and not a biological cut-off."
+                    "automatic exclusion and not a biological cut-off.",
+                    source_file,
                 ),
-                details={
-                    "measure": "MeanThickness",
-                    "value_mm": value,
-                    "range_mm": list(MEAN_THICKNESS_RANGE_MM),
-                },
+                details=_file_details(
+                    {
+                        "measure": "MeanThickness",
+                        "value_mm": value,
+                        "range_mm": list(MEAN_THICKNESS_RANGE_MM),
+                    },
+                    source_file,
+                ),
             )
         )
 
@@ -431,6 +519,9 @@ def evaluate_fastsurfer_qc(
     surf_complete: bool = False,
 ) -> QcReport:
     """Evaluate segmentation / surface QC evidence.
+
+    Range and unit checks run per supplied stats file, with findings labelled by
+    the source file; bare ``stats_values`` are checked as one supplied mapping.
 
     Raises:
         WorkflowRefused: when a caller tries to shrink the default final
@@ -452,9 +543,7 @@ def evaluate_fastsurfer_qc(
                 )
             )
 
-    measures = _collect_measures(stats_texts, stats_values, findings)
-    _check_cortex_volume(measures, findings)
-    _check_mean_thickness(measures, findings)
+    _collect_measures(stats_texts, stats_values, findings)
 
     status = QC_PASS
     if any(finding.severity == QC_FAIL for finding in findings):
