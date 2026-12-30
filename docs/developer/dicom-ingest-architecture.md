@@ -84,8 +84,11 @@ project/job/code `case_id`. `identity_project`, `identity_subject`, and
 links remain valid. Selection validates project/session/case ownership and never
 falls back to an unrelated case. Ledger-only resolved cases are marked
 `historical`, remain visible under Resolved, and are excluded from current-finding
-filters and the unresolved-case gate. Their status is not recomputed, but evidence
-drift after a recorded decision still re-arms the stale-evidence gate.
+filters and the unresolved-case gate. Their status is not recomputed; in
+`required_identity_cases()`, stale-ledger blockers for vanished cases are
+limited to `set_aside` decisions whose evidence changed after the original issue
+cleared, so vanished `escalate` or `confirmed_same` entries do not create
+invisible permanent commit blockers.
 
 `session_attempts.py` verifies project, subject, session, exact attempt ID, and
 optional status before mutation. `commit_job(..., session_key=...)` checks the key
@@ -119,7 +122,11 @@ session is audited as `session_denied` with a reason before the session state is
 cleared; the audit write is best effort and never keeps a stale session alive.
 
 Identity Review augments the deduplicated Dashboard summary with exact
-`identity_only` evaluations for every active post-commit attempt. The evaluations
+`identity_only` evaluations for every active post-commit attempt. Single-job
+calls in Review & Commit (`build_identity_cases(..., job_id=...)`) also scope
+`build_ingest_summary()` to the target subject with `identity_only=True`,
+avoiding full-project scans and keeping the `Checking identity review status…`
+check fast. The evaluations
 reuse a shared PatientName context and skip BIDS protocol/coverage work. Case IDs
 remain project/job/code based, so a newer resolved attempt cannot hide an older
 open re-upload. Pre-commit-superseded and cancelled attempts remain excluded, and
@@ -130,9 +137,21 @@ DICOM-key/history mismatches, mixed identities, and unavailable T1 checks are
 strong conflicts requiring an administrator decision **or** a valid, enabled
 `ra`/`analyst` account explicitly granted the `identity_confirm` capability; the
 role alone is insufficient, and the grant is re-checked against the current
-account record before the decision or registry write. Overriding a failed or
-unavailable T1 check, overriding a failed DICOM data check, and committing
-despite unresolved identity cases remain administrator-only.
+account record before the decision or registry write. In Review & Commit,
+updating a subject's stored identity key rewrites `t1_identity.json` (which is
+part of `_job_evidence_sha()`) and clears the stored-key mismatch code and
+cached summaries, so the RA flow updates the stored key before deciding open
+cases in Verify Identity. `identity_duplicate_session` (`DEFAULT_DUPLICATE_THRESHOLD = 1.98`)
+is preserved in the worker instead of being masked by
+`identity_stored_key_mismatch`. Non-admin accounts (even with `identity_confirm`)
+cannot update the stored identity key or commit when T1 detects a duplicate
+session, when T1 NMI fails or is unavailable, or when DICOM `data_checks` failed;
+`_render_identity()` only renders the key-update expander for
+`status in ("warn", "fail")`, so when T1 is `unavailable` the key-update panel
+is not shown for anyone and administrators use the commit-area T1-unavailable
+override instead.
+Overriding a failed or unavailable T1 check, overriding a failed DICOM data
+check, and committing despite unresolved identity cases remain administrator-only.
 Reassignment/swap marks T1
 identity unavailable and recomputes cross-session references with an audit event.
 

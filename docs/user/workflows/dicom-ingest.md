@@ -278,10 +278,26 @@ refreshes the DICOM data checks and recomputes the identity comparison.
 
 ### 11. Pass the commit gates
 
-Every gate must be clear before **Commit to BIDS** becomes available. RAs and
-admins can enable **Allow replacing existing BIDS files**; the old files are
-copied to `.neuconn/backups/<timestamp>/` first. Only admins can override a
-failed T1 identity or DICOM data check.
+Review & Commit scopes single-job identity checks to the selected subject so
+the check stays fast, and shows a brief `Checking identity review status…`
+spinner before rendering **Commit to BIDS**. Every gate must be clear before
+**Commit to BIDS** becomes available.
+
+- If T1 status is `warn`, decide the open `identity_t1_warn` case in
+  **Verify Identity** and tick **I inspected the registered T1 overlay**.
+- **Allow replacing existing BIDS files (backed up first)** is shown on all
+  uncommitted sessions (including brand-new sessions). Leave it **unchecked**
+  for new sessions, and only tick it when intentionally overwriting existing
+  BIDS files; replaced files are copied to `.neuconn/backups/<timestamp>/`
+  first.
+- Only administrators can override a failed or unavailable T1 identity check,
+  override failed DICOM `data_checks`, or commit despite unresolved identity
+  cases. Non-admin RAs (even with `identity_confirm`) cannot update the stored
+  identity key or commit on a duplicate session (`identity_duplicate_session`,
+  NMI ≥ 1.98 matching another session), a failed or unavailable T1 check (when
+  T1 is missing/unavailable, the key-update panel is not shown for anyone —
+  administrators use the commit-area T1-unavailable override instead), or
+  failing DICOM `data_checks`.
 
 ![Commit area showing the unresolved-series warning, the T1 warning-band confirmation, the replacement checkbox, the open identity case error and the disabled Commit to BIDS button](assets/dicom-ingest/16-review-commit-gates.png)
 
@@ -724,7 +740,9 @@ match the target subject ID."), `identity_name_mismatch` (two session names show
 side by side), `identity_name_not_checked` ("Not checked, not a match"),
 `identity_birth_date_mismatch`, `identity_history_mismatch`,
 `identity_stored_key_mismatch` / `identity_dicom_key_mismatch` ("DICOM identity
-hash differs from the stored key").
+hash differs from the stored key"), or a non-admin stored-key guard message
+("Administrator access is required to update the stored identity key…" / "An
+administrator must review… before updating the stored identity key.").
 
 **What it means:** the scanner paperwork disagrees with the study record. Case
 and punctuation differences are normalised; other spelling differences are
@@ -733,27 +751,54 @@ never as a match.
 
 **Steps:**
 
-1. Open the finding in **Verify Identity** (or use **Open Identity Review** on
-   the dashboard row).
-2. Compare the names and the scan clock, and inspect the T1 overlay if a score
-   exists.
-3. If the images match and only the spelling changed, an identity reviewer can
-   use **🔑 Identity reviewer: update the stored identity key** with a written
-   reason.
-4. Record the decision with a note of at least 10 characters.
+1. Open the finding from the dashboard or **Review & Commit**, and compare the
+   names, the scan clock, and the T1 overlay if a score exists.
+2. If a stored identity key mismatch is flagged (including legacy stored-key
+   mismatch jobs whose Best NMI is in the pass or warn band — the status badge
+   may still show ❌ Fail or ⚠️ Warn because of the stored-key mismatch) and
+   DICOM `data_checks` pass, update the stored key **first** in
+   **Review & Commit** → **T1 identity check**: an identity reviewer expands
+   **🔑 Identity reviewer: update the stored identity key**, enters a brief
+   non-PHI reason, ticks **I confirm these DICOM identifiers belong to this
+   participant**, and clicks **Update identity key**. This rewrites
+   `t1_identity.json` and clears the stored-key mismatch code and cached
+   summaries (without clearing duplicate-session blocking).
+3. Open **Verify Identity** (or click **Open Identity Review**) and decide
+   every open case still on this attempt (including any `identity_t1_warn` case
+   or co-existing metadata/history case): choose an outcome, write a brief
+   non-PHI evidence note of at least 10 characters (never enter patient names,
+   PatientIDs or birth dates), and click **Save decision**.
+4. Return to **Review & Commit**: if T1 status is `warn`, ensure the open
+   `identity_t1_warn` case is decided in **Verify Identity** and tick
+   **I inspected the registered T1 overlay**; wait for the brief
+   `Checking identity review status…` check to finish and confirm every gate is
+   clear; then click **Commit to BIDS**.
 
-**Expected result:** the case is resolved and the finding leaves the current
-worklist; it stays available under **Verify Identity → Resolved**.
+**Expected result:** the stored-key mismatch clears (when updated), every
+remaining open case is resolved (leaving the current worklist and remaining
+readable under **Verify Identity → Resolved**), and commit is unblocked once
+every gate is clear.
 
 **If still blocked:** a strong identity conflict requires an identity-reviewer
 decision (an administrator, or a valid, enabled RA/analyst account explicitly
-granted `identity_confirm`). Never enter PatientName, PatientID or birth dates
-in review notes.
+granted `identity_confirm`). Non-admin RAs (even with `identity_confirm`)
+**cannot** update the stored identity key or commit when T1 detects a duplicate
+session (`identity_duplicate_session`, NMI ≥ 1.98 matching another session),
+when T1 NMI fails (`identity_t1_low`) or is missing/unavailable (when T1 is
+missing/unavailable, the key-update panel is not shown for anyone —
+administrators use the commit-area T1-unavailable override instead), or when
+DICOM `data_checks` failed (for example, `PatientID` mismatch) — those cases
+require administrator review/override. Never enter patient names, PatientIDs or
+birth dates in review notes.
 
 - **Role:** RA or admin; the stored-key update and strong-conflict confirmation
-  need an administrator or the explicit `identity_confirm` grant — the role
-  alone is not enough, and overriding a failed or unavailable T1/DICOM check
-  stays administrator-only.
+  need an administrator or the explicit `identity_confirm` grant (the role alone
+  is not enough). Non-admin RAs cannot update the stored identity key or commit
+  when `identity_duplicate_session` (NMI ≥ 1.98), `identity_t1_low` or
+  missing/unavailable T1 (where the key-update panel is not shown for anyone —
+  administrators use the commit-area T1-unavailable override instead), or
+  failing DICOM `data_checks` is present; overriding a failed or unavailable T1
+  or DICOM check stays administrator-only.
 - **Commit gate:** an open identity case blocks commit.
 - **Data, backup and audit:** decisions are hash-chained in
   `.neuconn/audit/identity_review.jsonl`; the key update writes
@@ -772,29 +817,44 @@ in review notes.
 **When you see this:** `identity_t1_low` (fail), `identity_t1_warn` (warning
 band), `identity_t1_unavailable` ("T1 identity could not be computed.
 Administrator review is required."), "T1 identity is in the warning band.
-Inspect the overlay before importing." or `identity_duplicate_session` (NMI ≈ 2.0).
+Inspect the overlay before importing." or `identity_duplicate_session` (NMI ≥
+1.98 matching another session).
 
 **What it means:** the new T1w was rigidly registered to the existing reference.
-Pass is NMI ≥ 1.12, warn is 1.08–1.12, fail is < 1.08. A score at the scale
-ceiling means the upload is pixel-identical to a reference from a **different**
-session and must not be committed as a new session.
+Pass is NMI ≥ 1.12, warn is 1.08–1.12, fail is < 1.08. A score at or above 1.98
+means the upload is a duplicate of a reference from a **different** session; it
+is preserved even when a stored-key mismatch is also present and must not be
+committed as a new session.
 
 **Steps:**
 
 1. Inspect the registered overlay in **Verify Identity** or **Compare T1w**.
-2. For a warning, tick **I inspected the registered T1 overlay** on Review &
-   Commit before committing.
-3. For a failure, correct the assignment (reassign, swap or remove & upload
-   again) or ask an administrator for a documented override.
-4. For a duplicate session, do not commit; remove the attempt and upload the
-   correct session.
+2. For a warning (`identity_t1_warn`), decide the open `identity_t1_warn` case
+   in **Verify Identity** and tick **I inspected the registered T1 overlay** on
+   Review & Commit before clicking **Commit to BIDS**.
+3. For a failure (`identity_t1_low`) or missing/unavailable T1
+   (`identity_t1_unavailable`), correct the assignment (reassign, swap or remove
+   & upload again) or ask an administrator for review/override.
+4. For a duplicate session (`identity_duplicate_session`, NMI ≥ 1.98 matching
+   another session), do not commit; remove the attempt and upload the correct
+   session, or ask an administrator to review it.
 
-**Expected result:** commit is unblocked after a documented decision.
+**Expected result:** commit is unblocked after a documented decision (or
+administrator review/override when required).
 
-**If still blocked:** only an administrator can override a failed or unavailable
-T1 identity check, with a separate written reason.
+**If still blocked:** non-admin RAs (even with `identity_confirm`) **cannot**
+update the stored identity key or commit when T1 detects a duplicate session
+(`identity_duplicate_session`, NMI ≥ 1.98 matching another session), when T1 NMI
+fails (`identity_t1_low`) or is missing/unavailable (when T1 is
+missing/unavailable, the key-update panel is not shown for anyone —
+administrators use the commit-area T1-unavailable override instead), or when
+DICOM `data_checks` failed. Only an administrator can override those checks, with
+a separate written reason.
 
-- **Role:** RA or admin; override is administrator-only.
+- **Role:** RA or admin; overrides and stored-key updates for duplicate-session,
+  low, unavailable T1 (where the key-update panel is not shown for anyone —
+  administrators use the commit-area T1-unavailable override instead), or
+  failing DICOM `data_checks` are administrator-only.
 - **Commit gate:** a failed or unavailable T1 identity blocks commit.
 - **Data, backup and audit:** the manifest records the score, thresholds and FSL
   result; an override is written to the ledger only after a successful commit.
@@ -852,23 +912,31 @@ synthetic E2E lane and cannot be exercised by the capture harness.
 **When you see this:** "N identity case(s) still require a decision. Open
 **Verify Identity** before committing.", "Evidence changed since this case was
 opened. Rescan before deciding.", "A strong identity conflict requires an
-administrator decision.", "A review note of at least 10 characters is required.",
-"Do not enter PatientName in the audit note…", "Committed sessions are read-only;
-request an admin quarantine review." or "No specific series can be set aside for
-this case."
+administrator or an authorized identity reviewer.", "A review note of at least
+10 characters is required.", "Do not enter PatientName in the audit note…",
+"Committed sessions are read-only; request an admin quarantine review." or "No
+specific series can be set aside for this case."
 
-**What it means:** commit is blocked until every open identity case on the
-current attempt has a decision that still matches the current evidence.
+**What it means:** commit is blocked until every active open or escalated
+identity case on the current attempt has a decision that still matches the
+current evidence. Review & Commit scopes single-job identity checks to the
+selected subject (fast) and shows a brief `Checking identity review status…`
+spinner before rendering **Commit to BIDS**. Previously resolved or vanished
+`escalate` or `confirmed_same` cases no longer create invisible stale commit
+blockers; only a `set_aside` decision requires explicit re-handling if evidence
+changes after the original issue cleared.
 
 **Steps:**
 
 1. Open **Verify Identity** (the **Open Identity Review** button on the commit
    gate takes you to the exact case).
 2. Choose an outcome — **Keep / confirm same participant**, **Set flagged series
-   aside** or **Escalate / ask a senior** — and write a note of at least 10
-   characters describing the evidence, never identifiers.
-3. Save the decision and return to **Review & Commit**.
-4. If the evidence changed after the decision, rescan and decide again.
+   aside** or **Escalate / ask a senior** — and write a non-PHI note of at least
+   10 characters describing the evidence, never identifiers.
+3. Click **Save decision** and return to **Review & Commit**.
+4. Wait for the brief `Checking identity review status…` check to finish. If
+   an active case's evidence changed after the decision (or a vanished
+   `set_aside` case's evidence changed), rescan and decide again.
 
 **Expected result:** the open-case error disappears and commit becomes
 available.
@@ -1058,8 +1126,9 @@ already present in BIDS.
 2. Correct the **Modality folder** and **Target filename** so the filename starts
    with `sub-<subject>_ses-<session>_` and contains no path separators or `..`.
 3. Click **Save mapping decisions**.
-4. If a target already exists, enable **Allow replacing existing BIDS files** so
-   the old files are backed up first.
+4. If a target already exists, enable **Allow replacing existing BIDS files
+   (backed up first)** so the old files are copied to a timestamped backup
+   first. Leave it unchecked for a new session.
 
 **Expected result:** the commit plan is valid and **Commit to BIDS** becomes
 available.
@@ -1581,6 +1650,9 @@ the job. Invalid or superseded links show an explicit error, are cleared, and
 leave the session queue usable; they never fall back to a different project or
 an unrelated attempt.
 
+Single-job identity checks in Review & Commit are scoped to the selected
+subject (`identity_only`) so checking stays fast, and the page displays a brief
+`Checking identity review status…` spinner before rendering **Commit to BIDS**.
 Verify Identity evaluates every genuine active post-commit re-upload attempt
 independently, not only the newest one. Queue rows and the open-case switcher show
 the exact attempt ID plus upload time, source, status, and series count. A saved
@@ -1817,17 +1889,29 @@ python script/neuconn_users.py set-permissions --username <username> --permissio
 
 Use `--permissions ""` to clear the account's optional capabilities. The user
 must sign out and sign back in after either change. The permission also allows
-the stored DICOM identity-key correction in **Review & Commit**; it does not
-grant Settings, user management, re-ingest, or other administrator overrides.
+the stored DICOM identity-key correction in **Review & Commit** when the Best
+NMI is in the pass or warn band (the status badge may still show ❌ Fail or
+⚠️ Warn because of the stored-key mismatch) and DICOM `data_checks` pass; it
+does not allow updating the stored key or committing on a duplicate session
+(`identity_duplicate_session`, NMI ≥ 1.98 matching another session), a failed
+or missing/unavailable T1 check (when T1 is missing/unavailable, the key-update
+panel is not shown for anyone — administrators use the commit-area
+T1-unavailable override instead), or failing DICOM `data_checks` (for example,
+`PatientID` mismatch), and it does not grant Settings, user management,
+re-ingest, or other administrator overrides.
 
 Setting a series aside changes only its proposed mapping and refreshes the DICOM
 checks. It does not delete DICOMs. The original finding disappears from current
 work, but the resolved case remains available as read-only history under
 **Resolved**, even after its issue is gone. Historical cases never participate in
-commit gating or hide newer findings. **Remove & upload again** cancels the old
-attempt: its decision remains in the append-only audit ledger, but the cancelled
-attempt no longer reappears in the identity case queue. Committed sessions are
-read-only and require a separate administrator backup/quarantine review.
+commit gating or hide newer findings. Previously resolved or vanished
+`escalate` or `confirmed_same` cases no longer create invisible stale commit
+blockers; only a `set_aside` decision requires explicit re-handling if evidence
+changes after the original issue cleared. **Remove & upload again** cancels the
+old attempt: its decision remains in the append-only audit ledger, but the
+cancelled attempt no longer reappears in the identity case queue. Committed
+sessions are read-only and require a separate administrator backup/quarantine
+review.
 
 Decisions are hash-chained in `.neuconn/audit/identity_review.jsonl` and bound to
 the current mapping actions and check artifacts. If another page or upload changes
@@ -2103,10 +2187,12 @@ derivatives separately.
 #### Duplicate uploads
 
 The large batch uploader blocks committed BIDS sessions and active/pending jobs
-during preflight. Small-upload replacement still requires the explicit **Allow
-replacing existing BIDS files** checkbox and backups. Identical committed targets
-are skipped, and older duplicate pending jobs are marked superseded. Raw DICOM
-archives may still contain duplicate copies on disk.
+during preflight. On Review & Commit, **Allow replacing existing BIDS files
+(backed up first)** is shown on all uncommitted sessions (including brand-new
+sessions); leave it unchecked for new sessions and only enable it when
+intentionally overwriting existing BIDS files with a backup. Identical committed
+targets are skipped, and older duplicate pending jobs are marked superseded. Raw
+DICOM archives may still contain duplicate copies on disk.
 
 ### Shared inbox
 
@@ -2158,10 +2244,12 @@ T1w reference with FSL FLIRT. The check reports:
 The thresholds were calibrated on the existing two-session subjects using 2 mm
 resampling. The manifest records the score, thresholds, and FSL result.
 
-A score at the scale ceiling (NMI ≈ 2.0) means the new T1w is pixel-identical to
-a reference from a **different** session. Longitudinal rescans are never
-identical, so this is reported as a failure: the upload is a duplicate of the
-session already in BIDS and must not be committed as a new session.
+A score at or above `1.98` matching another session (`identity_duplicate_session`)
+means the new T1w duplicates a reference from a **different** session.
+Longitudinal rescans are never identical, so this is reported as a failure and
+is preserved even when a stored-key mismatch is also present: the upload must
+not be committed as a new session, and non-admin RAs cannot update the stored
+identity key or commit it (administrator review/override is required).
 
 #### Stored identity key
 
@@ -2171,13 +2259,33 @@ legitimate spelling change (for example `SYNTHETIC^PATIENT^A` recorded as
 `SYNTHETIC^PATIENT^B` in one session, or a transliteration variant such as
 `SYNTHETIC PATIENT A` vs `SYNTHETIC PATIENT B`)
 shows up as `DICOM identity hash differs from the stored key` even when the T1
-overlay matches. An administrator — or a valid, enabled RA/analyst account
-explicitly granted the `identity_confirm` capability — can resolve this once per
-subject with **🔑 Identity reviewer: update the stored identity key** in the T1
-panel: it requires a written reason, rewrites the registry, and records the
-change in the job directory as `identity_key_update.json`. The role alone is not
-enough, and the capability is re-checked against the current account immediately
-before the registry is rewritten.
+overlay matches. When a stored identity key mismatch is flagged (including
+legacy stored-key mismatch jobs whose Best NMI is in the pass or warn band — the
+status badge may still show ❌ Fail or ⚠️ Warn because of the stored-key
+mismatch) and DICOM `data_checks` pass, update the stored key **first** in
+**Review & Commit → T1 identity check**. An administrator — or a valid, enabled
+RA/analyst account explicitly granted the `identity_confirm` capability —
+expands **🔑 Identity reviewer: update the stored identity key**, enters a brief
+non-PHI reason, ticks **I confirm these DICOM identifiers belong to this
+participant**, and clicks **Update identity key**: this rewrites the registry
+and `t1_identity.json`, records `identity_key_update.json` in the job
+directory, and clears the stored-key mismatch code and cached summaries. Then
+open **Verify Identity** and decide every remaining open case (including any
+`identity_t1_warn` case or co-existing metadata/history case — updating the key
+first avoids reopening earlier decisions because `t1_identity.json` is part of
+the evidence fingerprint). Return to **Review & Commit**, tick **I inspected the
+registered T1 overlay** if T1 status is `warn`, wait for the brief
+`Checking identity review status…` check to finish, and click **Commit to BIDS**.
+
+The role alone is not enough, and the capability is re-checked against the
+current account immediately before the registry is rewritten. Non-admin RAs
+(even with `identity_confirm`) **cannot** update the stored identity key or
+commit when T1 detects a duplicate session (`identity_duplicate_session`, NMI ≥
+1.98 matching another session), when T1 NMI fails (`identity_t1_low`) or is
+missing/unavailable (when T1 is missing/unavailable, the key-update panel is not
+shown for anyone — administrators use the commit-area T1-unavailable override
+instead), or when DICOM `data_checks` failed (for example, `PatientID`
+mismatch); those cases require administrator review/override.
 
 For existing jobs, a read-only-BIDS backfill can reconstruct hashed per-session
 identity history from one staged DICOM header per series:
