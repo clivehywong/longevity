@@ -1,0 +1,44 @@
+{
+  "hpc-tunnel-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/guard_hpc_tunnel.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "root-whitelist-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/guard_root_whitelist.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "live-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/guard_live_safety.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
