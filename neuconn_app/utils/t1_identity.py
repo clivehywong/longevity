@@ -23,6 +23,8 @@ import numpy as np
 
 from .paths import atomic_write_json, sha256_file
 
+DEFAULT_DUPLICATE_THRESHOLD = 1.98
+
 
 @dataclass
 class IdentityPair:
@@ -401,7 +403,7 @@ def evaluate_identity(
     downsample_mm: float = 2.0,
     reference_t1s: Optional[List[Path]] = None,
     target_session: str = "",
-    duplicate_threshold: float = 1.98,
+    duplicate_threshold: float = DEFAULT_DUPLICATE_THRESHOLD,
     registration_engine: str = "flirt",
     elastix_python: str = "",
 ) -> IdentityResult:

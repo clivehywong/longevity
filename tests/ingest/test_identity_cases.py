@@ -701,3 +701,272 @@ def test_resolved_issue_is_hidden_from_current_findings(temp_project):
         if case["case_id"] == case_id
     )
     assert resolved["status"] == "resolved_same"
+
+
+def test_required_identity_cases_scopes_to_target_subject(temp_project, monkeypatch):
+    import pydicom
+
+    from utils import ingest_summary as isum
+    from utils.identity_cases import required_identity_cases
+    from utils.identity_history import (
+        hash_patient_name,
+        history_path,
+        record_committed_identity,
+    )
+
+    project = _project(temp_project)
+    job_902 = create_job(project, "sub-902", "ses-01", "tester", "inbox")
+    update_job(job_902, status="review_ready")
+    (job_902 / "series.json").write_text(
+        json.dumps(
+            {
+                "mapping_summary": {"missing": {}, "extra": {}},
+                "series": [
+                    {
+                        "series_uid": "uid-902-1",
+                        "series_number": 6,
+                        "description": "t1_mprage",
+                        "patient_name": "SYNTHPATIENT ALPHA",
+                        "patient_name_hash": hash_patient_name("SYNTHPATIENT ALPHA"),
+                        "identity_hash": "hash-902",
+                        "identity_hash_version": "2",
+                        "mapping": {
+                            "action": "include",
+                            "label": "T1w",
+                            "suffix": "T1w",
+                            "target_path": "sub-902/ses-01/anat/sub-902_ses-01_run-01_T1w",
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (job_902 / "data_checks.json").write_text(
+        json.dumps({"status": "pass"}), encoding="utf-8"
+    )
+    (job_902 / "t1_identity.json").write_text(
+        json.dumps({"status": "not_applicable", "pairs": []}), encoding="utf-8"
+    )
+    record_committed_identity(
+        history_path(project.identity_dir, "sub-902"),
+        "sub-902",
+        "ses-02",
+        {
+            "identity_hash": ["hash-902"],
+            "identity_hash_version": ["2"],
+            "patient_name_hash": [hash_patient_name("SYNTHPATIENT BETA")],
+            "patient_name": ["SYNTHPATIENT BETA"],
+        },
+    )
+
+    # Create another subject with inbox, archive, and job DICOMs that must not be read.
+    _dicom(
+        project.dicom_dir / "sub-903" / "ses-01" / "series-001" / "one.dcm",
+        patient_id="SYNTH-903",
+        name="SYNTHPATIENT GAMMA",
+        birth="19500101",
+        study_uid="study-903",
+        series_number=6,
+        acquisition="20250828151707.000000",
+    )
+    _dicom(
+        project.archive_dir / "sub-903" / "ses-01" / "job-903" / "dicoms" / "series-001" / "one.dcm",
+        patient_id="SYNTH-903",
+        name="SYNTHPATIENT GAMMA",
+        birth="19500101",
+        study_uid="study-903",
+        series_number=6,
+        acquisition="20250828151707.000000",
+    )
+    job_903 = create_job(project, "sub-903", "ses-01", "tester", "inbox")
+    update_job(job_903, status="review_ready")
+    (job_903 / "series.json").write_text(
+        json.dumps(
+            {
+                "mapping_summary": {"missing": {}, "extra": {}},
+                "series": [
+                    {
+                        "series_uid": "uid-903-1",
+                        "series_number": 6,
+                        "description": "t1_mprage",
+                        "patient_name": "SYNTHPATIENT GAMMA",
+                        "identity_hash": "hash-903",
+                        "mapping": {"action": "include", "suffix": "T1w"},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (job_903 / "data_checks.json").write_text(
+        json.dumps({"status": "fail", "subject_id_match": False}), encoding="utf-8"
+    )
+
+    def _forbid(*args, **kwargs):
+        raise AssertionError("full-project scan must not run for single-job identity check")
+
+    monkeypatch.setattr(isum, "_evaluate_bids_protocol_cached", _forbid)
+    monkeypatch.setattr(isum, "missing_dicom_sources", _forbid)
+
+    seen_subjects: dict[str, list[object]] = {"inbox": [], "archive": [], "history": []}
+    real_inbox = isum._inbox_patient_names
+    real_archive = isum._archive_patient_names
+    real_history = isum._history_patient_names
+    real_dcmread = pydicom.dcmread
+
+    def _spy_inbox(proj, subject=None):
+        seen_subjects["inbox"].append(subject)
+        return real_inbox(proj, subject=subject)
+
+    def _spy_archive(proj, subject=None):
+        seen_subjects["archive"].append(subject)
+        return real_archive(proj, subject=subject)
+
+    def _spy_history(proj, subject=None):
+        seen_subjects["history"].append(subject)
+        return real_history(proj, subject=subject)
+
+    def _spy_dcmread(path, *args, **kwargs):
+        assert "sub-903" not in str(path), f"unexpected read for other subject: {path}"
+        return real_dcmread(path, *args, **kwargs)
+
+    monkeypatch.setattr(isum, "_inbox_patient_names", _spy_inbox)
+    monkeypatch.setattr(isum, "_archive_patient_names", _spy_archive)
+    monkeypatch.setattr(isum, "_history_patient_names", _spy_history)
+    monkeypatch.setattr(pydicom, "dcmread", _spy_dcmread)
+
+    required = required_identity_cases(project, job_902.name)
+    assert any("identity_name_mismatch" in case.get("issue_codes", []) for case in required)
+    assert seen_subjects["inbox"] == ["sub-902"]
+    assert seen_subjects["archive"] == ["sub-902"]
+    assert seen_subjects["history"] == ["sub-902"]
+
+    # Unscoped build_identity_cases detects both subjects while skipping protocol/coverage.
+    monkeypatch.setattr(pydicom, "dcmread", real_dcmread)
+    all_cases = build_identity_cases(project)
+    assert {case["subject"] for case in all_cases} >= {"sub-902", "sub-903"}
+
+    # Missing job_id under identity_only skips full scans and name context cleanly.
+    monkeypatch.setattr(isum, "_identity_name_context", _forbid)
+    missing_summary = build_ingest_summary(
+        project, job_id="missing-job-id", identity_only=True
+    )
+    assert missing_summary["issues"] == []
+
+
+def test_vanished_escalated_or_confirmed_case_does_not_create_phantom_blocker(temp_project):
+    from utils.identity_cases import required_identity_cases
+
+    project = _project(temp_project)
+    job = create_job(project, "sub-902", "ses-01", "tester", "inbox")
+    update_job(job, status="review_ready")
+    (job / "series.json").write_text(
+        json.dumps(
+            {
+                "mapping_summary": {"missing": {}, "extra": {}},
+                "series": [
+                    {
+                        "series_uid": "uid-902-clean",
+                        "series_number": 6,
+                        "description": "t1_mprage",
+                        "identity_hash": "hash-902",
+                        "identity_hash_version": "2",
+                        "mapping": {
+                            "action": "include",
+                            "label": "T1w",
+                            "suffix": "T1w",
+                            "target_path": "sub-902/ses-01/anat/sub-902_ses-01_run-01_T1w",
+                        },
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (job / "data_checks.json").write_text(
+        json.dumps({"status": "pass"}), encoding="utf-8"
+    )
+    (job / "t1_identity.json").write_text(
+        json.dumps(
+            {
+                "status": "warn",
+                "code": "identity_stored_key_mismatch",
+                "reason": "Verify the stored identity key.",
+                "best_score": 1.25,
+                "pairs": [],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (job / "identity_comparison.json").write_text(
+        json.dumps(
+            {
+                "status": "warn",
+                "issues": [
+                    {
+                        "code": "identity_dicom_key_mismatch",
+                        "severity": "warn",
+                        "message": "DICOM key differs from ses-02.",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    cases = [
+        case for case in build_identity_cases(project, job_id=job.name)
+        if case["job_id"] == job.name
+    ]
+    dicom_case = next(
+        case for case in cases if "identity_dicom_key_mismatch" in case["issue_codes"]
+    )
+    stored_case = next(
+        case for case in cases if "identity_stored_key_mismatch" in case["issue_codes"]
+    )
+    record_case_decision(
+        project,
+        dicom_case,
+        "escalate",
+        "Escalated before upstream reference refresh",
+        {"username": "ra1", "role": "ra"},
+    )
+    record_case_decision(
+        project,
+        stored_case,
+        "confirmed_same",
+        "Confirmed stored key mismatch before update",
+        {"username": "admin1", "role": "admin"},
+    )
+
+    # Underlying issues are legitimately resolved and evidence_sha changes.
+    (job / "identity_comparison.json").write_text(
+        json.dumps({"status": "pass", "issues": []}), encoding="utf-8"
+    )
+    (job / "t1_identity.json").write_text(
+        json.dumps({"status": "pass", "code": "", "best_score": 1.25, "pairs": []}),
+        encoding="utf-8",
+    )
+    assert required_identity_cases(project, job.name) == []
+    assert assert_identity_gate(project, job.name, actor="ra1", is_admin=False) == []
+
+    # Drift after set_aside must remain blocked.
+    mixed = _mixed_job(project)
+    mixed_case = next(
+        case for case in build_identity_cases(project) if case["job_id"] == mixed.name
+    )
+    record_case_decision(
+        project,
+        mixed_case,
+        "set_aside",
+        "Foreign series set aside for review",
+        {"username": "ra1", "role": "ra"},
+    )
+    payload_path = mixed / "series.json"
+    payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    payload["series"][1]["mapping"]["action"] = "include"
+    payload_path.write_text(json.dumps(payload), encoding="utf-8")
+    assert required_identity_cases(project, mixed.name)
+    with pytest.raises(CommitError, match="evidence has changed"):
+        assert_identity_gate(project, mixed.name, actor="ra1", is_admin=False)

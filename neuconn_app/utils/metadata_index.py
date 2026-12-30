@@ -97,20 +97,21 @@ def _connect(project: Project, *, readonly: bool = False) -> Iterator[sqlite3.Co
     path = index_path(project)
     if readonly and not path.exists():
         raise FileNotFoundError(f"Metadata index does not exist: {path}")
-    if readonly:
-        # Read-only URI avoids DDL/write transactions and fails quickly rather
-        # than sending the UI into a slow legacy scan during a busy writer.
-        connection = sqlite3.connect(
-            f"{path.as_uri()}?mode=ro", uri=True, timeout=1
-        )
-    else:
-        project.ensure_layout()
-        descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
-        os.close(descriptor)
-        _restrict_index_files(path)
-        connection = sqlite3.connect(str(path), timeout=5)
-    connection.row_factory = sqlite3.Row
+    connection: Optional[sqlite3.Connection] = None
     try:
+        if readonly:
+            # Read-only URI avoids DDL/write transactions and fails quickly rather
+            # than sending the UI into a slow legacy scan during a busy writer.
+            connection = sqlite3.connect(
+                f"{path.as_uri()}?mode=ro", uri=True, timeout=1
+            )
+        else:
+            project.ensure_layout()
+            descriptor = os.open(path, os.O_RDWR | os.O_CREAT, 0o600)
+            os.close(descriptor)
+            _restrict_index_files(path)
+            connection = sqlite3.connect(str(path), timeout=5)
+        connection.row_factory = sqlite3.Row
         if not readonly:
             connection.execute("PRAGMA journal_mode=WAL")
             _restrict_index_files(path)
@@ -131,12 +132,14 @@ def _connect(project: Project, *, readonly: bool = False) -> Iterator[sqlite3.Co
         if not readonly:
             connection.commit()
     except BaseException:
-        if not readonly:
+        if connection is not None and not readonly:
             connection.rollback()
         raise
     finally:
-        connection.close()
-        _restrict_index_files(path)
+        if connection is not None:
+            connection.close()
+        if not readonly:
+            _restrict_index_files(path)
 
 
 def _init_schema(connection: sqlite3.Connection) -> None:
