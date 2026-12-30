@@ -138,8 +138,14 @@ timestamped backup and an audit record, while a preview writes nothing.
 
    *Series mapping; an unresolved series (❓) blocks commit. Synthetic demo data.*
 
-7. Click **💾 Save mapping decisions**, clear every remaining commit gate and
-   commit.
+7. Click **💾 Save mapping decisions**, wait for the brief
+   `Checking identity review status…` check to finish (Review & Commit scopes
+   single-job identity checks to the selected subject so this check stays fast),
+   leave **Allow replacing existing BIDS files (backed up first)** **unchecked**
+   for a new session (the checkbox is shown on all uncommitted sessions,
+   including brand-new ones; only tick it when intentionally overwriting existing
+   BIDS files), clear every remaining commit gate (including deciding any open
+   identity case in **Verify Identity**), and click **Commit to BIDS**.
 
    ![Commit gates showing the unresolved-series warning and the disabled commit button](assets/dicom-ingest/16-review-commit-gates.png)
 
@@ -178,8 +184,9 @@ leaves the missing-session worklist.
   subjects or sessions.
 - Do not delete original participant rows in the grid; use the migration tools
   for an intentional ID change.
-- Do not commit while any gate is red, and do not tick **Allow replacing
-  existing BIDS files** unless you intend to replace a matching BIDS target.
+- Do not commit while any gate is red, and leave **Allow replacing existing
+  BIDS files (backed up first)** unchecked for a new session (only tick it when
+  intentionally overwriting matching existing BIDS files).
 
 **Detailed reference:**
 [`#normal-ingest-path`](dicom-ingest.md#normal-ingest-path),
@@ -243,9 +250,12 @@ check is part of this task, not an optional extra.
 
    *The cross-session comparison against the committed reference. Synthetic demo data.*
 
-7. Decide every series, **Save mapping decisions**, tick **I inspected the
-   registered T1 overlay** if the score is in the warning band, clear the
-   remaining gates and commit.
+7. Decide every series, **Save mapping decisions**, wait for the brief
+   `Checking identity review status…` check to finish, clear every remaining
+   gate (including deciding any open identity case in **Verify Identity** and
+   ticking **I inspected the registered T1 overlay** if T1 status is `warn`),
+   leave **Allow replacing existing BIDS files (backed up first)** **unchecked**
+   for a new follow-up session, and click **Commit to BIDS**.
 
    ![Commit gates showing the unresolved-series warning and the disabled commit button](assets/dicom-ingest/16-review-commit-gates.png)
 
@@ -267,10 +277,14 @@ check is part of this task, not an optional extra.
 - "Already uploaded" → an active attempt already exists; review it instead of
   creating a duplicate
   ([`#duplicate-or-already-uploaded-session`](dicom-ingest.md#duplicate-or-already-uploaded-session)).
-- T1 identity warns → inspect the overlay and tick the confirmation; fails or
-  unavailable → [workflow 5](#5-resolve-a-participant-name-or-identity-conflict).
-- `identity_duplicate_session` (NMI at the scale ceiling) → the upload is a
-  duplicate of a session already in BIDS; do not commit
+- T1 identity warns → inspect the overlay, decide the open `identity_t1_warn`
+  case in **Verify Identity**, and tick **I inspected the registered T1
+  overlay** before clicking **Commit to BIDS**; fails or unavailable →
+  [workflow 5](#5-resolve-a-participant-name-or-identity-conflict).
+- `identity_duplicate_session` (NMI ≥ 1.98 matching another session) → the
+  upload duplicates a session already in BIDS; do not commit it as a new
+  session. Non-admin RAs cannot update the stored identity key or commit it;
+  administrator review/override is required
   ([`#t1-identity-score`](dicom-ingest.md#t1-identity-score)).
 
 **Expected final state:** `sub-901` has committed BIDS directories for both
@@ -375,9 +389,9 @@ committed session that reflects the data you intend to keep.
 **What not to do:**
 
 - Do not create a second attempt while an active one exists.
-- Do not tick **Allow replacing existing BIDS files** for a supplement that only
-  adds missing series; nothing is replaced, and identical files are skipped
-  anyway.
+- Do not tick **Allow replacing existing BIDS files (backed up first)** for a
+  supplement that only adds missing series; nothing is replaced, and identical
+  files are skipped anyway.
 - Do not enable replacement to "make the error go away"; it overwrites matching
   BIDS targets.
 - Do not retry a destructive action blindly after an error banner; read
@@ -421,7 +435,8 @@ data belongs to another participant.
    reason instead of inventing a target.
 4. Click **💾 Save mapping decisions**; this also refreshes the DICOM checks.
 5. If a target already exists in BIDS, enable **Allow replacing existing BIDS
-   files** so the old files are copied to a timestamped backup first.
+   files (backed up first)** so the old files are copied to a timestamped
+   backup first.
 6. Re-check the commit area and commit when every gate is clear.
 
 **Decision branches:**
@@ -469,12 +484,25 @@ pending attempt or a committed session. Commit is blocked while a case is open.
 
 **Role and safety:** RA or admin may inspect evidence and record a decision.
 **Identity reviewer** (an administrator, or a valid, enabled RA/analyst account
-explicitly granted `identity_confirm`): updating the stored identity key and
-confirming a strong conflict. The role alone is never enough, and the grant is
-re-checked against the current account when the change is applied.
-**Administrator-only:** overriding a failed or unavailable T1 identity check or a
-failed DICOM data check, and committing despite unresolved identity cases. Never
-write PatientName, PatientID or a birth date into a note.
+explicitly granted `identity_confirm`) may confirm a strong conflict and update
+the stored identity key when the Best NMI is in the pass or warn band (the
+status badge may still show ❌ Fail or ⚠️ Warn because of the stored-key
+mismatch) and DICOM `data_checks` pass; the role alone is never enough, and the
+grant is re-checked against the current account when the change is applied.
+**Admin-only boundaries:** non-admin RAs (even with `identity_confirm`)
+**cannot** update the stored identity key or commit when:
+
+- T1 detects a duplicate session (`identity_duplicate_session`, NMI ≥ 1.98
+  matching another session),
+- T1 NMI fails (`identity_t1_low`, < 1.08) or is missing/unavailable
+  (`identity_t1_unavailable`; when T1 is missing/unavailable, the key-update
+  panel is not shown for anyone — administrators use the commit-area
+  T1-unavailable override instead), or
+- DICOM `data_checks` failed (for example, `PatientID` mismatch).
+
+Those cases, plus committing despite unresolved identity cases, require
+administrator review/override. Never enter patient names, PatientIDs or birth
+dates in review notes.
 
 **Steps:**
 
@@ -492,11 +520,22 @@ write PatientName, PatientID or a birth date into a note.
 2. Weigh the three kinds of evidence: the T1/NMI result and overlay, the scan
    clock, and the scanner paperwork. Use **Compare T1w** or **Compute
    cross-session T1w similarity** if no score exists.
-3. If the images match and only the spelling changed, an identity reviewer can
-   use **🔑 Identity reviewer: update the stored identity key** with a written
-   reason.
-4. Choose an outcome and write a note of at least 10 characters describing the
-   evidence.
+3. If a stored identity key mismatch is flagged (including legacy stored-key
+   mismatch jobs whose Best NMI is in the pass or warn band — the status badge
+   may still show ❌ Fail or ⚠️ Warn because of the stored-key mismatch) and
+   DICOM `data_checks` pass, update the stored key **first** in
+   **Review & Commit** → **T1 identity check**: an identity reviewer expands
+   **🔑 Identity reviewer: update the stored identity key**, enters a brief
+   non-PHI reason, ticks **I confirm these DICOM identifiers belong to this
+   participant**, and clicks **Update identity key**. *(Updating the key first
+   avoids rewriting `t1_identity.json` after case decisions are saved, which
+   would otherwise reopen co-existing cases or leave a new `identity_t1_warn`
+   case open.)*
+4. Open **Verify Identity** and decide every open case still on this attempt
+   (including any `identity_t1_warn` case or co-existing metadata/history case):
+   choose an outcome, write a brief non-PHI evidence note of at least 10
+   characters (do **not** enter patient names, PatientIDs or birth dates), and
+   click **Save decision**.
 
    ![Outcome radio with Keep / confirm same participant, Set flagged series aside and Escalate / ask a senior](assets/dicom-ingest/23a-issue-identity-case-outcomes.png)
 
@@ -506,27 +545,51 @@ write PatientName, PatientID or a birth date into a note.
 
    *Save decision stays disabled until an outcome is chosen. Synthetic demo data.*
 
-5. Save the decision, return to **Review & Commit** and confirm the identity
-   gate has cleared.
+5. Return to **Review & Commit** and scroll to **Commit to BIDS**: if T1 status
+   is `warn`, ensure the open `identity_t1_warn` case is decided in
+   **Verify Identity** and tick **I inspected the registered T1 overlay**; wait
+   for the brief `Checking identity review status…` check to finish and confirm
+   every gate is clear (leave **Allow replacing existing BIDS files (backed up
+   first)** unchecked unless intentionally overwriting existing BIDS files);
+   then click **Commit to BIDS**.
 
 **Decision branches:**
 
-- **PatientName spelling only, images match** → keep / confirm the same
-  participant; an administrator updates the stored key once per subject
+- **PatientName spelling only, images match** → an identity reviewer updates the
+  stored key once per subject in **Review & Commit → T1 identity check** **first**
+  (when the Best NMI is in the pass or warn band — the status badge may still
+  show ❌ Fail or ⚠️ Warn because of the stored-key mismatch — and DICOM
+  `data_checks` pass), then confirms any remaining open case in
+  **Verify Identity**
   ([`#stored-identity-key`](dicom-ingest.md#stored-identity-key)).
 - **Name not readable in one session** → the row says *Not checked, not a
   match*; decide on the image evidence, never treat it as a match.
-- **T1 warning band** → inspect the overlay and tick **I inspected the
-  registered T1 overlay** before committing.
-- **T1 fail or unavailable** → correct the assignment
+- **T1 warning band** → inspect the overlay, decide the open `identity_t1_warn`
+  case in **Verify Identity**, and tick **I inspected the registered T1
+  overlay** before clicking **Commit to BIDS**.
+- **T1 fail (`identity_t1_low`) or missing/unavailable
+  (`identity_t1_unavailable`)** → non-admin RAs cannot update the stored
+  identity key or commit (and when T1 is missing/unavailable, the key-update
+  panel is not shown for anyone — administrators use the commit-area
+  T1-unavailable override instead); correct the assignment
   ([workflow 6](#6-correct-a-pending-upload-assigned-to-the-wrong-subject-or-session))
-  or ask an administrator for a documented override.
-- **NMI at the scale ceiling (`identity_duplicate_session`)** → the upload
-  duplicates a session already in BIDS; do not commit it as a new session.
+  or ask an administrator for review/override.
+- **NMI ≥ 1.98 matching another session (`identity_duplicate_session`)** → the
+  duplicate-session finding is preserved even when a stored-key mismatch is also
+  present; non-admin RAs cannot update the stored identity key or commit. Do not
+  commit it as a new session; administrator review is required.
+- **DICOM `data_checks` failed (for example, `PatientID` mismatch)** → non-admin
+  RAs cannot update the stored identity key or commit; fix exclusions or ask an
+  administrator for review/override.
 - **More than one DICOM patient identity in the job** → that is
   [workflow 8](#8-handle-a-mixed-participant-upload), not a case decision.
-- **Evidence changed after the decision** → rescan and decide again; a stale
-  decision does not unblock commit.
+- **Previously resolved or vanished `escalate` or `confirmed_same` case** →
+  vanished `escalate` or `confirmed_same` cases no longer create invisible stale
+  commit blockers. Only a `set_aside` decision requires explicit re-handling if
+  evidence changes after the original issue cleared; active open or escalated
+  cases still block commit.
+- **Active case evidence changed after opening or deciding** → rescan and decide
+  again; a stale decision on an active case does not unblock commit.
 - **Overlay or registration tooling is missing** → the case can still be decided
   on the remaining evidence, with the limitation noted
   ([`#overlay-registration-and-similarity-evidence`](dicom-ingest.md#overlay-registration-and-similarity-evidence)).

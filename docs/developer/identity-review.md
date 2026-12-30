@@ -35,7 +35,12 @@ DICOM checks. This is required for the RA flow to finish without an admin overri
 ## Gate
 
 `commit_job()` calls `assert_identity_gate()` before staging any BIDS writes.
-Open/escalated cases and stale evidence block commit. Escalation is not a
+Single-job checks in Review & Commit scope `build_ingest_summary()` to the
+target subject with `identity_only=True`. Open/escalated active cases and stale
+evidence on active cases block commit; for vanished ledger-only cases,
+`required_identity_cases()` limits stale-ledger blockers to `set_aside`
+decisions whose evidence changed, so vanished `escalate` or `confirmed_same`
+entries do not create invisible permanent commit blockers. Escalation is not a
 resolution. Strong-conflict confirmation requires an administrator **or** a
 valid, enabled `ra`/`analyst` account explicitly granted the `identity_confirm`
 capability; the role alone is never sufficient, and the grant is re-checked
@@ -44,8 +49,19 @@ identity-case reason (never a T1/data override reason) and are written to the
 ledger **only after the BIDS commit succeeds**; failed attempts do not unlock
 the job. Case IDs are recorded in the commit manifest.
 
-Overriding a failed or unavailable T1 check, overriding a failed DICOM data
-check, and committing despite unresolved identity cases remain administrator-only.
+Updating a stored identity key in Review & Commit rewrites `t1_identity.json`
+(which is fingerprinted by `_job_evidence_sha()`) and clears the stored-key
+mismatch code and cached summaries while preserving
+`identity_duplicate_session` (`DEFAULT_DUPLICATE_THRESHOLD = 1.98`), so the RA
+flow updates the stored key before deciding open cases in Verify Identity.
+Non-admin accounts (even with `identity_confirm`) cannot update the stored
+identity key when T1 detects a duplicate session, when T1 NMI fails or is
+unavailable, or when DICOM `data_checks` failed; `_render_identity()` only
+renders the key-update expander for `status in ("warn", "fail")`, so when T1 is
+`unavailable` the key-update panel is not shown for anyone and administrators
+use the commit-area T1-unavailable override instead. Overriding a failed or unavailable T1 check,
+overriding a failed DICOM data check, and committing despite unresolved identity
+cases remain administrator-only.
 
 ## Pending versus committed
 
@@ -58,8 +74,8 @@ not hidden inside this workflow.
 ## Validation
 
 ```bash
-/home/clivewong/anaconda3/bin/python -m pytest tests/ingest -q -m "not slow"
-/home/clivewong/anaconda3/bin/python -m pytest \
+python -m pytest tests/ingest -q -m "not slow"
+python -m pytest \
   tests/e2e/test_ingest_e2e.py::test_identity_case_end_to_end -q
 ```
 

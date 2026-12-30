@@ -65,7 +65,14 @@ python script/neuconn_users.py set-permissions --username <name> --permissions i
 
 Overriding a **failed or unavailable** T1 identity check, overriding a failed
 DICOM data check, and committing despite unresolved identity cases remain
-administrator-only, even with `identity_confirm`.
+administrator-only, even with `identity_confirm`. Non-admin accounts (even with
+`identity_confirm`) also **cannot** update the stored identity key or commit
+when T1 detects a duplicate session (`identity_duplicate_session`, NMI ≥ 1.98
+matching another session), when T1 NMI fails (`identity_t1_low`) or is
+missing/unavailable (when T1 is missing/unavailable, the key-update panel is not
+shown for anyone and administrators use the commit-area override instead), or
+when DICOM `data_checks` failed (for example, `PatientID` mismatch) — those
+cases require administrator review/override.
 
 ### Analysis job control and its safeguards
 

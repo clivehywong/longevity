@@ -849,3 +849,132 @@ def test_task_guide_separates_the_kinds_of_problem(task_text: str) -> None:
 
 def test_task_guide_does_not_reference_test_results(task_text: str) -> None:
     assert "docs/test-results" not in task_text
+
+
+def _python_string_constants(rel_path: str) -> set[str]:
+    """Return every literal string constant parsed from *rel_path*."""
+
+    tree = ast.parse((REPO_ROOT / rel_path).read_text(encoding="utf-8"))
+    return {
+        node.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+
+
+def test_guides_reflect_post_pr21_ra_review_and_identity_workflow(
+    guide_text: str,
+    task_text: str,
+    headings: dict[str, list[str]],
+    task_headings: dict[str, list[str]],
+    issue_rows: list[dict],
+) -> None:
+    """Guard post-PR #21 RA workflow order, UI labels, threshold, and boundaries."""
+
+    from neuconn_app.utils.t1_identity import DEFAULT_DUPLICATE_THRESHOLD
+
+    threshold_str = f"{DEFAULT_DUPLICATE_THRESHOLD:.2f}"
+    review_strs = _python_string_constants(
+        "neuconn_app/pages_ingest/02_review_commit.py"
+    )
+    verify_strs = _python_string_constants(
+        "neuconn_app/pages_ingest/06_verify_identity.py"
+    )
+    cases_strs = _python_string_constants("neuconn_app/utils/identity_cases.py")
+
+    ui_labels = (
+        "Allow replacing existing BIDS files (backed up first)",
+        "Checking identity review status…",
+        "Update identity key",
+        "I confirm these DICOM identifiers belong to this participant",
+        "I inspected the registered T1 overlay",
+        "🔑 Identity reviewer: update the stored identity key",
+        "Commit to BIDS",
+    )
+    for ui_label in ui_labels:
+        assert ui_label in review_strs, f"{ui_label!r} missing in 02_review_commit.py"
+
+    for label, text in (
+        ("dicom-ingest-workflows.md", task_text),
+        ("dicom-ingest.md", guide_text),
+    ):
+        flat = " ".join(text.split())
+        for ui_label in ui_labels:
+            assert ui_label in flat, f"{label}: missing {ui_label!r}"
+        assert "identity_duplicate_session" in flat, label
+        assert threshold_str in flat, label
+        assert "identity_t1_low" in flat, label
+        assert "identity_t1_warn" in flat, label
+        assert "data_checks" in flat, label
+        assert "set_aside" in flat, label
+        assert "escalate" in flat and "confirmed_same" in flat, label
+        assert "Best NMI" in flat, label
+        assert "not shown for anyone" in flat, label
+        assert "T1-unavailable override" in flat, label
+        assert (
+            "an administrator updates the stored key once per subject" not in flat
+        ), label
+        assert (
+            "A strong identity conflict requires an administrator decision."
+            not in flat
+        ), label
+
+    # Key-update-before-Verify-Identity-before-Commit ordering (Major M1).
+    wf5_flat = " ".join(
+        task_headings["5-resolve-a-participant-name-or-identity-conflict"]
+    )
+    wf5_steps = wf5_flat.split("**Steps:**", 1)[1].split(
+        "**Decision branches:**", 1
+    )[0]
+    assert (
+        wf5_steps.index("Update identity key")
+        < wf5_steps.index("Save decision")
+        < wf5_steps.index("Commit to BIDS")
+    )
+    wf5_branches = wf5_flat.split("**Decision branches:**", 1)[1].split(
+        "**Expected final state:**", 1
+    )[0]
+    spelling_branch = wf5_branches.split("PatientName spelling only", 1)[1].split(
+        "- **Name not readable", 1
+    )[0]
+    assert spelling_branch.index("stored key") < spelling_branch.index(
+        "Verify Identity"
+    )
+
+    mismatch_flat = " ".join(headings["identity-metadata-mismatch"])
+    mismatch_steps = mismatch_flat.split("**Steps:**", 1)[1].split(
+        "**Expected result:**", 1
+    )[0]
+    assert (
+        mismatch_steps.index("Update identity key")
+        < mismatch_steps.index("Save decision")
+        < mismatch_steps.index("Commit to BIDS")
+    )
+
+    stored_key_flat = " ".join(headings["stored-identity-key"])
+    assert (
+        stored_key_flat.index("Update identity key")
+        < stored_key_flat.index("Verify Identity")
+        < stored_key_flat.index("Commit to BIDS")
+    )
+
+    # Updated manifest symptom strings match production code constants (m4).
+    by_id = {row["id"]: row for row in issue_rows}
+    id3_guard_symptoms = [
+        s for s in by_id["ID-003"]["symptoms"] if "stored identity key" in s
+    ]
+    assert len(id3_guard_symptoms) == 6, id3_guard_symptoms
+    for symptom in id3_guard_symptoms:
+        assert symptom in review_strs, f"ID-003 symptom missing in code: {symptom!r}"
+
+    all_identity_strs = review_strs | verify_strs | cases_strs
+    id5_conflict_symptoms = [
+        s for s in by_id["ID-005"]["symptoms"] if "strong identity conflict" in s
+    ]
+    assert len(id5_conflict_symptoms) == 2, id5_conflict_symptoms
+    for symptom in id5_conflict_symptoms:
+        assert (
+            symptom in all_identity_strs
+        ), f"ID-005 symptom missing in code: {symptom!r}"
+
+

@@ -2288,10 +2288,16 @@
       "symptoms": [
         "identity_stored_key_mismatch",
         "identity_dicom_key_mismatch",
-        "DICOM identity hash differs from the stored key"
+        "DICOM identity hash differs from the stored key",
+        "This T1w appears to duplicate another session. An administrator must review it before updating the stored identity key.",
+        "DICOM identity/data checks failed. An administrator must review this job before updating the stored identity key.",
+        "T1 image identity did not pass. An administrator must review this job before updating the stored identity key.",
+        "Administrator access is required to update the stored identity key for a possible duplicate session.",
+        "Administrator access is required to update the stored identity key when DICOM identity/data checks failed.",
+        "Administrator access is required to update the stored identity key when the T1 image check did not pass."
       ],
       "disposition": "documented",
-      "role": "administrator for the key update",
+      "role": "identity reviewer (administrator, or valid enabled RA/analyst granted identity_confirm) when Best NMI is in the pass or warn band (even if the badge shows Fail or Warn due to the key mismatch) and DICOM data_checks pass; administrator-only otherwise",
       "block_effect": "an open identity case blocks commit",
       "guide_anchor": "#identity-metadata-mismatch",
       "capture_ids": [
@@ -2316,7 +2322,7 @@
         "T1 identity is in the warning band. Confirm that you inspected the overlay."
       ],
       "disposition": "documented",
-      "role": "RA or admin (administrator for the override)",
+      "role": "RA or admin (administrator required for overrides and for stored-key updates on duplicate-session NMI >= 1.98 or low T1; when T1 is unavailable the key-update panel is not shown for anyone and administrators use the commit-area override)",
       "block_effect": "a failed or unavailable T1 identity blocks commit",
       "guide_anchor": "#t1-identity-score",
       "capture_ids": [
@@ -2349,8 +2355,8 @@
       "symptoms": [
         "N identity case(s) still require a decision. Open **Verify Identity** before committing.",
         "Evidence changed since this case was opened. Rescan before deciding.",
-        "A strong identity conflict requires an administrator decision.",
-        "This case has a strong identity conflict; an administrator must confirm it.",
+        "A strong identity conflict requires an administrator or an authorized identity reviewer.",
+        "This case has a strong identity conflict; an administrator or authorized identity reviewer must confirm it.",
         "A review note of at least 10 characters is required.",
         "Do not enter PatientName in the audit note; describe the evidence instead.",
         "Do not enter PatientID, birth dates, or other numeric identifiers.",
@@ -2361,7 +2367,7 @@
         "Cannot set aside a series with an empty SeriesInstanceUID."
       ],
       "disposition": "documented",
-      "role": "RA or admin (administrator for strong conflicts)",
+      "role": "RA or admin (administrator or authorized identity reviewer for strong conflicts)",
       "block_effect": "an open case blocks commit",
       "guide_anchor": "#identity-case-still-open-at-commit",
       "capture_ids": [
@@ -2629,7 +2635,7 @@
         "Cannot register multiple DICOM patient identities for one subject. Resolve the identity review before committing."
       ],
       "disposition": "documented",
-      "role": "RA or admin (administrator for the override)",
+      "role": "RA or admin (administrator required for overrides and for stored-key updates on duplicate-session NMI >= 1.98 or low T1; when T1 is unavailable the key-update panel is not shown for anyone and administrators use the commit-area override)",
       "block_effect": "blocks commit",
       "guide_anchor": "#t1-identity-score",
       "capture_ids": [
