@@ -1,0 +1,8 @@
+{
+  "entries": [
+    {
+      "path": ".github/skills",
+      "exclude": ["connecting-streamlit-to-snowflake"]
+    }
+  ]
+}

@@ -19,10 +19,11 @@ Only these files may exist at the repository root:
 | `pytest.ini` | Pytest configuration |
 | `.gitignore` | Git ignore rules |
 | `.streamlit/config.toml` | Intentional static-guide configuration: `enableStaticServing` so Streamlit serves `neuconn_app/static/` at `/app/static/` when the app is launched from the repository root (the E2E lane and CI use this form). The published set is an exact allowlist of the three generated, synthetic-only task guides; see `docs/developer/task-guide-architecture.md`. |
+| `.agents/` | Antigravity workspace customizations: project skills, `skills.json`, scoped rules, and lifecycle hooks. |
 
 **Note**: Study metadata is in `bids/participants.tsv` (BIDS standard). Root files `.coverage` and `qc_status.json` are gitignored.
 
-`.streamlit/` is the **only** root directory permitted by this whitelist, and it exists solely to carry that one file.
+`.streamlit/` (carrying only `config.toml`) and `.agents/` (Antigravity workspace customizations) are the only root dot-directories permitted by this whitelist (alongside `.github/`).
 
 ### Hard rules
 
@@ -48,6 +49,7 @@ Only these files may exist at the repository root:
 | Session helpers (ephemeral) | `tmp/scripts/` | ✗ |
 | Test result screenshots | `docs/test-results/{type}-{date}/images/` | ✗ |
 | GitHub workflows/config | `.github/` | ✓ |
+| Antigravity workspace customizations | `.agents/` | ✓ |
 
 ---
 
@@ -295,6 +297,7 @@ longevity/
 ├── group.csv              # Study design metadata
 ├── pytest.ini             # Test configuration
 ├── .streamlit/            # Intentional static-guide configuration (config.toml only)
+├── .agents/               # Antigravity skills, rules, and hooks
 │
 ├── bids/                  # BIDS raw data (sub-033 to sub-082)
 ├── derivatives/           # All analysis outputs
@@ -345,6 +348,7 @@ longevity/
 - Page loading: `importlib.util` dynamic import calling `render()` function
 - Page naming: `{NN}_{name}.py` where NN controls navigation order
 - Session state prefixes per page family (see section 10)
+- When adding routes or side-effect widgets, follow `docs/developer/ui-registry-authoring-guide.md` (literal canonical `help=`, neutral literal `key=`, single risk family per label, `PAGE_METADATA` entries, and exact pinned-count updates before regenerating A1/A3 registries)
 
 ### Page module contract
 
@@ -462,6 +466,14 @@ python script/group_matrix_stats.py --bids-root . --pipeline fc
 # End-to-end tests (Python Playwright)
 pytest tests/e2e/ --headed  # for debugging only; CI uses headless
 ```
+
+### Test hermeticity and build contracts
+
+- Unit tests must not depend on git history or a specific commit object (`git show <sha>`, `git merge-base`, `git log`). CI `actions/checkout@v4` uses `fetch-depth: 1`, and exported source trees may have no `.git` at all. Before pushing touched test files that invoke git or archive flows, verify them in a `.git`-free export (e.g. `rsync -a --exclude=.git . /tmp/check/ && cd /tmp/check && pytest <tests>`).
+- Build contracts must give exact pytest commands (explicit file lists/globs) and require executing rendered artifacts and cross-module producer→consumer contracts, not only string assertions. Report the exact commands run alongside counts; never substitute a subset to match an expected count.
+- Never weaken, delete, or quarantine valid tests to make CI pass. Updates to pinned route/inventory counts must add the exact new entries with assertions intact.
+- For code that renders SLURM scripts, embedded Python, JSON manifests, or transfers, execute rendered artifacts with stub binaries (e.g. stub `singularity`/`nvidia-smi`) and use real local tools when offline-capable (real `rsync` between temp dirs).
+- For new navigation routes or side-effect widgets, follow `docs/developer/ui-registry-authoring-guide.md` before regenerating the A1/A3 inventories and help registries.
 
 ---
 
