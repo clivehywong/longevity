@@ -52,6 +52,49 @@ from .utils.t1_identity import (
 from .utils.within_session_identity import evaluate_within_session_similarity
 
 
+def _apply_stored_identity_key_check(
+    identity: IdentityResult,
+    stored_hash: Optional[str],
+    new_hashes: List[str],
+) -> IdentityResult:
+    """Apply the stored-key mismatch overlay without masking duplicate sessions."""
+
+    if not stored_hash or not new_hashes or stored_hash in new_hashes:
+        return identity
+    if identity.code == "identity_duplicate_session":
+        return identity
+    # PatientName is intentionally not part of the stable key, but an
+    # old registry entry may still use the previous name-inclusive
+    # hash. If the T1 image check passed, surface a warning rather than
+    # a hard failure so legitimate name spelling changes can proceed.
+    status = "warn" if identity.status == "pass" else (
+        "unavailable"
+        if identity.status in ("unavailable", "not_applicable")
+        else "fail"
+    )
+    if identity.status == "pass":
+        reason_suffix = "T1 image check passed; verify the DICOM identifiers."
+    elif identity.status in ("unavailable", "not_applicable"):
+        reason_suffix = (
+            "No T1w series was available for a valid image identity check; "
+            "administrator review required."
+        )
+    else:
+        reason_suffix = "T1 image check did not pass; administrator review required."
+    return IdentityResult(
+        status=status,
+        best_score=identity.best_score,
+        pairs=identity.pairs,
+        reason=(
+            "DICOM identity hash differs from the stored key "
+            "(possible name spelling/ID change). " + reason_suffix
+        ),
+        threshold_pass=identity.threshold_pass,
+        threshold_warn=identity.threshold_warn,
+        code="identity_stored_key_mismatch",
+    )
+
+
 def _load_config(project) -> Dict[str, Any]:
     try:
         from .utils.config import load_config
@@ -277,37 +320,9 @@ def run_job(job_dir: Path) -> Dict[str, Any]:
                 if entry.get("identity_hash")
             }
         )
-        if stored_hash and new_hashes and stored_hash not in new_hashes:
-            # PatientName is intentionally not part of the stable key, but an
-            # old registry entry may still use the previous name-inclusive
-            # hash. If the T1 image check passed, surface a warning rather than
-            # a hard failure so legitimate name spelling changes can proceed.
-            status = "warn" if identity.status == "pass" else (
-                "unavailable"
-                if identity.status in ("unavailable", "not_applicable")
-                else "fail"
-            )
-            if identity.status == "pass":
-                reason_suffix = "T1 image check passed; verify the DICOM identifiers."
-            elif identity.status in ("unavailable", "not_applicable"):
-                reason_suffix = (
-                    "No T1w series was available for a valid image identity check; "
-                    "administrator review required."
-                )
-            else:
-                reason_suffix = "T1 image check did not pass; administrator review required."
-            identity = IdentityResult(
-                status=status,
-                best_score=identity.best_score,
-                pairs=identity.pairs,
-                reason=(
-                    "DICOM identity hash differs from the stored key "
-                    "(possible name spelling/ID change). " + reason_suffix
-                ),
-                threshold_pass=identity.threshold_pass,
-                threshold_warn=identity.threshold_warn,
-                code="identity_stored_key_mismatch",
-            )
+        identity = _apply_stored_identity_key_check(
+            identity, stored_hash, new_hashes
+        )
         atomic_write_json(paths["identity_json"], identity.to_dict(), mode=0o600)
 
         within_cfg = (

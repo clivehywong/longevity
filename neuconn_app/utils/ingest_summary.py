@@ -286,7 +286,11 @@ def _merge_duplicate_protocol_issues(issues: List[Dict[str, Any]]) -> List[Dict[
 
 
 def _job_issues(
-    job: Dict[str, Any], ruleset: Ruleset, project: Project
+    job: Dict[str, Any],
+    ruleset: Ruleset,
+    project: Project,
+    *,
+    identity_only: bool = False,
 ) -> List[Dict[str, Any]]:
     status = str(job.get("status", ""))
     if status == "failed":
@@ -341,11 +345,12 @@ def _job_issues(
             issue["patient_names"] = current_names
             issue["reference_patient_names"] = reference_names
 
-    issues.extend(_series_issues(job, payload, ruleset))
-    if status in ACTIVE_STATUSES and payload:
-        # Review actions can change after the worker finishes. Recompute from
-        # the current series.json so exclusions/remaps never leave stale issues.
-        issues.extend(_protocol_issues(job, evaluate_job_protocol(payload, ruleset)))
+    if not identity_only:
+        issues.extend(_series_issues(job, payload, ruleset))
+        if status in ACTIVE_STATUSES and payload:
+            # Review actions can change after the worker finishes. Recompute from
+            # the current series.json so exclusions/remaps never leave stale issues.
+            issues.extend(_protocol_issues(job, evaluate_job_protocol(payload, ruleset)))
     return issues
 
 
@@ -478,7 +483,9 @@ def _inbox_signature(session_dir: Path) -> Dict[str, Any]:
     }
 
 
-def _inbox_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]:
+def _inbox_patient_names(
+    project: Project, subject: Optional[str] = None
+) -> Dict[Tuple[str, str], List[str]]:
     """Read and cache PatientName from one DICOM per inbox series directory."""
 
     from .metadata_index import query_dicom_patient_names
@@ -493,7 +500,12 @@ def _inbox_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]:
         pydicom = None
     result: Dict[Tuple[str, str], List[str]] = {}
     inbox = Path(project.dicom_dir)
-    for subject_dir in sorted(inbox.glob("sub-*")):
+    if subject:
+        candidate = inbox / subject
+        subject_dirs = [candidate] if candidate.is_dir() else []
+    else:
+        subject_dirs = sorted(inbox.glob("sub-*"))
+    for subject_dir in subject_dirs:
         if not subject_dir.is_dir():
             continue
         session_sources = [
@@ -571,15 +583,22 @@ def inbox_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]:
     return _inbox_patient_names(project)
 
 
-def _history_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]:
+def _history_patient_names(
+    project: Project, subject: Optional[str] = None
+) -> Dict[Tuple[str, str], List[str]]:
     result = {}
-    for path in Path(project.identity_dir).glob("sub-*_sessions.json"):
+    if subject:
+        candidate = Path(project.identity_dir) / f"{subject}_sessions.json"
+        paths = [candidate] if candidate.exists() else []
+    else:
+        paths = list(Path(project.identity_dir).glob("sub-*_sessions.json"))
+    for path in paths:
         history = load_identity_history(path)
-        subject = str(history.get("subject") or path.name[: -len("_sessions.json")])
+        subject_id = str(history.get("subject") or path.name[: -len("_sessions.json")])
         for session, record in (history.get("sessions") or {}).items():
             names = sorted(str(name) for name in record.get("patient_name") or [] if name)
             if names:
-                result[(subject, str(session))] = names
+                result[(subject_id, str(session))] = names
     return result
 
 
@@ -628,7 +647,9 @@ def _archive_included_series(project: Project, job_id: str) -> Tuple[Optional[se
     return uids, directories
 
 
-def _archive_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]:
+def _archive_patient_names(
+    project: Project, subject: Optional[str] = None
+) -> Dict[Tuple[str, str], List[str]]:
     """Read and cache archived PatientName values using metadata signatures."""
 
     from .metadata_index import query_dicom_patient_names
@@ -643,11 +664,12 @@ def _archive_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]
     cache = _load(cache_path)
     cached_sessions = cache.setdefault("sessions", {})
     changed = False
-    for dicoms in sorted(archive.glob("sub-*/ses-*/*/dicoms")):
+    pattern = f"{subject}/ses-*/*/dicoms" if subject else "sub-*/ses-*/*/dicoms"
+    for dicoms in sorted(archive.glob(pattern)):
         if not dicoms.is_dir():
             continue
         try:
-            subject = dicoms.parent.parent.parent.name
+            archive_subject = dicoms.parent.parent.parent.name
             session = dicoms.parent.parent.name
         except IndexError:
             continue
@@ -664,8 +686,8 @@ def _archive_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]
             indexed_names = None
         if indexed_names is not None:
             if indexed_names:
-                existing = result.get((subject, session), [])
-                result[(subject, session)] = sorted(set(existing) | set(indexed_names))
+                existing = result.get((archive_subject, session), [])
+                result[(archive_subject, session)] = sorted(set(existing) | set(indexed_names))
             continue
         cache_key = str(dicoms.relative_to(archive))
         signature = _archive_signature(dicoms)
@@ -673,8 +695,8 @@ def _archive_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]
         if cached.get("signature") == signature:
             names = list(cached.get("names") or [])
             if names:
-                existing = result.get((subject, session), [])
-                result[(subject, session)] = sorted(set(existing) | set(names))
+                existing = result.get((archive_subject, session), [])
+                result[(archive_subject, session)] = sorted(set(existing) | set(names))
             continue
 
         changed = True
@@ -697,8 +719,8 @@ def _archive_patient_names(project: Project) -> Dict[Tuple[str, str], List[str]]
             "names": sorted(names),
         }
         if names:
-            existing = result.get((subject, session), [])
-            result[(subject, session)] = sorted(set(existing) | set(names))
+            existing = result.get((archive_subject, session), [])
+            result[(archive_subject, session)] = sorted(set(existing) | set(names))
     if changed:
         atomic_write_json(cache_path, cache, mode=0o600)
     return result
@@ -716,18 +738,40 @@ def _cross_session_name_issues(
     all_jobs: List[Dict[str, Any]],
     job_names: Dict[Tuple[str, str], List[str]],
     reference_records: Optional[Dict[Tuple[str, str], List[str]]] = None,
+    subject: Optional[str] = None,
 ) -> List[Dict[str, Any]]:
     """Compare all available names and make unavailable checks explicit."""
 
     records = dict(reference_records or {})
     if reference_records is None:
-        records = _inbox_patient_names(project)
-        records.update(_archive_patient_names(project))
-        records.update(_history_patient_names(project))
+        records = (
+            _inbox_patient_names(project, subject=subject)
+            if subject
+            else _inbox_patient_names(project)
+        )
+        records.update(
+            _archive_patient_names(project, subject=subject)
+            if subject
+            else _archive_patient_names(project)
+        )
+        records.update(
+            _history_patient_names(project, subject=subject)
+            if subject
+            else _history_patient_names(project)
+        )
         records.update(job_names)  # Current ingest metadata takes precedence.
     # Subject-only legacy inbox names are useful for display but cannot serve as
     # a cross-session reference without a known session label.
-    records = {key: value for key, value in records.items() if key[1]}
+    records = {
+        key: value
+        for key, value in records.items()
+        if key[1] and (not subject or key[0] == subject)
+    }
+
+    if subject:
+        all_jobs = [
+            job for job in all_jobs if str(job.get("subject") or "") == subject
+        ]
 
     session_exists = set(records)
     session_exists.update(
@@ -735,7 +779,12 @@ def _cross_session_name_issues(
         for job in all_jobs
         if job.get("status") != "cancelled"
     )
-    for subject_dir in Path(project.bids_dir).glob("sub-*"):
+    if subject:
+        candidate = Path(project.bids_dir) / subject
+        subject_dirs = [candidate] if candidate.is_dir() else []
+    else:
+        subject_dirs = list(Path(project.bids_dir).glob("sub-*"))
+    for subject_dir in subject_dirs:
         if subject_dir.is_dir():
             session_exists.update(
                 (subject_dir.name, session_dir.name)
@@ -910,7 +959,9 @@ def _evaluate_bids_protocol_cached(
 
 
 def _identity_name_context(
-    project: Project, jobs: List[Dict[str, Any]]
+    project: Project,
+    jobs: List[Dict[str, Any]],
+    subject: Optional[str] = None,
 ) -> Tuple[Dict[Tuple[str, str], List[str]], Dict[Tuple[str, str], List[str]]]:
     """Build shared current-job and reference-name evidence once per queue scan."""
 
@@ -920,6 +971,8 @@ def _identity_name_context(
         key=lambda item: str(item.get("created_at") or item.get("job_id", "")),
         reverse=True,
     ):
+        if subject and str(job.get("subject") or "") != subject:
+            continue
         if job.get("status") not in (COMMITTED_STATUSES | {"review_ready"}):
             continue
         payload = _load(Path(job["_job_dir"]) / "series.json")
@@ -938,9 +991,21 @@ def _identity_name_context(
             job_names.setdefault(
                 (str(job.get("subject")), str(job.get("session"))), names
             )
-    reference_records = _inbox_patient_names(project)
-    reference_records.update(_archive_patient_names(project))
-    reference_records.update(_history_patient_names(project))
+    reference_records = (
+        _inbox_patient_names(project, subject=subject)
+        if subject
+        else _inbox_patient_names(project)
+    )
+    reference_records.update(
+        _archive_patient_names(project, subject=subject)
+        if subject
+        else _archive_patient_names(project)
+    )
+    reference_records.update(
+        _history_patient_names(project, subject=subject)
+        if subject
+        else _history_patient_names(project)
+    )
     reference_records.update(job_names)
     return job_names, reference_records
 
@@ -975,7 +1040,9 @@ def build_ingest_summary(
     selected = [job for job in jobs if job.get("job_id") == job_id] if job_id else _select_jobs(jobs)
     issues: List[Dict[str, Any]] = []
     for job in selected:
-        issues.extend(_job_issues(job, ruleset, project))
+        issues.extend(
+            _job_issues(job, ruleset, project, identity_only=identity_only)
+        )
         if not identity_only and job.get("status") in COMMITTED_STATUSES:
             session_dir = (
                 Path(project.bids_dir)
@@ -1036,38 +1103,52 @@ def build_ingest_summary(
 
     # Include names from other pending jobs as well as committed history. This
     # supports verification before either session has been committed.
-    if identity_context is None:
+    subject_filter: Optional[str] = None
+    if identity_only and job_id:
+        if not selected:
+            job_names, reference_records = {}, {}
+        else:
+            subject_filter = str(selected[0].get("subject") or "").strip() or None
+            if identity_context is None:
+                job_names, reference_records = _identity_name_context(
+                    project, jobs, subject=subject_filter
+                )
+            else:
+                job_names, reference_records = identity_context
+    elif identity_context is None:
         job_names, reference_records = _identity_name_context(project, jobs)
     else:
         job_names, reference_records = identity_context
-    job_names = dict(job_names)
-    reference_records = dict(reference_records)
-    for job in selected:
-        payload = _load(Path(job["_job_dir"]) / "series.json")
-        current_names = (
-            _included_patient_names(payload)
-            if job.get("status") in COMMITTED_STATUSES
-            else sorted(
-                {
-                    str(entry.get("patient_name", "")).strip()
-                    for entry in payload.get("series") or []
-                    if str(entry.get("patient_name", "")).strip()
-                }
+    if not (identity_only and job_id and not selected):
+        job_names = dict(job_names)
+        reference_records = dict(reference_records)
+        for job in selected:
+            payload = _load(Path(job["_job_dir"]) / "series.json")
+            current_names = (
+                _included_patient_names(payload)
+                if job.get("status") in COMMITTED_STATUSES
+                else sorted(
+                    {
+                        str(entry.get("patient_name", "")).strip()
+                        for entry in payload.get("series") or []
+                        if str(entry.get("patient_name", "")).strip()
+                    }
+                )
+            )
+            if current_names:
+                pair = (str(job.get("subject")), str(job.get("session")))
+                job_names[pair] = current_names
+                reference_records[pair] = current_names
+        issues.extend(
+            _cross_session_name_issues(
+                project,
+                selected,
+                jobs,
+                job_names,
+                reference_records=reference_records,
+                subject=subject_filter,
             )
         )
-        if current_names:
-            pair = (str(job.get("subject")), str(job.get("session")))
-            job_names[pair] = current_names
-            reference_records[pair] = current_names
-    issues.extend(
-        _cross_session_name_issues(
-            project,
-            selected,
-            jobs,
-            job_names,
-            reference_records=reference_records,
-        )
-    )
     for issue in issues:
         if issue.get("category") != "identity":
             continue

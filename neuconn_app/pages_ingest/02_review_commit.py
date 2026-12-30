@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -67,6 +68,8 @@ from utils.subject_admin import (
 )
 from utils.subject_swap import SwapError, apply_subject_swap, plan_subject_swap
 from utils.t1_identity import (
+    DEFAULT_DUPLICATE_THRESHOLD,
+    _session_from_reference,
     evaluate_identity,
     find_existing_t1,
     load_identity_registry,
@@ -106,7 +109,15 @@ def _status_badge(status: str) -> str:
 
 
 def _identity_key_mismatch(identity: Dict[str, Any]) -> bool:
-    return "identity key" in str(identity.get("reason", "")).lower()
+    code = str(identity.get("code") or "").strip()
+    if code:
+        return code == "identity_stored_key_mismatch"
+    reason = str(identity.get("reason", "")).lower()
+    return (
+        "identity key" in reason
+        or ("identity" in reason and "stored key" in reason)
+        or ("patient identifier" in reason and "stored identity" in reason)
+    )
 
 
 def _status_from_score(
@@ -118,11 +129,66 @@ def _status_from_score(
         warn_value = float(warn_threshold)
     except (TypeError, ValueError):
         return "fail"
+    if not (math.isfinite(value) and math.isfinite(pass_value) and math.isfinite(warn_value)):
+        return "fail"
     if value >= pass_value:
         return "pass"
     if value >= warn_value:
         return "warn"
     return "fail"
+
+
+def _job_data_check_failed(job_dir: Path) -> bool:
+    path = job_paths(Path(job_dir))["data_checks_json"]
+    if not path.exists():
+        return False
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError, UnicodeError):
+        return True
+    if not isinstance(data, dict):
+        return True
+    return str(data.get("status") or "").strip().lower() == "fail"
+
+
+def _resolve_t1_after_key_update(
+    identity: Dict[str, Any], target_session: str
+) -> tuple[str, str, str]:
+    try:
+        score = float(identity.get("best_score"))
+        pass_value = float(identity.get("threshold_pass", 1.12))
+        warn_value = float(identity.get("threshold_warn", 1.08))
+    except (TypeError, ValueError):
+        return ("fail", "identity_t1_low", "")
+    if not (math.isfinite(score) and math.isfinite(pass_value) and math.isfinite(warn_value)):
+        return ("fail", "identity_t1_low", "")
+
+    ceiling_pairs = []
+    for pair in identity.get("pairs") or []:
+        if not isinstance(pair, dict):
+            continue
+        try:
+            pair_score = float(pair.get("score"))
+        except (TypeError, ValueError):
+            continue
+        if math.isfinite(pair_score) and pair_score >= DEFAULT_DUPLICATE_THRESHOLD:
+            ceiling_pairs.append((pair_score, pair))
+    ceiling_pairs.sort(key=lambda item: item[0], reverse=True)
+    if ceiling_pairs:
+        for _, pair in ceiling_pairs:
+            ref_path = str(pair.get("reference_t1") or "").strip()
+            ref_session = _session_from_reference(Path(ref_path)) if ref_path else ""
+            if not target_session or not ref_session or ref_session != target_session:
+                return ("fail", "identity_duplicate_session", ref_session)
+    elif score >= DEFAULT_DUPLICATE_THRESHOLD:
+        return ("fail", "identity_duplicate_session", "")
+
+    resolved = _status_from_score(score, pass_value, warn_value)
+    if resolved == "pass":
+        return ("pass", "", "")
+    if resolved == "warn":
+        return ("warn", "identity_t1_warn", "")
+    return ("fail", "identity_t1_low", "")
 
 
 def _render_identity(
@@ -227,10 +293,35 @@ def _render_identity_key_update(
             key=f"identity_key_confirm_{key_suffix}",
             help=ui_help.resolve_tooltip("gating.confirm_attestation"),
         )
+        target_session = str(job.get("session") or "")
+        preview_status, preview_code, _ = _resolve_t1_after_key_update(
+            identity, target_session
+        )
+        preview_data_fail = _job_data_check_failed(job_dir)
+        preview_requires_admin = (
+            preview_status not in ("pass", "warn") or preview_data_fail
+        )
+        if preview_requires_admin and not is_admin(user):
+            if preview_code == "identity_duplicate_session":
+                st.warning(
+                    "This T1w appears to duplicate another session. "
+                    "An administrator must review it before updating the stored identity key."
+                )
+            elif preview_data_fail:
+                st.warning(
+                    "DICOM identity/data checks failed. "
+                    "An administrator must review this job before updating the stored identity key."
+                )
+            else:
+                st.warning(
+                    "T1 image identity did not pass. "
+                    "An administrator must review this job before updating the stored identity key."
+                )
         st.caption(ui_help.inline_guidance("admin.update_identity_key"))
         if st.button(
             "Update identity key",
-            disabled=not (confirm and reason.strip()),
+            disabled=not (confirm and reason.strip())
+            or (preview_requires_admin and not is_admin(user)),
             key=f"identity_key_button_{key_suffix}",
             help=ui_help.resolve_tooltip("admin.update_identity_key"),
         ):
@@ -265,6 +356,27 @@ def _render_identity_key_update(
                     "Administrator or authorized identity reviewer access is required."
                 )
                 return
+            resolved, resolved_code, dup_ref_session = _resolve_t1_after_key_update(
+                identity, target_session
+            )
+            data_check_fail = _job_data_check_failed(job_dir)
+            if (resolved not in ("pass", "warn") or data_check_fail) and not is_admin(account):
+                if resolved_code == "identity_duplicate_session":
+                    st.error(
+                        "Administrator access is required to update the stored identity key "
+                        "for a possible duplicate session."
+                    )
+                elif data_check_fail:
+                    st.error(
+                        "Administrator access is required to update the stored identity key "
+                        "when DICOM identity/data checks failed."
+                    )
+                else:
+                    st.error(
+                        "Administrator access is required to update the stored identity key "
+                        "when the T1 image check did not pass."
+                    )
+                return
             new_hash = hashes.pop()
             registry_path = Path(project.identity_dir) / f"{subject}.json"
             old_hash = str(
@@ -284,19 +396,26 @@ def _render_identity_key_update(
                 },
                 mode=0o600,
             )
-            resolved = _status_from_score(
-                identity.get("best_score"),
-                identity.get("threshold_pass", 1.12),
-                identity.get("threshold_warn", 1.08),
-            )
             identity["status"] = resolved
-            identity["reason"] = (
-                f"Identity key updated by {account['username']}: "
-                f"{reason.strip()} "
-                f"Best NMI {float(identity.get('best_score') or 0):.3f}."
-            )
+            identity["code"] = resolved_code
+            if resolved_code == "identity_duplicate_session":
+                dup_label = dup_ref_session or "another session"
+                identity["reason"] = (
+                    f"Identity key updated by {account['username']}: {reason.strip()} "
+                    f"This T1w appears to duplicate {dup_label} "
+                    f"(Best NMI {float(identity.get('best_score') or 0):.3f}); "
+                    "duplicate session remains blocked."
+                )
+            else:
+                identity["reason"] = (
+                    f"Identity key updated by {account['username']}: "
+                    f"{reason.strip()} "
+                    f"Best NMI {float(identity.get('best_score') or 0):.3f}."
+                )
             atomic_write_json(job_paths(job_dir)["identity_json"], identity, mode=0o600)
             update_job(job_dir, t1_status=resolved, t1_best_score=identity.get("best_score"))
+            st.session_state.pop(f"ingest_dashboard_summary_{project.id}", None)
+            st.session_state.pop(f"identity_cases_{project.id}", None)
             st.success(f"Identity key updated. T1 status is now {resolved}.")
             st.rerun()
 
@@ -1577,6 +1696,7 @@ def render() -> None:
     allow_replace = st.checkbox(
         "Allow replacing existing BIDS files (backed up first)",
         value=False,
+        key=f"review_existing_opt_{selected}",
         help=ui_help.resolve_tooltip("gating.confirm_destructive_action"),
     )
     st.caption(
@@ -1593,7 +1713,10 @@ def render() -> None:
     except IngestValidationError as exc:
         target_error = str(exc)
 
-    open_identity_cases = required_identity_cases(project, str(job.get("job_id", selected)))
+    with st.spinner("Checking identity review status…"):
+        open_identity_cases = required_identity_cases(
+            project, str(job.get("job_id", selected))
+        )
     identity_override_reason = ""
     if open_identity_cases:
         st.error(

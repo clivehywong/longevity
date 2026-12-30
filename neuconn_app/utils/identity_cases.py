@@ -428,7 +428,7 @@ def build_identity_cases(
     """Derive cases from identity issues and the latest ledger state."""
 
     if summary is None:
-        summary = build_ingest_summary(project, job_id=job_id)
+        summary = build_ingest_summary(project, job_id=job_id, identity_only=True)
         if not job_id:
             summary = _include_current_identity_attempts(project, summary)
     grouped: Dict[str, List[Dict[str, Any]]] = {}
@@ -749,7 +749,7 @@ def required_identity_cases(
     for case_id, event in latest_by_case.items():
         if case_id in current_by_case:
             continue  # Open/current cases are handled by their recomputed status.
-        if event.get("evidence_sha") != current_sha:
+        if event.get("decision") == "set_aside" and event.get("evidence_sha") != current_sha:
             stale.append(
                 {
                     "case_id": case_id,

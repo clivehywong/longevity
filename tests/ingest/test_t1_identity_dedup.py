@@ -70,3 +70,32 @@ def test_normal_longitudinal_score_still_passes(monkeypatch):
     reference = Path("/tmp/bids/sub-921/ses-01/anat/sub-921_ses-01_run-01_T1w.nii.gz")
     result = _evaluate(monkeypatch, 1.31, reference, "ses-02")
     assert result.status == "pass"
+
+
+def test_worker_stored_key_check_preserves_duplicate_session():
+    from neuconn_app.ingest_worker import _apply_stored_identity_key_check
+    from utils.t1_identity import IdentityResult
+
+    reference = Path("/tmp/bids/sub-921/ses-01/anat/sub-921_ses-01_run-01_T1w.nii.gz")
+    duplicate = IdentityResult(
+        status="fail",
+        best_score=2.0,
+        pairs=[_pair(2.0, reference)],
+        reason="This T1w is identical to the ses-01 scan already in BIDS (NMI 2.000).",
+        code="identity_duplicate_session",
+    )
+    checked = _apply_stored_identity_key_check(duplicate, "old-hash", ["new-hash"])
+    assert checked.status == "fail"
+    assert checked.code == "identity_duplicate_session"
+    assert "duplicate" in checked.reason.lower() or "identical" in checked.reason.lower()
+
+    passing = IdentityResult(
+        status="pass",
+        best_score=1.25,
+        pairs=[_pair(1.25, reference)],
+        reason="Best NMI 1.250 >= pass threshold 1.120.",
+        code="",
+    )
+    warned = _apply_stored_identity_key_check(passing, "old-hash", ["new-hash"])
+    assert warned.status == "warn"
+    assert warned.code == "identity_stored_key_mismatch"
