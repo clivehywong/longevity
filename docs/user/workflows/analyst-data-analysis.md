@@ -61,7 +61,8 @@ python script/neuconn_users.py set-permissions --username <name> --permissions i
   applied. If the account was disabled, deleted or stripped of the capability
   after the page opened, the action is refused.
 - It grants nothing else: Settings, user management, BIDS recovery, ingest-job
-  cancel/re-ingest/retry and the overrides below stay administrator-only.
+  cancel/re-ingest/retry and committing despite unresolved identity cases
+  remain administrator-only.
 
 Overriding a **duplicate session** (`identity_duplicate_session`, NMI ≥ 1.98
 matching another session), a **failed or unavailable** T1 identity check
