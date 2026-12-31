@@ -378,9 +378,21 @@ def hydrate_config(raw: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """
 
     assert_document_structure(raw)
+    raw_paths = (raw or {}).get("paths")
+    explicit_path_keys = (
+        {
+            key
+            for key, value in raw_paths.items()
+            if not (key == "project_root" and value == "${project_root}")
+        }
+        if isinstance(raw_paths, Mapping)
+        else set()
+    )
     merged = merge_configs(_load_default_config(), dict(raw or {}))
     try:
-        hydrated = project_config.ensure_project_defaults(merged)
+        hydrated = project_config.ensure_project_defaults(
+            merged, explicit_path_keys=explicit_path_keys
+        )
         hydrated = expand_config_vars(hydrated)
         validate_config(hydrated)
     except (ValueError, TypeError, AttributeError, KeyError) as exc:
@@ -705,27 +717,44 @@ def expand_config_vars(config: Dict[str, Any]) -> Dict[str, Any]:
         flat: Dict[str, Any] = {}
         for key, value in d.items():
             if isinstance(value, str):
-                flat[key] = value
+                flat.setdefault(key, value)
                 if prefix:
-                    flat[f"{prefix}.{key}"] = value
+                    flat.setdefault(f"{prefix}.{key}", value)
             elif isinstance(value, dict):
-                flat.update(_flatten(value, key))
+                for nested_key, nested_val in _flatten(value, key).items():
+                    flat.setdefault(nested_key, nested_val)
         return flat
 
-    global_flat = _flatten(config)
+    global_flat: Dict[str, Any] = {}
+    max_string_len = 8192
+    max_total_bytes = 1_048_576
+    total_expanded_bytes = 0
 
     def expand_value(value: Any, local_context: Dict[str, Any]) -> Any:
+        nonlocal total_expanded_bytes
         if isinstance(value, str):
             def replace_var(match: re.Match[str]) -> str:
                 var_name = match.group(1)
-                if var_name in local_context:
+                token = match.group(0)
+                if var_name in local_context and local_context[var_name] != token:
                     return str(local_context[var_name])
-                if var_name in global_flat:
+                if var_name in global_flat and global_flat[var_name] != token:
                     return str(global_flat[var_name])
-                return os.environ.get(var_name, match.group(0))
+                return os.environ.get(var_name, token)
 
-            value = re.sub(r"\$\{(\w+)\}", replace_var, value)
-            return os.path.expanduser(value)
+            expanded = re.sub(r"\$\{(\w+)\}", replace_var, value)
+            if len(expanded) > max_string_len:
+                raise ValueError(
+                    f"Expanded configuration value exceeds {max_string_len} characters "
+                    "(possible recursive ${var} reference)."
+                )
+            total_expanded_bytes += len(expanded.encode("utf-8"))
+            if total_expanded_bytes > max_total_bytes:
+                raise ValueError(
+                    f"Expanded configuration exceeds {max_total_bytes} bytes "
+                    "(possible recursive ${var} reference)."
+                )
+            return os.path.expanduser(expanded)
 
         if isinstance(value, dict):
             return {k: expand_value(v, value) for k, v in value.items()}
@@ -735,9 +764,27 @@ def expand_config_vars(config: Dict[str, Any]) -> Dict[str, Any]:
 
         return value
 
-    result = expand_value(config, config)
-    global_flat = _flatten(result)
-    return expand_value(result, result)
+    # Expand to a bounded fixed point with cycle detection (seen states) and
+    # strict string/total byte caps so cyclic ${var} references fail loudly
+    # instead of inflating exponentially.
+    result = config
+    max_passes = 10
+    seen_snapshots = set()
+    for _ in range(max_passes):
+        total_expanded_bytes = 0
+        global_flat = _flatten(result)
+        next_result = expand_value(result, result)
+        if next_result == result:
+            return result
+        snapshot = json.dumps(next_result, sort_keys=True, default=str)
+        if snapshot in seen_snapshots:
+            raise ValueError("Cyclic ${var} reference detected in configuration.")
+        seen_snapshots.add(snapshot)
+        result = next_result
+    raise ValueError(
+        f"Configuration variable expansion did not converge within {max_passes} passes "
+        "(possible cyclic ${var} reference)."
+    )
 
 
 def dump_config_json(config: Dict[str, Any], output_path: str) -> None:

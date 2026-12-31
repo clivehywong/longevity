@@ -50,8 +50,9 @@ atlases:
 | Tian | subcortical |
 
 All are native to XCP-D outputs in `MNI152NLin6Asym` space. The project's own
-XCP-D runs additionally configure the custom datasets `LongevitySchaefer200` and
-`Tian` (`xcpd.<pipeline>.atlases`). In the app the atlas selector is **discovered
+XCP-D runs (`xcpd.<pipeline>.atlases`) configure these same five built-in
+atlases (`4S256Parcels`, `4S456Parcels`, `Glasser`, `Gordon`, `Tian`). In the
+app the atlas selector is **discovered
 from the available catalog**, not hardcoded, so the list you see reflects what the
 selected pipeline actually produced.
 
