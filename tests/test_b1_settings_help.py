@@ -178,14 +178,14 @@ def _parents(tree):
 
 
 def test_scope_has_28_high_risk_entries() -> None:
-    """26 pre-existing Settings controls, plus the two this stage added.
+    """26 pre-existing Settings controls + 2 resource/partition controls + 3 Users tab controls.
 
     Composition: 26 pre-existing + "Apply Resource Settings" (admin,
     admin.apply_section_settings) + "Discover Partitions" (external side
-    effect, side_effect.query_remote_partitions). Both new controls live in
-    settings_page.py, so both count here as well as in the global total.
+    effect, side_effect.query_remote_partitions) + Users tab controls
+    ("Reset user password", "Save user account", "Create user account").
     """
-    assert len(_entries()) == 28
+    assert len(_entries()) == 31
 
 
 def test_every_in_scope_high_risk_control_has_its_registered_canonical_help() -> None:
@@ -265,9 +265,9 @@ def test_no_remaining_noncanonical_inline_help_in_scope() -> None:
     ]
     assert not offenders, offenders
     # 142 pre-existing Settings controls plus the three conflict-safety
-    # controls this stage added (two typed confirmations and the explicit
-    # Reload control). All three carry an attached canonical key.
-    assert len(controls) == 145, len(controls)
+    # controls and 19 Users tab controls (reset password, edit account, create user).
+    # All carry an attached canonical key.
+    assert len(controls) == 164, len(controls)
 
 
 def test_no_real_range_ids_or_absolute_user_paths_in_scope() -> None:
@@ -637,7 +637,7 @@ def test_zero_settings_exceptions_remain() -> None:
 
 def test_every_settings_control_has_a_real_canonical_key() -> None:
     controls = _in_scope_controls()
-    assert len(controls) == 145, len(controls)
+    assert len(controls) == 164, len(controls)
     for control in controls:
         assert control.attached_canonical_key is not None, control.anchor()
         assert ui_help.has(control.attached_canonical_key), control.anchor()
@@ -684,10 +684,10 @@ def test_b2_new_canonical_entry_is_accurate() -> None:
 
 
 def test_b2_did_not_disturb_the_28_high_risk_controls() -> None:
-    assert len(_entries()) == 28
+    assert len(_entries()) == 31
     controls = _in_scope_controls()
     high_risk = [c for c in controls if c.risk_families]
-    assert len(high_risk) == 28
+    assert len(high_risk) == 31
     for control in high_risk:
         assert control.attached_canonical_key == control.canonical_help_key, (
             control.anchor()
@@ -719,3 +719,21 @@ def test_b2_path_fields_use_the_path_key_and_not_the_option_key() -> None:
     text = (REPO_ROOT / SOURCE).read_text(encoding="utf-8")
     assert 'ui_help.resolve_tooltip("control.enter_path")' in text
     assert 'ui_help.resolve_tooltip("control.display_derived_path")' in text
+
+
+def test_users_tab_high_risk_keys_state_immediate_account_writes() -> None:
+    """Users tab mutations write to the accounts file immediately, not YAML Save."""
+    keys = [a["canonical_help_key"] for a in _entries()]
+    for key in (
+        "admin.reset_user_password",
+        "admin.update_user_account",
+        "admin.create_user_account",
+    ):
+        assert keys.count(key) == 1, (key, keys.count(key))
+        entry = ui_help.get(key)
+        assert entry.tooltip.strip(), key
+        assert "docs/" not in entry.tooltip, key
+        assert "http" not in entry.tooltip, key
+        assert "immediately" in entry.consequence.lower(), key
+        assert "does not require save configuration" in entry.consequence.lower(), key
+        assert "docs/" in entry.documentation, key

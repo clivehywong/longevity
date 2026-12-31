@@ -1112,11 +1112,12 @@
         "updated configuration files",
         "configuration exports"
       ],
-      "purpose": "Edit project, path, tool, ROI and profile configuration.",
+      "purpose": "Edit project, path, tool, ROI, profile configuration and manage user accounts.",
       "side_effects": [
         "rewrites configuration files",
         "resets sections to defaults",
-        "adds, updates and deletes ROI and profile definitions"
+        "adds, updates and deletes ROI and profile definitions",
+        "writes user accounts and password hashes to the accounts file"
       ],
       "source_path": "neuconn_app/pages_settings/settings_page.py"
     }

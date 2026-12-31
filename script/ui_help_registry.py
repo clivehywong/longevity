@@ -551,6 +551,10 @@ RISK_PATTERNS: dict[str, tuple[str, ...]] = {
         r"\bdelete profile\b",
         r"\badd exclusion rule\b",
         r"\bupdate identity key\b",
+        r"\bchange my password\b",
+        r"\breset user password\b",
+        r"\bsave user account\b",
+        r"\bcreate user account\b",
     ),
     "external_side_effect": (
         r"\bsubmit\b",
@@ -788,6 +792,10 @@ KEY_RULES: tuple[tuple[str, str], ...] = (
     (r"\bsign out\b", "admin.sign_out"),
     (r"(?<![\w-])sign in\b", "admin.sign_in"),
     (r"\bupdate identity key\b", "admin.update_identity_key"),
+    (r"^change my password\b", "admin.change_own_password"),
+    (r"^reset user password\b", "admin.reset_user_password"),
+    (r"^save user account\b", "admin.update_user_account"),
+    (r"^create user account\b", "admin.create_user_account"),
     (r"\badd exclusion rule\b", "admin.add_exclusion_rule"),
     (r"\b(add|save|update)\b.*\b(roi|profile)\b", "admin.save_definition"),
     (
@@ -1262,13 +1270,14 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
     },
     # --- Settings ---------------------------------------------------------
     "custom/settings": {
-        "purpose": "Edit project, path, tool, ROI and profile configuration.",
+        "purpose": "Edit project, path, tool, ROI, profile configuration and manage user accounts.",
         "inputs": ["configuration files", "user edits"],
         "outputs": ["updated configuration files", "configuration exports"],
         "side_effects": [
             "rewrites configuration files",
             "resets sections to defaults",
             "adds, updates and deletes ROI and profile definitions",
+            "writes user accounts and password hashes to the accounts file",
         ],
         "documentation_key": "page.settings",
     },

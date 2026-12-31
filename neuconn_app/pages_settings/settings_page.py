@@ -405,7 +405,7 @@ def render():
     staged_slot = st.container()
 
     # Create tabs for organization
-    tab_project, tab_paths, tab_hpc, tab_software, tab_analysis, tab_roi, tab_qc, tab_actions = st.tabs([
+    tab_project, tab_paths, tab_hpc, tab_software, tab_analysis, tab_roi, tab_qc, tab_actions, tab_users = st.tabs([
         "Project",
         "Paths",
         "HPC Settings",
@@ -413,7 +413,8 @@ def render():
         "Analysis Parameters",
         "ROI Config",
         "QC Profiles",
-        "Import/Export"
+        "Import/Export",
+        "Users",
     ])
 
     # Track if any changes were made
@@ -442,6 +443,9 @@ def render():
 
     with tab_actions:
         render_import_export(config, config_path, default_config_path)
+
+    with tab_users:
+        render_user_management()
 
     # Save button (always visible at bottom)
     st.markdown("---")
@@ -2415,3 +2419,345 @@ def render_import_export(config: Dict, config_path: Path, default_config_path: P
         st.markdown(f"**Default Config:**  \n`{default_config_path}`")
         if default_config_path.exists():
             st.caption("Used as template for new projects")
+
+
+def render_user_management(auth: Dict[str, Any] | None = None) -> None:
+    """Administrator-only user account and password management tab."""
+    import hashlib
+    from utils.auth import (
+        VALID_PERMISSIONS,
+        VALID_ROLES,
+        _queue_refresh_current_session_password_cookie,
+        admin_create_user,
+        admin_reset_password,
+        admin_update_user,
+        current_account,
+        current_user,
+        is_admin,
+        list_user_summaries,
+    )
+    from utils.projects import auth_settings, load_projects
+
+    st.subheader("User Accounts")
+    auth = dict(auth) if auth is not None else auth_settings()
+    actor = current_user()
+    fresh_actor = current_account(auth, actor["username"]) if actor else None
+    if not is_admin(fresh_actor):
+        st.error("Administrator access required.")
+        return
+
+    st.info(
+        "Changes on this tab write immediately to the user accounts file and "
+        "do not require Save Configuration below."
+    )
+
+    flash = st.session_state.pop("_settings_users_flash", None)
+    if flash:
+        level, msg = flash
+        if level == "success":
+            st.success(msg)
+        elif level == "warning":
+            st.warning(msg)
+        else:
+            st.error(msg)
+
+    try:
+        summaries = list_user_summaries(auth)
+    except Exception as exc:
+        st.error(f"Could not read user accounts: {exc}")
+        return
+    if not summaries:
+        st.error("No user accounts could be loaded.")
+        return
+
+    try:
+        project_ids = sorted(load_projects().keys())
+    except Exception:
+        project_ids = []
+
+    table_rows = []
+    for row in summaries:
+        if row["disabled"]:
+            status_label = "disabled"
+        elif row["locked"]:
+            status_label = "locked"
+        elif not row["role_valid"]:
+            status_label = "invalid role"
+        elif not row.get("projects_valid", True):
+            status_label = "invalid projects"
+        else:
+            status_label = "active"
+        table_rows.append(
+            {
+                "Username": row["username"],
+                "Display Name": row["display_name"],
+                "Role": row["role"] or "(missing)",
+                "Projects": ", ".join(row["projects"]),
+                "Permissions": ", ".join(row["permissions"]),
+                "Status": status_label,
+                "Last Login": row["last_login_at"],
+            }
+        )
+    st.dataframe(table_rows, width="stretch", hide_index=True)
+
+    summary_by_name = {row["username"]: row for row in summaries}
+    usernames = list(summary_by_name.keys())
+
+    def _row_revision(row: Dict[str, Any]) -> str:
+        return hashlib.sha256(
+            json.dumps(row, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+
+    st.markdown("---")
+    st.markdown("### Reset User Password")
+    with st.form("settings_users_reset_pw_form", clear_on_submit=True):
+        reset_target = st.selectbox(
+            "Select user for password reset",
+            usernames,
+            key="settings_users_reset_target",
+            help=ui_help.resolve_tooltip("control.select_user_account"),
+        )
+        reset_pw = st.text_input(
+            "New password",
+            type="password",
+            autocomplete="new-password",
+            key="settings_users_reset_pw",
+            help=ui_help.resolve_tooltip("control.enter_password"),
+        )
+        reset_pw_rep = st.text_input(
+            "Repeat new password",
+            type="password",
+            autocomplete="new-password",
+            key="settings_users_reset_pw_rep",
+            help=ui_help.resolve_tooltip("control.enter_password"),
+        )
+        st.caption(ui_help.inline_guidance("admin.reset_user_password"))
+        reset_submitted = st.form_submit_button(
+            "Reset user password",
+            type="primary",
+            key="settings_users_reset_pw_btn",
+            help=ui_help.resolve_tooltip("admin.reset_user_password"),
+        )
+    if reset_submitted:
+        if not reset_pw:
+            st.error("Enter a new password before resetting.")
+        elif reset_pw != reset_pw_rep:
+            st.error("New passwords do not match.")
+        else:
+            audit_errors: list[str] = []
+            try:
+                new_pw_hash = admin_reset_password(
+                    auth,
+                    actor_username=fresh_actor["username"],
+                    target_username=reset_target,
+                    new_password=reset_pw,
+                    audit_errors=audit_errors,
+                )
+            except (PermissionError, ValueError, KeyError, OSError, TimeoutError) as exc:
+                st.error(str(exc))
+            else:
+                notes: list[str] = []
+                level = "success"
+                if reset_target == fresh_actor["username"]:
+                    refreshed = _queue_refresh_current_session_password_cookie(
+                        auth,
+                        reset_target,
+                        expected_password_hash=new_pw_hash,
+                    )
+                    if not refreshed:
+                        level = "warning"
+                        notes.append(
+                            "this browser's persistent session could not be refreshed; please sign in again"
+                        )
+                if audit_errors:
+                    level = "warning"
+                    notes.append("audit log write failed: " + "; ".join(audit_errors))
+                msg = f"Password updated for {reset_target}."
+                if notes:
+                    msg += " Note: " + "; ".join(notes) + "."
+                st.session_state.pop("_settings_users_loaded_target", None)
+                st.session_state["_settings_users_flash"] = (level, msg)
+                st.rerun()
+
+    st.markdown("---")
+    st.markdown("### Edit User Account")
+    edit_target = st.selectbox(
+        "Select user to edit",
+        usernames,
+        key="settings_users_edit_target",
+        help=ui_help.resolve_tooltip("control.select_user_account"),
+    )
+    target_row = summary_by_name[edit_target]
+    if not target_row.get("role_valid", True):
+        st.warning(
+            f"Account '{edit_target}' has an invalid stored role "
+            f"({target_row.get('role')!r}). Saving here sets a valid role."
+        )
+    if not target_row.get("projects_valid", True):
+        st.warning(
+            f"Account '{edit_target}' has an invalid stored project assignment. "
+            "Saving here replaces it with the selected project list."
+        )
+
+    if st.session_state.get("_settings_users_loaded_target") != edit_target:
+        st.session_state["settings_users_edit_display"] = target_row["display_name"]
+        st.session_state["settings_users_edit_role"] = (
+            target_row["role"] if target_row.get("role") in VALID_ROLES else "ra"
+        )
+        st.session_state["settings_users_edit_projects"] = list(target_row["projects"])
+        st.session_state["settings_users_edit_perms"] = list(target_row["permissions"])
+        st.session_state["settings_users_edit_disabled"] = bool(target_row["disabled"])
+        st.session_state["settings_users_edit_lift_lockout"] = False
+        st.session_state["_settings_users_loaded_target"] = edit_target
+        st.session_state["_settings_users_loaded_revision"] = _row_revision(target_row)
+
+    edit_project_options = sorted(set(project_ids) | set(target_row["projects"]))
+    with st.form("settings_users_edit_form", clear_on_submit=False):
+        edit_display = st.text_input(
+            "Display name",
+            key="settings_users_edit_display",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        edit_role = st.selectbox(
+            "Role",
+            list(VALID_ROLES),
+            key="settings_users_edit_role",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        edit_projects = st.multiselect(
+            "Assigned projects",
+            edit_project_options,
+            key="settings_users_edit_projects",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        edit_perms = st.multiselect(
+            "Permissions",
+            list(VALID_PERMISSIONS),
+            key="settings_users_edit_perms",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        edit_disabled = st.checkbox(
+            "Account disabled",
+            key="settings_users_edit_disabled",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        edit_lift_lockout = st.checkbox(
+            "Lift login lockout",
+            key="settings_users_edit_lift_lockout",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        st.caption(ui_help.inline_guidance("admin.update_user_account"))
+        edit_submitted = st.form_submit_button(
+            "Save user account",
+            key="settings_users_save_btn",
+            help=ui_help.resolve_tooltip("admin.update_user_account"),
+        )
+    if edit_submitted:
+        loaded_rev = st.session_state.get("_settings_users_loaded_revision")
+        if loaded_rev and loaded_rev != _row_revision(target_row):
+            st.session_state.pop("_settings_users_loaded_target", None)
+            st.session_state["_settings_users_flash"] = (
+                "warning",
+                f"Account '{edit_target}' changed on disk before your save. "
+                "Reloaded the latest values; review and save again.",
+            )
+            st.rerun()
+        audit_errors = []
+        try:
+            admin_update_user(
+                auth,
+                actor_username=fresh_actor["username"],
+                target_username=edit_target,
+                display_name=edit_display,
+                role=edit_role,
+                projects=list(edit_projects),
+                permissions=list(edit_perms),
+                disabled=bool(edit_disabled),
+                lift_lockout=bool(edit_lift_lockout),
+                audit_errors=audit_errors,
+            )
+        except (PermissionError, ValueError, KeyError, OSError, TimeoutError) as exc:
+            st.error(str(exc))
+        else:
+            level = "warning" if audit_errors else "success"
+            msg = f"Updated account settings for {edit_target}."
+            if audit_errors:
+                msg += " Note: audit log write failed: " + "; ".join(audit_errors) + "."
+            st.session_state.pop("_settings_users_loaded_target", None)
+            st.session_state["_settings_users_flash"] = (level, msg)
+            st.rerun()
+
+    st.markdown("---")
+    st.markdown("### Create New User")
+    with st.form("settings_users_create_form", clear_on_submit=True):
+        create_username = st.text_input(
+            "New username",
+            key="settings_users_create_username",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        create_display = st.text_input(
+            "New display name",
+            key="settings_users_create_display",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        create_role = st.selectbox(
+            "New user role",
+            list(VALID_ROLES),
+            index=list(VALID_ROLES).index("ra"),
+            key="settings_users_create_role",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        create_projects = st.multiselect(
+            "Initial projects",
+            project_ids,
+            key="settings_users_create_projects",
+            help=ui_help.resolve_tooltip("control.edit_user_field"),
+        )
+        create_pw = st.text_input(
+            "Initial password",
+            type="password",
+            autocomplete="new-password",
+            key="settings_users_create_pw",
+            help=ui_help.resolve_tooltip("control.enter_password"),
+        )
+        create_pw_rep = st.text_input(
+            "Repeat initial password",
+            type="password",
+            autocomplete="new-password",
+            key="settings_users_create_pw_rep",
+            help=ui_help.resolve_tooltip("control.enter_password"),
+        )
+        st.caption(ui_help.inline_guidance("admin.create_user_account"))
+        create_submitted = st.form_submit_button(
+            "Create user account",
+            key="settings_users_create_btn",
+            help=ui_help.resolve_tooltip("admin.create_user_account"),
+        )
+    if create_submitted:
+        if not create_username.strip() or not create_pw:
+            st.error("Enter both a username and an initial password.")
+        elif create_pw != create_pw_rep:
+            st.error("Initial passwords do not match.")
+        else:
+            audit_errors = []
+            try:
+                created = admin_create_user(
+                    auth,
+                    actor_username=fresh_actor["username"],
+                    username=create_username,
+                    password=create_pw,
+                    role=create_role,
+                    projects=list(create_projects),
+                    display_name=create_display,
+                    audit_errors=audit_errors,
+                )
+            except (PermissionError, ValueError, OSError, TimeoutError) as exc:
+                st.error(str(exc))
+            else:
+                level = "warning" if audit_errors else "success"
+                msg = f"Created user account {created['username']}."
+                if audit_errors:
+                    msg += " Note: audit log write failed: " + "; ".join(audit_errors) + "."
+                st.session_state.pop("_settings_users_loaded_target", None)
+                st.session_state["_settings_users_flash"] = (level, msg)
+                st.rerun()
