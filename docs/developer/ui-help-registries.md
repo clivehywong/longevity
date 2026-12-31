@@ -236,7 +236,8 @@ New canonical entries added: `destructive.stop_pipeline_run`,
 
 **Force-enable split.** The persisted `⚡ Force Enable Download` control
 (`01_hpc_submit.py:1550`) calls `_save_state_to_disk`, so a reload does **not**
-clear it; the four `Administrator override: …` checkboxes
+clear it; the three `Identity reviewer override: …` checkboxes and the
+`Administrator override: commit despite unresolved identity cases` checkbox
 (`02_review_commit.py:1430`, `1440`, `1448`, `1493`) are session-only and write
 nothing. A single key could not describe both, so `gating.force_enable` is
 removed and replaced by:
@@ -247,7 +248,7 @@ removed and replaced by:
 | `gating.force_enable_session` | `02_review_commit.py:1430/1440/1448/1493` | action available, **nothing is written to disk** | reload the page |
 
 Rules: `(?<![\w-])force\b[^.]{0,40}\benable\b[^.]{0,40}\bdownload\b` and
-`(?<![\w-])administrator override\b`. Both mappings and both texts are pinned by
+`(?<![\w-])(administrator|identity reviewer) override\b`. Both mappings and both texts are pinned by
 `test_force_enable_split_is_pinned_to_the_right_controls`,
 `test_force_enable_controls_in_the_registry_use_the_split_keys`,
 `test_force_enable_persisted_text_states_the_stored_write` and

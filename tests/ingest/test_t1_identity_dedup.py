@@ -99,3 +99,29 @@ def test_worker_stored_key_check_preserves_duplicate_session():
     warned = _apply_stored_identity_key_check(passing, "old-hash", ["new-hash"])
     assert warned.status == "warn"
     assert warned.code == "identity_stored_key_mismatch"
+
+    low = IdentityResult(
+        status="fail",
+        best_score=1.01,
+        pairs=[_pair(1.01, reference)],
+        reason="Best NMI 1.010 < fail threshold 1.080.",
+        code="identity_t1_low",
+    )
+    low_checked = _apply_stored_identity_key_check(low, "old-hash", ["new-hash"])
+    assert low_checked.status == "fail"
+    assert low_checked.code == "identity_stored_key_mismatch"
+    assert "authorized identity reviewer" in low_checked.reason
+
+    unavailable = IdentityResult(
+        status="unavailable",
+        best_score=None,
+        pairs=[],
+        reason="T1 identity registration could not be completed.",
+        code="identity_t1_unavailable",
+    )
+    unavail_checked = _apply_stored_identity_key_check(
+        unavailable, "old-hash", ["new-hash"]
+    )
+    assert unavail_checked.status == "unavailable"
+    assert unavail_checked.code == "identity_stored_key_mismatch"
+    assert "authorized identity reviewer" in unavail_checked.reason

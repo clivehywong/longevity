@@ -36,8 +36,8 @@ Two rules that shape everything below:
 | Analysis job control: HPC submission, cancelling a queued or running job, remote cleanup of that pipeline's outputs | yes, where the page offers it — see the safeguards below |
 | dMRI Analysis and Comparison categories | visible where the project exposes them |
 | Settings, user management, Pipeline Builder | no |
-| Administrator overrides (identity/T1/DICOM override, recovery, not-expected/restore, exclusion-rule management, cancel/re-ingest/retry of an **ingest** job) | no |
-| Confirming a strong identity conflict, or adopting a stored identity key after a mismatch | only with the explicit `identity_confirm` capability — the analyst role alone is not enough |
+| Administrator overrides (committing despite unresolved identity cases, recovery, not-expected/restore, exclusion-rule management, cancel/re-ingest/retry of an **ingest** job) | no |
+| Confirming a strong identity conflict, adopting a stored identity key, or committing with an explicit audited override for duplicate-session/failed/unavailable T1 or failed DICOM `data_checks` | only with the explicit `identity_confirm` capability — the analyst role alone is not enough |
 | Data QC **Move Selected to Excluded** / **Restore**, and editing participant metadata | no — administrator-only |
 
 An analyst is an RA-level ingest/QC account **plus** the analysis categories.
@@ -63,16 +63,20 @@ python script/neuconn_users.py set-permissions --username <name> --permissions i
 - It grants nothing else: Settings, user management, BIDS recovery, ingest-job
   cancel/re-ingest/retry and the overrides below stay administrator-only.
 
-Overriding a **failed or unavailable** T1 identity check, overriding a failed
-DICOM data check, and committing despite unresolved identity cases remain
-administrator-only, even with `identity_confirm`. Non-admin accounts (even with
-`identity_confirm`) also **cannot** update the stored identity key or commit
-when T1 detects a duplicate session (`identity_duplicate_session`, NMI ≥ 1.98
-matching another session), when T1 NMI fails (`identity_t1_low`) or is
-missing/unavailable (when T1 is missing/unavailable, the key-update panel is not
-shown for anyone and administrators use the commit-area override instead), or
-when DICOM `data_checks` failed (for example, `PatientID` mismatch) — those
-cases require administrator review/override.
+Overriding a **duplicate session** (`identity_duplicate_session`, NMI ≥ 1.98
+matching another session), a **failed or unavailable** T1 identity check
+(`identity_t1_low` / `identity_t1_unavailable`; when T1 is missing/unavailable,
+the key-update panel is not shown for anyone — authorized identity reviewers use
+the commit-area T1-unavailable override instead), or failing DICOM `data_checks`
+(for example, `PatientID` mismatch) is open to administrators **and** valid,
+enabled accounts granted `identity_confirm`, with an explicit confirmation
+checkbox and non-PHI reason (audited in `commit_overrides.jsonl`,
+`manifest.json`, and `auth.jsonl`). Detection is never weakened:
+duplicate-session and low-NMI failures remain active. Plain RAs and analysts
+**without** `identity_confirm` remain strictly blocked on both UI and backend.
+Committing despite unresolved identity cases (**Administrator override: commit
+despite unresolved identity cases**) remains strictly administrator-only, even
+with `identity_confirm`.
 
 ### Analysis job control and its safeguards
 
@@ -102,9 +106,11 @@ around them:
 
 - changing project paths, HPC connection settings or software images (Settings);
 - creating or editing accounts, roles and project assignments;
-- overriding a failed or unavailable T1/DICOM identity check;
-- granting the `identity_confirm` capability, or adopting a stored identity key
-  after a mismatch when your account does not carry that capability;
+- committing despite unresolved identity cases (administrator-only even with
+  `identity_confirm`);
+- granting the `identity_confirm` capability, or overriding duplicate/failed/
+  unavailable T1 checks, failing DICOM `data_checks`, or adopting a stored
+  identity key when your account does not carry that capability;
 - BIDS recovery, marking a session not-expected, restoring an expected session;
 - editing ingest exclusion rules;
 - cancelling, re-ingesting or retrying an **ingest** job;

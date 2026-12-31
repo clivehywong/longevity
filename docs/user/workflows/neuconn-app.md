@@ -44,10 +44,15 @@ Longevity are placeholders today.
 A non-administrator account may also carry the optional `identity_confirm`
 capability (set by an administrator with
 `python script/neuconn_users.py set-permissions --username <name> --permissions identity_confirm`).
-It allows confirming a strong identity conflict in Data Ingest and updating a
-subject's stored DICOM identity key, without granting Settings, user management,
-BIDS recovery, ingest-job cancel/re-ingest/retry or any other administrator-only
-action. The user must sign out and sign back in after the change.
+It allows confirming a strong identity conflict in Data Ingest, updating a
+subject's stored DICOM identity key, and committing with an explicit
+confirmation checkbox and non-PHI override reason (audited in
+`commit_overrides.jsonl`, `manifest.json`, and `auth.jsonl`) for duplicate
+sessions, failed/unavailable T1 checks, or failed DICOM `data_checks`, without
+granting Settings, user management, BIDS recovery, ingest-job
+cancel/re-ingest/retry, committing despite unresolved identity cases, or any
+other administrator-only action. The user must sign out and sign back in after
+the change.
 
 Two rules apply to that capability:
 
@@ -63,16 +68,19 @@ starts a page run. If your account was disabled, deleted or left without a valid
 role in the meantime, the session is dropped, the change is recorded in the
 audit log, and you are returned to the sign-in form.
 
-Overriding a **failed or unavailable** T1 identity check, overriding a failed
-DICOM data check, and committing despite unresolved identity cases remain
-administrator-only. Non-admin accounts (even with `identity_confirm`) also
-**cannot** update the stored identity key or commit when T1 detects a duplicate
-session (`identity_duplicate_session`, NMI ≥ 1.98 matching another session),
-when T1 NMI fails (`identity_t1_low`) or is missing/unavailable (when T1 is
-missing/unavailable, the key-update panel is not shown for anyone and
-administrators use the commit-area override instead), or when DICOM
-`data_checks` failed (for example, `PatientID` mismatch) — those cases require
-administrator review/override.
+Overriding a **duplicate session** (`identity_duplicate_session`, NMI ≥ 1.98
+matching another session), a **failed or unavailable** T1 identity check
+(`identity_t1_low` / `identity_t1_unavailable`; when T1 is missing/unavailable,
+the key-update panel is not shown for anyone — authorized identity reviewers use
+the commit-area T1-unavailable override instead), or failing DICOM `data_checks`
+(for example, `PatientID` mismatch) is open to administrators **and** valid,
+enabled accounts granted `identity_confirm`, with an explicit confirmation
+checkbox and non-PHI reason. Detection is never weakened: duplicate-session and
+low-NMI failures remain active. Plain RAs and analysts **without**
+`identity_confirm`, disabled accounts, and stale-session demotions remain
+strictly blocked on both UI and backend. Committing despite unresolved identity
+cases (**Administrator override: commit despite unresolved identity cases**)
+remains strictly administrator-only.
 
 **Uncommit** is not an administrator-only action: a project-authorized `ra`,
 `analyst` or `admin` may uncommit after the preview and typed confirmation. The

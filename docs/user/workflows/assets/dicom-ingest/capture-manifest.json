@@ -2289,15 +2289,13 @@
         "identity_stored_key_mismatch",
         "identity_dicom_key_mismatch",
         "DICOM identity hash differs from the stored key",
-        "This T1w appears to duplicate another session. An administrator must review it before updating the stored identity key.",
-        "DICOM identity/data checks failed. An administrator must review this job before updating the stored identity key.",
-        "T1 image identity did not pass. An administrator must review this job before updating the stored identity key.",
-        "Administrator access is required to update the stored identity key for a possible duplicate session.",
-        "Administrator access is required to update the stored identity key when DICOM identity/data checks failed.",
-        "Administrator access is required to update the stored identity key when the T1 image check did not pass."
+        "This T1w appears to duplicate another session. Updating the stored identity key keeps the duplicate-session failure active; an explicit audited override is still required to commit.",
+        "DICOM identity/data checks failed. Updating the stored identity key does not clear the DICOM check failure; an explicit audited override is still required to commit.",
+        "T1 image identity did not pass. Updating the stored identity key keeps the T1 failure active; an explicit audited override is still required to commit.",
+        "Your account is no longer authorized to update a stored identity key in this project. Sign in again or ask an administrator."
       ],
       "disposition": "documented",
-      "role": "identity reviewer (administrator, or valid enabled RA/analyst granted identity_confirm) when Best NMI is in the pass or warn band (even if the badge shows Fail or Warn due to the key mismatch) and DICOM data_checks pass; administrator-only otherwise",
+      "role": "identity reviewer (administrator, or valid enabled RA/analyst granted identity_confirm); plain RAs/analysts without identity_confirm remain blocked on both UI and backend",
       "block_effect": "an open identity case blocks commit",
       "guide_anchor": "#identity-metadata-mismatch",
       "capture_ids": [
@@ -2315,14 +2313,14 @@
         "identity_t1_unavailable",
         "identity_duplicate_session",
         "T1 identity is in the warning band. Inspect the overlay before importing.",
-        "T1 identity could not be computed. Administrator review is required.",
-        "T1 identity failed. Import is blocked unless an administrator overrides it.",
+        "T1 identity could not be computed. Administrator or authorized identity reviewer review is required.",
+        "T1 identity failed. Import is blocked unless an administrator or authorized identity reviewer overrides it.",
         "T1 identity failed. Commit is blocked.",
         "T1 identity is unavailable.",
         "T1 identity is in the warning band. Confirm that you inspected the overlay."
       ],
       "disposition": "documented",
-      "role": "RA or admin (administrator required for overrides and for stored-key updates on duplicate-session NMI >= 1.98 or low T1; when T1 is unavailable the key-update panel is not shown for anyone and administrators use the commit-area override)",
+      "role": "RA or admin (administrator or enabled identity_confirm reviewer required for explicit audited overrides and for stored-key updates on duplicate-session NMI >= 1.98, low T1, or failing DICOM data_checks; when T1 is unavailable the key-update panel is not shown for anyone and authorized reviewers use the commit-area override)",
       "block_effect": "a failed or unavailable T1 identity blocks commit",
       "guide_anchor": "#t1-identity-score",
       "capture_ids": [
@@ -2628,14 +2626,14 @@
       "area": "mapping",
       "source": "neuconn_app/utils/bids_commit.py",
       "symptoms": [
-        "T1 identity check failed; administrator override required.",
-        "T1 identity check unavailable; administrator override required.",
-        "DICOM identity check failed; administrator override required.",
+        "T1 identity check failed; administrator or authorized identity reviewer override required.",
+        "T1 identity check unavailable; administrator or authorized identity reviewer override required.",
+        "DICOM identity check failed; administrator or authorized identity reviewer override required.",
         "DICOM identity/data checks failed. Commit is blocked.",
         "Cannot register multiple DICOM patient identities for one subject. Resolve the identity review before committing."
       ],
       "disposition": "documented",
-      "role": "RA or admin (administrator required for overrides and for stored-key updates on duplicate-session NMI >= 1.98 or low T1; when T1 is unavailable the key-update panel is not shown for anyone and administrators use the commit-area override)",
+      "role": "RA or admin (administrator or enabled identity_confirm reviewer required for explicit audited overrides and for stored-key updates on duplicate-session NMI >= 1.98, low T1, or failing DICOM data_checks; when T1 is unavailable the key-update panel is not shown for anyone and authorized reviewers use the commit-area override; committing despite unresolved identity cases remains administrator-only)",
       "block_effect": "blocks commit",
       "guide_anchor": "#t1-identity-score",
       "capture_ids": [

@@ -17,10 +17,15 @@ Roles:
              a project exposes; no administrator-only privilege
 
 Capabilities (optional, per user):
-    identity_confirm  confirm strong identity conflicts and update a subject's
-                      stored DICOM identity key; grants no other administrator
-                      privilege — it does not grant Settings, user management or
-                      any other administrator-only action
+    identity_confirm  confirm strong identity conflicts, update a subject's
+                      stored DICOM identity key, and commit with explicit
+                      audited overrides for duplicate sessions, failed or
+                      unavailable T1 checks, or failed DICOM data checks;
+                      grants no other administrator privilege — it does not
+                      grant Settings, user management, BIDS recovery,
+                      ingest-job cancel/re-ingest/retry, committing despite
+                      unresolved identity cases, or any other
+                      administrator-only action
 """
 
 from __future__ import annotations

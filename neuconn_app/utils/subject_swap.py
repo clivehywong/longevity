@@ -178,7 +178,7 @@ def apply_subject_swap(project: Project, plan: Dict[str, Any], actor: str) -> Di
                             job_dir,
                             planned["new_subject"],
                             planned["new_session"],
-                            "Subject assignment swapped; administrator review is required before commit.",
+                            "Subject assignment swapped; administrator or authorized identity reviewer review is required before commit.",
                         )
                         checks = _refresh_data_checks(
                             project, job_dir, planned["new_subject"]

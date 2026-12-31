@@ -1345,7 +1345,7 @@ def test_force_enable_persisted_text_states_the_stored_write() -> None:
 
 
 def test_force_enable_session_text_restores_reload_to_clear() -> None:
-    """The four Administrator override checkboxes write nothing to disk."""
+    """The four override checkboxes write nothing to disk."""
     recovery = ui_help.resolve_recovery("gating.force_enable_session")
     assert "reload the page" in recovery.lower(), recovery
     assert "persist" not in recovery.lower(), recovery
@@ -1367,9 +1367,9 @@ def test_force_enable_split_is_pinned_to_the_right_controls(registry) -> None:
     assert registry._select_key(persisted) == "gating.force_enable_persisted"
 
     for label in (
-        "Administrator override: import despite T1 identity failure",
-        "Administrator override: T1 identity check unavailable",
-        "Administrator override: import despite DICOM data-check failure",
+        "Identity reviewer override: import despite T1 identity failure",
+        "Identity reviewer override: T1 identity check unavailable",
+        "Identity reviewer override: import despite DICOM data-check failure",
         "Administrator override: commit despite unresolved identity cases",
     ):
         control = registry.Control(
@@ -1400,9 +1400,9 @@ def test_force_enable_controls_in_the_registry_use_the_split_keys() -> None:
     assert len(session) == 4, session
     # Anchored by label, not line: attaching help/captions shifts line numbers.
     assert {action["anchor"]["label"] for action in session} == {
-        "Administrator override: import despite T1 identity failure",
-        "Administrator override: T1 identity check unavailable",
-        "Administrator override: import despite DICOM data-check failure",
+        "Identity reviewer override: import despite T1 identity failure",
+        "Identity reviewer override: T1 identity check unavailable",
+        "Identity reviewer override: import despite DICOM data-check failure",
         "Administrator override: commit despite unresolved identity cases",
     }, [action["anchor"] for action in session]
     assert all(

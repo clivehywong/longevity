@@ -466,7 +466,7 @@ def test_identity_key_update_resolves_legacy_fail_and_allows_ra_commit(
     assert manifest["targets"]
 
 
-def test_duplicate_session_with_stored_key_mismatch_blocked_for_ra(
+def test_duplicate_session_with_stored_key_mismatch_keeps_fail_and_allows_identity_confirm_key_update(
     temp_project, tmp_path
 ):
     import pytest
@@ -476,6 +476,8 @@ def test_duplicate_session_with_stored_key_mismatch_blocked_for_ra(
     auth = auth_settings()
     create_user(auth, "ra1", PASSWORD, role="ra", projects=["longevity"])
     set_permissions(auth, "ra1", ["identity_confirm"])
+    create_user(auth, "ra_plain", PASSWORD, role="ra", projects=["longevity"])
+    create_user(auth, "analyst_plain", PASSWORD, role="analyst", projects=["longevity"])
     create_user(auth, "admin1", PASSWORD, role="admin", projects=["longevity"])
     ref_path = (
         temp_project.bids_dir / SUBJECT / "ses-01" / "anat" / f"{SUBJECT}_ses-01_run-01_T1w.nii.gz"
@@ -489,15 +491,47 @@ def test_duplicate_session_with_stored_key_mismatch_blocked_for_ra(
         "reason": (
             "DICOM identity hash differs from the stored key "
             "(possible name spelling/ID change). T1 image check did not pass; "
-            "administrator review required."
+            "administrator or authorized identity reviewer review required."
         ),
         "pairs": [{"reference_t1": str(ref_path), "score": 2.0}],
     }
     job = _committable_key_mismatch_job(temp_project, identity, session="ses-02")
     registry = Path(temp_project.identity_dir) / f"{SUBJECT}.json"
-    key = Path(job).name
 
-    # Non-admin RA with identity_confirm sees warning and disabled button.
+    # Plain RA and plain analyst without identity_confirm stay strictly blocked.
+    for plain_user in ("ra_plain", "analyst_plain"):
+        with pytest.raises(PermissionError, match="identity reviewer"):
+            save_identity_registry(
+                registry,
+                SUBJECT,
+                NEW_HASH,
+                actor=plain_user,
+                project_id=temp_project.id,
+                require_identity_confirm=True,
+            )
+    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
+
+    # Stale-session defense: rendered with identity_confirm, revoked before click.
+    at_revoked = AppTest.from_file(
+        str(
+            _render_identity_script(
+                tmp_path, job, identity, _session_user(), session="ses-02"
+            )
+        ),
+        default_timeout=60,
+    )
+    at_revoked.run()
+    assert not at_revoked.exception, [str(exc.value) for exc in at_revoked.exception]
+    assert any("duplicate-session failure active" in str(item.value) for item in at_revoked.warning)
+    set_permissions(auth, "ra1", [])
+    _click_update(at_revoked, job)
+    assert any("no longer authorized" in str(item.value) for item in at_revoked.error)
+    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
+    assert not (Path(job) / "identity_key_update.json").exists()
+    assert json.loads(job_paths(job)["identity_json"].read_text(encoding="utf-8")) == identity
+
+    # Restore identity_confirm: RA may update stored key, but duplicate stays fail.
+    set_permissions(auth, "ra1", ["identity_confirm"])
     at_ra = AppTest.from_file(
         str(
             _render_identity_script(
@@ -508,53 +542,14 @@ def test_duplicate_session_with_stored_key_mismatch_blocked_for_ra(
     )
     at_ra.run()
     assert not at_ra.exception, [str(exc.value) for exc in at_ra.exception]
-    assert any("duplicate another session" in str(item.value) for item in at_ra.warning)
-    at_ra.text_area(key=f"identity_key_reason_{key}").set_value(REASON)
-    at_ra.checkbox(key=f"identity_key_confirm_{key}").set_value(True).run()
-    assert at_ra.button(key=f"identity_key_button_{key}").disabled is True
-    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
-    assert not (Path(job) / "identity_key_update.json").exists()
-    with pytest.raises(CommitError, match="T1 identity check failed"):
-        commit_job(temp_project, job, SUBJECT, "ses-02", "ra1", is_admin=False)
-
-    # Stale-session defense: rendered as admin, demoted to RA before click.
-    at_demoted = AppTest.from_file(
-        str(
-            _render_identity_script(
-                tmp_path, job, identity, _admin_session_user(), session="ses-02"
-            )
-        ),
-        default_timeout=60,
-    )
-    at_demoted.run()
-    assert not at_demoted.exception, [str(exc.value) for exc in at_demoted.exception]
-    users = load_users(auth)
-    users["admin1"]["role"] = "ra"
-    users["admin1"]["permissions"] = ["identity_confirm"]
-    save_users(auth, users)
-    _click_update(at_demoted, job)
-    assert any("duplicate session" in str(item.value) for item in at_demoted.error)
-    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
-    assert not (Path(job) / "identity_key_update.json").exists()
-    assert json.loads(job_paths(job)["identity_json"].read_text(encoding="utf-8")) == identity
-
-    # Restore admin role: admin update records registry but keeps duplicate hard-fail.
-    users = load_users(auth)
-    users["admin1"]["role"] = "admin"
-    users["admin1"]["permissions"] = []
-    save_users(auth, users)
-    at_admin = AppTest.from_file(
-        str(
-            _render_identity_script(
-                tmp_path, job, identity, _admin_session_user(), session="ses-02"
-            )
-        ),
-        default_timeout=60,
-    )
-    at_admin.run()
-    assert not at_admin.exception, [str(exc.value) for exc in at_admin.exception]
-    _click_update(at_admin, job)
+    assert any("duplicate-session failure active" in str(item.value) for item in at_ra.warning)
+    _click_update(at_ra, job)
     assert load_identity_registry(registry) == {SUBJECT: NEW_HASH}
+    record = json.loads((Path(job) / "identity_key_update.json").read_text(encoding="utf-8"))
+    assert record["actor"] == "ra1"
+    assert record["role"] == "ra"
+    assert record["resolved_t1_status"] == "fail"
+    assert record["resolved_t1_code"] == "identity_duplicate_session"
     updated = json.loads(job_paths(job)["identity_json"].read_text(encoding="utf-8"))
     assert updated["status"] == "fail"
     assert updated["code"] == "identity_duplicate_session"
@@ -562,7 +557,9 @@ def test_duplicate_session_with_stored_key_mismatch_blocked_for_ra(
         commit_job(temp_project, job, SUBJECT, "ses-02", "ra1", is_admin=False)
 
 
-def test_identity_key_update_keeps_low_nmi_blocked_for_ra(temp_project, tmp_path):
+def test_identity_key_update_keeps_low_nmi_fail_and_allows_identity_confirm(
+    temp_project, tmp_path
+):
     import pytest
 
     from utils.bids_commit import CommitError, commit_job
@@ -570,7 +567,7 @@ def test_identity_key_update_keeps_low_nmi_blocked_for_ra(temp_project, tmp_path
     auth = auth_settings()
     create_user(auth, "ra1", PASSWORD, role="ra", projects=["longevity"])
     set_permissions(auth, "ra1", ["identity_confirm"])
-    create_user(auth, "admin1", PASSWORD, role="admin", projects=["longevity"])
+    create_user(auth, "ra_plain", PASSWORD, role="ra", projects=["longevity"])
     identity = {
         "status": "fail",
         "code": "identity_stored_key_mismatch",
@@ -580,13 +577,22 @@ def test_identity_key_update_keeps_low_nmi_blocked_for_ra(temp_project, tmp_path
         "reason": (
             "DICOM identity hash differs from the stored key "
             "(possible name spelling/ID change). T1 image check did not pass; "
-            "administrator review required."
+            "administrator or authorized identity reviewer review required."
         ),
         "pairs": [],
     }
     job = _committable_key_mismatch_job(temp_project, identity)
     registry = Path(temp_project.identity_dir) / f"{SUBJECT}.json"
-    key = Path(job).name
+
+    with pytest.raises(PermissionError, match="identity reviewer"):
+        save_identity_registry(
+            registry,
+            SUBJECT,
+            NEW_HASH,
+            actor="ra_plain",
+            project_id=temp_project.id,
+            require_identity_confirm=True,
+        )
 
     at_ra = AppTest.from_file(
         str(_render_identity_script(tmp_path, job, identity, _session_user())),
@@ -594,25 +600,14 @@ def test_identity_key_update_keeps_low_nmi_blocked_for_ra(temp_project, tmp_path
     )
     at_ra.run()
     assert not at_ra.exception, [str(exc.value) for exc in at_ra.exception]
-    assert any("did not pass" in str(item.value) for item in at_ra.warning)
-    at_ra.text_area(key=f"identity_key_reason_{key}").set_value(REASON)
-    at_ra.checkbox(key=f"identity_key_confirm_{key}").set_value(True).run()
-    assert at_ra.button(key=f"identity_key_button_{key}").disabled is True
-    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
-    assert not (Path(job) / "identity_key_update.json").exists()
-    assert json.loads(job_paths(job)["identity_json"].read_text(encoding="utf-8")) == identity
-    with pytest.raises(CommitError, match="T1 identity check failed"):
-        commit_job(temp_project, job, SUBJECT, "ses-01", "ra1", is_admin=False)
-
-    # Admin may update the stored key, but low NMI stays fail/identity_t1_low.
-    at_admin = AppTest.from_file(
-        str(_render_identity_script(tmp_path, job, identity, _admin_session_user())),
-        default_timeout=60,
-    )
-    at_admin.run()
-    assert not at_admin.exception, [str(exc.value) for exc in at_admin.exception]
-    _click_update(at_admin, job)
+    assert any("keeps the T1 failure active" in str(item.value) for item in at_ra.warning)
+    _click_update(at_ra, job)
     assert load_identity_registry(registry) == {SUBJECT: NEW_HASH}
+    record = json.loads((Path(job) / "identity_key_update.json").read_text(encoding="utf-8"))
+    assert record["actor"] == "ra1"
+    assert record["role"] == "ra"
+    assert record["resolved_t1_status"] == "fail"
+    assert record["resolved_t1_code"] == "identity_t1_low"
     updated = json.loads(job_paths(job)["identity_json"].read_text(encoding="utf-8"))
     assert updated["status"] == "fail"
     assert updated["code"] == "identity_t1_low"
@@ -620,11 +615,15 @@ def test_identity_key_update_keeps_low_nmi_blocked_for_ra(temp_project, tmp_path
         commit_job(temp_project, job, SUBJECT, "ses-01", "ra1", is_admin=False)
 
 
-def test_data_checks_fail_blocks_ra_key_update_but_allows_admin(temp_project, tmp_path):
+def test_data_checks_fail_allows_identity_confirm_but_blocks_plain_or_disabled(
+    temp_project, tmp_path
+):
+    import pytest
+
     auth = auth_settings()
     create_user(auth, "ra1", PASSWORD, role="ra", projects=["longevity"])
     set_permissions(auth, "ra1", ["identity_confirm"])
-    create_user(auth, "admin1", PASSWORD, role="admin", projects=["longevity"])
+    create_user(auth, "ra_plain", PASSWORD, role="ra", projects=["longevity"])
     identity = {
         "status": "warn",
         "code": "identity_stored_key_mismatch",
@@ -640,48 +639,311 @@ def test_data_checks_fail_blocks_ra_key_update_but_allows_admin(temp_project, tm
     }
     failing_checks = {
         "status": "fail",
+        "subject_id_match": False,
         "failures": ["DICOM PatientID does not match the target subject ID."],
     }
     job = _committable_key_mismatch_job(
         temp_project, identity, data_checks=failing_checks
     )
     registry = Path(temp_project.identity_dir) / f"{SUBJECT}.json"
-    key = Path(job).name
 
-    # Rendered while data_checks failed: RA button is disabled.
+    with pytest.raises(PermissionError, match="identity reviewer"):
+        save_identity_registry(
+            registry,
+            SUBJECT,
+            NEW_HASH,
+            actor="ra_plain",
+            project_id=temp_project.id,
+            require_identity_confirm=True,
+        )
+
+    # Disabled account between render and click is denied.
+    at_disabled = AppTest.from_file(
+        str(_render_identity_script(tmp_path, job, identity, _session_user())),
+        default_timeout=60,
+    )
+    at_disabled.run()
+    assert not at_disabled.exception, [str(exc.value) for exc in at_disabled.exception]
+    assert any("does not clear the DICOM check failure" in str(item.value) for item in at_disabled.warning)
+    set_disabled(auth, "ra1", True)
+    _click_update(at_disabled, job)
+    assert any("no longer authorized" in str(item.value) for item in at_disabled.error)
+    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
+
+    # Re-enable: authorized identity reviewer may update stored key; data_checks stay fail.
+    set_disabled(auth, "ra1", False)
     at_ra = AppTest.from_file(
         str(_render_identity_script(tmp_path, job, identity, _session_user())),
         default_timeout=60,
     )
     at_ra.run()
     assert not at_ra.exception, [str(exc.value) for exc in at_ra.exception]
-    assert any("DICOM identity/data checks failed" in str(item.value) for item in at_ra.warning)
-    at_ra.text_area(key=f"identity_key_reason_{key}").set_value(REASON)
-    at_ra.checkbox(key=f"identity_key_confirm_{key}").set_value(True).run()
-    assert at_ra.button(key=f"identity_key_button_{key}").disabled is True
-    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
-    assert not (Path(job) / "identity_key_update.json").exists()
-
-    # Stale-session defense: data_checks flips to fail between render and click.
-    (job / "data_checks.json").write_text(json.dumps({"status": "pass"}), encoding="utf-8")
-    at_stale = AppTest.from_file(
-        str(_render_identity_script(tmp_path, job, identity, _session_user())),
-        default_timeout=60,
-    )
-    at_stale.run()
-    assert not at_stale.exception, [str(exc.value) for exc in at_stale.exception]
-    (job / "data_checks.json").write_text(json.dumps(failing_checks), encoding="utf-8")
-    _click_update(at_stale, job)
-    assert any("DICOM identity/data checks failed" in str(item.value) for item in at_stale.error)
-    assert load_identity_registry(registry) == {SUBJECT: OLD_HASH}
-    assert not (Path(job) / "identity_key_update.json").exists()
-
-    # Admin may still update the stored key.
-    at_admin = AppTest.from_file(
-        str(_render_identity_script(tmp_path, job, identity, _admin_session_user())),
-        default_timeout=60,
-    )
-    at_admin.run()
-    assert not at_admin.exception, [str(exc.value) for exc in at_admin.exception]
-    _click_update(at_admin, job)
+    _click_update(at_ra, job)
     assert load_identity_registry(registry) == {SUBJECT: NEW_HASH}
+    record = json.loads((Path(job) / "identity_key_update.json").read_text(encoding="utf-8"))
+    assert record["actor"] == "ra1"
+    assert record["role"] == "ra"
+    assert record["data_check_fail"] is True
+    assert json.loads((job / "data_checks.json").read_text(encoding="utf-8"))["status"] == "fail"
+
+
+def _review_commit_render_script(tmp_path: Path, job, user: dict, session: str = "ses-01") -> Path:
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    config = tmp_path / "review_render_config.json"
+    config.write_text(
+        json.dumps(
+            {
+                "job_id": Path(job).name,
+                "subject": SUBJECT,
+                "session": session,
+                "user": user,
+            }
+        ),
+        encoding="utf-8",
+    )
+    script = tmp_path / "render_review_commit.py"
+    script.write_text(
+        "import importlib.util\n"
+        "import json\n"
+        "import sys\n"
+        "from pathlib import Path\n"
+        f"sys.path.insert(0, {str(NEUCONN_APP)!r})\n"
+        "import streamlit as st\n"
+        "from utils.projects import auth_settings, get_project\n"
+        "from utils.session_keys import SessionKey\n"
+        f"cfg = json.loads(Path({str(config)!r}).read_text(encoding='utf-8'))\n"
+        "project = get_project('longevity')\n"
+        "st.session_state['active_project_obj'] = project\n"
+        "st.session_state['current_user'] = cfg['user']\n"
+        "st.session_state['auth_settings'] = auth_settings()\n"
+        "st.session_state['config'] = {}\n"
+        "key = SessionKey(project.id, cfg['subject'], cfg['session'])\n"
+        "st.session_state['ingest_review_key'] = key\n"
+        "st.session_state['ingest_review_pair'] = key.pair\n"
+        "st.session_state['ingest_review_job'] = cfg['job_id']\n"
+        "st.session_state['review_queue_filter'] = 'Needs review'\n"
+        f"spec = importlib.util.spec_from_file_location('review_commit_full', {str(PAGE)!r})\n"
+        "mod = importlib.util.module_from_spec(spec)\n"
+        "sys.modules['review_commit_full'] = mod\n"
+        "spec.loader.exec_module(mod)\n"
+        "mod.render()\n",
+        encoding="utf-8",
+    )
+    return script
+
+
+def _resolve_all_open_cases(project, job, user):
+    from utils.identity_cases import build_identity_cases, record_case_decision
+
+    for case in build_identity_cases(project, job_id=job.name):
+        if case.get("job_id") == job.name and case.get("status") in ("open", "escalated"):
+            record_case_decision(
+                project,
+                case,
+                "confirmed_same",
+                "Verified image anatomy and acquisition metadata are consistent.",
+                user,
+            )
+
+
+def _override_audit_rows(project) -> list[dict]:
+    path = Path(project.audit_dir) / "commit_overrides.jsonl"
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def test_identity_confirm_ra_can_commit_with_audited_override_for_all_three_cases(
+    temp_project, tmp_path
+):
+    import pytest
+
+    auth = auth_settings()
+    create_user(auth, "ra1", PASSWORD, role="ra", projects=["longevity"])
+    set_permissions(auth, "ra1", ["identity_confirm"])
+    user = _session_user()
+
+    cases = [
+        (
+            "duplicate",
+            "ses-02",
+            {
+                "status": "fail",
+                "code": "identity_duplicate_session",
+                "best_score": 2.0,
+                "threshold_pass": 1.12,
+                "threshold_warn": 1.08,
+                "reason": "This T1w is identical to the ses-01 scan already in BIDS.",
+                "pairs": [],
+            },
+            {"status": "pass"},
+            "t1_fail_override",
+            "t1_fail_reason",
+            "Verified scan acquisition and metadata; intentional re-upload override.",
+        ),
+        (
+            "low_nmi",
+            "ses-01",
+            {
+                "status": "fail",
+                "code": "identity_t1_low",
+                "best_score": 1.01,
+                "threshold_pass": 1.12,
+                "threshold_warn": 1.08,
+                "reason": "Best NMI 1.010 < fail threshold 1.080.",
+                "pairs": [],
+            },
+            {"status": "pass"},
+            "t1_fail_override",
+            "t1_fail_reason",
+            "Inspected anatomy overlay manually; override approved for import.",
+        ),
+        (
+            "unavailable",
+            "ses-01",
+            {
+                "status": "unavailable",
+                "code": "identity_t1_unavailable",
+                "best_score": None,
+                "threshold_pass": 1.12,
+                "threshold_warn": 1.08,
+                "reason": "T1 identity registration could not be completed.",
+                "pairs": [],
+            },
+            {"status": "pass"},
+            "t1_unavail_override",
+            "t1_unavail_reason",
+            "Registration engine offline; verified session metadata manually.",
+        ),
+        (
+            "data_fail",
+            "ses-01",
+            {
+                "status": "pass",
+                "code": "",
+                "best_score": 1.25,
+                "threshold_pass": 1.12,
+                "threshold_warn": 1.08,
+                "reason": "Best NMI 1.250 >= pass threshold 1.120.",
+                "pairs": [],
+            },
+            {
+                "status": "fail",
+                "subject_id_match": False,
+                "failures": ["DICOM PatientID does not match the target subject ID."],
+            },
+            "data_check_override",
+            "data_override",
+            "Verified scanner entry typo against study records; no identifiers recorded.",
+        ),
+    ]
+
+    for idx, (label, session, identity, checks, cb_prefix, reason_prefix, note) in enumerate(cases):
+        job = _committable_key_mismatch_job(
+            temp_project, identity, session=session, data_checks=checks
+        )
+        _resolve_all_open_cases(temp_project, job, user)
+        at = AppTest.from_file(
+            str(_review_commit_render_script(tmp_path / label, job, user, session=session)),
+            default_timeout=60,
+        )
+        at.run()
+        assert not at.exception, (label, [str(exc.value) for exc in at.exception])
+        at.checkbox(key=f"{cb_prefix}_{job.name}").set_value(True).run()
+        at.text_area(key=f"{reason_prefix}_{job.name}").set_value(note).run()
+        commit_btn = next(b for b in at.button if b.label == "Commit to BIDS")
+        assert commit_btn.disabled is False, label
+        commit_btn.click().run()
+        assert not at.exception, (label, [str(exc.value) for exc in at.exception])
+        assert any("Committed" in str(item.value) for item in at.success), (
+            label, [str(item.value) for item in at.error]
+        )
+        manifest = json.loads((job / "manifest.json").read_text(encoding="utf-8"))
+        assert manifest["reviewer"] == "ra1"
+        assert manifest["reviewer_role"] == "ra"
+        assert note in manifest["override_reason"]
+        # Mark prior committed job out of the way so next case targets cleanly.
+        audit_rows = _override_audit_rows(temp_project)
+        assert len(audit_rows) == idx + 1
+        assert audit_rows[-1]["actor"] == "ra1"
+        assert audit_rows[-1]["role"] == "ra"
+        assert audit_rows[-1]["job_id"] == job.name
+        assert note in audit_rows[-1]["override_reason"]
+
+
+def test_review_commit_rejects_phi_and_stale_demotion_and_blocks_unresolved_override(
+    temp_project, tmp_path
+):
+    auth = auth_settings()
+    create_user(auth, "ra1", PASSWORD, role="ra", projects=["longevity"])
+    set_permissions(auth, "ra1", ["identity_confirm"])
+    user = _session_user()
+    failing_checks = {
+        "status": "fail",
+        "subject_id_match": False,
+        "failures": ["DICOM PatientID does not match the target subject ID."],
+    }
+    identity = {
+        "status": "pass",
+        "code": "",
+        "best_score": 1.25,
+        "threshold_pass": 1.12,
+        "threshold_warn": 1.08,
+        "reason": "Best NMI 1.250 >= pass threshold 1.120.",
+        "pairs": [],
+    }
+    job = _committable_key_mismatch_job(
+        temp_project, identity, session="ses-01", data_checks=failing_checks
+    )
+
+    # Unresolved identity case: identity_confirm RA must NOT see Administrator override.
+    at_open = AppTest.from_file(
+        str(_review_commit_render_script(tmp_path / "open_case", job, user)),
+        default_timeout=60,
+    )
+    at_open.run()
+    assert not at_open.exception, [str(exc.value) for exc in at_open.exception]
+    assert any(
+        "identity case(s) still require a decision" in str(item.value)
+        for item in at_open.error
+    )
+    assert not any(
+        cb.label == "Administrator override: commit despite unresolved identity cases"
+        for cb in at_open.checkbox
+    )
+    commit_btn = next(b for b in at_open.button if b.label == "Commit to BIDS")
+    assert commit_btn.disabled is True
+
+    # Resolve open case, then test PHI rejection in override reason.
+    _resolve_all_open_cases(temp_project, job, user)
+    at_phi = AppTest.from_file(
+        str(_review_commit_render_script(tmp_path / "phi", job, user)),
+        default_timeout=60,
+    )
+    at_phi.run()
+    assert not at_phi.exception, [str(exc.value) for exc in at_phi.exception]
+    at_phi.checkbox(key=f"data_check_override_{job.name}").set_value(True).run()
+    at_phi.text_area(key=f"data_override_{job.name}").set_value(
+        "Birth date 1950-01-01 checked manually"
+    ).run()
+    next(b for b in at_phi.button if b.label == "Commit to BIDS").click().run()
+    assert not at_phi.exception
+    assert any("numeric identifiers" in str(item.value) or "birth dates" in str(item.value) for item in at_phi.error)
+    assert not (temp_project.bids_dir / SUBJECT / "ses-01").exists()
+
+    # Stale-session demotion between render and Commit to BIDS click.
+    at_demoted = AppTest.from_file(
+        str(_review_commit_render_script(tmp_path / "demoted", job, user)),
+        default_timeout=60,
+    )
+    at_demoted.run()
+    assert not at_demoted.exception
+    at_demoted.checkbox(key=f"data_check_override_{job.name}").set_value(True).run()
+    at_demoted.text_area(key=f"data_override_{job.name}").set_value(
+        "Verified scanner entry typo against study records."
+    ).run()
+    set_permissions(auth, "ra1", [])
+    next(b for b in at_demoted.button if b.label == "Commit to BIDS").click().run()
+    assert any("no longer authorized" in str(item.value) for item in at_demoted.error)
+    assert not (temp_project.bids_dir / SUBJECT / "ses-01").exists()
+    assert _override_audit_rows(temp_project) == []

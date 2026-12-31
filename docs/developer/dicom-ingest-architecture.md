@@ -143,15 +143,25 @@ part of `_job_evidence_sha()`) and clears the stored-key mismatch code and
 cached summaries, so the RA flow updates the stored key before deciding open
 cases in Verify Identity. `identity_duplicate_session` (`DEFAULT_DUPLICATE_THRESHOLD = 1.98`)
 is preserved in the worker instead of being masked by
-`identity_stored_key_mismatch`. Non-admin accounts (even with `identity_confirm`)
-cannot update the stored identity key or commit when T1 detects a duplicate
-session, when T1 NMI fails or is unavailable, or when DICOM `data_checks` failed;
-`_render_identity()` only renders the key-update expander for
-`status in ("warn", "fail")`, so when T1 is `unavailable` the key-update panel
-is not shown for anyone and administrators use the commit-area T1-unavailable
-override instead.
-Overriding a failed or unavailable T1 check, overriding a failed DICOM data
-check, and committing despite unresolved identity cases remain administrator-only.
+`identity_stored_key_mismatch`. Accounts passing `can_confirm_identity(account)`
+(administrators and valid, enabled `ra`/`analyst` accounts explicitly granted
+`identity_confirm`, freshly re-resolved on every click and in backend
+`save_identity_registry(..., require_identity_confirm=True)` /
+`commit_job(..., can_override_identity=..., verify_account=True)`) may update
+the stored identity key (when the key-update panel is shown for `warn`/`fail`
+stored-key mismatch; `_render_identity()` only renders the key-update expander
+for `status in ("warn", "fail")`, so when T1 is `unavailable` the key-update
+panel is not shown for anyone and authorized identity reviewers use the
+commit-area T1-unavailable override instead) and may commit with an explicit
+confirmation checkbox and non-PHI override reason (audited in
+`commit_overrides.jsonl`, `manifest.json`, and `auth.jsonl`) for
+`identity_duplicate_session`, `identity_t1_low` / `identity_t1_unavailable`,
+and failing DICOM `data_checks`. Duplicate-session and low-NMI failures remain
+`"fail"` in `t1_identity.json` (never silently turned into `"pass"`). Plain
+RAs and analysts without `identity_confirm`, disabled accounts, and
+stale-session demotions remain strictly blocked on both UI and backend.
+Committing despite unresolved identity cases (`assert_identity_gate` override)
+remains strictly administrator-only.
 Reassignment/swap marks T1
 identity unavailable and recomputes cross-session references with an audit event.
 
@@ -244,7 +254,10 @@ they never modify imaging data, participants, jobs, or global rules.
   archives.
 - The commit stages all files first, then moves them; on failure it removes
   newly moved files, restores backups, and restores participants/QC files.
-- The T1 identity failure and "unavailable" states block non-admin commits.
+- The T1 identity failure, duplicate-session, "unavailable", and failing DICOM
+  `data_checks` states block commits unless an administrator or enabled
+  `identity_confirm` account provides an explicit audited override; committing
+  despite unresolved identity cases remains administrator-only.
 
 ## Disposable SQLite metadata index
 

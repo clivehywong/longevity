@@ -11,7 +11,8 @@ from typing import Any, Dict, List
 
 import streamlit as st
 
-from utils.auth import can_confirm_identity
+from utils.auth import can_access_project, can_confirm_identity, current_account
+from utils.projects import auth_settings
 from utils.cross_session_identity import evaluate_cross_session_t1
 from utils.dicom_ingest import montage_png
 from utils.identity_cases import (
@@ -1094,13 +1095,34 @@ def _decision_panel(project, case: Dict[str, Any], user: Dict[str, Any]) -> None
             "Set flagged series aside": "set_aside",
             "Escalate / ask a senior": "escalate",
         }[choice]
+        account = current_account(
+            auth_settings(), str(user.get("username", ""))
+        )
+        if account is None or not can_access_project(account, project.id):
+            st.error(
+                "Your account is no longer authorized to record identity "
+                "decisions in this project. Sign in again or ask an "
+                "administrator."
+            )
+            return
+        if (
+            decision == "confirmed_same"
+            and case.get("strong_conflict")
+            and not (can_confirm_identity(account) and can_confirm_identity(user))
+        ):
+            st.error(
+                "Your account is no longer authorized to confirm a strong "
+                "identity conflict in this project. Sign in again or ask an "
+                "administrator."
+            )
+            return
         try:
             record_case_decision(
                 project,
                 case,
                 decision,
                 note,
-                user,
+                account,
             )
             st.session_state.pop(f"identity_cases_{project.id}", None)
             st.session_state.pop(f"identity_case_decision_{case['case_id']}", None)

@@ -77,10 +77,13 @@ def _apply_stored_identity_key_check(
     elif identity.status in ("unavailable", "not_applicable"):
         reason_suffix = (
             "No T1w series was available for a valid image identity check; "
-            "administrator review required."
+            "administrator or authorized identity reviewer review required."
         )
     else:
-        reason_suffix = "T1 image check did not pass; administrator review required."
+        reason_suffix = (
+            "T1 image check did not pass; administrator or authorized identity "
+            "reviewer review required."
+        )
     return IdentityResult(
         status=status,
         best_score=identity.best_score,

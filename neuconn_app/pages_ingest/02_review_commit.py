@@ -217,11 +217,17 @@ def _render_identity(
         st.image(overlay, caption="Reference (top) vs registered new T1w (bottom)")
 
     if status == "fail":
-        st.error("T1 identity failed. Import is blocked unless an administrator overrides it.")
+        st.error(
+            "T1 identity failed. Import is blocked unless an administrator or "
+            "authorized identity reviewer overrides it."
+        )
     elif status == "warn":
         st.warning("T1 identity is in the warning band. Inspect the overlay before importing.")
     elif status == "unavailable":
-        st.warning("T1 identity could not be computed. Administrator review is required.")
+        st.warning(
+            "T1 identity could not be computed. Administrator or authorized "
+            "identity reviewer review is required."
+        )
 
     if (
         project is not None
@@ -250,7 +256,10 @@ def _render_identity_key_update(
     check passes. An administrator or delegated identity reviewer — a valid,
     enabled account explicitly granted the ``identity_confirm`` capability —
     confirms once per subject and the registry is rewritten; the decision is
-    recorded in the job directory.
+    recorded in the job directory. Authorized identity reviewers may also
+    update the stored key when T1 failed/duplicated or DICOM ``data_checks``
+    failed; duplicate-session and low-NMI failures remain active and an
+    explicit audited override is still required to commit.
 
     The capability is re-checked against a freshly resolved account record
     immediately before the registry write, so a revoked or disabled account
@@ -298,35 +307,45 @@ def _render_identity_key_update(
             identity, target_session
         )
         preview_data_fail = _job_data_check_failed(job_dir)
-        preview_requires_admin = (
+        preview_needs_override = (
             preview_status not in ("pass", "warn") or preview_data_fail
         )
-        if preview_requires_admin and not is_admin(user):
+        if preview_needs_override:
             if preview_code == "identity_duplicate_session":
                 st.warning(
                     "This T1w appears to duplicate another session. "
-                    "An administrator must review it before updating the stored identity key."
+                    "Updating the stored identity key keeps the duplicate-session "
+                    "failure active; an explicit audited override is still required to commit."
                 )
             elif preview_data_fail:
                 st.warning(
                     "DICOM identity/data checks failed. "
-                    "An administrator must review this job before updating the stored identity key."
+                    "Updating the stored identity key does not clear the DICOM check "
+                    "failure; an explicit audited override is still required to commit."
                 )
             else:
                 st.warning(
                     "T1 image identity did not pass. "
-                    "An administrator must review this job before updating the stored identity key."
+                    "Updating the stored identity key keeps the T1 failure active; "
+                    "an explicit audited override is still required to commit."
                 )
         st.caption(ui_help.inline_guidance("admin.update_identity_key"))
         if st.button(
             "Update identity key",
-            disabled=not (confirm and reason.strip())
-            or (preview_requires_admin and not is_admin(user)),
+            disabled=not (confirm and reason.strip()),
             key=f"identity_key_button_{key_suffix}",
             help=ui_help.resolve_tooltip("admin.update_identity_key"),
         ):
+            history = load_identity_history(history_path(project.identity_dir, subject))
+            ref_names = {
+                str(name).strip()
+                for record in (history.get("sessions") or {}).values()
+                if isinstance(record, dict)
+                for name in (record.get("patient_name") or [])
+                if str(name or "").strip()
+            }
             try:
-                validate_review_note(reason, job_dir)
+                validate_review_note(reason, job_dir, extra_names=ref_names)
             except ValueError as exc:
                 st.error(str(exc))
                 return
@@ -360,29 +379,23 @@ def _render_identity_key_update(
                 identity, target_session
             )
             data_check_fail = _job_data_check_failed(job_dir)
-            if (resolved not in ("pass", "warn") or data_check_fail) and not is_admin(account):
-                if resolved_code == "identity_duplicate_session":
-                    st.error(
-                        "Administrator access is required to update the stored identity key "
-                        "for a possible duplicate session."
-                    )
-                elif data_check_fail:
-                    st.error(
-                        "Administrator access is required to update the stored identity key "
-                        "when DICOM identity/data checks failed."
-                    )
-                else:
-                    st.error(
-                        "Administrator access is required to update the stored identity key "
-                        "when the T1 image check did not pass."
-                    )
-                return
             new_hash = hashes.pop()
             registry_path = Path(project.identity_dir) / f"{subject}.json"
             old_hash = str(
                 load_identity_registry(registry_path).get(subject, "")
             )
-            save_identity_registry(registry_path, subject, new_hash)
+            try:
+                save_identity_registry(
+                    registry_path,
+                    subject,
+                    new_hash,
+                    actor=account["username"],
+                    project_id=project.id,
+                    require_identity_confirm=True,
+                )
+            except PermissionError as exc:
+                st.error(str(exc))
+                return
             atomic_write_json(
                 job_dir / "identity_key_update.json",
                 {
@@ -393,9 +406,29 @@ def _render_identity_key_update(
                     "old_hash": old_hash,
                     "new_hash": new_hash,
                     "previous_t1_status": str(identity.get("status", "")),
+                    "resolved_t1_status": resolved,
+                    "resolved_t1_code": resolved_code,
+                    "data_check_fail": data_check_fail,
                 },
                 mode=0o600,
             )
+            try:
+                audit_event(
+                    auth_settings(),
+                    "identity_key_updated",
+                    username=account["username"],
+                    role=account["role"],
+                    project=project.id,
+                    job_id=job_dir.name,
+                    subject=subject,
+                    session=target_session,
+                    resolved_t1_status=resolved,
+                    resolved_t1_code=resolved_code,
+                    data_check_fail=data_check_fail,
+                    reason=reason.strip(),
+                )
+            except Exception:
+                pass
             identity["status"] = resolved
             identity["code"] = resolved_code
             if resolved_code == "identity_duplicate_session":
@@ -1655,42 +1688,70 @@ def render() -> None:
     st.markdown("### Commit to BIDS")
 
     status = str(identity.get("status", "not_applicable")) if identity else "not_applicable"
-    admin = is_admin(user)
+    can_override_checks = can_confirm_identity(user)
     override_reason = ""
     if status == "fail":
         st.error("T1 identity failed. Commit is blocked.")
-        if admin:
+        if can_override_checks:
             st.caption(ui_help.inline_guidance("gating.force_enable_session"))
-            if st.checkbox("Administrator override: import despite T1 identity failure", help=ui_help.resolve_tooltip("gating.force_enable_session")):
+            if st.checkbox(
+                "Identity reviewer override: import despite T1 identity failure",
+                key=f"t1_fail_override_{selected}",
+                help=ui_help.resolve_tooltip("gating.force_enable_session"),
+            ):
                 st.caption(ui_help.inline_guidance("gating.provide_decision_reason"))
-                override_reason = st.text_area("Override reason (required)", help=ui_help.resolve_tooltip("gating.provide_decision_reason"))
+                override_reason = st.text_area(
+                    "Override reason (required)",
+                    key=f"t1_fail_reason_{selected}",
+                    help=ui_help.resolve_tooltip("gating.provide_decision_reason"),
+                )
         else:
-            st.caption("An administrator must perform the override.")
+            st.caption(
+                "An administrator or authorized identity reviewer must perform the override."
+            )
     elif status == "warn":
         st.warning("T1 identity is in the warning band. Confirm that you inspected the overlay.")
         st.checkbox("I inspected the registered T1 overlay", key=f"warn_ack_{selected}", help=ui_help.resolve_tooltip("control.toggle_display"))
     elif status == "unavailable":
         st.warning("T1 identity is unavailable.")
-        if admin:
+        if can_override_checks:
             st.caption(ui_help.inline_guidance("gating.force_enable_session"))
-            if st.checkbox("Administrator override: T1 identity check unavailable", help=ui_help.resolve_tooltip("gating.force_enable_session")):
+            if st.checkbox(
+                "Identity reviewer override: T1 identity check unavailable",
+                key=f"t1_unavail_override_{selected}",
+                help=ui_help.resolve_tooltip("gating.force_enable_session"),
+            ):
                 st.caption(ui_help.inline_guidance("gating.provide_decision_reason"))
-                override_reason = st.text_area("Override reason (required)", help=ui_help.resolve_tooltip("gating.provide_decision_reason"))
+                override_reason = st.text_area(
+                    "Override reason (required)",
+                    key=f"t1_unavail_reason_{selected}",
+                    help=ui_help.resolve_tooltip("gating.provide_decision_reason"),
+                )
+        else:
+            st.caption(
+                "An administrator or authorized identity reviewer must perform the override."
+            )
 
     data_override_reason = ""
     data_check_fail = data_checks.get("status") == "fail"
     if data_check_fail:
         st.error("DICOM identity/data checks failed. Commit is blocked.")
-        if admin:
+        if can_override_checks:
             st.caption(ui_help.inline_guidance("gating.force_enable_session"))
-            if st.checkbox("Administrator override: import despite DICOM data-check failure", help=ui_help.resolve_tooltip("gating.force_enable_session")):
+            if st.checkbox(
+                "Identity reviewer override: import despite DICOM data-check failure",
+                key=f"data_check_override_{selected}",
+                help=ui_help.resolve_tooltip("gating.force_enable_session"),
+            ):
                 st.caption(ui_help.inline_guidance("gating.provide_decision_reason"))
                 data_override_reason = st.text_area(
                     "DICOM override reason (required)", key=f"data_override_{selected}",
                     help=ui_help.resolve_tooltip("gating.provide_decision_reason"),
                 )
         else:
-            st.caption("An administrator must perform the override.")
+            st.caption(
+                "An administrator or authorized identity reviewer must perform the override."
+            )
 
     st.caption(ui_help.inline_guidance("gating.confirm_destructive_action"))
     allow_replace = st.checkbox(
@@ -1762,33 +1823,61 @@ def render() -> None:
     if target_error:
         st.error(target_error)
         blocked = True
-    if status == "fail" and not (admin and override_reason.strip()):
+    if status == "fail" and not (can_override_checks and override_reason.strip()):
         blocked = True
-    if status == "unavailable" and not (admin and override_reason.strip()):
+    if status == "unavailable" and not (can_override_checks and override_reason.strip()):
         blocked = True
     if status == "warn" and not st.session_state.get(f"warn_ack_{selected}"):
         blocked = True
-    if data_check_fail and not (admin and data_override_reason.strip()):
+    if data_check_fail and not (can_override_checks and data_override_reason.strip()):
         blocked = True
     if job.get("status") in COMMITTED_STATUSES:
         blocked = True
 
     st.caption(ui_help.inline_guidance("side_effect.commit_to_bids"))
     if st.button("Commit to BIDS", type="primary", disabled=blocked, help=ui_help.resolve_tooltip("side_effect.commit_to_bids")):
+        account = current_account(
+            auth_settings(), str(user.get("username", ""))
+        )
+        if account is None or not can_access_project(account, project.id):
+            st.error(
+                "Your account is no longer authorized to commit sessions in this "
+                "project. Sign in again or ask an administrator."
+            )
+            return
+        fresh_admin = is_admin(account)
+        fresh_can_override = can_confirm_identity(account)
+        if (
+            status in ("fail", "unavailable") or data_check_fail
+        ) and not (fresh_can_override and can_confirm_identity(user)):
+            st.error(
+                "Your account is no longer authorized to override identity or "
+                "DICOM check failures in this project. Sign in again or ask an "
+                "administrator."
+            )
+            return
+        if open_identity_cases and not (fresh_admin and is_admin(user)):
+            st.error(
+                "Administrator access is required to commit despite unresolved identity cases."
+            )
+            return
         try:
             manifest = commit_job(
                 project,
                 job_dir,
                 subject=str(job["subject"]),
                 session=str(job["session"]),
-                reviewer=str(user.get("username", "unknown")),
+                reviewer=account["username"],
                 allow_replace=allow_replace,
-                is_admin=admin,
+                is_admin=fresh_admin,
                 t1_identity=identity,
                 allow_new_subject=False,
-                override_reason=override_reason or data_override_reason,
+                override_reason=override_reason.strip(),
                 identity_override_reason=identity_override_reason,
                 session_key=selected_key,
+                can_override_identity=fresh_can_override,
+                data_override_reason=data_override_reason.strip(),
+                verify_account=True,
             )
             update_job(
                 job_dir,
@@ -1805,18 +1894,22 @@ def render() -> None:
                 st.warning(f"Committed, but raw DICOM archive could not be moved: {exc}")
             try:
                 audit_event(
-                    auth,
+                    auth or auth_settings(),
                     "ingest_commit",
-                    username=str(user.get("username", "unknown")),
+                    username=account["username"],
+                    role=account["role"],
                     project=project.id,
                     job_id=str(job.get("job_id")),
                     subject=str(job.get("subject")),
                     session=str(job.get("session")),
                     files=len(manifest.get("targets", [])),
                     t1_status=status,
+                    t1_code=str(identity.get("code") or ""),
                     data_check_status=data_checks.get("status", ""),
-                    override_reason=override_reason or data_override_reason,
-                    identity_override_reason=identity_override_reason,
+                    override_reason=manifest.get("override_reason", ""),
+                    t1_override_reason=manifest.get("t1_override_reason", ""),
+                    data_override_reason=manifest.get("data_override_reason", ""),
+                    identity_override_reason=identity_override_reason.strip(),
                 )
             except Exception:
                 pass
@@ -1846,7 +1939,7 @@ def render() -> None:
                     _write_review_session_query(next_key)
                     st.session_state["review_queue_filter"] = "Needs review"
                     st.rerun()
-        except CommitError as exc:
+        except (CommitError, ValueError) as exc:
             st.error(str(exc))
         except Exception as exc:
             st.exception(exc)
