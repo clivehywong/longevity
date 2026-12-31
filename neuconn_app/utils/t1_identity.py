@@ -455,7 +455,10 @@ def evaluate_identity(
     if not valid:
         return IdentityResult(
             status="unavailable",
-            reason="T1 identity registration could not be completed; admin review required.",
+            reason=(
+                "T1 identity registration could not be completed; "
+                "administrator or authorized identity reviewer review required."
+            ),
             pairs=pairs,
             threshold_pass=threshold_pass,
             threshold_warn=threshold_warn,
@@ -514,7 +517,32 @@ def load_identity_registry(path: Path) -> Dict[str, str]:
         return {}
 
 
-def save_identity_registry(path: Path, subject: str, identity_hash: str) -> None:
+def save_identity_registry(
+    path: Path,
+    subject: str,
+    identity_hash: str,
+    *,
+    actor: Optional[str] = None,
+    project_id: Optional[str] = None,
+    auth: Optional[Dict[str, Any]] = None,
+    require_identity_confirm: bool = False,
+) -> None:
+    if require_identity_confirm or actor is not None:
+        from .auth import can_access_project, can_confirm_identity, current_account
+        from .projects import auth_settings
+
+        account = current_account(
+            auth if auth is not None else auth_settings(), str(actor or "")
+        )
+        if (
+            account is None
+            or not can_confirm_identity(account)
+            or (project_id and not can_access_project(account, str(project_id)))
+        ):
+            raise PermissionError(
+                "Administrator or authorized identity reviewer access is required "
+                "to update the stored identity key."
+            )
     if not identity_hash:
         return
     registry = load_identity_registry(path)

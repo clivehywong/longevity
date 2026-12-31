@@ -691,13 +691,17 @@ def render_logout_button(auth: Dict[str, Any]) -> None:
 
 #: Optional capabilities layered on top of the three account roles.
 #:
-#: ``identity_confirm`` — may confirm a strong identity conflict in Data Ingest
-#:                        and update a subject's stored DICOM identity key.
-#:                        It never implies ``admin``: Settings, user management,
-#:                        BIDS recovery, ingest-job cancel/re-ingest/retry and
-#:                        every other administrator-only override stay with the
-#:                        ``admin`` role. The capability is re-checked against a
-#:                        fresh account record immediately before the mutation.
+#: ``identity_confirm`` — may confirm a strong identity conflict in Data Ingest,
+#:                        update a subject's stored DICOM identity key, and
+#:                        commit with explicit audited overrides for duplicate
+#:                        sessions, failed/unavailable T1 checks, or failed
+#:                        DICOM data checks. It never implies ``admin``:
+#:                        Settings, user management, BIDS recovery, ingest-job
+#:                        cancel/re-ingest/retry, committing despite unresolved
+#:                        identity cases, and every other administrator-only
+#:                        override stay with the ``admin`` role. The capability
+#:                        is re-checked against a fresh account record
+#:                        immediately before each mutation.
 VALID_PERMISSIONS: Tuple[str, ...] = ("identity_confirm",)
 
 

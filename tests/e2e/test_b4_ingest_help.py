@@ -158,10 +158,50 @@ def test_identity_override_guidance_visible_for_admin(
     _sign_in(page, base_url, "admin", "admin-password-123")
     _open_ingest_page(page, "Review & Commit")
 
-    page.get_by_text("Administrator override", exact=False).first.wait_for(
+    page.get_by_text("Identity reviewer override", exact=False).first.wait_for(
         timeout=30_000
     )
     _assert_guidance_visible(page, OVERRIDE_KEY)
+
+
+def test_identity_override_gated_by_identity_confirm_for_ra(
+    page, ingest_dashboard_server
+) -> None:
+    """RA with identity_confirm sees override controls; plain RA does not."""
+    from utils.auth import set_permissions
+    from utils.ingest_jobs import list_jobs
+    from utils.projects import auth_settings, get_project
+
+    project = get_project("longevity")
+    pending = next(
+        job for job in list_jobs(project, limit=100)
+        if job.get("status") == "review_ready"
+    )
+    (Path(pending["_job_dir"]) / "t1_identity.json").write_text(
+        json.dumps({"status": "fail", "pairs": []}), encoding="utf-8"
+    )
+
+    auth = auth_settings()
+    base_url = ingest_dashboard_server
+    try:
+        set_permissions(auth, "ra1", [])
+        _sign_in(page, base_url, "ra1", "test-password-123")
+        _open_ingest_page(page, "Review & Commit")
+        expect(
+            page.get_by_text("Identity reviewer override: import despite T1 identity failure")
+        ).to_have_count(0)
+        expect(page.get_by_role("button", name="Commit to BIDS")).to_be_disabled(timeout=15_000)
+
+        set_permissions(auth, "ra1", ["identity_confirm"])
+        _sign_in(page, base_url, "ra1", "test-password-123")
+        _open_ingest_page(page, "Review & Commit")
+        page.get_by_text(
+            "Identity reviewer override: import despite T1 identity failure",
+            exact=False,
+        ).first.wait_for(timeout=30_000)
+        _assert_guidance_visible(page, OVERRIDE_KEY)
+    finally:
+        set_permissions(auth, "ra1", [])
 
 
 # ---------------------------------------------------------------------------

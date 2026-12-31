@@ -9,6 +9,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from .auth import (
+    DEFAULT_AUDIT_LOCK_TIMEOUT,
+    can_access_project,
+    can_confirm_identity,
+    current_account,
+    is_admin as auth_is_admin,
+)
 from .bids_mapping import prepare_sidecar
 from .identity_cases import (
     assert_identity_gate,
@@ -19,6 +26,7 @@ from .ingest_jobs import list_jobs, load_job
 from .ingest_validation import IngestValidationError, validate_ingest_target
 from .identity_history import (
     history_path,
+    load_identity_history,
     record_committed_identity,
     series_identity_facts,
 )
@@ -30,6 +38,7 @@ from .paths import (
     sha256_file,
     validate_label,
 )
+from .projects import auth_settings
 from .qc_database import load_qc_database, save_qc_database, set_qc_status
 from .review_navigation import newer_active_attempts
 from .session_attempts import SessionAttemptError, load_attempt_for_session
@@ -43,6 +52,98 @@ class CommitError(RuntimeError):
 
 def _timestamp() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+
+
+def _reference_patient_names(project, subject: str) -> set[str]:
+    history = load_identity_history(history_path(project.identity_dir, subject))
+    names: set[str] = set()
+    for record in (history.get("sessions") or {}).values():
+        if not isinstance(record, dict):
+            continue
+        for value in record.get("patient_name") or []:
+            text = str(value or "").strip()
+            if text:
+                names.add(text)
+    return names
+
+
+def _append_override_audit(project, record: Dict[str, Any]) -> None:
+    path = Path(project.audit_dir) / "commit_overrides.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n"
+    with file_lock(
+        path.with_suffix(".lock"), timeout_seconds=DEFAULT_AUDIT_LOCK_TIMEOUT
+    ):
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(line)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(path, 0o600)
+
+
+def _authorize_commit_override(
+    project,
+    reviewer: str,
+    *,
+    is_admin: bool,
+    can_override_identity: bool,
+    verify_account: bool,
+    needs_override: bool,
+) -> Tuple[bool, bool, str]:
+    auth = auth_settings()
+    raw_users_file = auth.get("users_file") if isinstance(auth, dict) else None
+    users_path = (
+        Path(raw_users_file).expanduser().resolve() if raw_users_file else None
+    )
+    if verify_account:
+        account = current_account(auth, reviewer)
+        if account is None or not can_access_project(account, project.id):
+            raise CommitError(
+                "Commit requires a current, active account assigned to this project."
+            )
+        actual_admin = auth_is_admin(account)
+        actual_can_override = can_confirm_identity(account)
+        if is_admin and not actual_admin:
+            raise CommitError(
+                "The supplied administrator flag does not match the current account."
+            )
+        if can_override_identity and not actual_can_override:
+            raise CommitError(
+                "Your account is not authorized to override identity or DICOM "
+                "check failures in this project."
+            )
+        return (actual_admin, actual_can_override, account["role"])
+    if can_override_identity:
+        account = current_account(auth, reviewer)
+        if (
+            account is None
+            or not can_access_project(account, project.id)
+            or not can_confirm_identity(account)
+        ):
+            raise CommitError(
+                "Your account is not authorized to override identity or DICOM "
+                "check failures in this project."
+            )
+        if is_admin and not auth_is_admin(account):
+            raise CommitError(
+                "The supplied administrator flag does not match the current account."
+            )
+        return (auth_is_admin(account) if is_admin else False, True, account["role"])
+    if is_admin:
+        if needs_override:
+            if users_path is None:
+                raise CommitError(
+                    "Administrator override requires a valid user accounts configuration."
+                )
+            if users_path.exists():
+                account = current_account(auth, reviewer)
+                if account is None or not auth_is_admin(account):
+                    raise CommitError(
+                        "Administrator override requires a current, active administrator account."
+                    )
+                return (True, True, account["role"])
+        return (True, True, "admin")
+    return (False, False, "")
 
 
 def _qc_run_value(mapping: Dict[str, Any]) -> str:
@@ -209,6 +310,10 @@ def commit_job(
     override_reason: str = "",
     identity_override_reason: str = "",
     session_key: Optional[SessionKey] = None,
+    *,
+    can_override_identity: bool = False,
+    data_override_reason: str = "",
+    verify_account: bool = False,
 ) -> Dict[str, Any]:
     """Commit a reviewed job to BIDS without creating participants or sessions.
 
@@ -270,9 +375,10 @@ def commit_job(
     series = payload.get("series", [])
     if not isinstance(series, list) or not series:
         raise CommitError("No series found in series.json.")
-    for reason in (override_reason, identity_override_reason):
+    ref_names = _reference_patient_names(project, subject)
+    for reason in (override_reason, data_override_reason, identity_override_reason):
         if str(reason or "").strip():
-            validate_review_note(reason, job_dir, series)
+            validate_review_note(reason, job_dir, series, extra_names=ref_names)
 
     identity = t1_identity
     if identity is None:
@@ -281,20 +387,72 @@ def commit_job(
             with open(identity_path, "r", encoding="utf-8") as handle:
                 identity = json.load(handle)
 
-    if identity and identity.get("status") == "fail" and not is_admin:
-        raise CommitError("T1 identity check failed; administrator override required.")
-    if identity and identity.get("status") == "unavailable" and not is_admin:
-        raise CommitError("T1 identity check unavailable; administrator override required.")
+    t1_status = (
+        str(identity.get("status") or "").strip().lower()
+        if isinstance(identity, dict)
+        else ""
+    )
+    t1_needs_override = t1_status in ("fail", "unavailable")
 
     data_checks_path = Path(job_dir) / "data_checks.json"
     data_checks = None
     if data_checks_path.exists():
         with open(data_checks_path, "r", encoding="utf-8") as handle:
             data_checks = json.load(handle)
-        if data_checks.get("status") == "fail" and not is_admin:
+    data_check_fail = bool(
+        isinstance(data_checks, dict)
+        and str(data_checks.get("status") or "").strip().lower() == "fail"
+    )
+    needs_check_override = t1_needs_override or data_check_fail
+
+    effective_admin, effective_can_override, reviewer_role = (
+        _authorize_commit_override(
+            project,
+            reviewer,
+            is_admin=is_admin,
+            can_override_identity=can_override_identity,
+            verify_account=verify_account,
+            needs_override=needs_check_override
+            or bool(str(identity_override_reason or "").strip()),
+        )
+    )
+
+    if t1_status == "fail" and not (effective_admin or effective_can_override):
+        raise CommitError(
+            "T1 identity check failed; administrator or authorized identity reviewer override required."
+        )
+    if t1_status == "unavailable" and not (effective_admin or effective_can_override):
+        raise CommitError(
+            "T1 identity check unavailable; administrator or authorized identity reviewer override required."
+        )
+    if data_check_fail and not (effective_admin or effective_can_override):
+        raise CommitError(
+            "DICOM identity check failed; administrator or authorized identity reviewer override required."
+        )
+
+    t1_reason = str(override_reason or "").strip()
+    dicom_reason = str(data_override_reason or "").strip()
+    if not effective_admin:
+        if t1_needs_override and not t1_reason:
             raise CommitError(
-                "DICOM identity check failed; administrator override required."
+                "An override reason is required to commit despite a failed or "
+                "unavailable T1 identity check."
             )
+        effective_dicom_reason = dicom_reason or (
+            t1_reason if not t1_needs_override else ""
+        )
+        if data_check_fail and not effective_dicom_reason:
+            raise CommitError(
+                "An override reason is required to commit despite a failed "
+                "DICOM identity/data check."
+            )
+    recorded_t1_reason = t1_reason if t1_needs_override else ""
+    recorded_dicom_reason = (
+        dicom_reason or (t1_reason if not t1_needs_override else "")
+    ) if data_check_fail else ""
+    combined_override_reason = "; ".join(
+        part for part in (t1_reason, dicom_reason) if part
+    )
 
     unresolved = [
         item for item in series
@@ -367,7 +525,7 @@ def commit_job(
             project,
             str(job_dir.name),
             actor=reviewer,
-            is_admin=is_admin,
+            is_admin=effective_admin,
             override_reason=identity_override_reason,
         )
         backup_dir = Path(project.backup_dir) / _timestamp()
@@ -466,6 +624,7 @@ def commit_job(
                 "subject": subject,
                 "session": session,
                 "reviewer": reviewer,
+                "reviewer_role": reviewer_role,
                 "committed_at": datetime.now(timezone.utc).isoformat(),
                 "targets": [
                     {
@@ -484,7 +643,9 @@ def commit_job(
                 "backups": [str(p) for p in backups],
                 "allow_replace": bool(allow_replace),
                 "identity_override_cases": override_case_ids,
-                "override_reason": override_reason.strip(),
+                "override_reason": combined_override_reason,
+                "t1_override_reason": recorded_t1_reason,
+                "data_override_reason": recorded_dicom_reason,
                 "identity_override_reason": identity_override_reason.strip(),
             }
             if not plan:
@@ -526,6 +687,34 @@ def commit_job(
                 commit_manifest=manifest_path,
                 commit_id=manifest["commit_id"],
             )
+            if needs_check_override:
+                _append_override_audit(
+                    project,
+                    {
+                        "timestamp": manifest["committed_at"],
+                        "commit_id": manifest["commit_id"],
+                        "commit_manifest": str(manifest_path),
+                        "job_id": job_dir.name,
+                        "subject": subject,
+                        "session": session,
+                        "actor": reviewer,
+                        "role": reviewer_role,
+                        "t1_status": t1_status,
+                        "t1_code": str(
+                            (identity or {}).get("code") or ""
+                        )
+                        if isinstance(identity, dict)
+                        else "",
+                        "data_check_status": str(
+                            (data_checks or {}).get("status") or ""
+                        )
+                        if isinstance(data_checks, dict)
+                        else "",
+                        "t1_override_reason": recorded_t1_reason,
+                        "data_override_reason": recorded_dicom_reason,
+                        "override_reason": combined_override_reason,
+                    },
+                )
             return manifest
         except BaseException:
             for path in reversed(moved):

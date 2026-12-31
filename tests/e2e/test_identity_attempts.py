@@ -156,3 +156,98 @@ def test_delegated_reviewer_confirms_and_replaces_without_stale_case(
         for event in events
     )
     set_permissions(auth_settings(), "ra1", [])
+
+
+def test_identity_confirm_ra_commits_with_dicom_override_and_audit(
+    page: Page, identity_case_server
+):
+    """An identity_confirm RA resolves the case and commits with an audited DICOM override."""
+
+    from utils.auth import set_permissions
+    from utils.projects import auth_settings, get_project
+
+    auth = auth_settings()
+    base_url, job = identity_case_server
+    series_path = job / "series.json"
+    series_payload = json.loads(series_path.read_text(encoding="utf-8"))
+    series_payload["series"] = series_payload["series"][:1]
+    series_path.write_text(json.dumps(series_payload), encoding="utf-8")
+    (job / "t1_identity.json").write_text(
+        json.dumps({"status": "not_applicable", "pairs": []}),
+        encoding="utf-8",
+    )
+    (job / "data_checks.json").write_text(
+        json.dumps(
+            {
+                "status": "fail",
+                "subject_id_match": False,
+                "failures": ["DICOM PatientID does not match the target subject ID."],
+            }
+        ),
+        encoding="utf-8",
+    )
+    try:
+        set_permissions(auth, "ra1", ["identity_confirm"])
+        page.goto(base_url, wait_until="domcontentloaded")
+        page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=20_000)
+        page.locator('[data-testid="stSelectbox"]').first.click()
+        page.get_by_role("option", name="Ingest E2E").click()
+        page.locator('input[type="text"]').first.fill("ra1")
+        page.locator('input[type="password"]').first.fill("test-password-123")
+        page.get_by_role("button", name="Sign in").click()
+        page.wait_for_timeout(1500)
+
+        sidebar = page.locator('[data-testid="stSidebar"]')
+        sidebar.get_by_text("Data Ingest", exact=False).click()
+        page.wait_for_timeout(500)
+        sidebar.locator('[data-testid="stSelectbox"]').first.click()
+        page.get_by_role("option", name="Review & Commit").click()
+        page.get_by_role("button", name="Open Identity Review", exact=True).click()
+        page.get_by_text("Reviewer decision", exact=False).wait_for(timeout=20_000)
+
+        page.locator("label").filter(has_text="Keep / confirm same participant").click()
+        note = page.get_by_role("textbox", name="Evidence and reason")
+        note.fill("Verified scanner metadata and anatomy against study records.")
+        note.press("Tab")
+        page.get_by_role("button", name="Save decision").click()
+        page.get_by_text("Decision saved", exact=False).wait_for(timeout=30_000)
+
+        sidebar.locator('[data-testid="stSelectbox"]').first.click()
+        page.get_by_role("option", name="Review & Commit").click()
+        page.get_by_text(
+            "Identity reviewer override: import despite DICOM data-check failure",
+            exact=False,
+        ).wait_for(timeout=30_000)
+        page.locator("label").filter(
+            has_text="Identity reviewer override: import despite DICOM data-check failure"
+        ).click()
+        reason = page.get_by_role("textbox", name="DICOM override reason (required)")
+        reason.fill("Scanner entry typo verified against study records.")
+        reason.press("Tab")
+        commit_btn = page.get_by_role("button", name="Commit to BIDS")
+        expect(commit_btn).to_be_enabled(timeout=15_000)
+        commit_btn.click()
+        page.locator('[data-testid="stAlert"]').filter(
+            has_text="Committed "
+        ).filter(has_text="files for").wait_for(timeout=30_000)
+
+        project = get_project("longevity")
+        manifest = json.loads((job / "manifest.json").read_text(encoding="utf-8"))
+        assert manifest["reviewer"] == "ra1"
+        assert manifest["reviewer_role"] == "ra"
+        assert "Scanner entry typo verified" in manifest["data_override_reason"]
+        audit_path = project.audit_dir / "commit_overrides.jsonl"
+        assert audit_path.exists()
+        rows = [
+            json.loads(line)
+            for line in audit_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        assert any(
+            row.get("job_id") == job.name
+            and row.get("actor") == "ra1"
+            and row.get("role") == "ra"
+            for row in rows
+        )
+    finally:
+        set_permissions(auth, "ra1", [])

@@ -889,6 +889,10 @@ def test_guides_reflect_post_pr21_ra_review_and_identity_workflow(
         "I confirm these DICOM identifiers belong to this participant",
         "I inspected the registered T1 overlay",
         "🔑 Identity reviewer: update the stored identity key",
+        "Identity reviewer override: import despite T1 identity failure",
+        "Identity reviewer override: T1 identity check unavailable",
+        "Identity reviewer override: import despite DICOM data-check failure",
+        "Administrator override: commit despite unresolved identity cases",
         "Commit to BIDS",
     )
     for ui_label in ui_labels:
@@ -911,11 +915,18 @@ def test_guides_reflect_post_pr21_ra_review_and_identity_workflow(
         assert "Best NMI" in flat, label
         assert "not shown for anyone" in flat, label
         assert "T1-unavailable override" in flat, label
+        assert "identity_confirm" in flat, label
+        assert "without `identity_confirm`" in flat, label
+        assert "commit_overrides.jsonl" in flat, label
         assert (
             "an administrator updates the stored key once per subject" not in flat
         ), label
         assert (
             "A strong identity conflict requires an administrator decision."
+            not in flat
+        ), label
+        assert (
+            "non-admin RAs (even with `identity_confirm`) **cannot** update the stored identity key"
             not in flat
         ), label
 
@@ -963,7 +974,7 @@ def test_guides_reflect_post_pr21_ra_review_and_identity_workflow(
     id3_guard_symptoms = [
         s for s in by_id["ID-003"]["symptoms"] if "stored identity key" in s
     ]
-    assert len(id3_guard_symptoms) == 6, id3_guard_symptoms
+    assert len(id3_guard_symptoms) == 4, id3_guard_symptoms
     for symptom in id3_guard_symptoms:
         assert symptom in review_strs, f"ID-003 symptom missing in code: {symptom!r}"
 

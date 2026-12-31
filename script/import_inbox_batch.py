@@ -199,7 +199,7 @@ def main() -> int:
         help=(
             "Also queue sessions whose DICOM PatientID disagrees with the folder "
             "subject. The job still fails the DICOM check, so commit stays blocked "
-            "until an administrator override."
+            "until an administrator or authorized identity reviewer override."
         ),
     )
     args = parser.parse_args()

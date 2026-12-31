@@ -2,6 +2,24 @@
   "actions": [
     {
       "anchor": {
+        "key": null,
+        "label": "Save verification record",
+        "line": 648,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.save_review_decision",
+      "control_id": "ctl_000c87a6dd1fcce2",
+      "required_consequence_key": "side_effect.save_review_decision",
+      "required_documentation_key": "side_effect.save_review_decision",
+      "required_recovery_key": "side_effect.save_review_decision",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "_run_cluster",
         "label": "🔍 Run Cluster Analysis",
         "line": 624,
@@ -20,15 +38,33 @@
     },
     {
       "anchor": {
+        "key": "reassign_button_",
+        "label": "Reassign job",
+        "line": 1099,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.reassign_ingest_job",
+      "control_id": "ctl_02610f07c6342014",
+      "required_consequence_key": "side_effect.reassign_ingest_job",
+      "required_documentation_key": "side_effect.reassign_ingest_job",
+      "required_recovery_key": "side_effect.reassign_ingest_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "reassign_confirm_",
         "label": "I confirm this job belongs to the new subject/session",
-        "line": 1060,
+        "line": 1093,
         "occurrence": 1,
         "source": "neuconn_app/pages_ingest/02_review_commit.py",
         "widget": "checkbox"
       },
       "canonical_help_key": "gating.confirm_attestation",
-      "control_id": "ctl_039644d73849f0bf",
+      "control_id": "ctl_0377dddd7aca95b3",
       "required_consequence_key": "gating.confirm_attestation",
       "required_documentation_key": "gating.confirm_attestation",
       "required_recovery_key": "gating.confirm_attestation",
@@ -74,78 +110,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Administrator override: T1 identity check unavailable",
-        "line": 1676,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "checkbox"
-      },
-      "canonical_help_key": "gating.force_enable_session",
-      "control_id": "ctl_05cbb438fbf57406",
-      "required_consequence_key": "gating.force_enable_session",
-      "required_documentation_key": "gating.force_enable_session",
-      "required_recovery_key": "gating.force_enable_session",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "identity_case_uncommit_",
-        "label": "Uncommit",
-        "line": 1167,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.uncommit_to_review",
-      "control_id": "ctl_05ceb9c367ca1595",
-      "required_consequence_key": "destructive.uncommit_to_review",
-      "required_documentation_key": "destructive.uncommit_to_review",
-      "required_recovery_key": "destructive.uncommit_to_review",
-      "risk_families": [
-        "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "identity_case_note_",
-        "label": "Evidence and reason (required, at least 10 characters)",
-        "line": 1073,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "text_area"
-      },
-      "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_05dc8659f06922d1",
-      "required_consequence_key": "gating.provide_decision_reason",
-      "required_documentation_key": "gating.provide_decision_reason",
-      "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "💾 Save mapping decisions",
-        "line": 1575,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.save_review_decision",
-      "control_id": "ctl_07534aa1fb5da6e1",
-      "required_consequence_key": "side_effect.save_review_decision",
-      "required_documentation_key": "side_effect.save_review_decision",
-      "required_recovery_key": "side_effect.save_review_decision",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "upload_static_btn",
         "label": "Upload static files to HPC",
         "line": 478,
@@ -178,42 +142,6 @@
       "required_recovery_key": "admin.add_exclusion_rule",
       "risk_families": [
         "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "apply_swap_",
-        "label": "Apply subject swap",
-        "line": 1167,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.apply_subject_swap",
-      "control_id": "ctl_0dd3d5bfd15017e2",
-      "required_consequence_key": "side_effect.apply_subject_swap",
-      "required_documentation_key": "side_effect.apply_subject_swap",
-      "required_recovery_key": "side_effect.apply_subject_swap",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "identity_override_reason_",
-        "label": "Identity-case override reason (required, at least 10 characters)",
-        "line": 1746,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "text_area"
-      },
-      "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_10a70a4bc3e86214",
-      "required_consequence_key": "gating.provide_decision_reason",
-      "required_documentation_key": "gating.provide_decision_reason",
-      "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
       ]
     },
     {
@@ -266,24 +194,6 @@
       "required_consequence_key": "gating.provide_decision_reason",
       "required_documentation_key": "gating.provide_decision_reason",
       "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "identity_override_",
-        "label": "Administrator override: commit despite unresolved identity cases",
-        "line": 1740,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "checkbox"
-      },
-      "canonical_help_key": "gating.force_enable_session",
-      "control_id": "ctl_168ba38e8897b694",
-      "required_consequence_key": "gating.force_enable_session",
-      "required_documentation_key": "gating.force_enable_session",
-      "required_recovery_key": "gating.force_enable_session",
       "risk_families": [
         "gating"
       ]
@@ -345,24 +255,6 @@
     },
     {
       "anchor": {
-        "key": "identity_case_save_",
-        "label": "Save decision",
-        "line": 1091,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.save_review_decision",
-      "control_id": "ctl_1d8a52630a901796",
-      "required_consequence_key": "side_effect.save_review_decision",
-      "required_documentation_key": "side_effect.save_review_decision",
-      "required_recovery_key": "side_effect.save_review_decision",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "submit_seed_scan_dl_all",
         "label": null,
         "line": 1131,
@@ -413,6 +305,24 @@
       "required_recovery_key": "admin.apply_uploaded_configuration",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "identity_case_uncommit_",
+        "label": "Uncommit",
+        "line": 1189,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.uncommit_to_review",
+      "control_id": "ctl_23368ba0547fb119",
+      "required_consequence_key": "destructive.uncommit_to_review",
+      "required_documentation_key": "destructive.uncommit_to_review",
+      "required_recovery_key": "destructive.uncommit_to_review",
+      "risk_families": [
+        "destructive"
       ]
     },
     {
@@ -471,15 +381,15 @@
     },
     {
       "anchor": {
-        "key": "identity_key_reason_",
-        "label": "Reason (required)",
-        "line": 284,
+        "key": "verify_note_",
+        "label": "Reason / observations (required)",
+        "line": 641,
         "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
         "widget": "text_area"
       },
       "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_265a08467e397219",
+      "control_id": "ctl_259c33921118e531",
       "required_consequence_key": "gating.provide_decision_reason",
       "required_documentation_key": "gating.provide_decision_reason",
       "required_recovery_key": "gating.provide_decision_reason",
@@ -709,6 +619,42 @@
     },
     {
       "anchor": {
+        "key": "identity_case_note_",
+        "label": "Evidence and reason (required, at least 10 characters)",
+        "line": 1074,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_34c018cb85fd5aa3",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "data_check_override_",
+        "label": "Identity reviewer override: import despite DICOM data-check failure",
+        "line": 1741,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.force_enable_session",
+      "control_id": "ctl_378226e58bf8a99c",
+      "required_consequence_key": "gating.force_enable_session",
+      "required_documentation_key": "gating.force_enable_session",
+      "required_recovery_key": "gating.force_enable_session",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": "fs_pr_pool_reason",
         "label": "Pool reason",
         "line": 717,
@@ -763,6 +709,24 @@
     },
     {
       "anchor": {
+        "key": "prepare_brain_overlay_",
+        "label": "Prepare interactive brain overlay",
+        "line": 553,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.prepare_brain_overlay",
+      "control_id": "ctl_3c0292f13bc33baa",
+      "required_consequence_key": "side_effect.prepare_brain_overlay",
+      "required_documentation_key": "side_effect.prepare_brain_overlay",
+      "required_recovery_key": "side_effect.prepare_brain_overlay",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "dashboard_replace_",
         "label": "Remove & upload again",
         "line": 785,
@@ -777,6 +741,24 @@
       "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "t1_unavail_override_",
+        "label": "Identity reviewer override: T1 identity check unavailable",
+        "line": 1719,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.force_enable_session",
+      "control_id": "ctl_3e79b0cdc5c74e0b",
+      "required_consequence_key": "gating.force_enable_session",
+      "required_documentation_key": "gating.force_enable_session",
+      "required_recovery_key": "gating.force_enable_session",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -907,15 +889,15 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Override reason (required)",
-        "line": 1666,
+        "key": "identity_key_reason_",
+        "label": "Reason (required)",
+        "line": 293,
         "occurrence": 1,
         "source": "neuconn_app/pages_ingest/02_review_commit.py",
         "widget": "text_area"
       },
       "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_47f39a003ba9c119",
+      "control_id": "ctl_49458160197ddfa0",
       "required_consequence_key": "gating.provide_decision_reason",
       "required_documentation_key": "gating.provide_decision_reason",
       "required_recovery_key": "gating.provide_decision_reason",
@@ -1027,24 +1009,6 @@
       "required_consequence_key": "side_effect.download_to_local",
       "required_documentation_key": "side_effect.download_to_local",
       "required_recovery_key": "side_effect.download_to_local",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Save verification record",
-        "line": 647,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.save_review_decision",
-      "control_id": "ctl_54fbe96fcb8cefeb",
-      "required_consequence_key": "side_effect.save_review_decision",
-      "required_documentation_key": "side_effect.save_review_decision",
-      "required_recovery_key": "side_effect.save_review_decision",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1178,6 +1142,24 @@
     },
     {
       "anchor": {
+        "key": "run_t1_check_",
+        "label": "🔁 Run T1 identity check",
+        "line": 1336,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_5c1ca7ab273e3938",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Save ROI",
         "line": 1863,
@@ -1250,6 +1232,24 @@
     },
     {
       "anchor": {
+        "key": "identity_key_button_",
+        "label": "Update identity key",
+        "line": 333,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "admin.update_identity_key",
+      "control_id": "ctl_666786d58aa63911",
+      "required_consequence_key": "admin.update_identity_key",
+      "required_documentation_key": "admin.update_identity_key",
+      "required_recovery_key": "admin.update_identity_key",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "⬇️ Download as CSV",
         "line": 117,
@@ -1286,20 +1286,20 @@
     },
     {
       "anchor": {
-        "key": "apply_bids_recovery",
-        "label": "Apply recovery",
-        "line": 647,
+        "key": "identity_case_replace_",
+        "label": "Remove & upload again",
+        "line": 1198,
         "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
         "widget": "button"
       },
-      "canonical_help_key": "side_effect.apply_bids_recovery",
-      "control_id": "ctl_6ab0ce58fefdbd65",
-      "required_consequence_key": "side_effect.apply_bids_recovery",
-      "required_documentation_key": "side_effect.apply_bids_recovery",
-      "required_recovery_key": "side_effect.apply_bids_recovery",
+      "canonical_help_key": "destructive.remove_upload",
+      "control_id": "ctl_67e0c62057ef4440",
+      "required_consequence_key": "destructive.remove_upload",
+      "required_documentation_key": "destructive.remove_upload",
+      "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
-        "external_side_effect"
+        "destructive"
       ]
     },
     {
@@ -1341,19 +1341,19 @@
     {
       "anchor": {
         "key": null,
-        "label": "Administrator override: import despite DICOM data-check failure",
-        "line": 1686,
+        "label": "Commit to BIDS",
+        "line": 1838,
         "occurrence": 1,
         "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "checkbox"
+        "widget": "button"
       },
-      "canonical_help_key": "gating.force_enable_session",
-      "control_id": "ctl_6e15c848df01e7c9",
-      "required_consequence_key": "gating.force_enable_session",
-      "required_documentation_key": "gating.force_enable_session",
-      "required_recovery_key": "gating.force_enable_session",
+      "canonical_help_key": "side_effect.commit_to_bids",
+      "control_id": "ctl_6e40accd8c7496da",
+      "required_consequence_key": "side_effect.commit_to_bids",
+      "required_documentation_key": "side_effect.commit_to_bids",
+      "required_recovery_key": "side_effect.commit_to_bids",
       "risk_families": [
-        "gating"
+        "external_side_effect"
       ]
     },
     {
@@ -1390,24 +1390,6 @@
       "required_recovery_key": "destructive.remove_remote_files",
       "risk_families": [
         "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "reason__",
-        "label": "Reason / notes",
-        "line": 1480,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "text_input"
-      },
-      "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_70c5b6f4d94358ef",
-      "required_consequence_key": "gating.provide_decision_reason",
-      "required_documentation_key": "gating.provide_decision_reason",
-      "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
       ]
     },
     {
@@ -1520,24 +1502,6 @@
     },
     {
       "anchor": {
-        "key": "identity_key_confirm_",
-        "label": "I confirm these DICOM identifiers belong to this participant",
-        "line": 291,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "checkbox"
-      },
-      "canonical_help_key": "gating.confirm_attestation",
-      "control_id": "ctl_7604f49cd533a08c",
-      "required_consequence_key": "gating.confirm_attestation",
-      "required_documentation_key": "gating.confirm_attestation",
-      "required_recovery_key": "gating.confirm_attestation",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
         "key": "group_dl__",
         "label": "⬇️ Download\n``",
         "line": 1865,
@@ -1568,6 +1532,24 @@
       "required_consequence_key": "side_effect.start_pipeline_run",
       "required_documentation_key": "side_effect.start_pipeline_run",
       "required_recovery_key": "side_effect.start_pipeline_run",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "💾 Save mapping decisions",
+        "line": 1608,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.save_review_decision",
+      "control_id": "ctl_7b293f1b0f2f7cbb",
+      "required_consequence_key": "side_effect.save_review_decision",
+      "required_documentation_key": "side_effect.save_review_decision",
+      "required_recovery_key": "side_effect.save_review_decision",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1826,6 +1808,24 @@
     },
     {
       "anchor": {
+        "key": "data_override_",
+        "label": "DICOM override reason (required)",
+        "line": 1747,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_8e47263d4ca208d1",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Download Results",
         "line": 1585,
@@ -1838,24 +1838,6 @@
       "required_consequence_key": "side_effect.download_from_hpc",
       "required_documentation_key": "side_effect.download_from_hpc",
       "required_recovery_key": "side_effect.download_from_hpc",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Commit to BIDS",
-        "line": 1777,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.commit_to_bids",
-      "control_id": "ctl_8eeea2c6dc2aa1bc",
-      "required_consequence_key": "side_effect.commit_to_bids",
-      "required_documentation_key": "side_effect.commit_to_bids",
-      "required_recovery_key": "side_effect.commit_to_bids",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1880,20 +1862,20 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Prepare images and run comparison",
-        "line": 474,
+        "key": "review_existing_opt_",
+        "label": "Allow replacing existing BIDS files (backed up first)",
+        "line": 1757,
         "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "button"
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "checkbox"
       },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_9909c96ee0dd726e",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
+      "canonical_help_key": "gating.confirm_destructive_action",
+      "control_id": "ctl_95f64d5e7d98cf8f",
+      "required_consequence_key": "gating.confirm_destructive_action",
+      "required_documentation_key": "gating.confirm_destructive_action",
+      "required_recovery_key": "gating.confirm_destructive_action",
       "risk_families": [
-        "external_side_effect"
+        "gating"
       ]
     },
     {
@@ -1970,24 +1952,6 @@
     },
     {
       "anchor": {
-        "key": "data_override_",
-        "label": "DICOM override reason (required)",
-        "line": 1688,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "text_area"
-      },
-      "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_9db842644a4f67f2",
-      "required_consequence_key": "gating.provide_decision_reason",
-      "required_documentation_key": "gating.provide_decision_reason",
-      "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "➡️ Proceed with Successful Only",
         "line": 746,
@@ -2006,6 +1970,24 @@
     },
     {
       "anchor": {
+        "key": "identity_override_",
+        "label": "Administrator override: commit despite unresolved identity cases",
+        "line": 1801,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.force_enable_session",
+      "control_id": "ctl_9e2d2947007efd88",
+      "required_consequence_key": "gating.force_enable_session",
+      "required_documentation_key": "gating.force_enable_session",
+      "required_recovery_key": "gating.force_enable_session",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Accept documented deviation",
         "line": 442,
@@ -2018,6 +2000,24 @@
       "required_consequence_key": "gating.accept_protocol_deviation",
       "required_documentation_key": "gating.accept_protocol_deviation",
       "required_recovery_key": "gating.accept_protocol_deviation",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "identity_override_reason_",
+        "label": "Identity-case override reason (required, at least 10 characters)",
+        "line": 1807,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_9f80517c2db5a113",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
       ]
@@ -2080,6 +2080,24 @@
     {
       "anchor": {
         "key": null,
+        "label": "Prepare images and run comparison",
+        "line": 475,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_a6288e1acfb2d60e",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
         "label": "Download protocol as CSV",
         "line": 55,
         "occurrence": 1,
@@ -2129,6 +2147,24 @@
       "required_recovery_key": "admin.update_qc_profile",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "t1_unavail_reason_",
+        "label": "Override reason (required)",
+        "line": 1725,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_a7dbd3acbff1556b",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -2223,24 +2259,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Administrator override: import despite T1 identity failure",
-        "line": 1664,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "checkbox"
-      },
-      "canonical_help_key": "gating.force_enable_session",
-      "control_id": "ctl_ade662d13291c1e4",
-      "required_consequence_key": "gating.force_enable_session",
-      "required_documentation_key": "gating.force_enable_session",
-      "required_recovery_key": "gating.force_enable_session",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
         "key": "fs_up_xfer_btn",
         "label": "Upload T1 runs to HPC",
         "line": 877,
@@ -2278,24 +2296,6 @@
     },
     {
       "anchor": {
-        "key": "prepare_brain_overlay_",
-        "label": "Prepare interactive brain overlay",
-        "line": 552,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.prepare_brain_overlay",
-      "control_id": "ctl_af8d842c68fff577",
-      "required_consequence_key": "side_effect.prepare_brain_overlay",
-      "required_documentation_key": "side_effect.prepare_brain_overlay",
-      "required_recovery_key": "side_effect.prepare_brain_overlay",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "Submit Job",
         "line": 854,
@@ -2310,6 +2310,24 @@
       "required_recovery_key": "side_effect.submit_hpc_job",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "t1_fail_override_",
+        "label": "Identity reviewer override: import despite T1 identity failure",
+        "line": 1697,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.force_enable_session",
+      "control_id": "ctl_b0a32c8189b617a2",
+      "required_consequence_key": "gating.force_enable_session",
+      "required_documentation_key": "gating.force_enable_session",
+      "required_recovery_key": "gating.force_enable_session",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -2329,6 +2347,24 @@
       "risk_families": [
         "destructive",
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "reason__",
+        "label": "Reason / notes",
+        "line": 1513,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "text_input"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_b31eaf925a22ffd9",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
       ]
     },
     {
@@ -2365,24 +2401,6 @@
       "required_recovery_key": "gating.accept_not_acquired",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "apply_migration_",
-        "label": "Apply committed migration",
-        "line": 1242,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.apply_subject_migration",
-      "control_id": "ctl_b4c1de5636bbf9a2",
-      "required_consequence_key": "side_effect.apply_subject_migration",
-      "required_documentation_key": "side_effect.apply_subject_migration",
-      "required_recovery_key": "side_effect.apply_subject_migration",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {
@@ -2479,6 +2497,24 @@
     },
     {
       "anchor": {
+        "key": "apply_swap_",
+        "label": "Apply subject swap",
+        "line": 1200,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.apply_subject_swap",
+      "control_id": "ctl_bb86de60021a8dca",
+      "required_consequence_key": "side_effect.apply_subject_swap",
+      "required_documentation_key": "side_effect.apply_subject_swap",
+      "required_recovery_key": "side_effect.apply_subject_swap",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "fs_pr_run_reason",
         "label": "Run reason",
         "line": 750,
@@ -2545,24 +2581,6 @@
       "required_consequence_key": "destructive.stop_pipeline_run",
       "required_documentation_key": "destructive.stop_pipeline_run",
       "required_recovery_key": "destructive.stop_pipeline_run",
-      "risk_families": [
-        "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "identity_case_replace_",
-        "label": "Remove & upload again",
-        "line": 1176,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.remove_upload",
-      "control_id": "ctl_c4b4d4007a6d2bbe",
-      "required_consequence_key": "destructive.remove_upload",
-      "required_documentation_key": "destructive.remove_upload",
-      "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
         "destructive"
       ]
@@ -2659,24 +2677,6 @@
     },
     {
       "anchor": {
-        "key": "run_t1_check_",
-        "label": "🔁 Run T1 identity check",
-        "line": 1303,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_c92ac3b8f5804edd",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "_apply_",
         "label": "Apply participant update",
         "line": 188,
@@ -2722,6 +2722,24 @@
       },
       "canonical_help_key": "gating.provide_decision_reason",
       "control_id": "ctl_cc3327e80df1f440",
+      "required_consequence_key": "gating.provide_decision_reason",
+      "required_documentation_key": "gating.provide_decision_reason",
+      "required_recovery_key": "gating.provide_decision_reason",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "t1_fail_reason_",
+        "label": "Override reason (required)",
+        "line": 1703,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "text_area"
+      },
+      "canonical_help_key": "gating.provide_decision_reason",
+      "control_id": "ctl_ccda4af5f7d95983",
       "required_consequence_key": "gating.provide_decision_reason",
       "required_documentation_key": "gating.provide_decision_reason",
       "required_recovery_key": "gating.provide_decision_reason",
@@ -3056,6 +3074,24 @@
     },
     {
       "anchor": {
+        "key": "identity_key_confirm_",
+        "label": "I confirm these DICOM identifiers belong to this participant",
+        "line": 300,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "checkbox"
+      },
+      "canonical_help_key": "gating.confirm_attestation",
+      "control_id": "ctl_de9dc22075384ba4",
+      "required_consequence_key": "gating.confirm_attestation",
+      "required_documentation_key": "gating.confirm_attestation",
+      "required_recovery_key": "gating.confirm_attestation",
+      "risk_families": [
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Derivatives",
         "line": 1646,
@@ -3070,24 +3106,6 @@
       "required_recovery_key": "destructive.remove_remote_files",
       "risk_families": [
         "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "identity_key_button_",
-        "label": "Update identity key",
-        "line": 321,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "admin.update_identity_key",
-      "control_id": "ctl_e0fb56e85471c3fe",
-      "required_consequence_key": "admin.update_identity_key",
-      "required_documentation_key": "admin.update_identity_key",
-      "required_recovery_key": "admin.update_identity_key",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -3236,24 +3254,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Override reason (required)",
-        "line": 1678,
-        "occurrence": 2,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "text_area"
-      },
-      "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_eb5970450972e7b6",
-      "required_consequence_key": "gating.provide_decision_reason",
-      "required_documentation_key": "gating.provide_decision_reason",
-      "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
         "key": "fs_up_appr_pilot_btn",
         "label": "Approve FastSurfer pilot include",
         "line": 777,
@@ -3345,24 +3345,6 @@
     },
     {
       "anchor": {
-        "key": "reassign_button_",
-        "label": "Reassign job",
-        "line": 1066,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.reassign_ingest_job",
-      "control_id": "ctl_f477a7b96f7e4723",
-      "required_consequence_key": "side_effect.reassign_ingest_job",
-      "required_documentation_key": "side_effect.reassign_ingest_job",
-      "required_recovery_key": "side_effect.reassign_ingest_job",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "gen_missing",
         "label": "Generate Missing Only",
         "line": 235,
@@ -3381,20 +3363,38 @@
     },
     {
       "anchor": {
-        "key": "review_existing_opt_",
-        "label": "Allow replacing existing BIDS files (backed up first)",
-        "line": 1696,
+        "key": "apply_migration_",
+        "label": "Apply committed migration",
+        "line": 1275,
         "occurrence": 1,
         "source": "neuconn_app/pages_ingest/02_review_commit.py",
-        "widget": "checkbox"
+        "widget": "button"
       },
-      "canonical_help_key": "gating.confirm_destructive_action",
-      "control_id": "ctl_f6e0ca3cd9da9284",
-      "required_consequence_key": "gating.confirm_destructive_action",
-      "required_documentation_key": "gating.confirm_destructive_action",
-      "required_recovery_key": "gating.confirm_destructive_action",
+      "canonical_help_key": "side_effect.apply_subject_migration",
+      "control_id": "ctl_f5a17a7c7b09df40",
+      "required_consequence_key": "side_effect.apply_subject_migration",
+      "required_documentation_key": "side_effect.apply_subject_migration",
+      "required_recovery_key": "side_effect.apply_subject_migration",
       "risk_families": [
-        "gating"
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "apply_bids_recovery",
+        "label": "Apply recovery",
+        "line": 680,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/02_review_commit.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.apply_bids_recovery",
+      "control_id": "ctl_f607bc36383c8f03",
+      "required_consequence_key": "side_effect.apply_bids_recovery",
+      "required_documentation_key": "side_effect.apply_bids_recovery",
+      "required_recovery_key": "side_effect.apply_bids_recovery",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -3417,6 +3417,24 @@
     },
     {
       "anchor": {
+        "key": "identity_case_save_",
+        "label": "Save decision",
+        "line": 1092,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.save_review_decision",
+      "control_id": "ctl_f8ca1cc491e1fa56",
+      "required_consequence_key": "side_effect.save_review_decision",
+      "required_documentation_key": "side_effect.save_review_decision",
+      "required_recovery_key": "side_effect.save_review_decision",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": null,
         "line": 911,
@@ -3431,24 +3449,6 @@
       "required_recovery_key": "side_effect.download_to_local",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "verify_note_",
-        "label": "Reason / observations (required)",
-        "line": 640,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_ingest/06_verify_identity.py",
-        "widget": "text_area"
-      },
-      "canonical_help_key": "gating.provide_decision_reason",
-      "control_id": "ctl_fbaa4d92c947e738",
-      "required_consequence_key": "gating.provide_decision_reason",
-      "required_documentation_key": "gating.provide_decision_reason",
-      "required_recovery_key": "gating.provide_decision_reason",
-      "risk_families": [
-        "gating"
       ]
     },
     {
@@ -3953,7 +3953,7 @@
     },
     {
       "canonical_help_key": "gating.force_enable_session",
-      "pattern": "(?<![\\w-])administrator override\\b"
+      "pattern": "(?<![\\w-])(administrator|identity reviewer) override\\b"
     },
     {
       "canonical_help_key": "side_effect.run_local_analysis",

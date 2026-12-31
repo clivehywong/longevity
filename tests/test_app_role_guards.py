@@ -157,3 +157,44 @@ def test_category_literals_never_leak_analysis_to_a_plain_role(main_body) -> Non
     assert restricted, "the ingest + QC category list is missing"
     for item in restricted:
         assert item == [INGEST, QC]
+
+
+def test_identity_confirm_does_not_grant_admin_or_analysis_and_fresh_checks_exist() -> None:
+    import sys
+
+    sys.path.insert(0, str(REPO_ROOT / "neuconn_app"))
+    from utils.auth import can_analyze, can_confirm_identity, is_admin
+
+    ra_reviewer = {
+        "username": "ra1",
+        "role": "ra",
+        "projects": ["longevity"],
+        "disabled": False,
+        "permissions": ["identity_confirm"],
+    }
+    assert can_confirm_identity(ra_reviewer) is True
+    assert is_admin(ra_reviewer) is False
+    assert can_analyze(ra_reviewer) is False
+
+    # Review & Commit keeps unresolved-case override strictly under `if admin:`.
+    review_src = (
+        REPO_ROOT / "neuconn_app" / "pages_ingest" / "02_review_commit.py"
+    ).read_text(encoding="utf-8")
+    review_tree = ast.parse(review_src)
+    found_admin_override = False
+    for node in ast.walk(review_tree):
+        if isinstance(node, ast.If) and isinstance(node.test, ast.Name) and node.test.id == "admin":
+            body_text = ast.unparse(node)
+            if "Administrator override: commit despite unresolved identity cases" in body_text:
+                found_admin_override = True
+                break
+    assert found_admin_override, (
+        "unresolved identity-case override must stay gated by `if admin:`"
+    )
+    assert review_src.count("current_account(") >= 2
+    assert "verify_account=True" in review_src
+
+    verify_src = (
+        REPO_ROOT / "neuconn_app" / "pages_ingest" / "06_verify_identity.py"
+    ).read_text(encoding="utf-8")
+    assert "current_account(" in verify_src

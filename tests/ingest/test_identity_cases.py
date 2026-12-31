@@ -970,3 +970,54 @@ def test_vanished_escalated_or_confirmed_case_does_not_create_phantom_blocker(te
     assert required_identity_cases(project, mixed.name)
     with pytest.raises(CommitError, match="evidence has changed"):
         assert_identity_gate(project, mixed.name, actor="ra1", is_admin=False)
+
+
+def test_identity_confirm_ra_still_cannot_bypass_unresolved_case_gate(temp_project):
+    """Only administrators may override unresolved identity cases in commit_job."""
+
+    from tests.ingest.test_commit import _make_job
+    from utils.auth import create_user, set_permissions
+    from utils.identity_cases import required_identity_cases
+    from utils.projects import auth_settings
+
+    project = _project(temp_project)
+    auth = auth_settings()
+    create_user(auth, "ra1", "gate-password-1", role="ra", projects=[project.id])
+    set_permissions(auth, "ra1", ["identity_confirm"])
+    job = _mixed_job(project)
+    assert required_identity_cases(project, job.name)
+    with pytest.raises(CommitError, match="identity case"):
+        assert_identity_gate(
+            project,
+            job.name,
+            actor="ra1",
+            is_admin=False,
+            override_reason="Attempted non-admin unresolved-case bypass.",
+        )
+    # Single-identity job with a failing DICOM PatientID check reaches assert_identity_gate.
+    single, _ = _make_job(project)
+    (single / "data_checks.json").write_text(
+        json.dumps(
+            {
+                "status": "fail",
+                "subject_id_match": False,
+                "failures": ["DICOM PatientID does not match the target subject ID."],
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert required_identity_cases(project, single.name)
+    with pytest.raises(CommitError, match="identity case"):
+        commit_job(
+            project,
+            single,
+            "sub-902",
+            "ses-01",
+            "ra1",
+            is_admin=False,
+            can_override_identity=True,
+            verify_account=True,
+            override_reason="Attempted non-admin unresolved-case bypass.",
+            data_override_reason="Attempted non-admin unresolved-case bypass.",
+            identity_override_reason="Attempted non-admin unresolved-case bypass.",
+        )

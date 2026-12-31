@@ -823,7 +823,7 @@ KEY_RULES: tuple[tuple[str, str], ...] = (
         "gating.force_enable_persisted",
     ),
     (
-        r"(?<![\w-])administrator override\b",
+        r"(?<![\w-])(administrator|identity reviewer) override\b",
         "gating.force_enable_session",
     ),
     # --- Group results summary: the two autorun buttons -------------------

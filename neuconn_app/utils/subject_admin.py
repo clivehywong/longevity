@@ -210,7 +210,7 @@ def reassign_job_subject(
                 job_dir,
                 new_subject,
                 new_session,
-                "Job reassigned; administrator review is required before commit.",
+                "Job reassigned; administrator or authorized identity reviewer review is required before commit.",
             )
             checks = _refresh_data_checks(project, job_dir, new_subject)
             status = checks.get("status", "unknown")

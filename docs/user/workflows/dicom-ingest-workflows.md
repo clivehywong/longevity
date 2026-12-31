@@ -283,9 +283,10 @@ check is part of this task, not an optional extra.
   [workflow 5](#5-resolve-a-participant-name-or-identity-conflict).
 - `identity_duplicate_session` (NMI ≥ 1.98 matching another session) → the
   upload duplicates a session already in BIDS; do not commit it as a new
-  session. Non-admin RAs cannot update the stored identity key or commit it;
-  administrator review/override is required
-  ([`#t1-identity-score`](dicom-ingest.md#t1-identity-score)).
+  session unless an administrator or authorized identity reviewer
+  (`identity_confirm`) records an explicit audited override
+  ([`#t1-identity-score`](dicom-ingest.md#t1-identity-score)). Plain RAs
+  without `identity_confirm` remain blocked.
 
 **Expected final state:** `sub-901` has committed BIDS directories for both
 `ses-01` and `ses-02`, one current attempt per session, and no open identity
@@ -484,25 +485,30 @@ pending attempt or a committed session. Commit is blocked while a case is open.
 
 **Role and safety:** RA or admin may inspect evidence and record a decision.
 **Identity reviewer** (an administrator, or a valid, enabled RA/analyst account
-explicitly granted `identity_confirm`) may confirm a strong conflict and update
-the stored identity key when the Best NMI is in the pass or warn band (the
-status badge may still show ❌ Fail or ⚠️ Warn because of the stored-key
-mismatch) and DICOM `data_checks` pass; the role alone is never enough, and the
-grant is re-checked against the current account when the change is applied.
-**Admin-only boundaries:** non-admin RAs (even with `identity_confirm`)
-**cannot** update the stored identity key or commit when:
+explicitly granted `identity_confirm`) may confirm a strong conflict, update
+the stored identity key (including when T1 detects a duplicate session, when T1
+NMI fails, or when DICOM `data_checks` failed — duplicate-session and low-NMI
+failures remain active in `t1_identity.json` and are never silently turned into
+`"pass"`), and commit with an explicit confirmation checkbox and non-PHI
+override reason (audited in `commit_overrides.jsonl`, `manifest.json`, and
+`auth.jsonl`) for:
 
-- T1 detects a duplicate session (`identity_duplicate_session`, NMI ≥ 1.98
-  matching another session),
-- T1 NMI fails (`identity_t1_low`, < 1.08) or is missing/unavailable
+- T1 duplicate session (`identity_duplicate_session`, NMI ≥ 1.98 matching
+  another session),
+- T1 NMI fail (`identity_t1_low`, < 1.08) or missing/unavailable
   (`identity_t1_unavailable`; when T1 is missing/unavailable, the key-update
-  panel is not shown for anyone — administrators use the commit-area
-  T1-unavailable override instead), or
-- DICOM `data_checks` failed (for example, `PatientID` mismatch).
+  panel is not shown for anyone — authorized identity reviewers use the
+  commit-area T1-unavailable override instead), and
+- failing DICOM `data_checks` (for example, `PatientID` mismatch).
 
-Those cases, plus committing despite unresolved identity cases, require
-administrator review/override. Never enter patient names, PatientIDs or birth
-dates in review notes.
+The role alone is never enough, and the `identity_confirm` grant is re-checked
+against the current account when the change is applied and inside the backend.
+Plain RAs and analysts **without** `identity_confirm`, disabled accounts, and
+revoked/stale sessions remain strictly blocked on both UI and backend.
+**Admin-only boundary:** committing despite unresolved identity cases
+(**Administrator override: commit despite unresolved identity cases**) remains
+strictly administrator-only. Never enter patient names, PatientIDs or birth
+dates in review notes or override reasons.
 
 **Steps:**
 
@@ -547,11 +553,18 @@ dates in review notes.
 
 5. Return to **Review & Commit** and scroll to **Commit to BIDS**: if T1 status
    is `warn`, ensure the open `identity_t1_warn` case is decided in
-   **Verify Identity** and tick **I inspected the registered T1 overlay**; wait
-   for the brief `Checking identity review status…` check to finish and confirm
-   every gate is clear (leave **Allow replacing existing BIDS files (backed up
-   first)** unchecked unless intentionally overwriting existing BIDS files);
-   then click **Commit to BIDS**.
+   **Verify Identity** and tick **I inspected the registered T1 overlay**. If a
+   duplicate-session/low/unavailable T1 failure or failing DICOM `data_checks`
+   remains active, an authorized identity reviewer (`identity_confirm`) or
+   administrator must tick the matching override checkbox
+   (**Identity reviewer override: import despite T1 identity failure**,
+   **Identity reviewer override: T1 identity check unavailable**, or
+   **Identity reviewer override: import despite DICOM data-check failure**) and
+   enter a non-PHI override reason. Wait for the brief
+   `Checking identity review status…` check to finish and confirm every gate is
+   clear (leave **Allow replacing existing BIDS files (backed up first)**
+   unchecked unless intentionally overwriting existing BIDS files); then click
+   **Commit to BIDS**.
 
 **Decision branches:**
 
@@ -568,19 +581,29 @@ dates in review notes.
   case in **Verify Identity**, and tick **I inspected the registered T1
   overlay** before clicking **Commit to BIDS**.
 - **T1 fail (`identity_t1_low`) or missing/unavailable
-  (`identity_t1_unavailable`)** → non-admin RAs cannot update the stored
-  identity key or commit (and when T1 is missing/unavailable, the key-update
-  panel is not shown for anyone — administrators use the commit-area
-  T1-unavailable override instead); correct the assignment
-  ([workflow 6](#6-correct-a-pending-upload-assigned-to-the-wrong-subject-or-session))
-  or ask an administrator for review/override.
+  (`identity_t1_unavailable`)** → plain RAs without `identity_confirm` remain
+  blocked; authorized identity reviewers (`identity_confirm`) or administrators
+  may update the stored identity key when shown (`fail` with stored-key
+  mismatch; when T1 is missing/unavailable, the key-update panel is not shown
+  for anyone — use the commit-area T1-unavailable override instead) and commit
+  using **Identity reviewer override: import despite T1 identity failure** or
+  **Identity reviewer override: T1 identity check unavailable** with a non-PHI
+  reason (or correct the assignment via
+  [workflow 6](#6-correct-a-pending-upload-assigned-to-the-wrong-subject-or-session)).
 - **NMI ≥ 1.98 matching another session (`identity_duplicate_session`)** → the
-  duplicate-session finding is preserved even when a stored-key mismatch is also
-  present; non-admin RAs cannot update the stored identity key or commit. Do not
-  commit it as a new session; administrator review is required.
-- **DICOM `data_checks` failed (for example, `PatientID` mismatch)** → non-admin
-  RAs cannot update the stored identity key or commit; fix exclusions or ask an
-  administrator for review/override.
+  duplicate-session failure is preserved even when a stored-key mismatch is also
+  present and is never silently turned into `"pass"`. Plain RAs without
+  `identity_confirm` remain blocked. An authorized identity reviewer
+  (`identity_confirm`) or administrator may update the stored identity key
+  (keeping `identity_duplicate_session` active) and, only if verified not to be
+  an accidental duplicate, commit using **Identity reviewer override: import
+  despite T1 identity failure** with a non-PHI reason.
+- **DICOM `data_checks` failed (for example, `PatientID` mismatch)** → plain RAs
+  without `identity_confirm` remain blocked. Fix exclusions first for mixed
+  uploads, or have an authorized identity reviewer (`identity_confirm`) or
+  administrator update the stored key if needed and commit using
+  **Identity reviewer override: import despite DICOM data-check failure** with a
+  non-PHI reason.
 - **More than one DICOM patient identity in the job** → that is
   [workflow 8](#8-handle-a-mixed-participant-upload), not a case decision.
 - **Previously resolved or vanished `escalate` or `confirmed_same` case** →
@@ -787,9 +810,10 @@ person.
 🧬 and a red notice. Only part of the job is wrong.
 
 **Role and safety:** RA or admin. If the DICOM check still fails after the
-foreign series are excluded, an administrator override with a written reason is
-required. Excluding a series changes only the proposed mapping; no DICOM is
-deleted.
+foreign series are excluded, an administrator or authorized identity reviewer
+(`identity_confirm`) override with a written non-PHI reason is required. Plain
+RAs without `identity_confirm` remain blocked. Excluding a series changes only
+the proposed mapping; no DICOM is deleted.
 
 **Steps:**
 
@@ -826,8 +850,10 @@ deleted.
   again** and upload the correct export.
 - The foreign series are the only usable data → do not commit them under this
   subject; upload them separately for the right participant.
-- The check still fails after exclusion → an administrator override with a
-  written reason is required; do not commit on a silent assumption.
+- The check still fails after exclusion → an administrator or authorized
+  identity reviewer (`identity_confirm`) override with a written non-PHI reason
+  is required; plain RAs without `identity_confirm` remain blocked. Do not
+  commit on a silent assumption.
 
 **Expected final state:** the foreign-series alert is gone, the DICOM data check
 can pass, and only the correct participant's series reach BIDS.
@@ -982,7 +1008,8 @@ administrator-only. Excluding a series deletes no DICOM.
   **Re-ingest** when the DICOM source is still available.
 - **Mapping unresolved** → [workflow 4](#4-resolve-a-bids-filename-or-mapping-conflict).
 - **Failed DICOM identity/data check** → commit stays blocked until an
-  administrator override with a written reason.
+  administrator or authorized identity reviewer (`identity_confirm`) override
+  with a written non-PHI reason.
 
 **Expected final state:** every finding is resolved or documented with a
 decision and a reason, the job has one current attempt, and the commit gates are
@@ -1157,7 +1184,8 @@ RAs only see their assigned project.
 - The DICOM `PatientID` disagrees with the folder subject → the importer
   refuses that session. `--include-identity-mismatch` queues it anyway, but the
   job still fails the DICOM check and commit stays blocked until an
-  administrator override with a written reason
+  administrator or authorized identity reviewer (`identity_confirm`) override
+  with a written non-PHI reason
   ([workflow 5](#5-resolve-a-participant-name-or-identity-conflict)).
 - Only one session has to be uploaded → use the small upload in
   [workflow 1](#1-register-a-new-participant-and-upload-ses-01) or
