@@ -140,8 +140,23 @@ def derive_project_paths(project_root: Path) -> Dict[str, str]:
     func_preprocessing = derivatives / "func" / "preprocessing"
 
     # Choose the active preprocessing directory: prefer modality-organized
-    # layout, but fall back to legacy if data lives there.
-    if not func_preprocessing.exists() and legacy_preprocessing.exists():
+    # layout, but fall back to legacy when modality-organized does not exist
+    # OR lacks a non-empty xcpd/ directory while legacy already holds xcpd/
+    # outputs (e.g., a stray partial fmriprep folder under
+    # derivatives/func/preprocessing/).
+    def _has_nonempty_dir(path: Path) -> bool:
+        try:
+            return path.is_dir() and any(path.iterdir())
+        except OSError:
+            return False
+
+    if legacy_preprocessing.exists() and (
+        not func_preprocessing.exists()
+        or (
+            _has_nonempty_dir(legacy_preprocessing / "xcpd")
+            and not _has_nonempty_dir(func_preprocessing / "xcpd")
+        )
+    ):
         active_preprocessing = legacy_preprocessing
     else:
         active_preprocessing = func_preprocessing
@@ -231,7 +246,7 @@ def _default_xcpd_section() -> Dict[str, Any]:
         "band_stop_max": 18,
         "high_pass": 0.01,
         "smoothing": 6.0,
-        "atlases": ["LongevitySchaefer200", "Tian"],
+        "atlases": ["4S256Parcels", "4S456Parcels", "Glasser", "Gordon", "Tian"],
         "input_type": "fmriprep",
         "file_format": "cifti",
         "report_output_level": "session",
@@ -272,7 +287,11 @@ def _default_xcpd_section() -> Dict[str, Any]:
     }
 
 
-def ensure_project_defaults(config: Dict[str, Any]) -> Dict[str, Any]:
+def ensure_project_defaults(
+    config: Dict[str, Any],
+    *,
+    explicit_path_keys: Optional[Iterable[str]] = None,
+) -> Dict[str, Any]:
     """Hydrate the YAML-backed config with project-derived defaults."""
     hydrated = deepcopy(config)
     project_root = get_project_root(hydrated)
@@ -283,10 +302,14 @@ def ensure_project_defaults(config: Dict[str, Any]) -> Dict[str, Any]:
 
     paths = hydrated.setdefault("paths", {})
     derived_paths = derive_project_paths(project_root)
+    explicit_keys = set(explicit_path_keys or ())
     # Use setdefault so user-provided paths (from longevity.yaml) take
     # precedence over derived defaults. Only fill in keys the user hasn't set.
-    # Always override template strings (unresolved ${...}) so they don't block expansion.
+    # Always override template strings (unresolved ${...}) unless explicitly
+    # declared by the project YAML so expand_config_vars() resolves them.
     for key, value in derived_paths.items():
+        if key in explicit_keys:
+            continue
         existing = paths.get(key, "")
         if key not in paths or (isinstance(existing, str) and "${" in existing):
             paths[key] = value

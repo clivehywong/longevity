@@ -9,10 +9,12 @@ paths:
   neuconn_app_dir: "${project_root}/neuconn_app"
   derivatives_dir: "${project_root}/derivatives"
   preprocessing_dir: "${derivatives_dir}/preprocessing"
+  func_preprocessing_dir: "${preprocessing_dir}"
   fmriprep_dir: "${preprocessing_dir}/fmriprep"
   legacy_fmriprep_dir: "${project_root}/fmriprep"
   xcpd_dir: "${preprocessing_dir}/xcpd"
   xcpd_fc_dir: "${xcpd_dir}/fc"
+  xcpd_fc_gsr_dir: "${xcpd_dir}/fc_gsr"
   xcpd_ec_dir: "${xcpd_dir}/ec"
   subject_level_dir: "${derivatives_dir}/subject_level"
   subject_level_fc_dir: "${subject_level_dir}/fc"
@@ -212,7 +214,7 @@ xcpd:
     high_pass: 0.01
     low_pass: 0.08
     smoothing: 6.0
-    atlases: ["LongevitySchaefer200", "Tian"]
+    atlases: ["4S256Parcels", "4S456Parcels", "Glasser", "Gordon", "Tian"]
     input_type: "fmriprep"
     file_format: "nifti"
     output_type: "censored"
@@ -236,7 +238,7 @@ xcpd:
     high_pass: 0.01
     low_pass: 0.08
     smoothing: 6.0
-    atlases: ["LongevitySchaefer200", "Tian"]
+    atlases: ["4S256Parcels", "4S456Parcels", "Glasser", "Gordon", "Tian"]
     input_type: "fmriprep"
     file_format: "nifti"
     output_type: "censored"
@@ -260,7 +262,7 @@ xcpd:
     high_pass: 0.01
     low_pass: 0.10
     smoothing: 0.0
-    atlases: ["LongevitySchaefer200", "Tian"]
+    atlases: ["4S256Parcels", "4S456Parcels", "Glasser", "Gordon", "Tian"]
     input_type: "fmriprep"
     file_format: "nifti"
     output_type: "censored"   # linc mode rejects "interpolated" (XCP-D 26.x); old runs converged on censored

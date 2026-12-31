@@ -4,7 +4,8 @@ Two groups of tests:
 
 * the **real** registration in ``neuconn_app/config/atlas_selection.yaml`` -
   declared IDs, roles, claims, relative paths, declared checksums and grid
-  fingerprints, and the fact that no default selection changed;
+  fingerprints, and verify that defaults use the 5 built-in atlases while keeping registered
+and quarantined custom atlases out of default selections;
 * a **synthetic** registration written to ``tmp_path`` and injected through
   ``utils.xcpd_atlases.ATLAS_SELECTION_CONFIG_PATH`` - this is what exercises
   staging, because the real entries declare checksums and grids that only the
@@ -178,13 +179,17 @@ def test_roles_record_the_approved_assignments(selection) -> None:
     assert roles["suit_diedrichsen"]["role"] == "anatomical"
 
 
-def test_default_atlas_selections_are_unchanged() -> None:
-    """Registration must not touch the configured XCP-D atlas selections."""
+def test_default_atlas_selections_exclude_registered_and_quarantined(specs) -> None:
+    """XCP-D defaults use the 5 built-ins; custom registrations stay opt-in."""
     config = yaml.safe_load(
         (REPO_ROOT / "neuconn_app/config/longevity_config.yaml").read_text()
     )
+    expected = ["4S256Parcels", "4S456Parcels", "Glasser", "Gordon", "Tian"]
     for pipeline in ("fc", "fc_gsr", "ec"):
-        assert config["xcpd"][pipeline]["atlases"] == ["LongevitySchaefer200", "Tian"]
+        atlases = config["xcpd"][pipeline]["atlases"]
+        assert atlases == expected
+        assert "LongevitySchaefer200" not in atlases
+        assert not (set(specs) & set(atlases))
 
 
 def test_catalog_contains_builtins_legacy_and_registered(specs) -> None:
