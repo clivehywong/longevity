@@ -89,6 +89,23 @@ to disable persistent login).
   marked `HttpOnly`; leave **Keep me signed in** unchecked on shared computers,
   and serve remote deployments behind HTTPS.
 
+### Password and user account management
+
+- **Self-service password change (all roles):** every signed-in user can expand
+  **Change password** in the sidebar right above **Sign out**. Changing your
+  password requires your current password (subject to the same lockout rules as
+  sign-in), updates your account immediately, keeps your current browser signed
+  in (without extending expiry), and signs out any other persistent browser
+  sessions for your account.
+- **Administrator account management (**Settings → Users**):** administrators
+  can review the account directory (password hashes are never shown), reset any
+  user's password (clearing lockout and ending their persistent browser
+  sessions), edit display name, role, project assignments, optional permissions,
+  disabled status, and login lockout, or create new accounts. All actions on
+  this tab write immediately to the accounts file (no **Save Configuration**
+  needed) and enforce fresh administrator verification, self-disable and
+  self-demotion guards, and last-enabled-administrator protection.
+
 Overriding a **duplicate session** (`identity_duplicate_session`, NMI ≥ 1.98
 matching another session), a **failed or unavailable** T1 identity check
 (`identity_t1_low` / `identity_t1_unavailable`; when T1 is missing/unavailable,

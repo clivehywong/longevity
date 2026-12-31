@@ -169,7 +169,8 @@ def _token_signature(secret: bytes, encoded: str) -> str:
     ).hexdigest()
 
 
-def create_session_token(
+def create_session_token_with_secret(
+    secret: bytes,
     auth: Dict[str, Any],
     *,
     username: str,
@@ -178,11 +179,13 @@ def create_session_token(
     password_hash: str,
     now: Optional[float] = None,
 ) -> str:
-    """Mint an HMAC-SHA256 signed session cookie token."""
+    """Mint an HMAC-SHA256 signed session cookie token using an already-loaded secret."""
 
     max_ttl = remember_timeout_seconds(auth)
     if max_ttl <= 0:
         raise ValueError("Persistent session cookies are disabled.")
+    if not secret or not secret.strip():
+        raise ValueError("Signing secret must not be empty.")
     clean_user = str(username or "").strip()
     if not clean_user:
         raise ValueError("Username must not be empty.")
@@ -196,7 +199,6 @@ def create_session_token(
     if exp > current_ts + max_ttl + EXPIRY_SKEW_SECONDS:
         raise ValueError("Session expiration exceeds the configured remember window.")
 
-    secret = get_or_create_secret(auth)
     payload = {
         "v": TOKEN_VERSION,
         "u": clean_user,
@@ -213,6 +215,32 @@ def create_session_token(
     if len(token) > MAX_TOKEN_LENGTH:
         raise ValueError("Session token exceeds maximum allowed length.")
     return token
+
+
+def create_session_token(
+    auth: Dict[str, Any],
+    *,
+    username: str,
+    project_id: Optional[str],
+    expires_at: float,
+    password_hash: str,
+    now: Optional[float] = None,
+) -> str:
+    """Mint an HMAC-SHA256 signed session cookie token."""
+
+    max_ttl = remember_timeout_seconds(auth)
+    if max_ttl <= 0:
+        raise ValueError("Persistent session cookies are disabled.")
+    secret = get_or_create_secret(auth)
+    return create_session_token_with_secret(
+        secret,
+        auth,
+        username=username,
+        project_id=project_id,
+        expires_at=expires_at,
+        password_hash=password_hash,
+        now=now,
+    )
 
 
 def verify_session_token(

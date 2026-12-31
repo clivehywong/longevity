@@ -517,6 +517,34 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "Click Sign out in the sidebar (or clear browser cookies) to end the persistent session immediately. Password resets and disabling the account also revoke existing cookies.",
             "See docs/user/workflows/neuconn-app.md for sign-in and session guidance.",
         ),
+        _entry(
+            "admin.change_own_password",
+            "Updates your own account password immediately after verifying your current password.",
+            "Writes the new password hash to the accounts file immediately and ends any other remembered browser sessions for your account.",
+            "Use Change password again (or ask an administrator to reset your password) if you need to set a different password.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
+        ),
+        _entry(
+            "admin.reset_user_password",
+            "Sets a new password for the selected user immediately in the accounts file.",
+            "Overwrites the selected user's stored password hash on disk immediately, resets login lockout, and ends their existing persistent browser sessions. Does not require Save Configuration.",
+            "Use Reset user password again to assign a different password; the previous password cannot be recovered.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
+        ),
+        _entry(
+            "admin.update_user_account",
+            "Writes the selected user's display name, role, project assignments, permissions, and account status immediately to the accounts file.",
+            "Updates the selected account on disk immediately (does not require Save Configuration). Disabling an account or narrowing its projects takes effect on the user's next page run.",
+            "Select the same user in Settings -> Users and save the previous settings to restore access.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
+        ),
+        _entry(
+            "admin.create_user_account",
+            "Creates a new user account immediately in the accounts file.",
+            "Writes the new user record and password hash to the accounts file on disk immediately (does not require Save Configuration).",
+            "Select the created user in Edit user account and enable Account disabled if the account should not be active.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
+        ),
         # ------------------------------------------------------------------
         # External side effects
         # ------------------------------------------------------------------
@@ -944,6 +972,27 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "applied; nothing is written to disk yet.",
             "Re-enter the previous value to restore it.",
             "See docs/developer/ui-help-registries.md for control conventions.",
+        ),
+        _entry(
+            "control.enter_password",
+            "Enter a password value for this form; it is not stored in plain text.",
+            "Holds the masked input locally until the form button is clicked; nothing is written to disk yet.",
+            "Re-enter the password field before submitting.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
+        ),
+        _entry(
+            "control.select_user_account",
+            "Select which user account this section acts on.",
+            "Changes the selected user in this session only; nothing is written to disk until you apply an action.",
+            "Choose another user from the dropdown.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
+        ),
+        _entry(
+            "control.edit_user_field",
+            "Edit an account attribute before saving.",
+            "Updates the form value in this session only; nothing is written to disk until the section button is clicked.",
+            "Change the field value or select another user to reload saved values.",
+            "See docs/user/workflows/neuconn-app.md for password and account management.",
         ),
         _entry(
             "control.select_action_scope",

@@ -110,6 +110,42 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Add ROI",
+        "line": 1913,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.add_roi_definition",
+      "control_id": "ctl_050785b3a3d9a0d1",
+      "required_consequence_key": "admin.add_roi_definition",
+      "required_documentation_key": "admin.add_roi_definition",
+      "required_recovery_key": "admin.add_roi_definition",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply Connection Settings",
+        "line": 722,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_06f05ff077acb65d",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "upload_static_btn",
         "label": "Upload static files to HPC",
         "line": 478,
@@ -122,6 +158,24 @@
       "required_consequence_key": "side_effect.upload_to_hpc",
       "required_documentation_key": "side_effect.upload_to_hpc",
       "required_recovery_key": "side_effect.upload_to_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "settings_discover_partitions",
+        "label": "Discover Partitions",
+        "line": 964,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.query_remote_partitions",
+      "control_id": "ctl_0c7c7d245cb4a817",
+      "required_consequence_key": "side_effect.query_remote_partitions",
+      "required_documentation_key": "side_effect.query_remote_partitions",
+      "required_recovery_key": "side_effect.query_remote_partitions",
       "risk_families": [
         "external_side_effect"
       ]
@@ -147,19 +201,37 @@
     {
       "anchor": {
         "key": null,
-        "label": "Export roi_config.json",
-        "line": 1923,
+        "label": "Apply XCP-D Overrides",
+        "line": 867,
         "occurrence": 1,
         "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "download_button"
+        "widget": "form_submit_button"
       },
-      "canonical_help_key": "side_effect.download_to_local",
-      "control_id": "ctl_1139e10dd9a2da9b",
-      "required_consequence_key": "side_effect.download_to_local",
-      "required_documentation_key": "side_effect.download_to_local",
-      "required_recovery_key": "side_effect.download_to_local",
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_0f4217954ee66d8f",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
-        "external_side_effect"
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply Remote Paths",
+        "line": 767,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_10c2f573e1d6576a",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -196,6 +268,24 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "self_pw_btn",
+        "label": "Change my password",
+        "line": 766,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/auth.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.change_own_password",
+      "control_id": "ctl_1685d86c1a38f16b",
+      "required_consequence_key": "admin.change_own_password",
+      "required_documentation_key": "admin.change_own_password",
+      "required_recovery_key": "admin.change_own_password",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -239,18 +329,54 @@
       "anchor": {
         "key": null,
         "label": "Apply fMRIPrep Settings",
-        "line": 1305,
+        "line": 1309,
         "occurrence": 1,
         "source": "neuconn_app/pages_settings/settings_page.py",
         "widget": "form_submit_button"
       },
       "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_180e2280b3e76fec",
+      "control_id": "ctl_191c68346f94d5f9",
       "required_consequence_key": "admin.apply_section_settings",
       "required_documentation_key": "admin.apply_section_settings",
       "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply EC Method Settings",
+        "line": 1743,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_19451b0f140e8bfb",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Export roi_config.json",
+        "line": 1927,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "download_button"
+      },
+      "canonical_help_key": "side_effect.download_to_local",
+      "control_id": "ctl_1c4aeec96ffa5ce9",
+      "required_consequence_key": "side_effect.download_to_local",
+      "required_documentation_key": "side_effect.download_to_local",
+      "required_recovery_key": "side_effect.download_to_local",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -273,6 +399,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Apply  XCP-D Settings",
+        "line": 1534,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_1eec61aeb4c8f1ad",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "fs_up_xfer_reason",
         "label": "Action decision reason",
         "line": 872,
@@ -287,24 +431,6 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Uploaded Configuration",
-        "line": 2394,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "admin.apply_uploaded_configuration",
-      "control_id": "ctl_219d6bafa1c9abe6",
-      "required_consequence_key": "admin.apply_uploaded_configuration",
-      "required_documentation_key": "admin.apply_uploaded_configuration",
-      "required_recovery_key": "admin.apply_uploaded_configuration",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -414,24 +540,6 @@
       "risk_families": [
         "destructive",
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Connectivity Settings",
-        "line": 1627,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_284d585f719f5488",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -546,24 +654,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Apply Remote Paths",
-        "line": 763,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_2ecbab9fc0d5dbd8",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "_bulk_del_yes",
         "label": "✅ Confirm delete all selected",
         "line": 1645,
@@ -597,24 +687,6 @@
       "required_recovery_key": "side_effect.download_to_local",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Add ROI",
-        "line": 1909,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.add_roi_definition",
-      "control_id": "ctl_32668af80665bf10",
-      "required_consequence_key": "admin.add_roi_definition",
-      "required_documentation_key": "admin.add_roi_definition",
-      "required_recovery_key": "admin.add_roi_definition",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -799,24 +871,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Apply HPC Image Paths",
-        "line": 1182,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_3fa43a04319727b9",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "_bulk_del",
         "label": "🗑️ Delete  selected analysis result",
         "line": 1656,
@@ -867,6 +921,24 @@
       "required_recovery_key": "side_effect.run_local_voxel_model",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Sign out",
+        "line": 815,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/auth.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "admin.sign_out",
+      "control_id": "ctl_43a3882077ad3e49",
+      "required_consequence_key": "admin.sign_out",
+      "required_documentation_key": "admin.sign_out",
+      "required_recovery_key": "admin.sign_out",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -1033,6 +1105,42 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": null,
+        "line": 2328,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "download_button"
+      },
+      "canonical_help_key": "side_effect.download_to_local",
+      "control_id": "ctl_53a54cdb2644e1af",
+      "required_consequence_key": "side_effect.download_to_local",
+      "required_documentation_key": "side_effect.download_to_local",
+      "required_recovery_key": "side_effect.download_to_local",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply Uploaded Configuration",
+        "line": 2398,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "admin.apply_uploaded_configuration",
+      "control_id": "ctl_54f30328ac86273b",
+      "required_consequence_key": "admin.apply_uploaded_configuration",
+      "required_documentation_key": "admin.apply_uploaded_configuration",
+      "required_recovery_key": "admin.apply_uploaded_configuration",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "submit_xcpd_parallel_btn",
         "label": "🚀 Submit all incomplete (FC, FC+GSR, EC in parallel)",
         "line": 770,
@@ -1045,42 +1153,6 @@
       "required_consequence_key": "side_effect.submit_hpc_job",
       "required_documentation_key": "side_effect.submit_hpc_job",
       "required_recovery_key": "side_effect.submit_hpc_job",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Sign out",
-        "line": 740,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/auth.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "admin.sign_out",
-      "control_id": "ctl_58cb512c8b166e26",
-      "required_consequence_key": "admin.sign_out",
-      "required_documentation_key": "admin.sign_out",
-      "required_recovery_key": "admin.sign_out",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "settings_discover_partitions",
-        "label": "Discover Partitions",
-        "line": 960,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.query_remote_partitions",
-      "control_id": "ctl_5964f5098d1f4d4b",
-      "required_consequence_key": "side_effect.query_remote_partitions",
-      "required_documentation_key": "side_effect.query_remote_partitions",
-      "required_recovery_key": "side_effect.query_remote_partitions",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1102,24 +1174,6 @@
       "risk_families": [
         "destructive",
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Project Settings",
-        "line": 524,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_59c2412d1ddd2d77",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -1197,24 +1251,6 @@
     {
       "anchor": {
         "key": null,
-        "label": "Save ROI",
-        "line": 1863,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.save_roi_definition",
-      "control_id": "ctl_5cdcc178c5576fe2",
-      "required_consequence_key": "admin.save_roi_definition",
-      "required_documentation_key": "admin.save_roi_definition",
-      "required_recovery_key": "admin.save_roi_definition",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
         "label": null,
         "line": 902,
         "occurrence": 2,
@@ -1246,24 +1282,6 @@
       "required_recovery_key": "destructive.remove_remote_files",
       "risk_families": [
         "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply  XCP-D Settings",
-        "line": 1530,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_64ff68b3ef55ac20",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -1322,6 +1340,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Reset to Defaults",
+        "line": 471,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "admin.reset_configuration_to_defaults",
+      "control_id": "ctl_67d877d1bf1b4776",
+      "required_consequence_key": "admin.reset_configuration_to_defaults",
+      "required_documentation_key": "admin.reset_configuration_to_defaults",
+      "required_recovery_key": "admin.reset_configuration_to_defaults",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "identity_case_replace_",
         "label": "Remove & upload again",
         "line": 1198,
@@ -1336,6 +1372,24 @@
       "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "settings_users_create_btn",
+        "label": "Create user account",
+        "line": 2731,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.create_user_account",
+      "control_id": "ctl_6a3f4f3730219860",
+      "required_consequence_key": "admin.create_user_account",
+      "required_documentation_key": "admin.create_user_account",
+      "required_recovery_key": "admin.create_user_account",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -1390,24 +1444,6 @@
       "required_recovery_key": "side_effect.commit_to_bids",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Study Design Settings",
-        "line": 1769,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_6ea0a2dc4ba56bac",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -1480,6 +1516,24 @@
       "required_recovery_key": "side_effect.save_review_decision",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply Group Analysis Settings",
+        "line": 1690,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_736d709dab9a8e62",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -1628,6 +1682,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Add Profile",
+        "line": 2188,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.add_qc_profile",
+      "control_id": "ctl_7c62c37c540e4da7",
+      "required_consequence_key": "admin.add_qc_profile",
+      "required_documentation_key": "admin.add_qc_profile",
+      "required_recovery_key": "admin.add_qc_profile",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "restore_expected__",
         "label": "Restore expected",
         "line": 180,
@@ -1647,6 +1719,25 @@
     {
       "anchor": {
         "key": null,
+        "label": "Delete ROI",
+        "line": 1870,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.delete_roi_definition",
+      "control_id": "ctl_80bed703ac4f2a0c",
+      "required_consequence_key": "admin.delete_roi_definition",
+      "required_documentation_key": "admin.delete_roi_definition",
+      "required_recovery_key": "admin.delete_roi_definition",
+      "risk_families": [
+        "admin",
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
         "label": "Apply not-expected status",
         "line": 131,
         "occurrence": 1,
@@ -1660,6 +1751,42 @@
       "required_recovery_key": "gating.accept_not_acquired",
       "risk_families": [
         "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply Path Settings",
+        "line": 610,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_82114afad6bf1566",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply Study Design Settings",
+        "line": 1773,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_8397828de8ee18eb",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -1750,24 +1877,6 @@
       "required_recovery_key": "side_effect.generate_local_derivatives",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Local Image Paths",
-        "line": 1146,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_8892ac7295bbe054",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -1880,6 +1989,25 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Delete Profile",
+        "line": 2127,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.delete_qc_profile",
+      "control_id": "ctl_9154a699089908ec",
+      "required_consequence_key": "admin.delete_qc_profile",
+      "required_documentation_key": "admin.delete_qc_profile",
+      "required_recovery_key": "admin.delete_qc_profile",
+      "risk_families": [
+        "admin",
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
         "key": "review_existing_opt_",
         "label": "Allow replacing existing BIDS files (backed up first)",
         "line": 1757,
@@ -1894,24 +2022,6 @@
       "required_recovery_key": "gating.confirm_destructive_action",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Path Settings",
-        "line": 606,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_997f8811027f080a",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -1948,24 +2058,6 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply EC Method Settings",
-        "line": 1739,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_9d13732905d7d629",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -2024,6 +2116,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Save Configuration",
+        "line": 456,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "admin.save_configuration_file",
+      "control_id": "ctl_9f6764925e962a18",
+      "required_consequence_key": "admin.save_configuration_file",
+      "required_documentation_key": "admin.save_configuration_file",
+      "required_recovery_key": "admin.save_configuration_file",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "identity_override_reason_",
         "label": "Identity-case override reason (required, at least 10 characters)",
         "line": 1807,
@@ -2038,25 +2148,6 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Delete Profile",
-        "line": 2123,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.delete_qc_profile",
-      "control_id": "ctl_a0995ecdc8eab05f",
-      "required_consequence_key": "admin.delete_qc_profile",
-      "required_documentation_key": "admin.delete_qc_profile",
-      "required_recovery_key": "admin.delete_qc_profile",
-      "risk_families": [
-        "admin",
-        "destructive"
       ]
     },
     {
@@ -2093,6 +2184,24 @@
       "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "settings_users_reset_pw_btn",
+        "label": "Reset user password",
+        "line": 2535,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.reset_user_password",
+      "control_id": "ctl_a5d3051ebac761c5",
+      "required_consequence_key": "admin.reset_user_password",
+      "required_documentation_key": "admin.reset_user_password",
+      "required_recovery_key": "admin.reset_user_password",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -2152,17 +2261,17 @@
     {
       "anchor": {
         "key": null,
-        "label": "Update Profile",
-        "line": 2110,
+        "label": "Save ROI",
+        "line": 1867,
         "occurrence": 1,
         "source": "neuconn_app/pages_settings/settings_page.py",
         "widget": "form_submit_button"
       },
-      "canonical_help_key": "admin.update_qc_profile",
-      "control_id": "ctl_a70747f561e11d62",
-      "required_consequence_key": "admin.update_qc_profile",
-      "required_documentation_key": "admin.update_qc_profile",
-      "required_recovery_key": "admin.update_qc_profile",
+      "canonical_help_key": "admin.save_roi_definition",
+      "control_id": "ctl_a77ae4400d340059",
+      "required_consequence_key": "admin.save_roi_definition",
+      "required_documentation_key": "admin.save_roi_definition",
+      "required_recovery_key": "admin.save_roi_definition",
       "risk_families": [
         "admin"
       ]
@@ -2187,24 +2296,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Add Profile",
-        "line": 2184,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.add_qc_profile",
-      "control_id": "ctl_a8a57e857da29f10",
-      "required_consequence_key": "admin.add_qc_profile",
-      "required_documentation_key": "admin.add_qc_profile",
-      "required_recovery_key": "admin.add_qc_profile",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "download_",
         "label": "⬇️ Download  outputs",
         "line": 1205,
@@ -2219,42 +2310,6 @@
       "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Group Analysis Settings",
-        "line": 1686,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_aa2cfaf9cf10a8ba",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply External Tool Settings",
-        "line": 1713,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_aaea5ca1386faa89",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -2310,6 +2365,24 @@
       "risk_families": [
         "external_side_effect",
         "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Update Profile",
+        "line": 2114,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.update_qc_profile",
+      "control_id": "ctl_af7e48555408bb5e",
+      "required_consequence_key": "admin.update_qc_profile",
+      "required_documentation_key": "admin.update_qc_profile",
+      "required_recovery_key": "admin.update_qc_profile",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -2479,6 +2552,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Apply Project Settings",
+        "line": 528,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_b90f60e50ce10259",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "submit_seed_scan_dl_",
         "label": "⬇️ Download",
         "line": 1184,
@@ -2587,6 +2678,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Apply HPC Image Paths",
+        "line": 1186,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_bf9e1e3f8fd67876",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "fs_up_appr_geo_btn",
         "label": "Approve FastSurfer geometry",
         "line": 723,
@@ -2642,32 +2751,14 @@
     {
       "anchor": {
         "key": null,
-        "label": null,
-        "line": 2324,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "download_button"
-      },
-      "canonical_help_key": "side_effect.download_to_local",
-      "control_id": "ctl_c5d395a216875e3d",
-      "required_consequence_key": "side_effect.download_to_local",
-      "required_documentation_key": "side_effect.download_to_local",
-      "required_recovery_key": "side_effect.download_to_local",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply XCP-D Overrides",
-        "line": 863,
+        "label": "Apply Resource Settings",
+        "line": 1048,
         "occurrence": 1,
         "source": "neuconn_app/pages_settings/settings_page.py",
         "widget": "form_submit_button"
       },
       "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_c60b6a88a5213f2a",
+      "control_id": "ctl_c76cd017442435bf",
       "required_consequence_key": "admin.apply_section_settings",
       "required_documentation_key": "admin.apply_section_settings",
       "required_recovery_key": "admin.apply_section_settings",
@@ -2691,6 +2782,24 @@
       "required_recovery_key": "side_effect.update_participants_metadata",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Apply SLURM Settings",
+        "line": 827,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_cace27688a615c9f",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -2763,24 +2872,6 @@
       "required_recovery_key": "side_effect.run_local_analysis",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Save Configuration",
-        "line": 452,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "admin.save_configuration_file",
-      "control_id": "ctl_cf461bef969aa0df",
-      "required_consequence_key": "admin.save_configuration_file",
-      "required_documentation_key": "admin.save_configuration_file",
-      "required_recovery_key": "admin.save_configuration_file",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -2876,6 +2967,24 @@
     {
       "anchor": {
         "key": null,
+        "label": "Apply External Tool Settings",
+        "line": 1717,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_d41e2a8b25a2a525",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
         "label": "🗑️ Move Selected to Excluded",
         "line": 183,
         "occurrence": 1,
@@ -2947,24 +3056,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Reset to Defaults",
-        "line": 467,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "admin.reset_configuration_to_defaults",
-      "control_id": "ctl_d6f3480d873bfc7c",
-      "required_consequence_key": "admin.reset_configuration_to_defaults",
-      "required_documentation_key": "admin.reset_configuration_to_defaults",
-      "required_recovery_key": "admin.reset_configuration_to_defaults",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "reconcile_empty_remote",
         "label": "🌐 Scan Local + Remote HPC",
         "line": 1121,
@@ -2979,24 +3070,6 @@
       "required_recovery_key": "side_effect.scan_hpc",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Apply Connection Settings",
-        "line": 718,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_da88377556b66f7a",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
       ]
     },
     {
@@ -3146,6 +3219,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Apply Local Image Paths",
+        "line": 1150,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_e4e404b1301fbad4",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "reconcile_always_remote",
         "label": "🌐 Scan Local + Remote HPC",
         "line": 1212,
@@ -3218,24 +3309,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Apply SLURM Settings",
-        "line": 823,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_e9cdfa6261b1de85",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "upload_fmriprep_global",
         "label": "Upload fMRIPrep derivatives",
         "line": 683,
@@ -3268,25 +3341,6 @@
       "required_recovery_key": "gating.approve_fastsurfer_input",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Delete ROI",
-        "line": 1866,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.delete_roi_definition",
-      "control_id": "ctl_ed10a873c0d44eff",
-      "required_consequence_key": "admin.delete_roi_definition",
-      "required_documentation_key": "admin.delete_roi_definition",
-      "required_recovery_key": "admin.delete_roi_definition",
-      "risk_families": [
-        "admin",
-        "destructive"
       ]
     },
     {
@@ -3454,6 +3508,24 @@
     {
       "anchor": {
         "key": null,
+        "label": "Apply Connectivity Settings",
+        "line": 1631,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.apply_section_settings",
+      "control_id": "ctl_f9b28ec6ff3c9256",
+      "required_consequence_key": "admin.apply_section_settings",
+      "required_documentation_key": "admin.apply_section_settings",
+      "required_recovery_key": "admin.apply_section_settings",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
         "label": "Start ingest",
         "line": 461,
         "occurrence": 1,
@@ -3467,6 +3539,24 @@
       "required_recovery_key": "side_effect.start_local_ingest",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "settings_users_save_btn",
+        "label": "Save user account",
+        "line": 2650,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_settings/settings_page.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.update_user_account",
+      "control_id": "ctl_fd1a9ed1afe8ae3c",
+      "required_consequence_key": "admin.update_user_account",
+      "required_documentation_key": "admin.update_user_account",
+      "required_recovery_key": "admin.update_user_account",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -3525,24 +3615,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Apply Resource Settings",
-        "line": 1044,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_settings/settings_page.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.apply_section_settings",
-      "control_id": "ctl_fe26e8627e5ef694",
-      "required_consequence_key": "admin.apply_section_settings",
-      "required_documentation_key": "admin.apply_section_settings",
-      "required_recovery_key": "admin.apply_section_settings",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "_confirm_",
         "label": "I reviewed every added participant and changed field",
         "line": 182,
@@ -3578,7 +3650,11 @@
       "\\bupdate profile\\b",
       "\\bdelete profile\\b",
       "\\badd exclusion rule\\b",
-      "\\bupdate identity key\\b"
+      "\\bupdate identity key\\b",
+      "\\bchange my password\\b",
+      "\\breset user password\\b",
+      "\\bsave user account\\b",
+      "\\bcreate user account\\b"
     ],
     "destructive": [
       "\\bdelete\\b",
@@ -3730,7 +3806,7 @@
     }
   ],
   "counts": {
-    "high_risk_actions": 197
+    "high_risk_actions": 201
   },
   "high_risk_overrides": [
     {
@@ -3906,6 +3982,22 @@
     {
       "canonical_help_key": "admin.update_identity_key",
       "pattern": "\\bupdate identity key\\b"
+    },
+    {
+      "canonical_help_key": "admin.change_own_password",
+      "pattern": "^change my password\\b"
+    },
+    {
+      "canonical_help_key": "admin.reset_user_password",
+      "pattern": "^reset user password\\b"
+    },
+    {
+      "canonical_help_key": "admin.update_user_account",
+      "pattern": "^save user account\\b"
+    },
+    {
+      "canonical_help_key": "admin.create_user_account",
+      "pattern": "^create user account\\b"
     },
     {
       "canonical_help_key": "admin.add_exclusion_rule",

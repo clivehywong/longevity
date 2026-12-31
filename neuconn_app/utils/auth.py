@@ -532,6 +532,9 @@ def render_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]] 
 
     _inject_password_manager_hints()
     _flush_pending_session_cookie()
+    flash_err = st.session_state.pop("_auth_flash_error", None)
+    if flash_err:
+        st.error(str(flash_err))
 
     if submitted:
         if not selected_project:
@@ -736,6 +739,78 @@ def render_logout_button(auth: Dict[str, Any]) -> None:
         f"Signed in as **{user['display_name']}** "
         f"(`{user['username']}`, {user['role']})"
     )
+    with st.sidebar.expander("Change password", expanded=False):
+        with st.form("neuconn_change_password", clear_on_submit=True):
+            current_pw = st.text_input(
+                "Current password",
+                type="password",
+                autocomplete="current-password",
+                key="self_pw_cur",
+                help=ui_help.resolve_tooltip("control.enter_password"),
+            )
+            new_pw = st.text_input(
+                "New password",
+                type="password",
+                autocomplete="new-password",
+                key="self_pw_new",
+                help=ui_help.resolve_tooltip("control.enter_password"),
+            )
+            repeat_pw = st.text_input(
+                "Repeat new password",
+                type="password",
+                autocomplete="new-password",
+                key="self_pw_rep",
+                help=ui_help.resolve_tooltip("control.enter_password"),
+            )
+            st.caption(ui_help.inline_guidance("admin.change_own_password"))
+            pw_submitted = st.form_submit_button(
+                "Change my password",
+                key="self_pw_btn",
+                use_container_width=True,
+                help=ui_help.resolve_tooltip("admin.change_own_password"),
+            )
+        if pw_submitted:
+            if not current_pw or not new_pw:
+                st.error("Enter both your current password and a new password.")
+            elif new_pw != repeat_pw:
+                st.error("New passwords do not match.")
+            else:
+                audit_errors: list[str] = []
+                try:
+                    new_pw_hash = change_own_password(
+                        auth,
+                        user["username"],
+                        current_pw,
+                        new_pw,
+                        audit_errors=audit_errors,
+                    )
+                except PermissionError as exc:
+                    st.session_state["_auth_flash_error"] = str(exc)
+                    logout()
+                    _flush_pending_session_cookie()
+                    st.rerun()
+                except (ValueError, OSError, TimeoutError) as exc:
+                    st.error(str(exc))
+                else:
+                    refreshed = _refresh_current_session_password_cookie(
+                        auth,
+                        user["username"],
+                        expected_password_hash=new_pw_hash,
+                    )
+                    if refreshed:
+                        st.success(
+                            "Password updated. Other persistent browser sessions have been signed out."
+                        )
+                    else:
+                        st.warning(
+                            "Password updated on disk, but this browser's persistent session could not be refreshed. "
+                            "Please sign in again with your new password."
+                        )
+                    if audit_errors:
+                        st.warning(
+                            "Password updated, but writing the audit log failed: "
+                            + "; ".join(audit_errors)
+                        )
     st.sidebar.caption(ui_help.inline_guidance("admin.sign_out"))
     if st.sidebar.button(
         "Sign out",
@@ -1132,3 +1207,561 @@ def _sync_remembered_project_cookie(auth: Dict[str, Any]) -> None:
             "expires_at": float(mint_exp),
         }
     )
+
+
+# ---------------------------------------------------------------------------
+# In-app password change and administrator user management helpers
+# ---------------------------------------------------------------------------
+
+
+DEFAULT_USERS_LOCK_TIMEOUT = 10.0
+
+
+def _is_enabled_admin_record(record: Any) -> bool:
+    return (
+        isinstance(record, dict)
+        and not record.get("disabled")
+        and _stored_role(record) == "admin"
+        and _stored_projects(record) is not None
+    )
+
+
+def _safe_int(value: Any, default: int = 0) -> int:
+    if isinstance(value, bool):
+        return default
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _parse_locked_until(raw: Any) -> Optional[datetime]:
+    if not raw:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(raw))
+    except (ValueError, TypeError):
+        return None
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def _emit_audit_with_optional_capture(
+    auth: Dict[str, Any],
+    event: str,
+    audit_errors: Optional[list[str]] = None,
+    **fields: Any,
+) -> None:
+    try:
+        audit_event(auth, event, **fields)
+    except (OSError, TimeoutError) as exc:
+        if audit_errors is None:
+            raise
+        audit_errors.append(str(exc))
+
+
+def _audit_admin_denied(
+    auth: Dict[str, Any],
+    actor: str,
+    action: str,
+    target_username: str = "",
+) -> None:
+    try:
+        audit_event(
+            auth,
+            "admin_action_denied",
+            actor=actor,
+            action=action,
+            target_username=target_username,
+        )
+    except Exception:
+        pass
+
+
+def change_own_password(
+    auth: Dict[str, Any],
+    username: str,
+    current_password: str,
+    new_password: str,
+    *,
+    audit_errors: Optional[list[str]] = None,
+) -> str:
+    """Change *username*'s password after verifying *current_password*.
+
+    Returns the newly stored ``password_hash`` so callers can bind the active
+    tab's persistent session strictly to the hash written by this request.
+    """
+
+    name = str(username or "").strip()
+    if not name:
+        raise PermissionError("This account is not authorized to change its password.")
+    if not isinstance(current_password, str) or not isinstance(new_password, str):
+        raise ValueError("Enter both your current password and a new password.")
+    if not current_password or not new_password:
+        raise ValueError("Enter both your current password and a new password.")
+    min_length = _safe_int(auth.get("min_password_length", 10), 10)
+    if len(new_password) < min_length:
+        raise ValueError(f"Password must be at least {min_length} characters.")
+
+    path = _users_path(auth)
+    if not path.exists():
+        raise PermissionError("This account is not authorized to change its password.")
+
+    failure_event: Optional[str] = None
+    failure_error: Optional[Exception] = None
+    new_pw_hash = ""
+    with file_lock(path.with_suffix(".lock"), timeout_seconds=DEFAULT_USERS_LOCK_TIMEOUT):
+        users = load_users(auth)
+        record = users.get(name)
+        if (
+            not isinstance(record, dict)
+            or record.get("disabled")
+            or _stored_role(record) not in VALID_ROLES
+            or _stored_projects(record) is None
+        ):
+            failure_error = PermissionError(
+                "This account is not authorized to change its password."
+            )
+        else:
+            now = _now()
+            locked_until = _parse_locked_until(record.get("locked_until"))
+            if locked_until is not None and now < locked_until:
+                failure_error = ValueError("Too many failed attempts. Try again later.")
+            elif not verify_password(current_password, str(record.get("password_hash", ""))):
+                failures = _safe_int(record.get("failed_attempts", 0), 0) + 1
+                record["failed_attempts"] = failures
+                if failures >= _safe_int(auth.get("max_failed_attempts", 5), 5):
+                    record["locked_until"] = _iso(
+                        now + timedelta(minutes=_safe_int(auth.get("lockout_minutes", 15), 15))
+                    )
+                    record["failed_attempts"] = 0
+                users[name] = record
+                save_users(auth, users)
+                failure_event = "password_change_failed"
+                failure_error = ValueError("Current password is incorrect.")
+            elif new_password == current_password:
+                failure_error = ValueError(
+                    "New password must be different from your current password."
+                )
+            else:
+                new_pw_hash = hash_password(new_password)
+                record["password_hash"] = new_pw_hash
+                record["failed_attempts"] = 0
+                record["locked_until"] = None
+                users[name] = record
+                save_users(auth, users)
+
+    if failure_event:
+        _emit_audit_with_optional_capture(
+            auth, failure_event, audit_errors, username=name
+        )
+    if failure_error is not None:
+        raise failure_error
+    _emit_audit_with_optional_capture(
+        auth, "password_changed_self", audit_errors, username=name
+    )
+    return new_pw_hash
+
+
+def admin_reset_password(
+    auth: Dict[str, Any],
+    *,
+    actor_username: str,
+    target_username: str,
+    new_password: str,
+    audit_errors: Optional[list[str]] = None,
+) -> str:
+    """Reset *target_username*'s password as a freshly verified enabled admin.
+
+    Verifies admin authorization before validating inputs and returns the newly
+    stored ``password_hash`` for TOCTOU-free self-reset cookie refresh.
+    """
+
+    actor = str(actor_username or "").strip()
+    target = str(target_username or "").strip()
+    path = _users_path(auth)
+    if not path.exists():
+        _audit_admin_denied(auth, actor, "password_reset", target)
+        raise PermissionError("Administrator access required.")
+
+    denied = False
+    new_pw_hash = ""
+    with file_lock(path.with_suffix(".lock"), timeout_seconds=DEFAULT_USERS_LOCK_TIMEOUT):
+        users = load_users(auth)
+        if not _is_enabled_admin_record(users.get(actor)):
+            denied = True
+        else:
+            if not isinstance(new_password, str):
+                raise ValueError("Password must be text.")
+            min_length = _safe_int(auth.get("min_password_length", 10), 10)
+            if len(new_password) < min_length:
+                raise ValueError(f"Password must be at least {min_length} characters.")
+            record = users.get(target)
+            if not isinstance(record, dict):
+                raise KeyError(f"Unknown user: {target}")
+            new_pw_hash = hash_password(new_password)
+            record["password_hash"] = new_pw_hash
+            record["failed_attempts"] = 0
+            record["locked_until"] = None
+            users[target] = record
+            save_users(auth, users)
+
+    if denied:
+        _audit_admin_denied(auth, actor, "password_reset", target)
+        raise PermissionError("Administrator access required.")
+
+    _emit_audit_with_optional_capture(
+        auth, "password_reset", audit_errors, username=target, actor=actor
+    )
+    return new_pw_hash
+
+
+def admin_create_user(
+    auth: Dict[str, Any],
+    *,
+    actor_username: str,
+    username: str,
+    password: str,
+    role: str = "ra",
+    projects: Optional[list[str]] = None,
+    display_name: Optional[str] = None,
+    audit_errors: Optional[list[str]] = None,
+) -> Dict[str, Any]:
+    """Create a user account as a freshly verified enabled administrator."""
+
+    actor = str(actor_username or "").strip()
+    name = str(username or "").strip()
+    path = _users_path(auth)
+    if not path.exists():
+        _audit_admin_denied(auth, actor, "user_created", name)
+        raise PermissionError("Administrator access required.")
+
+    denied = False
+    with file_lock(path.with_suffix(".lock"), timeout_seconds=DEFAULT_USERS_LOCK_TIMEOUT):
+        users = load_users(auth)
+        if not _is_enabled_admin_record(users.get(actor)):
+            denied = True
+        else:
+            if not name or not name.replace("_", "").replace("-", "").isalnum():
+                raise ValueError(
+                    "Username may contain letters, digits, underscores and hyphens."
+                )
+            if role not in VALID_ROLES:
+                raise ValueError("Role must be one of: " + ", ".join(VALID_ROLES) + ".")
+            if not isinstance(password, str):
+                raise ValueError("Password must be text.")
+            min_length = _safe_int(auth.get("min_password_length", 10), 10)
+            if len(password) < min_length:
+                raise ValueError(f"Password must be at least {min_length} characters.")
+            if projects is None:
+                dedup_projects: list[str] = []
+            elif not isinstance(projects, (list, tuple, set)):
+                raise ValueError("Projects must be a list of project IDs.")
+            else:
+                dedup_projects = list(dict.fromkeys(str(item) for item in projects))
+            if name in users:
+                raise ValueError(f"User already exists: {name}")
+            clean_display = str(display_name or "").strip() or name
+            users[name] = {
+                "password_hash": hash_password(password),
+                "role": role,
+                "projects": dedup_projects,
+                "display_name": clean_display,
+                "disabled": False,
+                "failed_attempts": 0,
+                "locked_until": None,
+                "created_at": _iso(_now()),
+            }
+            save_users(auth, users)
+            created_view = public_user(name, users[name])
+
+    if denied:
+        _audit_admin_denied(auth, actor, "user_created", name)
+        raise PermissionError("Administrator access required.")
+
+    _emit_audit_with_optional_capture(
+        auth,
+        "user_created",
+        audit_errors,
+        username=name,
+        role=role,
+        projects=dedup_projects,
+        actor=actor,
+    )
+    return created_view
+
+
+def admin_update_user(
+    auth: Dict[str, Any],
+    *,
+    actor_username: str,
+    target_username: str,
+    display_name: str,
+    role: str,
+    projects: list[str],
+    permissions: list[str],
+    disabled: bool,
+    lift_lockout: bool = False,
+    audit_errors: Optional[list[str]] = None,
+) -> Dict[str, Any]:
+    """Update a user account with fresh admin, self, and last-admin guards."""
+
+    actor = str(actor_username or "").strip()
+    target = str(target_username or "").strip()
+    path = _users_path(auth)
+    if not path.exists():
+        _audit_admin_denied(auth, actor, "user_updated", target)
+        raise PermissionError("Administrator access required.")
+
+    denied = False
+    lockout_cleared = False
+    with file_lock(path.with_suffix(".lock"), timeout_seconds=DEFAULT_USERS_LOCK_TIMEOUT):
+        users = load_users(auth)
+        if not _is_enabled_admin_record(users.get(actor)):
+            denied = True
+        else:
+            if role not in VALID_ROLES:
+                raise ValueError("Role must be one of: " + ", ".join(VALID_ROLES) + ".")
+            if not isinstance(projects, (list, tuple, set)):
+                raise ValueError("Projects must be a list of project IDs.")
+            if not isinstance(permissions, (list, tuple, set)):
+                raise ValueError("Permissions must be a list of capability names.")
+
+            normalized_perms: list[str] = []
+            for item in permissions:
+                perm = str(item).strip()
+                if not perm:
+                    continue
+                if perm not in VALID_PERMISSIONS:
+                    raise ValueError(
+                        "Unknown permission: "
+                        + perm
+                        + ". Valid permissions: "
+                        + ", ".join(VALID_PERMISSIONS)
+                        + "."
+                    )
+                if perm not in normalized_perms:
+                    normalized_perms.append(perm)
+
+            dedup_projects = list(dict.fromkeys(str(item) for item in projects))
+            clean_display = str(display_name or "").strip() or target
+
+            record = users.get(target)
+            if not isinstance(record, dict):
+                raise KeyError(f"Unknown user: {target}")
+            if target == actor and bool(disabled):
+                raise ValueError("You cannot disable your own account.")
+            if target == actor and role != "admin":
+                raise ValueError("You cannot change your own administrator role.")
+            if _is_enabled_admin_record(record) and (bool(disabled) or role != "admin"):
+                other_admins = sum(
+                    1
+                    for uname, rec in users.items()
+                    if uname != target and _is_enabled_admin_record(rec)
+                )
+                if other_admins == 0:
+                    raise ValueError(
+                        "Cannot disable or demote the last enabled administrator."
+                    )
+
+            locked_dt = _parse_locked_until(record.get("locked_until"))
+            was_locked = locked_dt is not None and _now() < locked_dt
+            record["display_name"] = clean_display
+            record["role"] = role
+            record["projects"] = dedup_projects
+            record["permissions"] = normalized_perms
+            record["disabled"] = bool(disabled)
+            if lift_lockout:
+                lockout_cleared = was_locked or bool(record.get("locked_until"))
+                record["failed_attempts"] = 0
+                record["locked_until"] = None
+            users[target] = record
+            save_users(auth, users)
+            updated_view = public_user(target, record)
+
+    if denied:
+        _audit_admin_denied(auth, actor, "user_updated", target)
+        raise PermissionError("Administrator access required.")
+
+    _emit_audit_with_optional_capture(
+        auth,
+        "user_updated",
+        audit_errors,
+        username=target,
+        actor=actor,
+        display_name=clean_display,
+        role=role,
+        projects=dedup_projects,
+        permissions=normalized_perms,
+        disabled=bool(disabled),
+        lift_lockout=bool(lift_lockout),
+        lockout_cleared=lockout_cleared,
+    )
+    return updated_view
+
+
+def list_user_summaries(auth: Dict[str, Any]) -> list[Dict[str, Any]]:
+    """Return sorted, password-hash-free account summaries for UI display."""
+
+    users = load_users(auth)
+    now = _now()
+    rows: list[Dict[str, Any]] = []
+    for username in sorted(users):
+        record = users[username]
+        if not isinstance(record, dict):
+            rows.append(
+                {
+                    "username": username,
+                    "display_name": username,
+                    "role": "",
+                    "role_valid": False,
+                    "projects": [],
+                    "projects_valid": False,
+                    "permissions": [],
+                    "disabled": True,
+                    "locked": False,
+                    "locked_until": "",
+                    "last_login_at": "",
+                    "created_at": "",
+                }
+            )
+            continue
+        locked_until = str(record.get("locked_until") or "")
+        locked_dt = _parse_locked_until(locked_until)
+        is_locked = locked_dt is not None and now < locked_dt
+        role = _stored_role(record)
+        projects = _stored_projects(record)
+        rows.append(
+            {
+                "username": username,
+                "display_name": str(record.get("display_name") or username),
+                "role": role,
+                "role_valid": role in VALID_ROLES,
+                "projects": list(projects) if projects is not None else [],
+                "projects_valid": projects is not None,
+                "permissions": list(user_permissions(record)),
+                "disabled": bool(record.get("disabled", False)),
+                "locked": is_locked,
+                "locked_until": locked_until,
+                "last_login_at": str(record.get("last_login_at") or ""),
+                "created_at": str(record.get("created_at") or ""),
+            }
+        )
+    return rows
+
+
+def _mint_password_refresh_payload(
+    auth: Dict[str, Any],
+    username: str,
+    *,
+    expected_password_hash: str,
+) -> Optional[Tuple[Dict[str, Any], str, float, str]]:
+    """Build a cookie-sync payload strictly bound to *expected_password_hash*.
+
+    Reads ``session_secret`` exactly once without creating a missing file and
+    never re-reads ``users.yaml`` (preventing a concurrent admin password reset
+    from being survived).
+    """
+
+    import streamlit as st
+    from . import session_cookie
+
+    if not _can_remember_session(auth) or not expected_password_hash:
+        return None
+    now_ts = time.time()
+    expires_at = float(st.session_state.get("auth_expires_at") or 0)
+    max_exp = int(now_ts) + session_cookie.remember_timeout_seconds(auth)
+    mint_exp = min(int(expires_at), max_exp)
+    if mint_exp <= int(now_ts):
+        return None
+
+    secret = session_cookie.read_secret(auth)
+    if secret is None:
+        return None
+
+    active_project = str(st.session_state.get("active_project") or "")
+    new_pf = session_cookie.password_fingerprint(secret, expected_password_hash)
+    try:
+        token = session_cookie.create_session_token_with_secret(
+            secret,
+            auth,
+            username=username,
+            project_id=active_project or None,
+            expires_at=mint_exp,
+            password_hash=expected_password_hash,
+            now=now_ts,
+        )
+    except (ValueError, OSError, TimeoutError):
+        return None
+
+    pending = {
+        "action": "set",
+        "name": session_cookie.cookie_name(auth),
+        "token": token,
+        "expires_at": float(mint_exp),
+    }
+    return pending, new_pf, float(mint_exp), active_project
+
+
+def _refresh_current_session_password_cookie(
+    auth: Dict[str, Any],
+    username: str,
+    *,
+    expected_password_hash: str,
+) -> bool:
+    """Re-bind and immediately emit the cookie for the active remembered tab.
+
+    Returns ``True`` when no refresh was needed (non-remembered session) or when
+    the remembered session cookie was refreshed; ``False`` when refresh failed.
+    """
+
+    import streamlit as st
+    from . import session_cookie
+
+    if not st.session_state.get("auth_remember"):
+        return True
+    built = _mint_password_refresh_payload(
+        auth, username, expected_password_hash=expected_password_hash
+    )
+    if built is None:
+        return False
+    pending, new_pf, mint_exp, active_project = built
+    try:
+        session_cookie.render_cookie_sync(pending)
+    except (ValueError, OSError, TimeoutError):
+        return False
+
+    st.session_state["auth_pw_fp"] = new_pf
+    st.session_state["auth_expires_at"] = mint_exp
+    st.session_state["_cookie_project"] = active_project
+    return True
+
+
+def _queue_refresh_current_session_password_cookie(
+    auth: Dict[str, Any],
+    username: str,
+    *,
+    expected_password_hash: str,
+) -> bool:
+    """Re-bind and queue the cookie mutation to survive an immediate ``st.rerun()``.
+
+    Returns ``True`` when no refresh was needed or when queued; ``False`` when
+    the remembered session could not be refreshed.
+    """
+
+    import streamlit as st
+
+    if not st.session_state.get("auth_remember"):
+        return True
+    built = _mint_password_refresh_payload(
+        auth, username, expected_password_hash=expected_password_hash
+    )
+    if built is None:
+        return False
+    pending, new_pf, mint_exp, active_project = built
+    st.session_state["auth_pw_fp"] = new_pf
+    st.session_state["auth_expires_at"] = mint_exp
+    st.session_state["_cookie_project"] = active_project
+    st.session_state["_pending_session_cookie"] = pending
+    return True
