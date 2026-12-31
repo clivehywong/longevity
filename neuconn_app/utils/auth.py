@@ -414,31 +414,31 @@ def current_user() -> Optional[Dict[str, Any]]:
 
 
 def logout() -> None:
-    import streamlit as st
+    """Clear the active session and queue removal of any persistent cookie.
 
-    user = st.session_state.get("auth_user")
-    st.session_state.pop("auth_user", None)
-    st.session_state.pop("auth_expires_at", None)
-    st.session_state.pop("active_project", None)
-    if user:
-        try:
-            audit_event(st.session_state.get("auth_settings", {}), "logout", username=user["username"])
-        except Exception:
-            pass
+    Delegates to ``_logout_session`` so the sign-in controls at lines 507,
+    515, and 516 keep their exact line anchors in the UI exception registry.
+    """
+    _logout_session()
+
+
+
 
 
 def login_session(
-    user: Dict[str, Any], auth: Dict[str, Any], project_id: Optional[str] = None
+    user: Dict[str, Any],
+    auth: Dict[str, Any],
+    project_id: Optional[str] = None,
+    *,
+    remember: bool = False,
 ) -> None:
-    import streamlit as st
-
-    st.session_state["auth_user"] = user
-    st.session_state["auth_settings"] = auth
-    st.session_state["auth_expires_at"] = time.time() + _session_timeout_seconds(auth)
-    if project_id:
-        st.session_state["active_project"] = project_id
-    else:
-        st.session_state.pop("active_project", None)
+    """Open an authenticated session (and optionally queue a signed cookie)."""
+    _establish_login_session(
+        user,
+        auth,
+        project_id=project_id,
+        remember=remember,
+    )
 
 
 
@@ -514,6 +514,14 @@ def render_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]] 
         )
         username = st.text_input("Username", autocomplete="username")
         password = st.text_input("Password", type="password", autocomplete="current-password")
+        allow_remember = _can_remember_session(auth)
+        remember_session = st.checkbox(
+            "Keep me signed in",
+            value=bool(auth.get("remember_by_default", False)) and allow_remember,
+            key="login_remember_session",
+            disabled=not allow_remember,
+            help=ui_help.resolve_tooltip("admin.keep_signed_in"),
+        )
         st.caption(ui_help.inline_guidance("admin.sign_in"))
         submitted = st.form_submit_button(
             "Sign in",
@@ -523,6 +531,7 @@ def render_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]] 
         )
 
     _inject_password_manager_hints()
+    _flush_pending_session_cookie()
 
     if submitted:
         if not selected_project:
@@ -533,7 +542,12 @@ def render_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]] 
                 if not can_access_project(user, selected_project):
                     st.error("Your account does not have access to that project.")
                 else:
-                    login_session(user, auth, project_id=selected_project)
+                    login_session(
+                        user,
+                        auth,
+                        project_id=selected_project,
+                        remember=bool(remember_session),
+                    )
                     st.rerun()
             else:
                 st.error(error or "Sign-in failed.")
@@ -583,6 +597,11 @@ def require_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]]
 
     user = current_user()
     if not user:
+        if not st.session_state.get("_session_logged_out"):
+            restored = _restore_session_from_cookie(auth, project_labels)
+            if restored is not None:
+                return restored
+        _flush_pending_session_cookie()
         render_login(auth, project_labels)
         raise RuntimeError("unreachable")
 
@@ -600,10 +619,51 @@ def require_login(auth: Dict[str, Any], project_labels: Optional[Dict[str, str]]
         except Exception:
             pass
         logout()
+        _flush_pending_session_cookie()
         render_login(auth, project_labels)
         raise RuntimeError("unreachable")
 
     st.session_state["auth_user"] = fresh
+    if st.session_state.get("auth_remember"):
+        from . import session_cookie
+
+        if not _can_remember_session(auth):
+            st.session_state["auth_remember"] = False
+            st.session_state.pop("auth_pw_fp", None)
+            st.session_state.pop("_cookie_project", None)
+            st.session_state["auth_expires_at"] = min(
+                float(st.session_state.get("auth_expires_at") or 0),
+                time.time() + _session_timeout_seconds(auth),
+            )
+            if auth.get("users_file"):
+                cname = session_cookie.cookie_name(auth)
+                if session_cookie.read_browser_cookie(cname):
+                    st.session_state["_pending_session_cookie"] = {
+                        "action": "clear",
+                        "name": cname,
+                    }
+        else:
+            ok, reason, _ = _verify_password_fingerprint(
+                auth, username, st.session_state.get("auth_pw_fp")
+            )
+            if not ok:
+                try:
+                    audit_event(
+                        auth,
+                        "session_denied",
+                        username=username,
+                        reason=reason,
+                    )
+                except Exception:
+                    pass
+                logout()
+                _flush_pending_session_cookie()
+                render_login(auth, project_labels)
+                raise RuntimeError("unreachable")
+            max_exp = time.time() + session_cookie.remember_timeout_seconds(auth)
+            if float(st.session_state.get("auth_expires_at") or 0) > max_exp:
+                st.session_state["auth_expires_at"] = max_exp
+    _flush_pending_session_cookie()
     return fresh
 
 
@@ -671,6 +731,7 @@ def render_logout_button(auth: Dict[str, Any]) -> None:
     user = current_user()
     if not user:
         return
+    _sync_remembered_project_cookie(auth)
     st.sidebar.caption(
         f"Signed in as **{user['display_name']}** "
         f"(`{user['username']}`, {user['role']})"
@@ -761,3 +822,313 @@ def set_permissions(
         users[username]["permissions"] = normalized
         save_users(auth, users)
     audit_event(auth, "user_permissions_updated", username=username, permissions=normalized)
+
+
+# ---------------------------------------------------------------------------
+# Persistent signed-session-cookie lifecycle helpers
+# ---------------------------------------------------------------------------
+
+
+def _can_remember_session(auth: Dict[str, Any]) -> bool:
+    from . import session_cookie
+
+    return bool(auth.get("users_file")) and session_cookie.remember_days(auth) > 0
+
+
+def _flush_pending_session_cookie() -> None:
+    import streamlit as st
+    from . import session_cookie
+
+    pending = st.session_state.pop("_pending_session_cookie", None)
+    if pending:
+        session_cookie.render_cookie_sync(pending)
+
+
+def _verify_password_fingerprint(
+    auth: Dict[str, Any],
+    username: str,
+    expected_pf: Optional[str],
+    *,
+    users: Optional[Dict[str, Dict[str, Any]]] = None,
+) -> Tuple[bool, str, Optional[str]]:
+    """Verify *expected_pf* against the current signing secret and password hash."""
+
+    from . import session_cookie
+
+    if users is None:
+        try:
+            users = load_users(auth)
+        except Exception:
+            return False, "users_unreadable", None
+    record = users.get(username)
+    pw_hash = str(record.get("password_hash", "")) if isinstance(record, dict) else ""
+    if not pw_hash:
+        return False, "password_changed", None
+    secret = session_cookie.read_secret(auth)
+    if secret is None:
+        return False, "secret_unavailable", None
+    actual_pf = session_cookie.password_fingerprint(secret, pw_hash)
+    if not expected_pf or not hmac.compare_digest(str(expected_pf), actual_pf):
+        return False, "password_changed", None
+    return True, "", pw_hash
+
+
+def _establish_login_session(
+    user: Dict[str, Any],
+    auth: Dict[str, Any],
+    project_id: Optional[str] = None,
+    remember: bool = False,
+) -> None:
+    import streamlit as st
+    from . import session_cookie
+
+    now_ts = time.time()
+    minted_token: Optional[str] = None
+    minted_pf: Optional[str] = None
+    remember_expires_at = 0.0
+
+    if remember and _can_remember_session(auth):
+        remember_expires_at = float(
+            int(now_ts + session_cookie.remember_timeout_seconds(auth))
+        )
+        try:
+            users = load_users(auth)
+            record = users.get(user["username"])
+            pw_hash = str(record.get("password_hash", "")) if isinstance(record, dict) else ""
+            if pw_hash:
+                token = session_cookie.create_session_token(
+                    auth,
+                    username=user["username"],
+                    project_id=project_id,
+                    expires_at=remember_expires_at,
+                    password_hash=pw_hash,
+                    now=now_ts,
+                )
+                secret = session_cookie.read_secret(auth)
+                if secret is not None:
+                    minted_token = token
+                    minted_pf = session_cookie.password_fingerprint(secret, pw_hash)
+        except (ValueError, OSError, TimeoutError, Exception):
+            minted_token = None
+            minted_pf = None
+
+    st.session_state.pop("_session_logged_out", None)
+    st.session_state["auth_user"] = user
+    st.session_state["auth_settings"] = auth
+
+    if project_id:
+        st.session_state["active_project"] = project_id
+    else:
+        st.session_state.pop("active_project", None)
+
+    if minted_token is not None and minted_pf is not None:
+        st.session_state["auth_expires_at"] = remember_expires_at
+        st.session_state["auth_remember"] = True
+        st.session_state["auth_pw_fp"] = minted_pf
+        st.session_state["_cookie_project"] = str(project_id or "")
+        st.session_state["_pending_session_cookie"] = {
+            "action": "set",
+            "name": session_cookie.cookie_name(auth),
+            "token": minted_token,
+            "expires_at": remember_expires_at,
+        }
+        return
+
+    st.session_state["auth_expires_at"] = now_ts + _session_timeout_seconds(auth)
+    st.session_state["auth_remember"] = False
+    st.session_state.pop("auth_pw_fp", None)
+    st.session_state.pop("_cookie_project", None)
+    if auth.get("users_file"):
+        cname = session_cookie.cookie_name(auth)
+        if session_cookie.read_browser_cookie(cname):
+            st.session_state["_pending_session_cookie"] = {
+                "action": "clear",
+                "name": cname,
+            }
+            return
+    st.session_state.pop("_pending_session_cookie", None)
+
+
+def _logout_session() -> None:
+    import streamlit as st
+    from . import session_cookie
+
+    user = st.session_state.get("auth_user")
+    auth = st.session_state.get("auth_settings") or {}
+    cname = session_cookie.cookie_name(auth) if auth.get("users_file") else ""
+    should_clear = bool(st.session_state.get("auth_remember")) or (
+        bool(cname) and bool(session_cookie.read_browser_cookie(cname))
+    )
+
+    st.session_state.pop("auth_user", None)
+    st.session_state.pop("auth_expires_at", None)
+    st.session_state.pop("active_project", None)
+    st.session_state.pop("auth_remember", None)
+    st.session_state.pop("auth_pw_fp", None)
+    st.session_state.pop("_cookie_project", None)
+    st.session_state["_session_logged_out"] = True
+
+    if should_clear and cname:
+        st.session_state["_pending_session_cookie"] = {
+            "action": "clear",
+            "name": cname,
+        }
+    else:
+        st.session_state.pop("_pending_session_cookie", None)
+
+    if user:
+        try:
+            audit_event(auth, "logout", username=user["username"])
+        except Exception:
+            pass
+
+
+def _queue_clear_and_mark_logged_out(cname: str) -> None:
+    import streamlit as st
+
+    st.session_state["_session_logged_out"] = True
+    st.session_state["_pending_session_cookie"] = {
+        "action": "clear",
+        "name": cname,
+    }
+
+
+def _restore_session_from_cookie(
+    auth: Dict[str, Any],
+    project_labels: Optional[Dict[str, str]] = None,
+) -> Optional[Dict[str, Any]]:
+    import streamlit as st
+    from . import session_cookie
+
+    if not auth.get("users_file"):
+        return None
+    cname = session_cookie.cookie_name(auth)
+    raw = session_cookie.read_browser_cookie(cname)
+    if not raw:
+        return None
+    if not _can_remember_session(auth):
+        _queue_clear_and_mark_logged_out(cname)
+        return None
+
+    payload = session_cookie.verify_session_token(auth, raw)
+    if payload is None:
+        _queue_clear_and_mark_logged_out(cname)
+        return None
+
+    username = str(payload["u"])
+    fresh = current_account(auth, username)
+    if fresh is None:
+        try:
+            audit_event(
+                auth,
+                "session_denied",
+                username=username,
+                reason=_session_denial_reason(auth, username),
+            )
+        except Exception:
+            pass
+        _queue_clear_and_mark_logged_out(cname)
+        return None
+
+    ok, reason, _ = _verify_password_fingerprint(auth, username, str(payload["pf"]))
+    if not ok:
+        try:
+            audit_event(
+                auth,
+                "session_denied",
+                username=username,
+                reason=reason,
+            )
+        except Exception:
+            pass
+        _queue_clear_and_mark_logged_out(cname)
+        return None
+
+    st.session_state["auth_user"] = fresh
+    st.session_state["auth_settings"] = auth
+    st.session_state["auth_expires_at"] = float(payload["exp"])
+    st.session_state["auth_remember"] = True
+    st.session_state["auth_pw_fp"] = str(payload["pf"])
+    st.session_state.pop("_pending_session_cookie", None)
+
+    pid = str(payload.get("p") or "")
+    if (
+        pid
+        and can_access_project(fresh, pid)
+        and (not project_labels or pid in project_labels)
+    ):
+        st.session_state["active_project"] = pid
+        st.session_state["_cookie_project"] = pid
+    else:
+        st.session_state.pop("active_project", None)
+        st.session_state["_cookie_project"] = ""
+
+    try:
+        audit_event(auth, "session_restored", username=fresh["username"])
+    except Exception:
+        pass
+    return fresh
+
+
+def _sync_remembered_project_cookie(auth: Dict[str, Any]) -> None:
+    import streamlit as st
+    from . import session_cookie
+
+    if not st.session_state.get("auth_remember") or not _can_remember_session(auth):
+        return
+    active_project = str(st.session_state.get("active_project") or "")
+    if active_project == str(st.session_state.get("_cookie_project") or ""):
+        return
+
+    user = st.session_state.get("auth_user")
+    now_ts = time.time()
+    expires_at = float(st.session_state.get("auth_expires_at") or 0)
+    if not user or int(expires_at) <= int(now_ts):
+        return
+    if active_project and not can_access_project(user, active_project):
+        return
+
+    ok, reason, pw_hash = _verify_password_fingerprint(
+        auth, user["username"], st.session_state.get("auth_pw_fp")
+    )
+    if not ok or not pw_hash:
+        try:
+            audit_event(
+                auth,
+                "session_denied",
+                username=user["username"],
+                reason=reason,
+            )
+        except Exception:
+            pass
+        logout()
+        _flush_pending_session_cookie()
+        return
+
+    max_exp = int(now_ts) + session_cookie.remember_timeout_seconds(auth)
+    mint_exp = min(int(expires_at), max_exp)
+    if mint_exp <= int(now_ts):
+        return
+
+    try:
+        token = session_cookie.create_session_token(
+            auth,
+            username=user["username"],
+            project_id=active_project or None,
+            expires_at=mint_exp,
+            password_hash=pw_hash,
+            now=now_ts,
+        )
+    except (ValueError, OSError, TimeoutError):
+        return
+
+    st.session_state["auth_expires_at"] = float(mint_exp)
+    st.session_state["_cookie_project"] = active_project
+    session_cookie.render_cookie_sync(
+        {
+            "action": "set",
+            "name": session_cookie.cookie_name(auth),
+            "token": token,
+            "expires_at": float(mint_exp),
+        }
+    )

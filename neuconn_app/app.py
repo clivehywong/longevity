@@ -71,7 +71,7 @@ def _load_project_config(project):
 
 def _activate_project(project, projects):
     if st.session_state.get("active_project") != project.id:
-        keep = {"auth_user", "auth_settings", "auth_expires_at", "project_selector"}
+        keep = {"auth_user", "auth_settings", "auth_expires_at", "auth_remember", "auth_pw_fp", "_cookie_project", "_pending_session_cookie", "_session_logged_out", "project_selector"}
         for key in list(st.session_state.keys()):
             if key not in keep:
                 del st.session_state[key]
