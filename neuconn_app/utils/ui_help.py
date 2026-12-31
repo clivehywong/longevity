@@ -510,6 +510,13 @@ CANONICAL_HELP: Mapping[str, HelpText] = {
             "Sign out to end the session; a failed sign-in changes nothing.",
             "See docs/developer/ui-help-registries.md for the admin policy.",
         ),
+        _entry(
+            "admin.keep_signed_in",
+            "Keep this browser signed in with a signed session cookie (no password is stored). Leave unchecked on shared computers.",
+            "Stores an expiring, server-signed session cookie in this browser so reloads, new tabs, and restarts stay signed in for the configured remember window. Your password is never stored.",
+            "Click Sign out in the sidebar (or clear browser cookies) to end the persistent session immediately. Password resets and disabling the account also revoke existing cookies.",
+            "See docs/user/workflows/neuconn-app.md for sign-in and session guidance.",
+        ),
         # ------------------------------------------------------------------
         # External side effects
         # ------------------------------------------------------------------

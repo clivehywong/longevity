@@ -619,6 +619,24 @@
     },
     {
       "anchor": {
+        "key": null,
+        "label": "Sign in",
+        "line": 526,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/auth.py",
+        "widget": "form_submit_button"
+      },
+      "canonical_help_key": "admin.sign_in",
+      "control_id": "ctl_34a34fc6c996be40",
+      "required_consequence_key": "admin.sign_in",
+      "required_documentation_key": "admin.sign_in",
+      "required_recovery_key": "admin.sign_in",
+      "risk_families": [
+        "admin"
+      ]
+    },
+    {
+      "anchor": {
         "key": "identity_case_note_",
         "label": "Evidence and reason (required, at least 10 characters)",
         "line": 1074,
@@ -1029,6 +1047,24 @@
       "required_recovery_key": "side_effect.submit_hpc_job",
       "risk_families": [
         "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": null,
+        "label": "Sign out",
+        "line": 740,
+        "occurrence": 1,
+        "source": "neuconn_app/utils/auth.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "admin.sign_out",
+      "control_id": "ctl_58cb512c8b166e26",
+      "required_consequence_key": "admin.sign_out",
+      "required_documentation_key": "admin.sign_out",
+      "required_recovery_key": "admin.sign_out",
+      "risk_families": [
+        "admin"
       ]
     },
     {
@@ -1844,24 +1880,6 @@
     },
     {
       "anchor": {
-        "key": null,
-        "label": "Sign out",
-        "line": 679,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/auth.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "admin.sign_out",
-      "control_id": "ctl_958f9364a48ed7fb",
-      "required_consequence_key": "admin.sign_out",
-      "required_documentation_key": "admin.sign_out",
-      "required_recovery_key": "admin.sign_out",
-      "risk_families": [
-        "admin"
-      ]
-    },
-    {
-      "anchor": {
         "key": "review_existing_opt_",
         "label": "Allow replacing existing BIDS files (backed up first)",
         "line": 1757,
@@ -2475,24 +2493,6 @@
       "required_recovery_key": "side_effect.download_from_hpc",
       "risk_families": [
         "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": null,
-        "label": "Sign in",
-        "line": 518,
-        "occurrence": 1,
-        "source": "neuconn_app/utils/auth.py",
-        "widget": "form_submit_button"
-      },
-      "canonical_help_key": "admin.sign_in",
-      "control_id": "ctl_ba64b7fc8efb4323",
-      "required_consequence_key": "admin.sign_in",
-      "required_documentation_key": "admin.sign_in",
-      "required_recovery_key": "admin.sign_in",
-      "risk_families": [
-        "admin"
       ]
     },
     {

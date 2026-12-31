@@ -26,7 +26,7 @@
     },
     {
       "path": "neuconn_app/app.py",
-      "sha256": "79c51f31046e60180b33cfb036f65235949e3cde8d1802dd0abcafc4c7dec905"
+      "sha256": "c5c8973921d92db906aee2d566dbf0798ba7038fc447b149353816959c87f3c6"
     },
     {
       "path": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
@@ -194,7 +194,7 @@
     },
     {
       "path": "neuconn_app/utils/auth.py",
-      "sha256": "ad20f2d01f844577e17037d4205359bcf0c4b25bce86dd2c65f3952e02733b96"
+      "sha256": "29e16a90efb47fa684ab6e1ec52d72bad9aba62c369abf665caa9c6abb7cbb29"
     },
     {
       "path": "script/generate_ui_page_inventory.py",
@@ -1412,7 +1412,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "84537f07c3fe30a5bb94316c9ff6c00a49ca157842ef560fc3e1f671a6ad5a37",
+  "payload_sha256": "2ec34c821e40aaae0526876731d3ecf7673b818e3a5c0037a19bfd6ae5c8777b",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

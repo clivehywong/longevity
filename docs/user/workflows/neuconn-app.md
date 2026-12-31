@@ -68,6 +68,27 @@ starts a page run. If your account was disabled, deleted or left without a valid
 role in the meantime, the session is dropped, the change is recorded in the
 audit log, and you are returned to the sign-in form.
 
+### Persistent sign-in and session cookies
+
+The sign-in form offers an opt-in **Keep me signed in** checkbox (unchecked by
+default for shared workstations). When checked, NeuConn stores a short,
+HMAC-SHA256-signed session cookie scoped to the app's accounts file — **never**
+your password or raw password hash — so reloads, new tabs, and browser restarts
+stay signed in for `auth.remember_days` (default `14`, maximum `90`; set to `0`
+to disable persistent login).
+
+- **Revocation:** clicking **Sign out** clears the cookie in the current
+  browser and marks the active session logged out. Resetting a password,
+  disabling or deleting an account, or removing/rotating the `session_secret`
+  file next to `users.yaml` revokes existing cookies server-side on both
+  restore and open-tab refreshes (including blocking project-switch cookie
+  re-minting).
+- **Security boundary:** Streamlit's WebSocket rerun model does not expose HTTP
+  `Set-Cookie` headers to app code, so the cookie is written via same-origin
+  JavaScript (`Path=/; SameSite=Lax`, plus `; Secure` over HTTPS). It cannot be
+  marked `HttpOnly`; leave **Keep me signed in** unchecked on shared computers,
+  and serve remote deployments behind HTTPS.
+
 Overriding a **duplicate session** (`identity_duplicate_session`, NMI ≥ 1.98
 matching another session), a **failed or unavailable** T1 identity check
 (`identity_t1_low` / `identity_t1_unavailable`; when T1 is missing/unavailable,

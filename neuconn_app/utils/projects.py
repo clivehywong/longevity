@@ -167,6 +167,8 @@ def auth_settings(registry: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     data = registry or load_registry()
     auth = dict(data.get("auth", {}))
     auth.setdefault("session_hours", 8)
+    auth.setdefault("remember_days", 14)
+    auth.setdefault("remember_by_default", False)
     auth.setdefault("max_failed_attempts", 5)
     auth.setdefault("lockout_minutes", 15)
     auth.setdefault("min_password_length", 10)
