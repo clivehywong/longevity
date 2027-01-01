@@ -1326,16 +1326,13 @@ def generate_xcpd_group_script(
     part_line = f"#SBATCH --partition={partition}\n" if partition else "#SBATCH --partition=shared_cpu\n"
     if conda_env:
         conda_block = f"""
-set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     [ -f "$_conda_init" ] && source "$_conda_init" && break
 done
-conda activate {shlex.quote(conda_env)}
-set -u
+conda activate {shlex.quote(conda_env)} || {{ echo "[ERROR] Failed to activate conda env" >&2; exit 1; }}
 """
     else:
         conda_block = """
-set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     if [ -f "$_conda_init" ]; then
         source "$_conda_init"
@@ -1347,7 +1344,6 @@ for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/et
         break
     fi
 done
-set -u
 """
 
     script = f"""#!/bin/bash
@@ -1360,8 +1356,7 @@ set -u
 {account_line}{dependency_line}{time_line}{mem_line}{cpus_line}{part_line}#SBATCH --output={log_dir}/group_{kind}_%j.out
 #SBATCH --error={log_dir}/group_{kind}_%j.err
 
-set -euo pipefail
-umask 002
+set +eu
 source /etc/profile 2>/dev/null || true
 {conda_block}
 module load fsl/6.0.7 2>/dev/null || module load fsl 2>/dev/null || true
@@ -1372,6 +1367,8 @@ if [ -n "${{FSLDIR:-}}" ]; then
     source "$FSLDIR/etc/fslconf/fsl.sh" 2>/dev/null || true
     export PATH="$FSLDIR/bin:$PATH"
 fi
+set -euo pipefail
+umask 002
 
 log_info() {{ echo "[$(date +'%Y-%m-%d %H:%M:%S')] [INFO] $*"; }}
 log_error() {{ echo "[$(date +'%Y-%m-%d %H:%M:%S')] [ERROR] $*"; }}
@@ -1471,17 +1468,14 @@ def generate_mixed_design_script(
     if conda_env:
         conda_block = f"""
 # Activate conda environment
-set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     [ -f "$_conda_init" ] && source "$_conda_init" && break
 done
-conda activate {shlex.quote(conda_env)}
-set -u
+conda activate {shlex.quote(conda_env)} || {{ echo "[ERROR] Failed to activate conda env" >&2; exit 1; }}
 """
     else:
         conda_block = """
 # Auto-detect conda environment
-set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     if [ -f "$_conda_init" ]; then
         source "$_conda_init"
@@ -1493,7 +1487,6 @@ for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/et
         break
     fi
 done
-set -u
 """
 
     return f"""#!/bin/bash
@@ -1506,8 +1499,7 @@ set -u
 {account_line}{dependency_line}{time_line}{mem_line}{cpus_line}{part_line}#SBATCH --output={log_dir}/group_mixed_%j.out
 #SBATCH --error={log_dir}/group_mixed_%j.err
 
-set -euo pipefail
-umask 002
+set +eu
 source /etc/profile 2>/dev/null || true
 {conda_block}
 # Set up FSL (required for fslmerge / randomise)
@@ -1519,6 +1511,8 @@ if [ -n "${{FSLDIR:-}}" ]; then
     source "$FSLDIR/etc/fslconf/fsl.sh" 2>/dev/null || true
     export PATH="$FSLDIR/bin:$PATH"
 fi
+set -euo pipefail
+umask 002
 
 log_info() {{ echo "[$(date +'%Y-%m-%d %H:%M:%S')] [INFO] $*"; }}
 log_error() {{ echo "[$(date +'%Y-%m-%d %H:%M:%S')] [ERROR] $*"; }}

@@ -519,3 +519,119 @@ def test_network_submit_atlas_dir_validation_and_seed_chgrp_quoting() -> None:
         assert all(r.status == "ok" for r in res)
         assert executed and all("'/remote/proj dir/" in cmd for cmd in executed)
         assert all("chgrp -R grp_ok " in cmd for cmd in executed)
+
+
+def test_rendered_slurm_bootstrap_survives_unbound_profile_and_enforces_strict_mode_after(
+    tmp_path: Path,
+) -> None:
+    import os
+
+    stub_profile = tmp_path / "stub_profile.sh"
+    stub_profile.write_text('echo "${UNBOUND_PROFILE_VAR}" >/dev/null\n', encoding="utf-8")
+
+    fake_home = tmp_path / "home"
+    fsl_conf = fake_home / "fsl" / "etc" / "fslconf"
+    fsl_conf.mkdir(parents=True)
+    (fsl_conf / "fsl.sh").write_text('echo "${UNBOUND_FSL_VAR}" >/dev/null\n', encoding="utf-8")
+
+    scripts = {
+        "subject": hpc_sub.generate_xcpd_subject_script(
+            analysis="network",
+            pipeline="fc",
+            measures="pearson",
+            seeds=None,
+            atlases=["DiFuMo19"],
+            bids_root="/remote/project",
+            out_root="derivatives/connectivity",
+            session_pairs=[("sub-901", "ses-01")],
+            partition="shared_cpu",
+            account="test_acct",
+        ),
+        "group": hpc_grp.generate_xcpd_group_script(
+            kind="matrix",
+            bids_root="/remote/project",
+            pipeline="fc",
+            measure="pearson",
+            contrast="walking_minus_control_delta",
+            method="nbs",
+            group_csv="/remote/project/bids/participants.tsv",
+            out="derivatives/out",
+            partition="shared_cpu",
+            account="test_acct",
+        ),
+        "mixed": hpc_grp.generate_mixed_design_script(
+            bids_root="/remote/project",
+            seed="s1",
+            pipeline="fc",
+            measure="pearson",
+            n_perms=10,
+            correction="tfce",
+            canonical_csv="/remote/project/group.csv",
+            partition="shared_cpu",
+            account="test_acct",
+        ),
+    }
+
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "HOME": str(fake_home),
+    }
+    for name, body in scripts.items():
+        marker = "set -euo pipefail"
+        assert marker in body, f"{name} script missing {marker!r}"
+        prefix = body.split(marker, 1)[0] + marker + "\n"
+        prefix = prefix.replace("/etc/profile", str(stub_profile))
+        p_ok = tmp_path / f"{name}_boot.sh"
+        p_ok.write_text(prefix + "echo BOOT_OK\n", encoding="utf-8")
+        res_ok = subprocess.run(["bash", str(p_ok)], env=env, capture_output=True, text=True)
+        assert res_ok.returncode == 0, f"{name} bootstrap failed: {res_ok.stderr}"
+        assert "BOOT_OK" in res_ok.stdout
+
+        p_strict = tmp_path / f"{name}_strict.sh"
+        p_strict.write_text(prefix + ': "$MUST_FAIL_UNBOUND_AFTER_BOOTSTRAP"\n', encoding="utf-8")
+        res_strict = subprocess.run(["bash", str(p_strict)], env=env, capture_output=True, text=True)
+        assert res_strict.returncode != 0, f"{name} did not enforce set -u after bootstrap!"
+
+    # Explicit conda_env must still fail closed if activation fails under set +eu.
+    for name, body in {
+        "subject": hpc_sub.generate_xcpd_subject_script(
+            analysis="network",
+            pipeline="fc",
+            measures="pearson",
+            seeds=None,
+            atlases=["DiFuMo19"],
+            bids_root="/remote/project",
+            out_root="derivatives/connectivity",
+            session_pairs=[("sub-901", "ses-01")],
+            conda_env="missing_env",
+        ),
+        "group": hpc_grp.generate_xcpd_group_script(
+            kind="matrix",
+            bids_root="/remote/project",
+            pipeline="fc",
+            measure="pearson",
+            contrast="walking_minus_control_delta",
+            method="nbs",
+            group_csv="/remote/project/bids/participants.tsv",
+            out="derivatives/out",
+            conda_env="missing_env",
+        ),
+        "mixed": hpc_grp.generate_mixed_design_script(
+            bids_root="/remote/project",
+            seed="s1",
+            pipeline="fc",
+            measure="pearson",
+            n_perms=10,
+            correction="tfce",
+            canonical_csv="/remote/project/group.csv",
+            conda_env="missing_env",
+        ),
+    }.items():
+        prefix = (body.split("set -euo pipefail", 1)[0] + "set -euo pipefail\n").replace(
+            "/etc/profile", str(stub_profile)
+        )
+        p_miss = tmp_path / f"{name}_missing_env.sh"
+        p_miss.write_text(prefix + "echo SHOULD_NOT_REACH\n", encoding="utf-8")
+        res_miss = subprocess.run(["bash", str(p_miss)], env=env, capture_output=True, text=True)
+        assert res_miss.returncode != 0, f"{name} did not fail closed for missing explicit conda_env!"
+        assert "SHOULD_NOT_REACH" not in res_miss.stdout

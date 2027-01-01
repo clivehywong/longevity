@@ -230,17 +230,14 @@ def generate_xcpd_subject_script(
     if conda_env:
         conda_block = f"""
 # ---------- conda environment ----------
-set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     [ -f "$_conda_init" ] && source "$_conda_init" && break
 done
-conda activate {shlex.quote(conda_env)}
-set -u
+conda activate {shlex.quote(conda_env)} || {{ echo "[ERROR] Failed to activate conda env" >&2; exit 1; }}
 """
     else:
         conda_block = """
 # ---------- conda environment (auto-detect) ----------
-set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     if [ -f "$_conda_init" ]; then
         source "$_conda_init"
@@ -252,7 +249,6 @@ for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/et
         break
     fi
 done
-set -u
 """
 
     script = f"""#!/bin/bash
@@ -270,10 +266,11 @@ set -u
 #SBATCH --output={log_dir}/{analysis}_%A_%a.out
 #SBATCH --error={log_dir}/{analysis}_%A_%a.err
 
-set -euo pipefail
-umask 002
+set +eu
 source /etc/profile 2>/dev/null || true
 {conda_block}
+set -euo pipefail
+umask 002
 # ---------- subject/session lookup (1-based SLURM index) ----------
 SUBJECTS_ARRAY=({subjects_arr})
 SESSIONS_ARRAY=({sessions_arr})
