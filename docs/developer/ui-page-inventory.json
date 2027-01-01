@@ -26,7 +26,7 @@
     },
     {
       "path": "neuconn_app/app.py",
-      "sha256": "73cbb8c1b584ffe23620b92bbee888e1992ea9bbb949922a26b6ff92624131fc"
+      "sha256": "f69442a17957addcc266d65566bec9a34ee983584cf78500f43f09f1d0e28aae"
     },
     {
       "path": "neuconn_app/pages_connectivity/00_Functional_Analysis_Guide.py",
@@ -58,7 +58,7 @@
     },
     {
       "path": "neuconn_app/pages_connectivity_submit/02_submit_seed_connectivity.py",
-      "sha256": "6ce86c930e6972ed305c21806849e6b4b530240035e815fa424fc39c4101292b"
+      "sha256": "066e43730ef221b53ab33fcabbdaac9643cceba86eadca102a3ce6b00cb7d21c"
     },
     {
       "path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
@@ -106,7 +106,7 @@
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/06_xcpd_pipeline.py",
-      "sha256": "8457b3829685641df8d1acc5b533f56297c5322041c4f7eeec2cc675238db001"
+      "sha256": "87c665972324502a70686886b6ae6a8cb4c07bab5f2589d32e60bff2f53affdc"
     },
     {
       "path": "neuconn_app/pages_fmri/preprocessing/07_xcpd_qc_reports.py",
@@ -134,7 +134,7 @@
     },
     {
       "path": "neuconn_app/pages_general_qc/04_exclusion_manager.py",
-      "sha256": "09ae94fa3e8a1fbd72fe7808698bcdc33ab5a035c2a33207cda00f5614dfd74f"
+      "sha256": "83ca5aab422a8bf92a928286e5c0a043d025b25da5644f544f52560da5f2fbd2"
     },
     {
       "path": "neuconn_app/pages_general_qc/05_func_visual_check.py",
@@ -190,15 +190,15 @@
     },
     {
       "path": "neuconn_app/pages_settings/settings_page.py",
-      "sha256": "b58fc2b42a10e02ade574f0cce1616795ca754334f3937b1f900b8c2c387ce10"
+      "sha256": "043df6d2e5ae634cd62c0669b5ca03b444fb1f66284ecab75bb677ae5e2c2ae7"
     },
     {
       "path": "neuconn_app/utils/auth.py",
-      "sha256": "717412fe66a6ce5baa8b03a3b0bf776119b66ae9bdb5f35429ecf9beda300f12"
+      "sha256": "6512226f3be5d170e197fb16e6cb594daff775ed4baf278b90b59480386635cf"
     },
     {
       "path": "script/generate_ui_page_inventory.py",
-      "sha256": "fa652c264612b5da397b97ed77301fec8e47797290646c56cc9571163011df6f"
+      "sha256": "f3c6e19363f8d527b20fba13978756cce9005c81eaeb7bfcf47fdda2dbdbfd15"
     }
   ],
   "inventory": {
@@ -1360,14 +1360,14 @@
     "shared_renderers": [
       {
         "call_sites": [
-          137
+          719
         ],
         "defined_in": "neuconn_app/utils/auth.py",
         "id": "shared:render_logout_button",
         "import_line": 44,
         "name": "render_logout_button",
         "reachable_as_route": false,
-        "review": "Imported from utils.auth and called only from _bootstrap. Identified by reviewing app.py's import list and call sites; neuconn_app/utils/ is deliberately not globbed for renderers.",
+        "review": "Imported from utils.auth and called only from the sidebar footer wrapper around main. Identified by reviewing app.py's import list and call sites; neuconn_app/utils/ is deliberately not globbed for renderers.",
         "role": "sidebar-chrome"
       },
       {
@@ -1412,7 +1412,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "34e53916fd148bef633d40f165ac93dd13fe81be3fabdaf126414845fa19af2e",
+  "payload_sha256": "391e14c2f40d1f34088c3df3700a46c1157680b1b69429acea1bd95bd9e9184d",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

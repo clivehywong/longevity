@@ -1025,7 +1025,8 @@ SHARED_RENDERER_REVIEW: dict[str, dict[str, str]] = {
     "render_logout_button": {
         "role": "sidebar-chrome",
         "review": (
-            "Imported from utils.auth and called only from _bootstrap. Identified by "
+            "Imported from utils.auth and called only from the sidebar footer "
+            "wrapper around main. Identified by "
             "reviewing app.py's import list and call sites; neuconn_app/utils/ is "
             "deliberately not globbed for renderers."
         ),

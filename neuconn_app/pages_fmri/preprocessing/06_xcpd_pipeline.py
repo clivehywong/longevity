@@ -93,7 +93,7 @@ def render() -> None:
             f"Repair or remove {get_pipeline_state_path(config)} and reload "
             "this page."
         )
-        st.stop()
+        return
 
     state = refresh_xcpd_run(config, "fc", state)
     state = refresh_xcpd_run(config, "fc_gsr", state)
@@ -805,47 +805,45 @@ def render_xcpd_runs(config: Dict, state: Dict) -> None:
                     st.warning(f"No subjects ready for submission. All {len(labels)} have fMRIPrep issues:")
                     for sub, reason in unready_map.items():
                         st.caption(f"- {sub}: {reason}")
-                    st.stop()
-
-
-                try:
-                    with st.spinner("Submitting SLURM jobs (FC, FC+GSR, EC in parallel)…"):
-                        parallel_result = start_xcpd_parallel(
-                            config,
-                            participant_labels=ready_labels,
-                            session_ids=sessions or None,
-                            nprocs=nprocs,
-                            omp_nthreads=omp_nthreads,
-                            max_concurrent=max_concurrent,
-                            partition=partition,
-                            config_path=active_config_path(),
+                if ready_labels:
+                    try:
+                        with st.spinner("Submitting SLURM jobs (FC, FC+GSR, EC in parallel)…"):
+                            parallel_result = start_xcpd_parallel(
+                                config,
+                                participant_labels=ready_labels,
+                                session_ids=sessions or None,
+                                nprocs=nprocs,
+                                omp_nthreads=omp_nthreads,
+                                max_concurrent=max_concurrent,
+                                partition=partition,
+                                config_path=active_config_path(),
+                            )
+                        job_ids = {p: info["job_id"] for p, info in parallel_result.items()}
+                        st.success(
+                            f"✅ SLURM jobs submitted in parallel — "
+                            f"FC: {job_ids.get('fc')}, "
+                            f"FC+GSR: {job_ids.get('fc_gsr')}, "
+                            f"EC: {job_ids.get('ec')}"
                         )
-                    job_ids = {p: info["job_id"] for p, info in parallel_result.items()}
-                    st.success(
-                        f"✅ SLURM jobs submitted in parallel — "
-                        f"FC: {job_ids.get('fc')}, "
-                        f"FC+GSR: {job_ids.get('fc_gsr')}, "
-                        f"EC: {job_ids.get('ec')}"
-                    )
-                    st.rerun()
-                except XCPDParallelSubmissionError as submit_err:
-                    if submit_err.results:
-                        job_ids = {
-                            p: info.get("job_id", "?")
-                            for p, info in submit_err.results.items()
-                        }
-                        st.session_state["xcpd_parallel_submit_notice"] = {
-                            "submitted": job_ids,
-                            "failures": submit_err.failures,
-                        }
                         st.rerun()
-                    else:
-                        st.error(
-                            "Failed pipelines: "
-                            + "; ".join(f"{p}: {msg}" for p, msg in submit_err.failures.items())
-                        )
-                except Exception as submit_err:
-                    st.error(f"Parallel submission failed: {submit_err}")
+                    except XCPDParallelSubmissionError as submit_err:
+                        if submit_err.results:
+                            job_ids = {
+                                p: info.get("job_id", "?")
+                                for p, info in submit_err.results.items()
+                            }
+                            st.session_state["xcpd_parallel_submit_notice"] = {
+                                "submitted": job_ids,
+                                "failures": submit_err.failures,
+                            }
+                            st.rerun()
+                        else:
+                            st.error(
+                                "Failed pipelines: "
+                                + "; ".join(f"{p}: {msg}" for p, msg in submit_err.failures.items())
+                            )
+                    except Exception as submit_err:
+                        st.error(f"Parallel submission failed: {submit_err}")
 
     # --- Remove all preprocessed XCP-D outputs ---
     st.markdown("---")

@@ -303,10 +303,6 @@ def test_another_sessions_run_and_step_survive_polling(page, project):
 # ---------------------------------------------------------------------------
 
 
-class _Stop(Exception):
-    """Raised by the stubbed st.stop()."""
-
-
 def _render_stub(project):
     class _RenderStreamlit(_StubStreamlit):
         def __init__(self):
@@ -327,34 +323,42 @@ def _render_stub(project):
         def error(self, text):
             self.errors.append(text)
 
-        def stop(self):
-            raise _Stop()
-
     return _RenderStreamlit()
 
 
-def test_render_stops_with_an_actionable_error_on_a_corrupt_state(page, project):
+def _forbid_refresh(*args, **kwargs):
+    raise AssertionError("refresh_xcpd_run must not be called on corrupt state")
+
+
+def test_render_stops_with_an_actionable_error_on_a_corrupt_state(
+    page, project, monkeypatch
+):
     project["state_path"].parent.mkdir(parents=True, exist_ok=True)
     project["state_path"].write_text("{not json", encoding="utf-8")
+    before = project["state_path"].read_bytes()
     stub = _render_stub(project)
     page.st = stub
+    monkeypatch.setattr(page, "refresh_xcpd_run", _forbid_refresh)
 
-    with pytest.raises(_Stop):
-        page.render()
+    assert page.render() is None
 
+    assert project["state_path"].read_bytes() == before
     assert stub.errors
     assert "could not be read" in stub.errors[0]
     assert "Repair or remove" in stub.errors[0]
 
 
-def test_render_stops_on_a_non_object_state(page, project):
+def test_render_stops_on_a_non_object_state(page, project, monkeypatch):
     project["state_path"].parent.mkdir(parents=True, exist_ok=True)
     project["state_path"].write_text('["not", "an", "object"]', encoding="utf-8")
+    before = project["state_path"].read_bytes()
     stub = _render_stub(project)
     page.st = stub
+    monkeypatch.setattr(page, "refresh_xcpd_run", _forbid_refresh)
 
-    with pytest.raises(_Stop):
-        page.render()
+    assert page.render() is None
+
+    assert project["state_path"].read_bytes() == before
     assert "could not be read" in stub.errors[0]
 
 

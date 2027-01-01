@@ -384,3 +384,63 @@ def test_non_admin_sees_change_password_but_no_settings(page, user_ui_server):
         assert "Settings" not in sidebar_text
         page.get_by_role("button", name="Sign out", exact=True).click()
         page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)
+
+
+def test_sidebar_places_navigation_above_sign_out_and_change_password_last(
+    page, user_ui_server
+):
+    from playwright.sync_api import expect
+
+    _sign_in(page, user_ui_server, "analyst1", ANALYST_PW)
+    page.locator('[data-testid="stStatusWidget"]').wait_for(
+        state="hidden", timeout=15_000
+    )
+    sidebar = page.locator('[data-testid="stSidebar"]')
+
+    def _y(locator) -> float:
+        locator.wait_for(timeout=15_000)
+        box = locator.bounding_box()
+        assert box is not None, f"Missing bounding box for {locator}"
+        return box["y"]
+
+    category_box = sidebar.locator('[data-testid="stRadio"]').filter(
+        has_text="Select Category:"
+    ).first
+    ingest_box = sidebar.locator('[data-testid="stSelectbox"]').filter(
+        has_text="Ingest:"
+    ).first
+    sign_out_btn = sidebar.get_by_role("button", name="Sign out", exact=True)
+    change_pw_expander = sidebar.locator('[data-testid="stExpander"]').filter(
+        has_text="Change password"
+    ).first
+
+    expect(sign_out_btn).to_have_count(1)
+    expect(change_pw_expander).to_have_count(1)
+    assert _y(category_box) < _y(ingest_box) < _y(sign_out_btn) < _y(change_pw_expander)
+
+    # Switch to fMRI Analysis and confirm sub-navigation also stays above the footer.
+    category_box.get_by_text("fMRI Analysis", exact=False).click()
+    stage_box = sidebar.locator('[data-testid="stRadio"]').filter(
+        has_text="Pipeline Stage:"
+    ).first
+    prep_box = sidebar.locator('[data-testid="stSelectbox"]').filter(
+        has_text="Preprocessing:"
+    ).first
+    stage_box.wait_for(timeout=15_000)
+    prep_box.wait_for(timeout=15_000)
+    page.locator('[data-testid="stStatusWidget"]').wait_for(
+        state="hidden", timeout=15_000
+    )
+
+    expect(sign_out_btn).to_have_count(1)
+    expect(change_pw_expander).to_have_count(1)
+    assert (
+        _y(category_box)
+        < _y(stage_box)
+        < _y(prep_box)
+        < _y(sign_out_btn)
+        < _y(change_pw_expander)
+    )
+
+    sign_out_btn.click()
+    page.get_by_role("button", name="Sign in", exact=True).wait_for(timeout=30_000)

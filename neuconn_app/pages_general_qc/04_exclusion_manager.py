@@ -185,40 +185,39 @@ def render():
                     if 'confirm_exclude' not in st.session_state:
                         st.session_state.confirm_exclude = True
                         st.warning("⚠️ Click again to confirm exclusion")
-                        st.stop()
+                    else:
+                        # Execute exclusion
+                        with st.spinner("Moving files..."):
+                            success_count = 0
+                            errors = []
 
-                    # Execute exclusion
-                    with st.spinner("Moving files..."):
-                        success_count = 0
-                        errors = []
+                            for item in selected_to_exclude:
+                                result = move_to_excluded(
+                                    bids_dir,
+                                    excluded_dir,
+                                    item['scan']['subject'],
+                                    item['scan']['session'],
+                                    item['file_path'],
+                                    item['scan']['reason']
+                                )
 
-                        for item in selected_to_exclude:
-                            result = move_to_excluded(
-                                bids_dir,
-                                excluded_dir,
-                                item['scan']['subject'],
-                                item['scan']['session'],
-                                item['file_path'],
-                                item['scan']['reason']
-                            )
+                                if result['status'] == 'success':
+                                    success_count += 1
+                                else:
+                                    errors.append(result.get('message', 'Unknown error'))
 
-                            if result['status'] == 'success':
-                                success_count += 1
-                            else:
-                                errors.append(result.get('message', 'Unknown error'))
+                        st.success(f"✅ Successfully moved {success_count} files to {excluded_dir}")
 
-                    st.success(f"✅ Successfully moved {success_count} files to {excluded_dir}")
+                        if errors:
+                            st.error(f"❌ {len(errors)} errors occurred")
+                            for err in errors:
+                                st.caption(f"  • {err}")
 
-                    if errors:
-                        st.error(f"❌ {len(errors)} errors occurred")
-                        for err in errors:
-                            st.caption(f"  • {err}")
+                        # Clear confirmation state
+                        if 'confirm_exclude' in st.session_state:
+                            del st.session_state.confirm_exclude
 
-                    # Clear confirmation state
-                    if 'confirm_exclude' in st.session_state:
-                        del st.session_state.confirm_exclude
-
-                    st.rerun()
+                        st.rerun()
 
             with col3:
                 if st.button("🔄 Refresh", help=ui_help.resolve_tooltip("control.refresh")):

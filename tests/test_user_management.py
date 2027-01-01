@@ -734,3 +734,202 @@ def test_apptest_users_tab_double_save_and_self_reset_queue_cookie(tmp_path):
     assert pending["action"] == "set"
     assert at.session_state["auth_pw_fp"] != old_pf
     assert at.session_state["auth_expires_at"] == expires_at
+
+
+def test_apptest_render_logout_button_orders_sign_out_above_change_password(tmp_path):
+    auth = _auth(tmp_path)
+    create_user(auth, "ra1", RA_PW, role="ra", projects=["longevity"])
+
+    script = tmp_path / "logout_order_probe.py"
+    script.write_text(
+        "import sys\n"
+        f"sys.path.insert(0, {str(NEUCONN_APP)!r})\n"
+        "import streamlit as st\n"
+        "from utils import auth as auth_mod\n"
+        f"AUTH = {auth!r}\n"
+        "st.session_state['auth_user'] = auth_mod.current_account(AUTH, 'ra1')\n"
+        "st.session_state['auth_settings'] = AUTH\n"
+        "st.session_state['auth_expires_at'] = 9999999999.0\n"
+        "st.session_state['auth_remember'] = False\n"
+        "st.session_state['active_project'] = 'longevity'\n"
+        "auth_mod.render_logout_button(AUTH)\n",
+        encoding="utf-8",
+    )
+
+    at = _run(script)
+    assert not at.exception, [str(exc.value) for exc in at.exception]
+    sign_out_idx = next(
+        idx
+        for idx, child in at.sidebar.children.items()
+        if type(child).__name__ == "Button" and child.label == "Sign out"
+    )
+    change_pw_idx = next(
+        idx
+        for idx, child in at.sidebar.children.items()
+        if type(child).__name__ == "Expander" and child.label == "Change password"
+    )
+    assert sign_out_idx < change_pw_idx
+
+
+def _load_app_for_footer_tests(monkeypatch):
+    import importlib.util
+
+    import streamlit as st
+
+    monkeypatch.setattr(st, "set_page_config", lambda *args, **kwargs: None)
+    spec = importlib.util.spec_from_file_location(
+        "test_app_sidebar_footer", NEUCONN_APP / "app.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_apptest_sidebar_footer_wrapper_normal_early_rerun_and_unauth_stop(tmp_path):
+    auth = _auth(tmp_path)
+    create_user(auth, "ra1", RA_PW, role="ra", projects=["longevity"])
+
+    # 1. Normal return and early return both call fresh auth_settings() and render
+    #    Sign out above Change password exactly once.
+    for mode in ("normal", "early_return"):
+        script = tmp_path / f"footer_{mode}.py"
+        script.write_text(
+            "import importlib.util, sys\n"
+            f"sys.path.insert(0, {str(NEUCONN_APP)!r})\n"
+            "import streamlit as st\n"
+            "from utils import auth as auth_mod\n"
+            f"AUTH = {auth!r}\n"
+            "st.set_page_config = lambda *a, **k: None\n"
+            f"spec = importlib.util.spec_from_file_location('probe_app_{mode}', {str(NEUCONN_APP / 'app.py')!r})\n"
+            "app_mod = importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(app_mod)\n"
+            "calls = []\n"
+            "app_mod.auth_settings = lambda: (calls.append('fresh_auth'), AUTH)[1]\n"
+            "st.session_state['auth_user'] = auth_mod.current_account(AUTH, 'ra1')\n"
+            "st.session_state['auth_settings'] = {'stale': True}\n"
+            "st.session_state['auth_expires_at'] = 9999999999.0\n"
+            "st.session_state['auth_remember'] = False\n"
+            "st.session_state['active_project'] = 'longevity'\n"
+            "@app_mod._with_sidebar_account_footer\n"
+            "def _entry():\n"
+            "    st.sidebar.radio('Nav:', ['A', 'B'])\n"
+            f"    if {mode!r} == 'early_return':\n"
+            "        return\n"
+            "    st.write('body')\n"
+            "_entry()\n"
+            "st.session_state['fresh_auth_calls'] = calls\n",
+            encoding="utf-8",
+        )
+        at = _run(script)
+        assert not at.exception, [str(exc.value) for exc in at.exception]
+        assert at.session_state["fresh_auth_calls"] == ["fresh_auth"]
+        sign_outs = [
+            idx
+            for idx, child in at.sidebar.children.items()
+            if type(child).__name__ == "Button" and child.label == "Sign out"
+        ]
+        expanders = [
+            idx
+            for idx, child in at.sidebar.children.items()
+            if type(child).__name__ == "Expander" and child.label == "Change password"
+        ]
+        assert len(sign_outs) == 1
+        assert len(expanders) == 1
+        assert sign_outs[0] < expanders[0]
+
+    # 2. st.rerun() skips footer during the rerun pass and renders once on final pass.
+    rerun_script = tmp_path / "footer_rerun.py"
+    rerun_script.write_text(
+        "import importlib.util, sys\n"
+        f"sys.path.insert(0, {str(NEUCONN_APP)!r})\n"
+        "import streamlit as st\n"
+        "from utils import auth as auth_mod\n"
+        f"AUTH = {auth!r}\n"
+        "st.set_page_config = lambda *a, **k: None\n"
+        f"spec = importlib.util.spec_from_file_location('probe_app_rerun', {str(NEUCONN_APP / 'app.py')!r})\n"
+        "app_mod = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(app_mod)\n"
+        "app_mod.auth_settings = lambda: AUTH\n"
+        "st.session_state['auth_user'] = auth_mod.current_account(AUTH, 'ra1')\n"
+        "st.session_state['auth_expires_at'] = 9999999999.0\n"
+        "st.session_state['auth_remember'] = False\n"
+        "st.session_state['active_project'] = 'longevity'\n"
+        "trace = st.session_state.setdefault('trace', [])\n"
+        "orig_render = app_mod.render_logout_button\n"
+        "app_mod.render_logout_button = lambda a: (trace.append('footer'), orig_render(a))\n"
+        "@app_mod._with_sidebar_account_footer\n"
+        "def _entry():\n"
+        "    trace.append('inner')\n"
+        "    if not st.session_state.get('did_rerun'):\n"
+        "        st.session_state['did_rerun'] = True\n"
+        "        st.rerun()\n"
+        "_entry()\n",
+        encoding="utf-8",
+    )
+    at_rerun = _run(rerun_script)
+    assert not at_rerun.exception, [str(exc.value) for exc in at_rerun.exception]
+    assert at_rerun.session_state["trace"] == ["inner", "inner", "footer"]
+    assert sum(1 for b in at_rerun.sidebar.button if b.label == "Sign out") == 1
+
+    # 3. Unauthenticated st.stop() never calls auth_settings() and renders 0 footer widgets.
+    unauth_script = tmp_path / "footer_unauth_stop.py"
+    unauth_script.write_text(
+        "import importlib.util, sys\n"
+        f"sys.path.insert(0, {str(NEUCONN_APP)!r})\n"
+        "import streamlit as st\n"
+        "st.set_page_config = lambda *a, **k: None\n"
+        f"spec = importlib.util.spec_from_file_location('probe_app_unauth', {str(NEUCONN_APP / 'app.py')!r})\n"
+        "app_mod = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(app_mod)\n"
+        "st.session_state['auth_calls'] = 0\n"
+        "def _fail_auth():\n"
+        "    st.session_state['auth_calls'] += 1\n"
+        "    raise AssertionError('auth_settings must not be called when signed out')\n"
+        "app_mod.auth_settings = _fail_auth\n"
+        "@app_mod._with_sidebar_account_footer\n"
+        "def _entry():\n"
+        "    st.stop()\n"
+        "_entry()\n",
+        encoding="utf-8",
+    )
+    at_unauth = _run(unauth_script)
+    assert not at_unauth.exception, [str(exc.value) for exc in at_unauth.exception]
+    assert at_unauth.session_state["auth_calls"] == 0
+    assert len(at_unauth.sidebar.children) == 0
+
+
+def test_sidebar_footer_wrapper_does_not_mask_inner_exception(monkeypatch):
+    app_mod = _load_app_for_footer_tests(monkeypatch)
+
+    def _boom_footer() -> None:
+        raise RuntimeError("footer boom")
+
+    monkeypatch.setattr(app_mod, "_sidebar_account_footer", _boom_footer)
+
+    @app_mod._with_sidebar_account_footer
+    def _entry() -> None:
+        raise ValueError("inner boom")
+
+    with pytest.raises(ValueError, match="inner boom"):
+        _entry()
+
+
+def test_settings_validate_auto_or_int_returns_none_without_stop(monkeypatch):
+    import importlib.util
+
+    import streamlit as st
+
+    errors: list[str] = []
+    monkeypatch.setattr(st, "error", lambda msg: errors.append(str(msg)))
+    spec = importlib.util.spec_from_file_location(
+        "probe_settings_validate", NEUCONN_APP / "pages_settings" / "settings_page.py"
+    )
+    assert spec is not None and spec.loader is not None
+    settings_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(settings_mod)
+
+    assert settings_mod._validate_auto_or_int("auto", "Dummy scans") == "auto"
+    assert settings_mod._validate_auto_or_int("4", "Dummy scans") == "4"
+    assert settings_mod._validate_auto_or_int("not-a-num", "Dummy scans") is None
+    assert errors and "Dummy scans" in errors[0]
