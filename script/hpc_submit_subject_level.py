@@ -14,6 +14,7 @@ Supports test mode, dry-run, and manifest tracking for group-level readiness.
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -96,6 +97,23 @@ def build_xcpd_session_pairs(
     return pairs
 
 
+_SLURM_TOKEN_RE = re.compile(r"^[A-Za-z0-9_.,-]+$")
+
+
+def _validate_slurm_token(value: str, name: str) -> str:
+    text = str(value).strip()
+    if not text or not _SLURM_TOKEN_RE.fullmatch(text):
+        raise ValueError(f"Invalid SLURM {name}: {value!r}")
+    return text
+
+
+def _reject_newlines(value: str, name: str) -> str:
+    text = str(value)
+    if "\n" in text or "\r" in text or "\x00" in text:
+        raise ValueError(f"SLURM {name} must not contain newlines or NUL bytes: {value!r}")
+    return text
+
+
 def generate_xcpd_subject_script(
     analysis: str,
     pipeline: str,
@@ -109,12 +127,14 @@ def generate_xcpd_subject_script(
     time_limit: str = "06:00:00",
     mem: str = "16G",
     cpus: int = 4,
-    partition: str = "cpu-long",
+    partition: str = "shared_cpu",
     max_parallel: int = 20,
     tr: float = 0.8,
     force: bool = False,
     test_mode: bool = False,
     conda_env: str = "",
+    account: str = "",
+    bold_variant: str = "denoisedSmoothed",
 ) -> str:
     """Generate a SLURM array bash script for XCP-D-driven subject-level analysis.
 
@@ -151,6 +171,13 @@ def generate_xcpd_subject_script(
     """
     if analysis not in ("seed", "network"):
         raise ValueError(f"analysis must be 'seed' or 'network', got {analysis!r}")
+    bids_root = _reject_newlines(bids_root, "bids_root")
+    out_root = _reject_newlines(out_root, "out_root")
+    log_dir = _reject_newlines(log_dir, "log_dir")
+    partition = _validate_slurm_token(partition, "partition")
+    if account:
+        account = _validate_slurm_token(account, "account")
+    pipeline = _validate_slurm_token(pipeline, "pipeline")
 
     effective_pairs = session_pairs[:2] if test_mode else list(session_pairs)
     if not effective_pairs:
@@ -172,40 +199,60 @@ def generate_xcpd_subject_script(
         )
         backend = (
             f"python3 script/compute_seed_connectivity_xcpd.py \\\n"
-            f"    --bids-root \"{bids_root}\" \\\n"
+            f"    --bids-root {shlex.quote(bids_root)} \\\n"
             f"    --subject \"$SUBJECT\" \\\n"
             f"    --session \"$SESSION\" \\\n"
-            f"    --pipeline {pipeline} \\\n"
+            f"    --pipeline {shlex.quote(pipeline)} \\\n"
             f"    {seed_lines}\n"
             f"    --measures {shlex.quote(measures)} \\\n"
-            f"    --out-root \"{out_root}\" \\\n"
+            f"    --bold {shlex.quote(bold_variant)} \\\n"
+            f"    --out-root {shlex.quote(out_root)} \\\n"
             f"    --tr {tr}{force_flag}"
         )
     else:  # network
         effective_atlases = atlases if atlases else DEFAULT_XCPD_ATLASES
         atlas_lines = "\n    ".join(
-            f"--atlas {a} \\" for a in effective_atlases
+            f"--atlas {shlex.quote(a)} \\" for a in effective_atlases
         )
         backend = (
             f"python3 script/compute_network_connectivity_xcpd.py \\\n"
-            f"    --bids-root \"{bids_root}\" \\\n"
+            f"    --bids-root {shlex.quote(bids_root)} \\\n"
             f"    --subject \"$SUBJECT\" \\\n"
             f"    --session \"$SESSION\" \\\n"
-            f"    --pipeline {pipeline} \\\n"
+            f"    --pipeline {shlex.quote(pipeline)} \\\n"
             f"    {atlas_lines}\n"
             f"    --measures {shlex.quote(measures)} \\\n"
-            f"    --out-root \"{out_root}\" \\\n"
+            f"    --out-root {shlex.quote(out_root)} \\\n"
             f"    --tr {tr}{force_flag}"
         )
 
-    conda_block = ""
+    account_line = f"#SBATCH --account={account}\n" if account else ""
     if conda_env:
         conda_block = f"""
 # ---------- conda environment ----------
+set +u
 for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
     [ -f "$_conda_init" ] && source "$_conda_init" && break
 done
-conda activate {conda_env}
+conda activate {shlex.quote(conda_env)}
+set -u
+"""
+    else:
+        conda_block = """
+# ---------- conda environment (auto-detect) ----------
+set +u
+for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
+    if [ -f "$_conda_init" ]; then
+        source "$_conda_init"
+        if conda env list 2>/dev/null | awk '{print $1}' | grep -qx "connectivity"; then
+            conda activate connectivity || true
+        else
+            conda activate base || true
+        fi
+        break
+    fi
+done
+set -u
 """
 
     script = f"""#!/bin/bash
@@ -214,7 +261,7 @@ conda activate {conda_env}
 # Pipeline: {pipeline}  Measures: {measures}
 
 #SBATCH --job-name={analysis}_connectivity
-#SBATCH --array=1-{n_jobs}%{limit}
+{account_line}#SBATCH --array=1-{n_jobs}%{limit}
 #SBATCH --time={time_limit}
 #SBATCH --mem={mem}
 #SBATCH --cpus-per-task={cpus}
@@ -224,6 +271,8 @@ conda activate {conda_env}
 #SBATCH --error={log_dir}/{analysis}_%A_%a.err
 
 set -euo pipefail
+umask 002
+source /etc/profile 2>/dev/null || true
 {conda_block}
 # ---------- subject/session lookup (1-based SLURM index) ----------
 SUBJECTS_ARRAY=({subjects_arr})
@@ -1026,7 +1075,9 @@ def main():
     parser.add_argument("--time", default="06:00:00", help="SLURM wall time.")
     parser.add_argument("--memory", default="16G", help="SLURM memory per task.")
     parser.add_argument("--cpus", type=int, default=4, help="CPUs per task.")
-    parser.add_argument("--partition", default="cpu-long", help="SLURM partition.")
+    parser.add_argument("--partition", default="shared_cpu", help="SLURM partition.")
+    parser.add_argument("--account", default="", help="SLURM account (optional).")
+    parser.add_argument("--bold", dest="bold_variant", default="denoisedSmoothed", choices=["denoisedSmoothed", "denoised"], help="BOLD variant for seed voxelwise maps.")
     parser.add_argument("--conda-env", default="", help="Conda environment to activate in SLURM jobs.")
 
     # ---- Legacy / shared arguments ----
@@ -1118,6 +1169,8 @@ def main():
                 force=args.force,
                 test_mode=args.test_mode,
                 conda_env=args.conda_env,
+                account=args.account,
+                bold_variant=args.bold_variant,
             )
 
             if args.dry_run:

@@ -1219,12 +1219,16 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         "documentation_key": "page.analysis",
     },
     "custom/fmri-analysis/subject-level/submit-network-connectivity": {
-        "purpose": "Build, preview and run network connectivity jobs locally or on the cluster.",
+        "purpose": "Build, preview, run, monitor and retrieve network connectivity jobs locally or on the cluster.",
         "inputs": ["XCP-D outputs", "staged volumetric atlases", "atlas selection", "HPC configuration"],
-        "outputs": ["command preview", "local connectivity matrices", "scheduler jobs"],
+        "outputs": ["command preview", "local connectivity matrices", "scheduler jobs", "downloaded results"],
         "side_effects": [
             "runs local network connectivity computation",
+            "uploads to the cluster",
             "submits scheduler jobs",
+            "cancels scheduler jobs",
+            "downloads results",
+            "removes remote files",
         ],
         "documentation_key": "page.analysis",
     },

@@ -111,8 +111,9 @@ def _parse_seed_spec(spec: str) -> Seed:
             )
         atlas = m.group(1)
         parcel_label = m.group(2)
+        safe_parcel = re.sub(r"[^\w.-]", "_", parcel_label)
         return Seed(
-            id=f"atlas-{atlas}_parcel-{parcel_label}",
+            id=f"atlas-{atlas}_parcel-{safe_parcel}",
             name=f"{atlas}: {parcel_label}",
             source="xcpd_atlas_parcel",
             atlas=atlas,
@@ -265,11 +266,136 @@ def _extract_nifti_roi_timeseries(
     return bold_flat[mask.ravel()].mean(axis=0).astype(np.float64)
 
 
+def _extract_volumetric_parcel_timeseries(
+    atlas: str,
+    parcel_label: str,
+    bids_root: Path,
+    xcpd_out: XcpdOutputs,
+    fallback_bold_data: Optional[np.ndarray],
+    fallback_bold_img: Optional[nib.Nifti1Image],
+    provenance: Optional[dict] = None,
+) -> np.ndarray:
+    """Extract mean timeseries for a parcel in a staged 2 mm volumetric atlas.
+
+    Uses unsmoothed ``xcpd_out.denoised_bold`` (avoiding cross-parcel smoothing
+    bleed), lossless RAS/LAS alignment, and the project dilated MNI brain mask.
+    Fails closed when the parcel has 0 finite non-constant in-mask voxels.
+    """
+    from utils.xcpd_outputs import discover_custom_volumetric_atlases
+    from compute_network_connectivity_xcpd import _align_label_volume_to_bold
+
+    custom = discover_custom_volumetric_atlases(bids_root)
+    if atlas not in custom:
+        raise KeyError(
+            f"Atlas {atlas!r} not found in XCP-D mean_timeseries or staged "
+            f"volumetric atlases under {bids_root / 'atlases'}."
+        )
+    dseg_path, labels_tsv = custom[atlas]
+    labels_df = pd.read_csv(labels_tsv, sep="\t")
+    label_col = (
+        "label"
+        if "label" in labels_df.columns
+        else ("name" if "name" in labels_df.columns else None)
+    )
+    if label_col is None or "index" not in labels_df.columns:
+        raise ValueError(
+            f"Volumetric atlas labels TSV missing 'index'/'label' (or 'name'): {labels_tsv}"
+        )
+    matches = labels_df[labels_df[label_col].astype(str).str.strip() == parcel_label.strip()]
+    if matches.empty:
+        raise KeyError(
+            f"Parcel {parcel_label!r} not found in volumetric atlas {atlas!r} ({labels_tsv})."
+        )
+    parcel_idx = int(matches.iloc[0]["index"])
+
+    if xcpd_out.denoised_bold is None or not xcpd_out.denoised_bold.is_file():
+        raise FileNotFoundError(
+            f"Unsmoothed denoised_bold required for volumetric seed {atlas}:{parcel_label} "
+            f"in {xcpd_out.subject}/{xcpd_out.session}/{xcpd_out.pipeline} "
+            "(refusing to fall back to smoothed BOLD)."
+        )
+    src_img = nib.load(str(xcpd_out.denoised_bold))
+    if src_img.ndim != 4:
+        raise ValueError(
+            f"Expected 4D unsmoothed denoised_bold for volumetric seed, got shape {src_img.shape}: "
+            f"{xcpd_out.denoised_bold}"
+        )
+    src_data = np.asarray(src_img.get_fdata(dtype=np.float32), dtype=np.float64)
+
+    bold_shape3 = tuple(int(x) for x in src_data.shape[:3])
+    atlas_img = nib.load(str(dseg_path))
+    atlas_raw, _ = _align_label_volume_to_bold(
+        atlas_img, bold_shape3, src_img.affine, f"atlas ({dseg_path.name})"
+    )
+    mask = np.rint(np.asarray(atlas_raw, dtype=np.float64)).astype(np.int64) == parcel_idx
+
+    mask_candidates = _brain_mask_candidates(bids_root)
+    if not mask_candidates[0].is_file():
+        _LOG.warning(
+            "Project dilated MNI mask not found for volumetric seed extraction: %s",
+            mask_candidates[0],
+        )
+    applied_mask = False
+    seed_mask_path: Optional[str] = None
+    seed_mask_source = SOURCE_NONE
+    for ci, mp in enumerate(mask_candidates):
+        if mp.is_file():
+            if ci > 0:
+                _LOG.warning(
+                    "Using non-policy fallback brain mask %s for volumetric seed %s:%s",
+                    mp, atlas, parcel_label,
+                )
+            mask_img = nib.load(str(mp))
+            mask_raw, _ = _align_label_volume_to_bold(
+                mask_img, bold_shape3, src_img.affine, f"brain mask ({mp.name})"
+            )
+            mask &= np.asarray(mask_raw) > 0.5
+            applied_mask = True
+            seed_mask_path = str(mp)
+            seed_mask_source = SOURCE_PROJECT if ci == 0 else SOURCE_FSL_FALLBACK
+            break
+    if not applied_mask:
+        _LOG.warning(
+            "No brain mask found for volumetric seed %s:%s; extracting without mask.",
+            atlas, parcel_label,
+        )
+
+    n_t = src_data.shape[3]
+    flat_vox = src_data.reshape(-1, n_t)[mask.ravel()]
+    if flat_vox.shape[0] == 0:
+        raise ValueError(
+            f"Volumetric seed {atlas}:{parcel_label} (index={parcel_idx}) has 0 in-mask voxels."
+        )
+    finite_vox = np.all(np.isfinite(flat_vox), axis=1)
+    var_vox = np.zeros(flat_vox.shape[0], dtype=bool)
+    if np.any(finite_vox):
+        var_vox[finite_vox] = np.var(flat_vox[finite_vox], axis=1) > 0
+    keep = finite_vox & var_vox
+    if not np.any(keep):
+        raise ValueError(
+            f"Volumetric seed {atlas}:{parcel_label} (index={parcel_idx}) has 0 finite non-constant voxels."
+        )
+    if provenance is not None:
+        provenance.update(
+            {
+                "denoised_bold_path": str(xcpd_out.denoised_bold),
+                "atlas_dseg_path": str(dseg_path),
+                "atlas_labels_tsv": str(labels_tsv),
+                "seed_mask_path": seed_mask_path,
+                "seed_mask_source": seed_mask_source,
+                "n_valid_parcel_voxels": int(np.sum(keep)),
+            }
+        )
+    return flat_vox[keep].mean(axis=0).astype(np.float64)
+
+
 def _extract_seed_timeseries(
     seed: Seed,
     xcpd_out: XcpdOutputs,
     bold_data: Optional[np.ndarray],
     bold_img: Optional[nib.Nifti1Image],
+    bids_root: Optional[Path] = None,
+    provenance: Optional[dict] = None,
 ) -> np.ndarray:
     """Dispatch seed timeseries extraction based on seed source."""
     if seed.source == "xcpd_atlas_parcel":
@@ -277,6 +403,16 @@ def _extract_seed_timeseries(
         parcel_label = seed.parcel_label
         tsv_path = xcpd_out.mean_timeseries.get(atlas)  # type: ignore[arg-type]
         if tsv_path is None:
+            if bids_root is not None and atlas and parcel_label:
+                return _extract_volumetric_parcel_timeseries(
+                    atlas,
+                    parcel_label,
+                    bids_root,
+                    xcpd_out,
+                    bold_data,
+                    bold_img,
+                    provenance=provenance,
+                )
             raise KeyError(
                 f"Atlas {atlas!r} not available in XCP-D outputs for "
                 f"{xcpd_out.subject}/{xcpd_out.session}/{xcpd_out.pipeline}."
@@ -470,6 +606,7 @@ def _write_meta(
     brain_mask_source: Optional[str] = None,
     n_timepoints: Optional[int] = None,
     zmap_shape: Optional[list] = None,
+    seed_provenance: Optional[dict] = None,
 ) -> None:
     """Write a JSON sidecar with provenance and run metadata.
 
@@ -520,6 +657,8 @@ def _write_meta(
         },
         "runtime_seconds": round(time.time() - t0, 2),
     }
+    if seed_provenance is not None:
+        meta["seed_extraction_provenance"] = seed_provenance
     path.write_text(json.dumps(meta, indent=2))
 
 
@@ -619,7 +758,15 @@ def _process_seed(
 
     # Extract seed timeseries
     _LOG.info("  Extracting seed timeseries (source=%s)", seed.source)
-    seed_ts = _extract_seed_timeseries(seed, xcpd_out, bold_data, bold_img)
+    seed_provenance: dict = {}
+    seed_ts = _extract_seed_timeseries(
+        seed,
+        xcpd_out,
+        bold_data,
+        bold_img,
+        bids_root=bids_root,
+        provenance=seed_provenance,
+    )
 
     # Seed-to-parcel TSVs
     for (atlas, measure), out_tsv in tsv_needed.items():
@@ -633,6 +780,11 @@ def _process_seed(
     zmap_shape: Optional[list] = None
     if zmap_needed:
         assert bold_data is not None and bold_img is not None
+        if seed_ts.shape[0] != bold_data.shape[3]:
+            raise ValueError(
+                f"Seed timeseries length ({seed_ts.shape[0]}) does not match BOLD "
+                f"timepoints ({bold_data.shape[3]}) for {subject}/{session}/{seed_id}."
+            )
         _LOG.info("  Seed-to-voxel z-map")
 
         # Load brain mask (dilated MNI 2mm) from the explicit project root.
@@ -711,6 +863,7 @@ def _process_seed(
             brain_mask_source=active_mask_source or SOURCE_NONE,
             n_timepoints=int(seed_ts.shape[0]),
             zmap_shape=zmap_shape,
+            seed_provenance=seed_provenance or None,
         )
 
     _LOG.info("  Done: %s", seed_id)

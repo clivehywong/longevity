@@ -16,6 +16,7 @@ Scripts are sourced from ``neuconn_app/scripts/connectivity/`` (symlinks to
 from __future__ import annotations
 
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -58,9 +59,14 @@ STATIC_FILE_MANIFEST: list[tuple[str, str, str]] = [
         "atlases/MNI152_T1_2mm_brain_mask_dil.nii.gz",
     ),
     (
-        "Compute script (HPC)",
+        "Seed compute script (HPC)",
         "script/compute_seed_connectivity_xcpd.py",
         "script/compute_seed_connectivity_xcpd.py",
+    ),
+    (
+        "Network compute script (HPC)",
+        "script/compute_network_connectivity_xcpd.py",
+        "script/compute_network_connectivity_xcpd.py",
     ),
     (
         "Connectivity measures (HPC)",
@@ -82,7 +88,32 @@ STATIC_FILE_MANIFEST: list[tuple[str, str, str]] = [
         "neuconn_app/utils/seed_catalog.py",
         "neuconn_app/utils/seed_catalog.py",
     ),
+    (
+        "Brain mask policy util (HPC)",
+        "neuconn_app/utils/brain_mask_policy.py",
+        "neuconn_app/utils/brain_mask_policy.py",
+    ),
 ]
+
+
+def _effective_static_manifest(project_root: str) -> list[tuple[str, str, str]]:
+    """Return static manifest plus any staged 2 mm volumetric atlas file pairs."""
+    items = list(STATIC_FILE_MANIFEST)
+    root = Path(project_root)
+    try:
+        from utils.xcpd_outputs import discover_custom_volumetric_atlases
+        for atlas_name, (dseg_path, labels_path) in sorted(
+            discover_custom_volumetric_atlases(root).items()
+        ):
+            for p in (dseg_path, labels_path):
+                try:
+                    rel = p.relative_to(root).as_posix()
+                except ValueError:
+                    continue
+                items.append((f"Atlas {atlas_name}: {p.name} (HPC)", rel, rel))
+    except Exception:
+        pass
+    return items
 
 # ---------------------------------------------------------------------------
 # Pre-flight check infrastructure
@@ -195,8 +226,9 @@ def _run_hpc_preflight(
         return results, []
     results.append(PreflightResult("SSH connection", "pass", f"Connected to {hpc_cfg.host}"))
 
+    manifest = _effective_static_manifest(bids_root)
     file_checks = [(name, f"{remote_base}/{remote_rel}")
-                   for name, _local, remote_rel in STATIC_FILE_MANIFEST]
+                   for name, _local, remote_rel in manifest]
     for name, remote_path in file_checks:
         try:
             stdout, _, rc = conn.execute(
@@ -305,9 +337,10 @@ def _upload_static_files_to_hpc(
 
     root = Path(project_root)
     results: list[UploadResult] = []
+    manifest = _effective_static_manifest(project_root)
 
     # ── Validate all local files before connecting ────────────────────────
-    for name, local_rel, _ in STATIC_FILE_MANIFEST:
+    for name, local_rel, _ in manifest:
         local = root / local_rel
         if not local.exists():
             results.append(UploadResult(name, "error", f"Local file not found: {local}"))
@@ -318,7 +351,7 @@ def _upload_static_files_to_hpc(
     conn = HPCConnection(hpc_cfg)
     try:
         conn.connect()
-        for name, local_rel, remote_rel in STATIC_FILE_MANIFEST:
+        for name, local_rel, remote_rel in manifest:
             local = root / local_rel
             remote = f"{hpc_cfg.remote_base}/{remote_rel}"
             try:
@@ -327,6 +360,19 @@ def _upload_static_files_to_hpc(
                 results.append(UploadResult(name, "ok", remote))
             except Exception as exc:
                 results.append(UploadResult(name, "error", str(exc)))
+        if hpc_cfg.account:
+            file_group = str((config.get("hpc", {}).get("slurm", {}) or {}).get("file_group") or "").strip()
+            if file_group and re.fullmatch(r"[A-Za-z0-9_.-]+", file_group):
+                for sub_dir in ("script", "neuconn_app/utils", "atlases"):
+                    remote_dir = f"{hpc_cfg.remote_base}/{sub_dir}"
+                    try:
+                        conn.execute(
+                            f"chgrp -R {shlex.quote(file_group)} {shlex.quote(remote_dir)} 2>/dev/null || true; "
+                            f"chmod -R g+rwX {shlex.quote(remote_dir)} 2>/dev/null || true",
+                            timeout=30,
+                        )
+                    except Exception:
+                        pass
     finally:
         try:
             conn.disconnect()
@@ -407,7 +453,8 @@ def _render_preflight_section(
     """
     st.subheader("🔍 Pre-flight Checks")
 
-    static_check_names = {name for name, _, _ in STATIC_FILE_MANIFEST}
+    manifest = _effective_static_manifest(bids_root)
+    static_check_names = {name for name, _, _ in manifest}
 
     cached: list[dict] | None = st.session_state.get(f"{STATE_PREFIX}preflight_results")
     cached_pipeline = st.session_state.get(f"{STATE_PREFIX}preflight_pipeline")
@@ -469,7 +516,7 @@ def _render_preflight_section(
                 "Uploads the brain mask, compute script, connectivity measures, and submit "
                 "script from local to HPC. Always overwrites so local edits propagate."
             )
-            for name, local_rel, _ in STATIC_FILE_MANIFEST:
+            for name, local_rel, _ in manifest:
                 local_path = Path(bids_root) / local_rel
                 icon = "✅" if local_path.exists() else "❌"
                 st.caption(f"{icon} `{local_rel}`")
@@ -609,6 +656,20 @@ def _render_seed_builder(catalog: SeedCatalog | None, bids_root: Path) -> None:
     seeds: list[dict[str, Any]] = st.session_state.get(f"{STATE_PREFIX}seeds", [])
 
     st.subheader("🌱 Seed Builder")
+    with st.expander("🧭 How to choose a seed & atlas (options & implications)", expanded=False):
+        st.markdown(
+            """
+- **Three seed sources**:
+  - **Atlas parcel** — picks one or more parcels from **any** XCP-D pre-extracted atlas (`4S256Parcels`, `4S456Parcels`, `Glasser`, `Gordon`, `Tian`) **or** staged 2 mm volumetric atlas (`Shen268`, `LongevitySchaefer400TianCer`, `BN_Atlas_246`, `HMAT`, `DiFuMo19`). XCP-D atlas parcels load instantly from pre-extracted TSVs; volumetric atlas parcels are extracted from **unsmoothed** `desc-denoised_bold` (no cross-parcel smoothing bleed) with the dilated MNI mask.
+  - **Custom NIfTI ROI** — any binary 2 mm MNI ROI mask you supply (resampled nearest-neighbour to BOLD space).
+  - **Sphere from coordinates** — MNI `(x, y, z)` centre + radius `r` mm (e.g., 6 mm for cortex, 4 mm for small subcortical nuclei).
+- **Key atlas trade-offs**:
+  - **Whole-brain combined** (`4S256Parcels`, `4S456Parcels`, `Shen268`, `LongevitySchaefer400TianCer`, `DiFuMo19`): include cortex + subcortex + cerebellum.
+  - **System-specific** (`Tian` 50 subcortical nuclei incl. HIP head/body/tail; `BN_Atlas_246` explicit M1/S1 lower-limb subregions; `HMAT` 12 motor/premotor ROIs; `Glasser` 360 cortical; `Gordon` 333 cortical).
+  - **SNR vs. specificity**: smaller parcels/spheres (`Tian`, `r=4 mm`) sharpen anatomical specificity but reduce temporal SNR and increase susceptibility-dropout risk; larger blocks (`DiFuMo19`) maximize SNR but blur regional boundaries.
+  - **Smoothing & multiplicity**: `denoisedSmoothed` is recommended for **voxelwise** target maps (improves group SNR/random-field assumptions) while parcel seeds themselves stay unsmoothed when extracted from `denoised_bold`. Every additional seed adds an independent whole-brain map — account for seed-level multiplicity (or separate confirmatory vs. exploratory seeds).
+            """
+        )
     source = st.radio(
         "Seed source",
         ["Atlas parcel", "Custom NIfTI ROI", "Sphere from coordinates"],
@@ -1361,6 +1422,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
         }
         if not is_local and _hpc_cfg_preview is not None:
             opts["partition"] = _hpc_cfg_preview.partition
+            opts["account"] = _hpc_cfg_preview.account
             opts["conda_env"] = _hpc_cfg_preview.conda_env
             opts["log_dir"] = f"{_remote_bids_root}/logs"
         return manager.build_subject_level_command(
@@ -1552,6 +1614,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                         "bold_variant": bold_variant,
                         "log_dir": f"{_remote_bids_root}/logs",  # absolute path on HPC
                         "partition": hpc_cfg.partition,  # use configured partition
+                        "account": hpc_cfg.account,  # SLURM account from config
                         "conda_env": hpc_cfg.conda_env,  # conda environment for jobs
                     }
                     sub_obj = manager.submit(

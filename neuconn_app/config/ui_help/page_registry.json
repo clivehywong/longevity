@@ -1062,12 +1062,17 @@
       "outputs": [
         "command preview",
         "local connectivity matrices",
-        "scheduler jobs"
+        "scheduler jobs",
+        "downloaded results"
       ],
-      "purpose": "Build, preview and run network connectivity jobs locally or on the cluster.",
+      "purpose": "Build, preview, run, monitor and retrieve network connectivity jobs locally or on the cluster.",
       "side_effects": [
         "runs local network connectivity computation",
-        "submits scheduler jobs"
+        "uploads to the cluster",
+        "submits scheduler jobs",
+        "cancels scheduler jobs",
+        "downloads results",
+        "removes remote files"
       ],
       "source_path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py"
     },

@@ -44,7 +44,8 @@ def cli_token_to_seed_dir_name(token: str) -> str:
     if token.startswith("atlas-"):
         m = re.match(r"atlas-([^:]+):(.+)$", token)
         if m:
-            return f"atlas-{m.group(1)}_parcel-{m.group(2)}"
+            safe_parcel = re.sub(r"[^\w.-]", "_", m.group(2))
+            return f"atlas-{m.group(1)}_parcel-{safe_parcel}"
 
     if token.startswith("nifti:"):
         name_m = re.search(r",name=(.+)$", token)
@@ -143,26 +144,50 @@ def make_seed_preview_png(token: str, bids_root_str: str) -> bytes | None:
         atlas_img = None
         label_int: int | None = None
 
-        # Try project xcpd_project_atlases first
-        atlas_dir = (
-            Path(bids_root_str)
-            / "atlases"
-            / "xcpd_project_atlases"
-            / "tpl-MNI152NLin2009cAsym"
-        )
-        local_dseg = next(iter(atlas_dir.glob(f"*atlas-{atlas_name}*_dseg.nii.gz")), None)
-        if local_dseg:
-            tsv_path = local_dseg.with_suffix("").with_suffix(".tsv")
-            if tsv_path.exists():
-                with open(tsv_path) as fh:
-                    next(fh)
+        # Check XCP-D built-in atlases, project atlases, and staged custom volumetric atlases.
+        search_candidates: list[tuple[Path, Path]] = []
+        for sub_dir, suffix in (
+            (Path("atlases") / "xcpd_atlases" / "tpl-MNI152NLin6Asym", "_dseg.nii.gz"),
+            (Path("atlases") / "xcpd_project_atlases" / "tpl-MNI152NLin2009cAsym", "_dseg.nii.gz"),
+        ):
+            adir = Path(bids_root_str) / sub_dir
+            if adir.is_dir():
+                local_dseg = next(iter(sorted(adir.glob(f"*atlas-{atlas_name}*{suffix}"))), None)
+                if local_dseg is not None:
+                    tsv_cand = local_dseg.with_suffix("").with_suffix(".tsv")
+                    if tsv_cand.is_file():
+                        search_candidates.append((local_dseg, tsv_cand))
+        try:
+            try:
+                from .xcpd_outputs import discover_custom_volumetric_atlases
+            except ImportError:
+                from utils.xcpd_outputs import discover_custom_volumetric_atlases
+            custom_vol = discover_custom_volumetric_atlases(Path(bids_root_str))
+            if atlas_name in custom_vol:
+                search_candidates.append(custom_vol[atlas_name])
+        except Exception:
+            pass
+
+        for dseg_path, tsv_path in search_candidates:
+            try:
+                with open(tsv_path, encoding="utf-8") as fh:
+                    header_cols = fh.readline().rstrip("\n").split("\t")
+                    idx_col = header_cols.index("index") if "index" in header_cols else 0
+                    lbl_col = (
+                        header_cols.index("label")
+                        if "label" in header_cols
+                        else (header_cols.index("name") if "name" in header_cols else 1)
+                    )
                     for line in fh:
                         parts = line.rstrip("\n").split("\t")
-                        if len(parts) >= 2 and parts[1] == parcel_label:
-                            label_int = int(parts[0])
+                        if len(parts) > max(idx_col, lbl_col) and parts[lbl_col].strip() == parcel_label:
+                            label_int = int(parts[idx_col])
                             break
                 if label_int is not None:
-                    atlas_img = nib.load(local_dseg)
+                    atlas_img = nib.load(dseg_path)
+                    break
+            except Exception:
+                continue
 
         # Fallback: nilearn Schaefer for 4S*Parcels
         if atlas_img is None and re.match(r"4S(\d+)Parcels", atlas_name):

@@ -91,6 +91,22 @@ def _infer_network(atlas: str, label: str) -> str | None:
     if atlas == "Shen268":
         m = re.match(r"^Shen268_([A-Za-z0-9]+)_\d+$", label)
         return m.group(1) if m else None
+    if atlas == "LongevitySchaefer400TianCer":
+        m = re.match(
+            r"^(?:LH|RH)_([A-Za-z]+[A-Za-z0-9]*?)(?:_[A-Za-z][A-Za-z0-9]*)*_\d+$",
+            label,
+        )
+        if m:
+            return m.group(1)
+        if label.startswith("Cerebellar_"):
+            return "Cerebellar"
+        if "-" in label:
+            return f"Subcortex_{label.split('-', 1)[0]}"
+        return None
+    if atlas == "DiFuMo19":
+        return label.split("-", 1)[0] if "-" in label else None
+    if atlas == "HMAT":
+        return label.split("_", 1)[1] if "_" in label else None
     # Glasser and unrecognised atlases: no reliable network mapping
     return None
 
@@ -133,10 +149,108 @@ class SeedCatalog:
 
     def _load_all_seeds(self) -> None:
         seeds: list[Seed] = []
-        seeds.extend(self._load_xcpd_atlas_parcels())
+        xcpd_seeds = self._load_xcpd_atlas_parcels()
+        seeds.extend(xcpd_seeds)
+        existing_atlases = {s.atlas for s in xcpd_seeds if s.atlas}
+        seeds.extend(self._load_custom_volumetric_atlas_parcels(existing_atlases))
         seeds.extend(self._load_custom_nifti_rois())
         self._seeds = seeds
-        self._seed_by_id = {s.id: s for s in seeds}
+        seen_by_id: dict[str, Seed] = {}
+        for s in seeds:
+            prev = seen_by_id.get(s.id)
+            if prev is not None and prev.parcel_label != s.parcel_label:
+                LOGGER.warning(
+                    "Seed ID collision after sanitization: %r maps to both %r and %r",
+                    s.id,
+                    prev.parcel_label,
+                    s.parcel_label,
+                )
+            seen_by_id[s.id] = s
+        self._seed_by_id = seen_by_id
+
+    def _has_pipeline_denoised_bold(self) -> bool:
+        """Return True when at least one session provides unsmoothed denoised BOLD."""
+        xcpd_root = (
+            self.bids_root
+            / "derivatives"
+            / "preprocessing"
+            / "xcpd"
+            / self.xcpd_pipeline
+        )
+        if not xcpd_root.is_dir():
+            return False
+        return any(
+            xcpd_root.glob(
+                "sub-*/ses-*/func/*_space-MNI152NLin6Asym_res-2_desc-denoised_bold.nii.gz"
+            )
+        )
+
+    def _load_custom_volumetric_atlas_parcels(
+        self, existing_atlases: set[str]
+    ) -> list[Seed]:
+        """Load parcel seeds from staged 2 mm MNI152NLin6Asym volumetric atlases."""
+        if not self._has_pipeline_denoised_bold():
+            return []
+        try:
+            try:
+                from .xcpd_outputs import discover_custom_volumetric_atlases
+            except ImportError:
+                from utils.xcpd_outputs import discover_custom_volumetric_atlases
+            custom_atlases = discover_custom_volumetric_atlases(self.bids_root)
+        except Exception as exc:
+            LOGGER.warning("Failed to discover custom volumetric atlases: %s", exc)
+            return []
+
+        import csv
+
+        seeds: list[Seed] = []
+        for atlas, (_dseg_path, labels_tsv) in sorted(custom_atlases.items()):
+            if atlas in existing_atlases:
+                continue
+            try:
+                with labels_tsv.open("r", encoding="utf-8", newline="") as fh:
+                    reader = csv.DictReader(fh, delimiter="\t")
+                    fieldnames = reader.fieldnames or []
+                    label_col = (
+                        "label"
+                        if "label" in fieldnames
+                        else ("name" if "name" in fieldnames else None)
+                    )
+                    if label_col is None or "index" not in fieldnames:
+                        continue
+                    net_col = next(
+                        (c for c in ("network", "yeo_7network", "region") if c in fieldnames),
+                        None,
+                    )
+                    for idx_pos, row in enumerate(reader):
+                        parcel_label = (row.get(label_col) or "").strip()
+                        if not parcel_label:
+                            continue
+                        safe_label = re.sub(r"[^\w.-]", "_", parcel_label)
+                        net_raw = (row.get(net_col) or "").strip() if net_col else ""
+                        network = (
+                            net_raw
+                            if net_raw and net_raw.lower() not in {"nan", "none", "n/a"}
+                            else _infer_network(atlas, parcel_label)
+                        )
+                        try:
+                            parcel_index = int(row["index"]) - 1
+                        except (TypeError, ValueError):
+                            parcel_index = idx_pos
+                        seeds.append(
+                            Seed(
+                                id=f"atlas-{atlas}_parcel-{safe_label}",
+                                name=f"{atlas}: {parcel_label}",
+                                source="xcpd_atlas_parcel",
+                                atlas=atlas,
+                                parcel_index=parcel_index,
+                                parcel_label=parcel_label,
+                                network=network,
+                            )
+                        )
+            except Exception as exc:
+                LOGGER.warning("Failed to load volumetric atlas labels %s: %s", labels_tsv, exc)
+        return seeds
 
     def _find_probe_tsv_dir(self) -> Path | None:
         """Locate a func directory that contains atlas timeseries TSVs."""
@@ -183,7 +297,8 @@ class SeedCatalog:
             atlas = m.group(1)
             labels = _read_tsv_columns(tsv_path)
             for idx, label in enumerate(labels):
-                seed_id = f"atlas-{atlas}_parcel-{label}"
+                safe_label = re.sub(r"[^\w.-]", "_", label)
+                seed_id = f"atlas-{atlas}_parcel-{safe_label}"
                 seeds.append(
                     Seed(
                         id=seed_id,

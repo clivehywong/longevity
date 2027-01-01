@@ -1407,6 +1407,7 @@ def _submit_mixed_design_hpc(
         "kind": "mixed_design",
         "log_dir": remote_log_dir,
         "partition": hpc_cfg.partition or "shared_cpu",
+        "account": hpc_cfg.account,
         "conda_env": hpc_cfg.conda_env,
     }
     if remote_mask:
@@ -1581,6 +1582,7 @@ def _submit_alff_reho_hpc(
         "kind": "mixed_design_voxelmap",
         "log_dir": f"{remote_bids_root}/logs",
         "partition": hpc_cfg.partition or "shared_cpu",
+        "account": hpc_cfg.account,
         "conda_env": hpc_cfg.conda_env,
     }
     if remote_mask:
@@ -1785,6 +1787,7 @@ def _submit_delta_hpc(
         "kind": "delta",
         "log_dir": remote_log_dir,
         "partition": hpc_cfg.partition or "shared_cpu",
+        "account": hpc_cfg.account,
         "conda_env": hpc_cfg.conda_env,
     }
     if seed is not None:
@@ -2820,8 +2823,15 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                     from utils.hpc import HPCConfig as _HPCCfgMat
                     hpc_cfg_mat = _HPCCfgMat.from_config(config)
                     remote_base = hpc_cfg_mat.remote_base
+                    if hpc_cfg_mat.partition:
+                        hpc_opts["partition"] = hpc_cfg_mat.partition
+                    if hpc_cfg_mat.account:
+                        hpc_opts["account"] = hpc_cfg_mat.account
+                    if hpc_cfg_mat.conda_env:
+                        hpc_opts["conda_env"] = hpc_cfg_mat.conda_env
                     if remote_base:
                         hpc_opts["bids_root"] = remote_base
+                        hpc_opts["log_dir"] = f"{remote_base}/logs"
                         local_root_str = str(bids_root)
                         for pkey in ("group_csv", "participants_tsv"):
                             pval = hpc_opts.get(pkey)
