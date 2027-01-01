@@ -1228,7 +1228,7 @@ def test_existing_kind_routes_are_untouched() -> None:
     for kind in ("voxel", "matrix", "mixed_design"):
         assert f'"{kind}"' in source or f"'{kind}'" in source
     # the custom route is not smuggled into the XCP-D kind list
-    assert "KIND_CHOICES = [\"voxel\", \"matrix\", \"mixed_design\"]" in source
+    assert "KIND_CHOICES = [\"voxel\", \"matrix\", \"mixed_design\", \"delta\"]" in source
     assert 'CUSTOM_VOXEL_KIND = "custom_voxel"' in source
 
 
