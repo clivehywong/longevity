@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -343,3 +344,88 @@ def test_sign_out_returns_to_the_sign_in_form(page, analyst_app_server):
 
     assert _sign_in_form_visible(page)
     assert _signed_out(page)
+
+
+def _select_sidebar_selectbox(page, label: str, option: str) -> None:
+    """Select an option from a labeled Streamlit sidebar selectbox."""
+
+    sidebar = page.locator('[data-testid="stSidebar"]')
+    container = sidebar.locator('[data-testid="stSelectbox"]').filter(has_text=label).first
+    container.wait_for(timeout=15_000)
+    container.click()
+    page.get_by_role("option", name=option, exact=True).click()
+    page.wait_for_timeout(1_500)
+
+
+def _wait_for_category_state(page, needle: str, present: bool, timeout_ms: int = 15_000) -> None:
+    """Wait until the top-level sidebar category radio reflects a project switch."""
+
+    deadline = time.time() + timeout_ms / 1000.0
+    last: list[str] = []
+    while time.time() < deadline:
+        last = _categories(page)
+        if _has(last, needle) is present:
+            return
+        page.wait_for_timeout(250)
+    raise AssertionError(
+        f"Expected category {needle!r} present={present}, got {last}"
+    )
+
+
+def _wait_for_url_substring(page, needle: str, timeout_ms: int = 15_000) -> None:
+    deadline = time.time() + timeout_ms / 1000.0
+    while time.time() < deadline:
+        if needle in page.url:
+            return
+        page.wait_for_timeout(200)
+    raise AssertionError(f"Expected {needle!r} in URL, got {page.url!r}")
+
+
+def _assert_no_exception(page) -> None:
+    page.locator('[data-testid="stStatusWidget"]').wait_for(
+        state="hidden", timeout=15_000
+    )
+    assert page.locator('[data-testid="stException"]').count() == 0, _body(page)[:800]
+    assert "KeyError" not in _body(page), _body(page)[:800]
+
+
+def test_project_switch_roundtrip_on_ingest_dashboard_has_no_keyerror(
+    page, analyst_app_server
+):
+    """Switching projects while on Data Ingest must not raise KeyError."""
+
+    _sign_in(page, analyst_app_server, "analyst1", LONGEVITY_LABEL)
+    _wait_for_category_state(page, "fMRI Analysis", present=True)
+    _assert_no_exception(page)
+
+    # Trigger dashboard_section on_change callback so the query param is set.
+    section_radio = page.locator('[data-testid="stRadio"]').filter(
+        has_text="Dashboard section"
+    ).first
+    section_radio.wait_for(timeout=15_000)
+    section_radio.get_by_text("Recent jobs", exact=True).click()
+    _wait_for_url_substring(page, "dashboard_section=Recent")
+    _assert_no_exception(page)
+
+    # Roundtrip Longevity -> Loneliness -> Longevity on Data Ingest Dashboard.
+    _select_sidebar_selectbox(page, "Project", LONELINESS_LABEL)
+    _wait_for_category_state(page, "fMRI Analysis", present=False)
+    assert _has(_categories(page), "Data Ingest")
+    _assert_no_exception(page)
+
+    _select_sidebar_selectbox(page, "Project", LONGEVITY_LABEL)
+    _wait_for_category_state(page, "fMRI Analysis", present=True)
+    _assert_no_exception(page)
+
+    # Exercise ingest_page on_change callback, then roundtrip projects again.
+    _select_sidebar_selectbox(page, "Ingest:", "Participants")
+    _wait_for_url_substring(page, "ingest_page=Participants")
+    _assert_no_exception(page)
+
+    _select_sidebar_selectbox(page, "Project", LONELINESS_LABEL)
+    _wait_for_category_state(page, "fMRI Analysis", present=False)
+    _assert_no_exception(page)
+
+    _select_sidebar_selectbox(page, "Project", LONGEVITY_LABEL)
+    _wait_for_category_state(page, "fMRI Analysis", present=True)
+    _assert_no_exception(page)
