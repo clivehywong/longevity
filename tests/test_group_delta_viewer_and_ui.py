@@ -123,3 +123,86 @@ def test_hpc_group_wrapper_supports_delta_and_covariates(tmp_path: Path) -> None
             bids_root="/r", seed="", pipeline="fc", measure="pearson",
             n_perms=100, correction="TFCE", canonical_csv="/g", is_delta=True,
         )
+
+
+def test_delta_local_validate_enables_submit_with_partial_participants_table(
+    tmp_path: Path,
+) -> None:
+    """Delta + Local must enable Submit when all selected subjects are valid even
+    if unselected participants.tsv rows (e.g. third arms/incomplete) lack z-maps."""
+    from streamlit.testing.v1 import AppTest
+
+    bids_dir = tmp_path / "bids"
+    bids_dir.mkdir(parents=True)
+    participants_tsv = bids_dir / "participants.tsv"
+    participants_tsv.write_text(
+        "participant_id\tgroup\tAge\tGender\n"
+        "sub-901\tControl\t65\tF\n"
+        "sub-902\tControl\t67\tM\n"
+        "sub-903\tWalking\t64\tF\n"
+        "sub-904\tWalking\t66\tM\n"
+        "sub-905\tResistant\t68\tF\n",
+        encoding="utf-8",
+    )
+
+    seed_dir = "atlas-4S256Parcels_parcel-LH_Hippocampus"
+    zeros = np.zeros((91, 109, 91), dtype=np.float32)
+    zimg = nib.Nifti1Image(zeros, np.eye(4))
+    for sub in ("sub-901", "sub-902", "sub-903", "sub-904"):
+        for ses in ("ses-01", "ses-02"):
+            sdir = (
+                tmp_path
+                / "derivatives"
+                / "connectivity"
+                / "fc"
+                / sub
+                / ses
+                / "seed"
+                / seed_dir
+            )
+            sdir.mkdir(parents=True)
+            nib.save(
+                zimg,
+                str(sdir / f"{sub}_{ses}_measure-pearson_seed-to-voxel_zmap.nii.gz"),
+            )
+
+    page_path = (
+        REPO_ROOT
+        / "neuconn_app"
+        / "pages_connectivity_submit"
+        / "04_submit_group_stats.py"
+    )
+    at = AppTest.from_file(str(page_path), default_timeout=30)
+    at.session_state["config"] = {
+        "project_root": str(tmp_path),
+        "paths": {"bids_dir": str(bids_dir), "bids_root": str(tmp_path)},
+    }
+    at.session_state["submit_group_mixed_canonical_csv"] = str(participants_tsv)
+    at.run()
+    assert not at.exception
+
+    # Switch to Mixed-Design Group Analysis -> Manual seed -> Delta -> Local.
+    at.selectbox(key="submit_group_template_widget").set_value(
+        "Mixed-Design Group Analysis (pre/post × 2 groups)"
+    ).run()
+    assert not at.exception
+
+    seed_src = at.radio(key="submit_group_mixed_seed_source")
+    manual_opt = [o for o in seed_src.options if "Manual" in o][0]
+    seed_src.set_value(manual_opt).run()
+    at.text_area(key="submit_group_mixed_seeds_manual").set_value(
+        "atlas-4S256Parcels:LH_Hippocampus"
+    ).run()
+    at.radio(key="submit_group_mixed_correction_widget").set_value("Delta").run()
+    at.radio(key="submit_group_mixed_execution_widget").set_value("Local").run()
+    assert not at.exception
+
+    at.button(key="submit_group_mixed_validate").click().run()
+    assert not at.exception
+
+    assert at.session_state["submit_group_mixed_zmaps_valid"] is True
+    val_summary = at.session_state["submit_group_mixed_validation_result"]
+    assert val_summary["valid_count"] == 8
+    assert val_summary["error_count"] == 2  # sub-905 missing both sessions
+    submit_btn = at.button(key="submit_group_mixed_submit")
+    assert submit_btn.disabled is False

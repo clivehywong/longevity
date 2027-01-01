@@ -678,7 +678,7 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 _default_participants_path(str(bids_root)),
             )
             fd_cutoff_cur = st.session_state.get(f"{STATE_PREFIX}mixed_fd_cutoff", 0.5)
-            relaxed_mode = execution == "HPC" or correction == "Parametric"
+            relaxed_mode = execution == "HPC" or correction in ("Parametric", "Delta")
 
             if map_type == "Seed FC":
                 if not seed_inputs:
