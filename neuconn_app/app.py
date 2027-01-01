@@ -204,7 +204,7 @@ def main():
 
 
 def _sync_ingest_page_query() -> None:
-    st.query_params["ingest_page"] = st.session_state["ingest_page"]
+    _sync_query_param("ingest_page")
 
 
 def render_data_ingest():
@@ -699,6 +699,12 @@ def render_pipeline_gate_summary(config):
     st.sidebar.caption(f"{'🟢' if dmri_ready else '⚪'} QSIPrep outputs")
     st.sidebar.caption("⚪ Tractography QC")
     st.sidebar.markdown("---")
+
+
+def _sync_query_param(key: str) -> None:
+    from utils.ingest_navigation import sync_query_param_from_state
+
+    sync_query_param_from_state(key)
 
 
 if __name__ == "__main__":

@@ -31,3 +31,16 @@ def go_to_ingest_page(page: str, **state: Any) -> Callable[[], None]:
             st.session_state[key] = value
 
     return _navigate
+
+
+def sync_query_param_from_state(key: str, query_param: str | None = None) -> None:
+    """Mirror a widget's session-state value into ``st.query_params`` if present.
+
+    Switching projects clears non-auth session-state keys (including Streamlit's
+    widget key-to-id mapping), so a previously mounted widget's ``on_change``
+    callback can execute while its key is absent from ``st.session_state``.
+    Reading via ``.get()`` avoids crashing the rerun with ``KeyError``.
+    """
+    value = st.session_state.get(key)
+    if value is not None:
+        st.query_params[query_param or key] = value

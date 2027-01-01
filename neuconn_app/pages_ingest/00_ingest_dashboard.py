@@ -15,7 +15,7 @@ from utils.dashboard_cache import get_dashboard_snapshot
 from utils.dashboard_refresh import metadata_refresh_in_progress
 from utils.identity_cases import filter_unresolved_issues
 from utils.ingest_inventory_cache import invalidate_session_inventory
-from utils.ingest_navigation import go_to_ingest_page
+from utils.ingest_navigation import go_to_ingest_page, sync_query_param_from_state
 from utils.ingest_summary import ACTIVE_STATUSES, COMMITTED_STATUSES
 from utils.ingest_validation import IngestValidationError
 from utils.ingest_jobs import job_paths, start_worker
@@ -1132,9 +1132,7 @@ def render() -> None:
         section_options,
         horizontal=True,
         key="dashboard_section",
-        on_change=lambda: st.query_params.__setitem__(
-            "dashboard_section", st.session_state["dashboard_section"]
-        ),
+        on_change=_sync_dashboard_section_query,
             help=ui_help.resolve_tooltip("control.select_view"),
     )
     if section in CATEGORY_LABELS.values():
@@ -1237,3 +1235,7 @@ def render() -> None:
             ),
             language="text",
         )
+
+
+def _sync_dashboard_section_query() -> None:
+    sync_query_param_from_state("dashboard_section")
