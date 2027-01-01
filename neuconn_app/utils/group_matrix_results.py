@@ -97,7 +97,13 @@ RUN_MARKER_FILES: Tuple[str, ...] = (
 REQUIRED_EDGE_COLUMNS: Tuple[str, ...] = ("parcel_i", "parcel_j", "t", "p_corr")
 
 #: Contrasts the ``group_matrix_stats.py`` backend actually supports.
-SUPPORTED_CONTRASTS: Tuple[str, ...] = ("ses-02_minus_ses-01",)
+SUPPORTED_CONTRASTS: Tuple[str, ...] = (
+    "ses-02_minus_ses-01",
+    "walking_minus_control_delta",
+)
+
+#: Allowed covariate tokens in canonical run path suffixes and report metadata.
+ALLOWED_COVARIATE_TOKENS: frozenset[str] = frozenset({"age", "fd", "sex"})
 
 #: Explicit fallback alpha, used only when the backend ``sig`` column is absent
 #: **and** ``report.json`` does not record an alpha of its own.
@@ -111,15 +117,21 @@ DEFAULT_ALPHA = 0.05
 REPORT_METADATA_WHITELIST: Tuple[str, ...] = (
     "method",
     "contrast",
+    "base_contrast",
+    "covariates",
+    "df",
     "measure",
     "kind",
     "atlas",
     "n_subjects",
+    "n_walking",
+    "n_control",
     "n_parcels",
     "n_edges",
     "n_significant",
     "threshold_t",
     "n_permutations",
+    "fwer_min_p",
     "alpha",
     "rng_seed",
     "runtime_s",
@@ -167,25 +179,33 @@ def canonical_run_relpath(
     measure: str,
     contrast: str,
     method: str,
+    covariates: Sequence[str] = (),
 ) -> str:
     """Return the canonical run directory as a POSIX path **relative to the
     project root**, ending in a trailing slash.
 
     ``derivatives/connectivity/<pipeline>/group/network/atlas-<atlas>/
-    measure-<measure>/<contrast>/<method>/``
+    measure-<measure>/<contrast[_cov-...]>/<method>/``
     """
+    cov_tokens = sorted(
+        {str(c).strip().lower() for c in (covariates or ()) if str(c).strip()}
+    )
+    unknown_covs = [c for c in cov_tokens if c not in ALLOWED_COVARIATE_TOKENS]
+    if unknown_covs:
+        raise ValueError(f"Unsupported covariate token(s): {unknown_covs}")
+    contrast_dir = f"{contrast}_cov-{'-'.join(cov_tokens)}" if cov_tokens else contrast
     parts = [
         validate_path_component(pipeline, "pipeline"),
         validate_path_component(atlas, "atlas"),
         validate_path_component(measure, "measure"),
-        validate_path_component(contrast, "contrast"),
+        validate_path_component(contrast_dir, "contrast"),
         validate_path_component(method, "method"),
     ]
-    pipeline_, atlas, measure, contrast, method = parts
+    pipeline_, atlas, measure, contrast_dir, method = parts
     return (
         "derivatives/connectivity/"
         f"{pipeline_}/group/network/atlas-{atlas}/measure-{measure}/"
-        f"{contrast}/{method}/"
+        f"{contrast_dir}/{method}/"
     )
 
 
@@ -196,10 +216,11 @@ def resolve_run_dir(
     measure: str,
     contrast: str,
     method: str,
+    covariates: Sequence[str] = (),
 ) -> Path:
     """Resolve the canonical run directory under *bids_root*."""
     return Path(bids_root) / canonical_run_relpath(
-        pipeline, atlas, measure, contrast, method
+        pipeline, atlas, measure, contrast, method, covariates=covariates
     )
 
 
@@ -461,12 +482,29 @@ def public_report_metadata(report: Optional[Dict[str, Any]]) -> Dict[str, Any]:
         if isinstance(value, (int, float)):
             public[key] = value
             continue
+        if key == "covariates":
+            if isinstance(value, list):
+                safe_covs = [
+                    str(item).strip().lower()
+                    for item in value
+                    if isinstance(item, str)
+                    and str(item).strip().lower() in ALLOWED_COVARIATE_TOKENS
+                ]
+                public[key] = ", ".join(sorted(set(safe_covs))) if safe_covs else "none"
+            elif isinstance(value, str):
+                safe_covs = [
+                    tok.strip().lower()
+                    for tok in value.split(",")
+                    if tok.strip().lower() in ALLOWED_COVARIATE_TOKENS
+                ]
+                public[key] = ", ".join(sorted(set(safe_covs))) if safe_covs else "none"
+            continue
         if isinstance(value, str):
             if _looks_path_like(value):
                 continue
             public[key] = value
             continue
-        # Lists / dicts (e.g. subject identifier lists) are never shown.
+        # Other lists / dicts (e.g. subject identifier lists) are never shown.
     return public
 
 

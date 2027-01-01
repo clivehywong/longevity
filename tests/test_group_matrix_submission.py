@@ -90,7 +90,21 @@ def _enter_manual_atlas(at, value: str = ATLAS) -> None:
 def test_matrix_contrast_is_restricted_to_the_backend_supported_contrast(tmp_path) -> None:
     at = _app_test(tmp_path, "Matrix")
     options = _widget(at, "selectbox", "Contrast").options
-    assert options == ["ses-02_minus_ses-01"]
+    assert options == ["ses-02_minus_ses-01", "walking_minus_control_delta"]
+
+
+def test_local_matrix_mode_fails_closed_on_missing_or_unsafe_atlas(tmp_path) -> None:
+    at = _app_test(tmp_path, "Matrix")
+    _widget(at, "radio", "Execution location").set_value("Local").run()
+    assert not at.exception, [str(e) for e in at.exception]
+    _click_preview(at)
+    assert at.session_state["submit_group_last_command"] == ""
+    assert any("require a non-empty atlas" in str(e.value) for e in at.error)
+
+    _enter_manual_atlas(at, " 4S256Parcels")
+    _click_preview(at)
+    assert at.session_state["submit_group_last_command"] == ""
+    assert any("Command build failed" in str(e.value) for e in at.error)
 
 
 def test_voxel_contrast_options_are_unchanged(tmp_path) -> None:

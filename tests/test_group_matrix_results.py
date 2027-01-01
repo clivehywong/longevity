@@ -254,7 +254,10 @@ def test_valid_component_is_returned_unchanged() -> None:
 
 
 def test_backend_supported_contrast_is_declared() -> None:
-    assert SUPPORTED_CONTRASTS == ("ses-02_minus_ses-01",)
+    assert SUPPORTED_CONTRASTS == (
+        "ses-02_minus_ses-01",
+        "walking_minus_control_delta",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -655,15 +658,21 @@ def test_metadata_whitelist_drops_paths_and_unknown_keys() -> None:
     report = {
         "method": "nbs",
         "contrast": "ses-02_minus_ses-01",
+        "base_contrast": "ses-02_minus_ses-01",
+        "covariates": ["age", "fd", "sex"],
+        "df": 7,
         "measure": "pearson",
         "kind": "network",
         "atlas": "4S256Parcels",
         "n_subjects": 12,
+        "n_walking": 6,
+        "n_control": 6,
         "n_parcels": 4,
         "n_edges": 6,
         "n_significant": 2,
         "threshold_t": 3.1,
         "n_permutations": 5000,
+        "fwer_min_p": 0.002,
         "alpha": 0.05,
         "rng_seed": 42,
         "runtime_s": 1.23,
@@ -678,6 +687,9 @@ def test_metadata_whitelist_drops_paths_and_unknown_keys() -> None:
     public = public_report_metadata(report)
 
     assert set(public) == set(REPORT_METADATA_WHITELIST)
+    assert public["covariates"] == "age, fd, sex"
+    # Non-list covariates string must also be token-filtered.
+    assert public_report_metadata({"covariates": "age, /etc/passwd, sub-901"})["covariates"] == "age"
     for forbidden in (
         "bids_root", "group_csv", "out", "subjects", "api_token", "remote_base",
     ):

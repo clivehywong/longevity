@@ -334,8 +334,9 @@ def test_no_remaining_noncanonical_inline_help_in_scope() -> None:
     assert not offenders, offenders
     # 110 after B2; Stage A of the graph integration added four Graph
     # presentation controls to network_connectivity.py; Stage B added the
-    # Matrix Results run selector and CSV download button.
-    assert len(controls) == 116, len(controls)
+    # Matrix Results run selector and CSV download button; Delta/ANCOVA
+    # viewer support added the Model selector to 03_Group_Seed_Connectivity.py.
+    assert len(controls) == 117, len(controls)
 
 
 def test_no_real_range_ids_or_absolute_user_paths_in_scope() -> None:
@@ -597,8 +598,9 @@ def test_every_in_scope_control_has_a_real_canonical_key() -> None:
     controls = _in_scope_controls()
     # 110 after B2; Stage A of the graph integration added four Graph
     # presentation controls to network_connectivity.py; Stage B added the
-    # Matrix Results run selector and CSV download button.
-    assert len(controls) == 116, len(controls)
+    # Matrix Results run selector and CSV download button; Delta/ANCOVA
+    # viewer support added the Model selector to 03_Group_Seed_Connectivity.py.
+    assert len(controls) == 117, len(controls)
     for control in controls:
         covered = (
             control.attached_canonical_key is not None

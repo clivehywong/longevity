@@ -331,7 +331,7 @@ CORRECTION_METHODS = ["grf", "tfce", "fdr"]
 MATRIX_CORRECTION_METHODS = ["paired_t_fdr", "nbs", "tfnbs"]
 
 # Kind choices for the new --kind selector
-KIND_CHOICES = ["voxel", "matrix", "mixed_design"]
+KIND_CHOICES = ["voxel", "matrix", "mixed_design", "delta"]
 
 # Custom voxelwise group model route.  It is deliberately NOT part of
 # KIND_CHOICES: ``build_xcpd_group_command`` validates against that list and
@@ -1137,6 +1137,8 @@ def build_xcpd_group_command(
     seed_id: Optional[str] = None,
     threshold: Optional[float] = None,
     alpha: Optional[float] = None,
+    covariates: Optional[str] = None,
+    participants_tsv: Optional[str] = None,
 ) -> str:
     """Build the shell command that calls the appropriate XCP-D group backend.
 
@@ -1180,8 +1182,15 @@ def build_xcpd_group_command(
     str
         Multi-word shell command string (not yet submitted).
     """
-    if kind not in KIND_CHOICES:
-        raise ValueError(f"kind must be one of {KIND_CHOICES}, got {kind!r}")
+    if kind not in ("voxel", "matrix"):
+        raise ValueError(
+            f"build_xcpd_group_command supports only kind='voxel' or 'matrix', got {kind!r} "
+            "(use generate_mixed_design_script for 'mixed_design' / 'delta')"
+        )
+    if kind == "voxel" and (covariates or participants_tsv):
+        raise ValueError(
+            "Voxel backend does not support --covariates/--participants-tsv; use --kind delta."
+        )
 
     parts: List[str] = ["python3"]
 
@@ -1219,6 +1228,10 @@ def build_xcpd_group_command(
         if alpha is not None:
             parts += ["--alpha", str(alpha)]
         parts += ["--group-csv", shlex.quote(group_csv)]
+        if covariates:
+            parts += ["--covariates", shlex.quote(covariates)]
+        if participants_tsv:
+            parts += ["--participants-tsv", shlex.quote(participants_tsv)]
         parts += ["--out", shlex.quote(out)]
 
     return " ".join(parts)
@@ -1248,6 +1261,8 @@ def generate_xcpd_group_script(
     seed_id: Optional[str] = None,
     threshold: Optional[float] = None,
     alpha: Optional[float] = None,
+    covariates: Optional[str] = None,
+    participants_tsv: Optional[str] = None,
 ) -> str:
     """Generate a single SLURM job script for XCP-D group-level analysis.
 
@@ -1270,6 +1285,8 @@ def generate_xcpd_group_script(
         seed_id=seed_id,
         threshold=threshold,
         alpha=alpha,
+        covariates=covariates,
+        participants_tsv=participants_tsv,
     )
 
     dependency_line = (
@@ -1328,24 +1345,50 @@ def generate_mixed_design_script(
     mask_path: Optional[str] = None,
     conda_env: str = "",
     subject_job_id: Optional[str] = None,
+    is_delta: bool = False,
+    stat_map: Optional[str] = None,
+    covariates: Optional[str] = None,
+    participants_tsv: Optional[str] = None,
 ) -> str:
-    """Generate a SLURM script for mixed-design TFCE group analysis.
-
-    Calls neuconn_app/scripts/group_mixed_design_stats.py directly.
-    """
-    cmd_parts = [
-        "python3",
-        f"{bids_root}/neuconn_app/scripts/group_mixed_design_stats.py",
-        "--bids-root", shlex.quote(bids_root),
-        "--seed", shlex.quote(seed),
-        "--pipeline", shlex.quote(pipeline),
-        "--measure", shlex.quote(measure),
-        "--n-perms", str(n_perms),
-        "--correction", shlex.quote(correction),
-        "--canonical-order-csv", shlex.quote(canonical_csv),
-    ]
-    if mask_path:
-        cmd_parts += ["--mask-path", shlex.quote(mask_path)]
+    """Generate a SLURM script for mixed-design or delta TFCE group analysis."""
+    if is_delta:
+        if bool(seed) == bool(stat_map):
+            raise ValueError(
+                "delta script requires exactly one of seed or stat_map"
+            )
+        cmd_parts = [
+            "python3",
+            shlex.quote(f"{bids_root}/neuconn_app/scripts/group_delta_stats.py"),
+            "--bids-root", shlex.quote(bids_root),
+            "--pipeline", shlex.quote(pipeline),
+            "--n-perms", str(n_perms),
+            "--correction", shlex.quote(correction),
+            "--canonical-csv", shlex.quote(canonical_csv),
+        ]
+        if seed:
+            cmd_parts += ["--seed", shlex.quote(seed), "--measure", shlex.quote(measure)]
+        elif stat_map:
+            cmd_parts += ["--stat-map", shlex.quote(stat_map)]
+        if mask_path:
+            cmd_parts += ["--mask", shlex.quote(mask_path)]
+        if covariates:
+            cmd_parts += ["--covariates", shlex.quote(covariates)]
+        if participants_tsv:
+            cmd_parts += ["--participants-tsv", shlex.quote(participants_tsv)]
+    else:
+        cmd_parts = [
+            "python3",
+            f"{bids_root}/neuconn_app/scripts/group_mixed_design_stats.py",
+            "--bids-root", shlex.quote(bids_root),
+            "--seed", shlex.quote(seed),
+            "--pipeline", shlex.quote(pipeline),
+            "--measure", shlex.quote(measure),
+            "--n-perms", str(n_perms),
+            "--correction", shlex.quote(correction),
+            "--canonical-order-csv", shlex.quote(canonical_csv),
+        ]
+        if mask_path:
+            cmd_parts += ["--mask-path", shlex.quote(mask_path)]
     backend_cmd = " ".join(cmd_parts)
 
     dependency_line = f"#SBATCH --dependency=afterok:{subject_job_id}\n" if subject_job_id else ""
@@ -1716,6 +1759,8 @@ def main():
 
     # ---- Mixed-design specific args ----
     parser.add_argument("--seed", default=None, help="Seed CLI token (e.g., atlas-4S256Parcels:LH_Cont_PFCl_3).")
+    parser.add_argument("--stat-map", default=None, choices=["alff", "reho"], help="Optional ALFF/ReHo stat map for delta analysis.")
+    parser.add_argument("--participants-tsv", default=None, help="Optional participants TSV/CSV for covariate adjustment.")
     parser.add_argument("--n-perms", type=int, default=None, help="Number of permutations for mixed-design TFCE.")
     parser.add_argument("--canonical-order-csv", default=None, help="Path to canonical subject order TSV/CSV.")
     parser.add_argument("--correction", default=None, choices=["TFCE", "GRF", "FDR"], help="Correction method for mixed-design TFCE.")
@@ -1918,7 +1963,7 @@ def main():
     # ------------------------------------------------------------------ #
     if args.kind is not None:
         try:
-            if args.kind == "mixed_design":
+            if args.kind in ("mixed_design", "delta"):
                 script = generate_mixed_design_script(
                     bids_root=args.bids_root,
                     seed=args.seed or "",
@@ -1935,6 +1980,10 @@ def main():
                     mask_path=args.mask_path,
                     conda_env=args.conda_env,
                     subject_job_id=args.subject_job_id,
+                    is_delta=(args.kind == "delta"),
+                    stat_map=args.stat_map,
+                    covariates=args.covariates,
+                    participants_tsv=args.participants_tsv,
                 )
             else:
                 script = generate_xcpd_group_script(
@@ -1959,6 +2008,8 @@ def main():
                     seed_id=args.seed_id,
                     threshold=args.threshold,
                     alpha=args.alpha,
+                    covariates=args.covariates,
+                    participants_tsv=args.participants_tsv,
                 )
 
             if args.dry_run:

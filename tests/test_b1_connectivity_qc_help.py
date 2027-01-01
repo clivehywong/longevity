@@ -1,6 +1,6 @@
 """Track B connectivity-submission + General QC, stage B1 static tests.
 
-Enumerates all 27 in-scope high-risk entries from the committed registry and
+Enumerates all 29 in-scope high-risk entries from the committed registry and
 proves, for each: exact canonical help key, unconditionally visible inline
 guidance, page documentation caption, and no real-range example IDs.
 """
@@ -144,7 +144,8 @@ def _visible_guidance_keys(tree) -> set[str]:
 
 
 def test_scope_has_27_high_risk_entries() -> None:
-    assert len(_entries()) == 27
+    # 27 baseline + 2 local execution buttons (run_local_btn, mat_run_local_btn).
+    assert len(_entries()) == 29
 
 
 def test_every_in_scope_high_risk_control_has_its_registered_canonical_help() -> None:

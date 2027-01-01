@@ -719,6 +719,7 @@
       "inputs": [
         "subject-level outputs",
         "design matrices",
+        "participant covariates",
         "HPC configuration"
       ],
       "kind": "custom",
@@ -730,11 +731,13 @@
       "metadata_scope": "page_specific",
       "outputs": [
         "command preview",
+        "local group statistics",
         "scheduler jobs",
         "downloaded results"
       ],
-      "purpose": "Build, validate, submit and retrieve group statistics.",
+      "purpose": "Build, validate, run locally or submit, and retrieve group statistics.",
       "side_effects": [
+        "runs local group statistics",
         "submits scheduler jobs",
         "removes remote files",
         "downloads results",
@@ -1045,6 +1048,7 @@
       "id": "custom/fmri-analysis/subject-level/submit-network-connectivity",
       "inputs": [
         "XCP-D outputs",
+        "staged volumetric atlases",
         "atlas selection",
         "HPC configuration"
       ],
@@ -1057,10 +1061,12 @@
       "metadata_scope": "page_specific",
       "outputs": [
         "command preview",
+        "local connectivity matrices",
         "scheduler jobs"
       ],
-      "purpose": "Build, preview and submit network connectivity jobs.",
+      "purpose": "Build, preview and run network connectivity jobs locally or on the cluster.",
       "side_effects": [
+        "runs local network connectivity computation",
         "submits scheduler jobs"
       ],
       "source_path": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py"

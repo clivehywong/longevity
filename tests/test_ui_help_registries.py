@@ -324,12 +324,12 @@ def test_discovery_follows_column_and_container_receivers(controls) -> None:
     }
     assert (
         "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        1078,
+        1083,
         "\u2705 Confirm delete",
     ) in hits
     assert (
         "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        1645,
+        1650,
         "\u2705 Confirm delete all selected",
     ) in hits
 

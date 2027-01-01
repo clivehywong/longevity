@@ -183,10 +183,12 @@ def _scan_all_results(bids_root_str: str, pipeline: str, _tick: int) -> pd.DataF
                 for src, odir in [("randomise", mdir / "2x2_mixed" / "randomise_outputs"), ("lmm", mdir / "2x2_mixed" / "lmm_outputs")]:
                     if odir.exists():
                         _add_rows("Seed FC", label, seed_dir.name, measure, None, odir, src)
-                # Delta results
-                delta_rdir = mdir / "delta" / "randomise_outputs"
-                if delta_rdir.exists():
-                    _add_rows("Seed FC", f"{label} [Delta]", seed_dir.name, measure, None, delta_rdir, "delta")
+                # Delta results (unadjusted "delta" and covariate-adjusted "delta_cov-*")
+                for delta_dir in sorted(p for p in mdir.iterdir() if p.is_dir() and (p.name == "delta" or p.name.startswith("delta_cov-"))):
+                    delta_rdir = delta_dir / "randomise_outputs"
+                    if delta_rdir.exists():
+                        suffix_lbl = "Delta" if delta_dir.name == "delta" else f"Delta, {delta_dir.name.removeprefix('delta_')}"
+                        _add_rows("Seed FC", f"{label} [{suffix_lbl}]", seed_dir.name, measure, None, delta_rdir, "delta")
 
     # ALFF / ReHo
     for stat in ("alff", "reho"):
@@ -194,10 +196,13 @@ def _scan_all_results(bids_root_str: str, pipeline: str, _tick: int) -> pd.DataF
         for src, odir in [("randomise", stat_base / "2x2_mixed" / "randomise_outputs"), ("lmm", stat_base / "2x2_mixed" / "lmm_outputs")]:
             if odir.exists():
                 _add_rows(stat.upper(), stat.upper(), None, None, stat, odir, src)
-        # Delta results
-        delta_rdir = stat_base / "delta" / "randomise_outputs"
-        if delta_rdir.exists():
-            _add_rows(f"{stat.upper()} [Delta]", f"{stat.upper()} [Delta]", None, None, stat, delta_rdir, "delta")
+        # Delta results (unadjusted and covariate-adjusted)
+        if stat_base.exists():
+            for delta_dir in sorted(p for p in stat_base.iterdir() if p.is_dir() and (p.name == "delta" or p.name.startswith("delta_cov-"))):
+                delta_rdir = delta_dir / "randomise_outputs"
+                if delta_rdir.exists():
+                    suffix_lbl = "Delta" if delta_dir.name == "delta" else f"Delta, {delta_dir.name.removeprefix('delta_')}"
+                    _add_rows(f"{stat.upper()} [{suffix_lbl}]", f"{stat.upper()} [{suffix_lbl}]", None, None, stat, delta_rdir, "delta")
 
     if not rows:
         return pd.DataFrame()
