@@ -394,10 +394,12 @@ class ConnectivityWorkflowManager:
             ("time", "--time"),
             ("memory", "--memory"),
             ("partition", "--partition"),
+            ("account", "--account"),
             ("cpus", "--cpus"),
             ("log_dir", "--log-dir"),
             ("output_dir", "--output-dir"),
             ("conda_env", "--conda-env"),
+            ("bold_variant", "--bold"),
         ]
         for key, flag in scalar_options:
             self._append_option(parts, flag, options.get(key))
@@ -648,6 +650,7 @@ class ConnectivityWorkflowManager:
             ("time", "--time"),
             ("memory", "--memory"),
             ("partition", "--partition"),
+            ("account", "--account"),
             ("cpus", "--cpus"),
             ("log_dir", "--log-dir"),
             # mixed_design / delta specific

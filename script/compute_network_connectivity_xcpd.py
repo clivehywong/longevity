@@ -185,13 +185,14 @@ def extract_parcel_timeseries_from_bold(
     import nibabel as nib
 
     labels_df = pd.read_csv(labels_tsv, sep="\t")
-    if "index" not in labels_df.columns or "label" not in labels_df.columns:
+    label_col = "label" if "label" in labels_df.columns else ("name" if "name" in labels_df.columns else None)
+    if "index" not in labels_df.columns or label_col is None:
         raise ValueError(
-            f"Atlas labels TSV missing required 'index'/'label' columns: {labels_tsv}"
+            f"Atlas labels TSV missing required 'index'/'label' (or 'name') columns: {labels_tsv}"
         )
     labels_df = labels_df.sort_values("index").reset_index(drop=True)
     parcel_indices = labels_df["index"].to_numpy(dtype=np.int64)
-    labels = [str(x) for x in labels_df["label"].tolist()]
+    labels = [str(x) for x in labels_df[label_col].tolist()]
     if len(parcel_indices) == 0 or np.any(parcel_indices <= 0):
         raise ValueError(f"Atlas parcel indices must be strictly positive: {labels_tsv}")
     if len(np.unique(parcel_indices)) != len(parcel_indices):

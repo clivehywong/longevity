@@ -1237,6 +1237,23 @@ def build_xcpd_group_command(
     return " ".join(parts)
 
 
+_SLURM_TOKEN_RE = re.compile(r"^[A-Za-z0-9_.,-]+$")
+
+
+def _validate_slurm_token(value: str, name: str) -> str:
+    text = str(value).strip()
+    if not text or not _SLURM_TOKEN_RE.fullmatch(text):
+        raise ValueError(f"Invalid SLURM {name}: {value!r}")
+    return text
+
+
+def _reject_newlines(value: str, name: str) -> str:
+    text = str(value)
+    if "\n" in text or "\r" in text or "\x00" in text:
+        raise ValueError(f"SLURM {name} must not contain newlines or NUL bytes: {value!r}")
+    return text
+
+
 def generate_xcpd_group_script(
     kind: str,
     bids_root: str,
@@ -1252,6 +1269,8 @@ def generate_xcpd_group_script(
     mem: Optional[str] = None,
     cpus: Optional[int] = None,
     partition: Optional[str] = None,
+    account: Optional[str] = None,
+    conda_env: str = "",
     # voxel-specific
     mask: Optional[str] = None,
     n_permutations: Optional[int] = None,
@@ -1294,10 +1313,42 @@ def generate_xcpd_group_script(
         if subject_job_id
         else ""
     )
+    bids_root = _reject_newlines(bids_root, "bids_root")
+    log_dir = _reject_newlines(log_dir, "log_dir")
+    if partition:
+        partition = _validate_slurm_token(partition, "partition")
+    if account:
+        account = _validate_slurm_token(account, "account")
+    account_line = f"#SBATCH --account={account}\n" if account else ""
     time_line = f"#SBATCH --time={time_limit}\n" if time_limit else ""
     mem_line = f"#SBATCH --mem={mem}\n" if mem else ""
     cpus_line = f"#SBATCH --cpus-per-task={cpus}\n" if cpus else ""
-    part_line = f"#SBATCH --partition={partition}\n" if partition else ""
+    part_line = f"#SBATCH --partition={partition}\n" if partition else "#SBATCH --partition=shared_cpu\n"
+    if conda_env:
+        conda_block = f"""
+set +u
+for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
+    [ -f "$_conda_init" ] && source "$_conda_init" && break
+done
+conda activate {shlex.quote(conda_env)}
+set -u
+"""
+    else:
+        conda_block = """
+set +u
+for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
+    if [ -f "$_conda_init" ]; then
+        source "$_conda_init"
+        if conda env list 2>/dev/null | awk '{print $1}' | grep -qx "connectivity"; then
+            conda activate connectivity || true
+        else
+            conda activate base || true
+        fi
+        break
+    fi
+done
+set -u
+"""
 
     script = f"""#!/bin/bash
 # SLURM XCP-D Group-Level {kind.capitalize()} Statistics Job
@@ -1305,10 +1356,22 @@ def generate_xcpd_group_script(
 # Kind: {kind}  Pipeline: {pipeline}  Measure: {measure}  Method: {method}
 
 #SBATCH --job-name=group_{kind}_{pipeline}
-{dependency_line}{time_line}{mem_line}{cpus_line}{part_line}#SBATCH --output={log_dir}/group_{kind}_%j.out
+#SBATCH --chdir={bids_root}
+{account_line}{dependency_line}{time_line}{mem_line}{cpus_line}{part_line}#SBATCH --output={log_dir}/group_{kind}_%j.out
 #SBATCH --error={log_dir}/group_{kind}_%j.err
 
 set -euo pipefail
+umask 002
+source /etc/profile 2>/dev/null || true
+{conda_block}
+module load fsl/6.0.7 2>/dev/null || module load fsl 2>/dev/null || true
+if [ -d "$HOME/fsl" ] && [ -z "${{FSLDIR:-}}" ]; then
+    export FSLDIR="$HOME/fsl"
+fi
+if [ -n "${{FSLDIR:-}}" ]; then
+    source "$FSLDIR/etc/fslconf/fsl.sh" 2>/dev/null || true
+    export PATH="$FSLDIR/bin:$PATH"
+fi
 
 log_info() {{ echo "[$(date +'%Y-%m-%d %H:%M:%S')] [INFO] $*"; }}
 log_error() {{ echo "[$(date +'%Y-%m-%d %H:%M:%S')] [ERROR] $*"; }}
@@ -1342,6 +1405,7 @@ def generate_mixed_design_script(
     mem: Optional[str] = None,
     cpus: Optional[int] = None,
     partition: Optional[str] = None,
+    account: Optional[str] = None,
     mask_path: Optional[str] = None,
     conda_env: str = "",
     subject_job_id: Optional[str] = None,
@@ -1391,6 +1455,13 @@ def generate_mixed_design_script(
             cmd_parts += ["--mask-path", shlex.quote(mask_path)]
     backend_cmd = " ".join(cmd_parts)
 
+    bids_root = _reject_newlines(bids_root, "bids_root")
+    log_dir = _reject_newlines(log_dir, "log_dir")
+    if partition:
+        partition = _validate_slurm_token(partition, "partition")
+    if account:
+        account = _validate_slurm_token(account, "account")
+    account_line = f"#SBATCH --account={account}\n" if account else ""
     dependency_line = f"#SBATCH --dependency=afterok:{subject_job_id}\n" if subject_job_id else ""
     time_line = f"#SBATCH --time={time_limit}\n" if time_limit else ""
     mem_line = f"#SBATCH --mem={mem}\n" if mem else ""
@@ -1400,15 +1471,30 @@ def generate_mixed_design_script(
     if conda_env:
         conda_block = f"""
 # Activate conda environment
-if [ -f "$HOME/miniconda3/etc/profile.d/conda.sh" ]; then
-    source "$HOME/miniconda3/etc/profile.d/conda.sh"
-elif [ -f "$HOME/anaconda3/etc/profile.d/conda.sh" ]; then
-    source "$HOME/anaconda3/etc/profile.d/conda.sh"
-fi
-conda activate {conda_env}
+set +u
+for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
+    [ -f "$_conda_init" ] && source "$_conda_init" && break
+done
+conda activate {shlex.quote(conda_env)}
+set -u
 """
     else:
-        conda_block = ""
+        conda_block = """
+# Auto-detect conda environment
+set +u
+for _conda_init in "$HOME/miniconda3/etc/profile.d/conda.sh" "$HOME/anaconda3/etc/profile.d/conda.sh"; do
+    if [ -f "$_conda_init" ]; then
+        source "$_conda_init"
+        if conda env list 2>/dev/null | awk '{print $1}' | grep -qx "connectivity"; then
+            conda activate connectivity || true
+        else
+            conda activate base || true
+        fi
+        break
+    fi
+done
+set -u
+"""
 
     return f"""#!/bin/bash
 # SLURM Mixed-Design TFCE Group Statistics Job
@@ -1417,12 +1503,15 @@ conda activate {conda_env}
 
 #SBATCH --job-name=group_mixed_{pipeline}
 #SBATCH --chdir={bids_root}
-{dependency_line}{time_line}{mem_line}{cpus_line}{part_line}#SBATCH --output={log_dir}/group_mixed_%j.out
+{account_line}{dependency_line}{time_line}{mem_line}{cpus_line}{part_line}#SBATCH --output={log_dir}/group_mixed_%j.out
 #SBATCH --error={log_dir}/group_mixed_%j.err
 
 set -euo pipefail
+umask 002
+source /etc/profile 2>/dev/null || true
 {conda_block}
 # Set up FSL (required for fslmerge / randomise)
+module load fsl/6.0.7 2>/dev/null || module load fsl 2>/dev/null || true
 if [ -d "$HOME/fsl" ] && [ -z "${{FSLDIR:-}}" ]; then
     export FSLDIR="$HOME/fsl"
 fi
@@ -1755,6 +1844,7 @@ def main():
     parser.add_argument("--time", dest="time_limit", default=None, help="Requested SLURM wall time.")
     parser.add_argument("--memory", default=None, help="Requested SLURM memory.")
     parser.add_argument("--partition", default=None, help="Requested SLURM partition.")
+    parser.add_argument("--account", default=None, help="Requested SLURM account.")
     parser.add_argument("--cpus", type=int, default=None, help="Requested CPUs per task.")
 
     # ---- Mixed-design specific args ----
@@ -1977,6 +2067,7 @@ def main():
                     mem=args.memory,
                     cpus=args.cpus,
                     partition=args.partition,
+                    account=args.account,
                     mask_path=args.mask_path,
                     conda_env=args.conda_env,
                     subject_job_id=args.subject_job_id,
@@ -2001,6 +2092,8 @@ def main():
                     mem=args.memory,
                     cpus=args.cpus,
                     partition=args.partition,
+                    account=args.account,
+                    conda_env=args.conda_env,
                     mask=args.mask,
                     n_permutations=args.n_permutations if args.n_permutations != 1000 else None,
                     matrix_kind=args.matrix_kind,
