@@ -20,24 +20,6 @@
     },
     {
       "anchor": {
-        "key": "_run_cluster",
-        "label": "🔍 Run Cluster Analysis",
-        "line": 624,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_0211371806d3f6b0",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "reassign_button_",
         "label": "Reassign job",
         "line": 1099,
@@ -218,6 +200,25 @@
     },
     {
       "anchor": {
+        "key": "_bulk_del_yes",
+        "label": "✅ Confirm delete all selected",
+        "line": 1650,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.delete_analysis_result",
+      "control_id": "ctl_0efd0ad8e184a186",
+      "required_consequence_key": "destructive.delete_analysis_result",
+      "required_documentation_key": "destructive.delete_analysis_result",
+      "required_recovery_key": "destructive.delete_analysis_result",
+      "risk_families": [
+        "destructive",
+        "gating"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Apply XCP-D Overrides",
         "line": 867,
@@ -250,24 +251,6 @@
       "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
         "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "submit_btn",
-        "label": "🚀 Submit",
-        "line": 2521,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.submit_hpc_job",
-      "control_id": "ctl_11b120d4578308ba",
-      "required_consequence_key": "side_effect.submit_hpc_job",
-      "required_documentation_key": "side_effect.submit_hpc_job",
-      "required_recovery_key": "side_effect.submit_hpc_job",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {
@@ -323,6 +306,24 @@
       "required_recovery_key": "admin.apply_section_settings",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_matrix_csv_",
+        "label": "⬇️ Download significant edges (CSV)",
+        "line": 1114,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
+        "widget": "download_button"
+      },
+      "canonical_help_key": "side_effect.download_to_local",
+      "control_id": "ctl_1a2789cee048f65b",
+      "required_consequence_key": "side_effect.download_to_local",
+      "required_documentation_key": "side_effect.download_to_local",
+      "required_recovery_key": "side_effect.download_to_local",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -453,6 +454,24 @@
     },
     {
       "anchor": {
+        "key": "mixed_submit",
+        "label": "🚀 Submit",
+        "line": 1107,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_23e70af2d1c8c179",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "Reset Workflow",
         "line": 1689,
@@ -507,25 +526,6 @@
     },
     {
       "anchor": {
-        "key": "mixed_fd_cutoff_widget",
-        "label": "Mean FD cutoff (mm) — subjects with max session FD above this are auto-excluded",
-        "line": 720,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "number_input"
-      },
-      "canonical_help_key": "gating.auto_exclude_threshold",
-      "control_id": "ctl_27bf1660ab309a32",
-      "required_consequence_key": "gating.auto_exclude_threshold",
-      "required_documentation_key": "gating.auto_exclude_threshold",
-      "required_recovery_key": "gating.auto_exclude_threshold",
-      "risk_families": [
-        "destructive",
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
         "key": "kill_subject_select",
         "label": "Select subjects to kill",
         "line": 1403,
@@ -563,42 +563,6 @@
     },
     {
       "anchor": {
-        "key": "_run_",
-        "label": "▶ Re-run Cluster Analysis",
-        "line": 867,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_29f7b3a7feb54f7c",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "download_",
-        "label": "⬇️ Download Results",
-        "line": 1792,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.download_from_hpc",
-      "control_id": "ctl_2aac4adaff8ffd74",
-      "required_consequence_key": "side_effect.download_from_hpc",
-      "required_documentation_key": "side_effect.download_from_hpc",
-      "required_recovery_key": "side_effect.download_from_hpc",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "not_expected_notes",
         "label": "Reason (required)",
         "line": 123,
@@ -617,44 +581,6 @@
     },
     {
       "anchor": {
-        "key": "_autorun_all",
-        "label": "🔄 Regenerate all ( selected)",
-        "line": 1149,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.regenerate_analysis_results",
-      "control_id": "ctl_2c73d7e4cdca4af0",
-      "required_consequence_key": "side_effect.regenerate_analysis_results",
-      "required_documentation_key": "side_effect.regenerate_analysis_results",
-      "required_recovery_key": "side_effect.regenerate_analysis_results",
-      "risk_families": [
-        "destructive",
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "_bulk_del_yes",
-        "label": "✅ Confirm delete all selected",
-        "line": 1645,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.delete_analysis_result",
-      "control_id": "ctl_2ed89c71f7ab8e50",
-      "required_consequence_key": "destructive.delete_analysis_result",
-      "required_documentation_key": "destructive.delete_analysis_result",
-      "required_recovery_key": "destructive.delete_analysis_result",
-      "risk_families": [
-        "destructive",
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
         "key": "export_csv",
         "label": "Download Cluster Table (CSV)",
         "line": 570,
@@ -667,6 +593,24 @@
       "required_consequence_key": "side_effect.download_to_local",
       "required_documentation_key": "side_effect.download_to_local",
       "required_recovery_key": "side_effect.download_to_local",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_run_",
+        "label": "▶ Re-run Cluster Analysis",
+        "line": 872,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_3209a675b270f47b",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
       "risk_families": [
         "external_side_effect"
       ]
@@ -727,6 +671,24 @@
     },
     {
       "anchor": {
+        "key": "_dl_html",
+        "label": "⬇️ Download Report",
+        "line": 1631,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "download_button"
+      },
+      "canonical_help_key": "side_effect.download_to_local",
+      "control_id": "ctl_38087b46f3bb2a40",
+      "required_consequence_key": "side_effect.download_to_local",
+      "required_documentation_key": "side_effect.download_to_local",
+      "required_recovery_key": "side_effect.download_to_local",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "fs_pr_pool_reason",
         "label": "Pool reason",
         "line": 717,
@@ -741,6 +703,25 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_autorun_all",
+        "label": "🔄 Regenerate all ( selected)",
+        "line": 1154,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.regenerate_analysis_results",
+      "control_id": "ctl_3abf7ecf1554e02f",
+      "required_consequence_key": "side_effect.regenerate_analysis_results",
+      "required_documentation_key": "side_effect.regenerate_analysis_results",
+      "required_recovery_key": "side_effect.regenerate_analysis_results",
+      "risk_families": [
+        "destructive",
+        "external_side_effect"
       ]
     },
     {
@@ -853,20 +834,21 @@
     },
     {
       "anchor": {
-        "key": "_bulk_del",
-        "label": "🗑️ Delete  selected analysis result",
-        "line": 1656,
+        "key": "mixed_fd_cutoff_widget",
+        "label": "Mean FD cutoff (mm) — subjects with max session FD above this are auto-excluded",
+        "line": 822,
         "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "number_input"
       },
-      "canonical_help_key": "destructive.delete_analysis_result",
-      "control_id": "ctl_42d27a6644e65089",
-      "required_consequence_key": "destructive.delete_analysis_result",
-      "required_documentation_key": "destructive.delete_analysis_result",
-      "required_recovery_key": "destructive.delete_analysis_result",
+      "canonical_help_key": "gating.auto_exclude_threshold",
+      "control_id": "ctl_416e786c6c946cfb",
+      "required_consequence_key": "gating.auto_exclude_threshold",
+      "required_documentation_key": "gating.auto_exclude_threshold",
+      "required_recovery_key": "gating.auto_exclude_threshold",
       "risk_families": [
-        "destructive"
+        "destructive",
+        "gating"
       ]
     },
     {
@@ -1034,24 +1016,6 @@
     },
     {
       "anchor": {
-        "key": "_matrix_csv_",
-        "label": "⬇️ Download significant edges (CSV)",
-        "line": 1061,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
-        "widget": "download_button"
-      },
-      "canonical_help_key": "side_effect.download_to_local",
-      "control_id": "ctl_4eb485ed2cbc5ef0",
-      "required_consequence_key": "side_effect.download_to_local",
-      "required_documentation_key": "side_effect.download_to_local",
-      "required_recovery_key": "side_effect.download_to_local",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "Save ROI",
         "line": 1868,
@@ -1066,24 +1030,6 @@
       "required_recovery_key": "admin.save_roi_definition",
       "risk_families": [
         "admin"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "group_scan_hpc_btn",
-        "label": "🔍 Scan HPC",
-        "line": 1831,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.scan_hpc",
-      "control_id": "ctl_514d7196cc1562f5",
-      "required_consequence_key": "side_effect.scan_hpc",
-      "required_documentation_key": "side_effect.scan_hpc",
-      "required_recovery_key": "side_effect.scan_hpc",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {
@@ -1154,6 +1100,24 @@
       "required_consequence_key": "side_effect.submit_hpc_job",
       "required_documentation_key": "side_effect.submit_hpc_job",
       "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_run_cluster",
+        "label": "🔍 Run Cluster Analysis",
+        "line": 677,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_588e40a253288b73",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1250,6 +1214,24 @@
     },
     {
       "anchor": {
+        "key": "mat_run_local_btn",
+        "label": "Start local matrix analysis",
+        "line": 2767,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_632f5055cb4979a7",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "upload_fmriprep_",
         "label": "📤 Upload fMRIPrep to HPC",
         "line": 1093,
@@ -1304,6 +1286,24 @@
     },
     {
       "anchor": {
+        "key": "submit_btn",
+        "label": "🚀 Submit",
+        "line": 289,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_6685e6816cdc137a",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": null,
         "label": "⬇️ Download as CSV",
         "line": 117,
@@ -1316,6 +1316,24 @@
       "required_consequence_key": "side_effect.download_to_local",
       "required_documentation_key": "side_effect.download_to_local",
       "required_recovery_key": "side_effect.download_to_local",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_autorun_missing",
+        "label": "🔍 Generate missing ( selected)",
+        "line": 1137,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_678751b5d2f8a1a3",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
       "risk_families": [
         "external_side_effect"
       ]
@@ -1372,6 +1390,25 @@
       "required_recovery_key": "destructive.remove_upload",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_del_yes_",
+        "label": "✅ Confirm delete",
+        "line": 1083,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.delete_analysis_result",
+      "control_id": "ctl_68675608eab201ab",
+      "required_consequence_key": "destructive.delete_analysis_result",
+      "required_documentation_key": "destructive.delete_analysis_result",
+      "required_recovery_key": "destructive.delete_analysis_result",
+      "risk_families": [
+        "destructive",
+        "gating"
       ]
     },
     {
@@ -1448,24 +1485,6 @@
     },
     {
       "anchor": {
-        "key": "_autorun_missing",
-        "label": "🔍 Generate missing ( selected)",
-        "line": 1132,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_715023e92580380f",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "BIDS data",
         "line": 1643,
@@ -1538,24 +1557,6 @@
     },
     {
       "anchor": {
-        "key": "_dl_html",
-        "label": "⬇️ Download Report",
-        "line": 1626,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "download_button"
-      },
-      "canonical_help_key": "side_effect.download_to_local",
-      "control_id": "ctl_73ec8ee6925ce2ef",
-      "required_consequence_key": "side_effect.download_to_local",
-      "required_documentation_key": "side_effect.download_to_local",
-      "required_recovery_key": "side_effect.download_to_local",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "fs_mon_void_confirm",
         "label": "I confirm accounting absence was checked",
         "line": 282,
@@ -1592,24 +1593,6 @@
     },
     {
       "anchor": {
-        "key": "group_dl__",
-        "label": "⬇️ Download\n``",
-        "line": 1865,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.download_from_hpc",
-      "control_id": "ctl_7631c4d0550ffa0a",
-      "required_consequence_key": "side_effect.download_from_hpc",
-      "required_documentation_key": "side_effect.download_from_hpc",
-      "required_recovery_key": "side_effect.download_from_hpc",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": null,
         "label": "Apply Uploaded Configuration",
         "line": 2399,
@@ -1624,6 +1607,24 @@
       "required_recovery_key": "admin.apply_uploaded_configuration",
       "risk_families": [
         "admin"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "_bulk_del",
+        "label": "🗑️ Delete  selected analysis result",
+        "line": 1661,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.delete_analysis_result",
+      "control_id": "ctl_7a55d2623f1f2efe",
+      "required_consequence_key": "destructive.delete_analysis_result",
+      "required_documentation_key": "destructive.delete_analysis_result",
+      "required_recovery_key": "destructive.delete_analysis_result",
+      "risk_families": [
+        "destructive"
       ]
     },
     {
@@ -1827,42 +1828,6 @@
     },
     {
       "anchor": {
-        "key": "mixed_submit",
-        "label": "🚀 Submit",
-        "line": 995,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.submit_hpc_job",
-      "control_id": "ctl_8708c4f15091860c",
-      "required_consequence_key": "side_effect.submit_hpc_job",
-      "required_documentation_key": "side_effect.submit_hpc_job",
-      "required_recovery_key": "side_effect.submit_hpc_job",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "_del_",
-        "label": "🗑️ Delete this analysis",
-        "line": 1088,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.delete_analysis_result",
-      "control_id": "ctl_873601fe70ed18df",
-      "required_consequence_key": "destructive.delete_analysis_result",
-      "required_documentation_key": "destructive.delete_analysis_result",
-      "required_recovery_key": "destructive.delete_analysis_result",
-      "risk_families": [
-        "destructive"
-      ]
-    },
-    {
-      "anchor": {
         "key": "gen_all",
         "label": "Pre-Generate All",
         "line": 229,
@@ -1931,24 +1896,6 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "cancel_",
-        "label": "🚫 Cancel",
-        "line": 1734,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.cancel_job",
-      "control_id": "ctl_8d9be0142350ddc7",
-      "required_consequence_key": "destructive.cancel_job",
-      "required_documentation_key": "destructive.cancel_job",
-      "required_recovery_key": "destructive.cancel_job",
-      "risk_families": [
-        "destructive"
       ]
     },
     {
@@ -2057,6 +2004,24 @@
       "required_recovery_key": "gating.confirm_destructive_action",
       "risk_families": [
         "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "run_local_btn",
+        "label": "Start local network run",
+        "line": 280,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_990b93ad716e6ca6",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -2187,6 +2152,24 @@
     },
     {
       "anchor": {
+        "key": "submit_btn",
+        "label": "🚀 Submit",
+        "line": 2776,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_a0ece77d05f24f60",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "fs_mon_retry_reason",
         "label": "Retry decision reason",
         "line": 344,
@@ -2309,6 +2292,24 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "group_scan_hpc_btn",
+        "label": "🔍 Scan HPC",
+        "line": 2001,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.scan_hpc",
+      "control_id": "ctl_aacf5c5efd4bb3d3",
+      "required_consequence_key": "side_effect.scan_hpc",
+      "required_documentation_key": "side_effect.scan_hpc",
+      "required_recovery_key": "side_effect.scan_hpc",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
@@ -2441,24 +2442,6 @@
     },
     {
       "anchor": {
-        "key": "submit_btn",
-        "label": "🚀 Submit",
-        "line": 225,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/03_submit_network_connectivity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.submit_hpc_job",
-      "control_id": "ctl_b3835e8629049993",
-      "required_consequence_key": "side_effect.submit_hpc_job",
-      "required_documentation_key": "side_effect.submit_hpc_job",
-      "required_recovery_key": "side_effect.submit_hpc_job",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "dashboard_accept_protocol_",
         "label": "Accept as not acquired",
         "line": 756,
@@ -2578,6 +2561,24 @@
       },
       "canonical_help_key": "side_effect.download_from_hpc",
       "control_id": "ctl_ba47c11f1ee994e8",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "download_",
+        "label": "⬇️ Download Results",
+        "line": 1962,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_bb51261674c57915",
       "required_consequence_key": "side_effect.download_from_hpc",
       "required_documentation_key": "side_effect.download_from_hpc",
       "required_recovery_key": "side_effect.download_from_hpc",
@@ -3001,6 +3002,42 @@
     },
     {
       "anchor": {
+        "key": "_alff_reho_run_cluster_",
+        "label": "🔍 Run Cluster Analysis",
+        "line": 942,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_d62445c713b8d600",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "group_dl__",
+        "label": "⬇️ Download\n``",
+        "line": 2035,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.download_from_hpc",
+      "control_id": "ctl_d6fef529cec03aee",
+      "required_consequence_key": "side_effect.download_from_hpc",
+      "required_documentation_key": "side_effect.download_from_hpc",
+      "required_recovery_key": "side_effect.download_from_hpc",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "download_",
         "label": "⬇️ Download  outputs",
         "line": 1203,
@@ -3050,25 +3087,6 @@
       "required_documentation_key": "gating.provide_decision_reason",
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
-        "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "_del_yes_",
-        "label": "✅ Confirm delete",
-        "line": 1078,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "destructive.delete_analysis_result",
-      "control_id": "ctl_dbbcbf41aa3a3fb6",
-      "required_consequence_key": "destructive.delete_analysis_result",
-      "required_documentation_key": "destructive.delete_analysis_result",
-      "required_recovery_key": "destructive.delete_analysis_result",
-      "risk_families": [
-        "destructive",
         "gating"
       ]
     },
@@ -3142,24 +3160,6 @@
       "required_recovery_key": "destructive.remove_remote_files",
       "risk_families": [
         "destructive"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "_alff_reho_run_cluster_",
-        "label": "🔍 Run Cluster Analysis",
-        "line": 889,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity/03_Group_Seed_Connectivity.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_e1a354b257872270",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {
@@ -3308,6 +3308,24 @@
     },
     {
       "anchor": {
+        "key": "_del_",
+        "label": "🗑️ Delete this analysis",
+        "line": 1093,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity/04_Group_Results_Summary.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.delete_analysis_result",
+      "control_id": "ctl_ecaed8c34bd7d850",
+      "required_consequence_key": "destructive.delete_analysis_result",
+      "required_documentation_key": "destructive.delete_analysis_result",
+      "required_recovery_key": "destructive.delete_analysis_result",
+      "risk_families": [
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
         "key": "clear_job_state",
         "label": "🗑️ Clear Job State",
         "line": 1181,
@@ -3320,6 +3338,24 @@
       "required_consequence_key": "destructive.clear_job_state",
       "required_documentation_key": "destructive.clear_job_state",
       "required_recovery_key": "destructive.clear_job_state",
+      "risk_families": [
+        "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "cancel_",
+        "label": "🚫 Cancel",
+        "line": 1904,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "destructive.cancel_job",
+      "control_id": "ctl_eec56a68c52ac008",
+      "required_consequence_key": "destructive.cancel_job",
+      "required_documentation_key": "destructive.cancel_job",
+      "required_recovery_key": "destructive.cancel_job",
       "risk_families": [
         "destructive"
       ]
@@ -3707,6 +3743,7 @@
       "\\bdl\\b",
       "(?<![\\w-])(start|re-?run|launch)\\b[^.]{0,40}\\bxcp-?d\\b",
       "(?<![\\w-])run locally\\b",
+      "^start local\\b",
       "^discover partitions\\b"
     ],
     "gating": [
@@ -3806,7 +3843,7 @@
     }
   ],
   "counts": {
-    "high_risk_actions": 201
+    "high_risk_actions": 203
   },
   "high_risk_overrides": [
     {
@@ -3858,6 +3895,10 @@
     {
       "canonical_help_key": "side_effect.run_local_voxel_model",
       "pattern": "^run locally\\b"
+    },
+    {
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "pattern": "^start local\\b"
     },
     {
       "canonical_help_key": "control.close_panel",

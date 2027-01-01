@@ -656,6 +656,7 @@ class ConnectivityWorkflowManager:
             ("n_perm", "--n-perms"),
             ("correction", "--correction"),
             ("canonical_order_csv", "--canonical-order-csv"),
+            ("participants_tsv", "--participants-tsv"),
             ("mask_path", "--mask-path"),
             ("conda_env", "--conda-env"),
             # custom_voxel specific (structured custom voxelwise group model)

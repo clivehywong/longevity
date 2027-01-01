@@ -70,6 +70,24 @@ _CONTRAST_LABELS = {
     3: "Group effect (walking > control)",
 }
 
+_DELTA_CONTRAST_LABELS = {
+    1: "Walking > Control (Post−Pre)",
+    2: "Control > Walking (Post−Pre)",
+}
+
+
+def _seed_model_dirs(measure_dir: Path) -> list[str]:
+    """Return discovered model subdirectories under a seed measure folder."""
+    if not measure_dir.is_dir():
+        return []
+    models = []
+    for sub in sorted(measure_dir.iterdir()):
+        if not sub.is_dir():
+            continue
+        if sub.name == "2x2_mixed" or sub.name == "delta" or sub.name.startswith("delta_cov-"):
+            models.append(sub.name)
+    return models
+
 
 # ============================================================================
 # Filesystem helpers
@@ -81,12 +99,12 @@ def _group_base(bids_root: Path, pipeline: str) -> Path:
 
 @st.cache_data(ttl=30)
 def _scan_group_results(bids_root_str: str, pipeline: str, _tick: int) -> pd.DataFrame:
-    """Scan group output dirs; returns DataFrame with cols:
-    seed_dir, measure, has_tstat, has_tfce, has_summary, n_contrasts, has_lmm."""
+    """Scan group output dirs across ``2x2_mixed``, ``delta``, and ``delta_cov-*``."""
     base = _group_base(Path(bids_root_str), pipeline)
+    cols = ["seed_dir", "measure", "model_dir", "has_tstat", "has_tfce", "has_summary", "n_contrasts", "has_lmm"]
     rows = []
     if not base.exists():
-        return pd.DataFrame(columns=["seed_dir", "measure", "has_tstat", "has_tfce", "has_summary", "n_contrasts", "has_lmm"])
+        return pd.DataFrame(columns=cols)
 
     for seed_dir in sorted(base.iterdir()):
         if not seed_dir.is_dir():
@@ -96,35 +114,35 @@ def _scan_group_results(bids_root_str: str, pipeline: str, _tick: int) -> pd.Dat
                 continue
             measure = measure_dir.name.removeprefix("measure-")
 
-            # randomise outputs
-            rand_dir = measure_dir / "2x2_mixed" / "randomise_outputs"
-            tstats = sorted(rand_dir.glob("randomise_tstat*.nii.gz")) if rand_dir.exists() else []
-            tfce = (
-                sorted(rand_dir.glob("randomise_tfce_corrp_tstat*.nii.gz"))
-                + sorted(rand_dir.glob("randomise_clustere_corrp_tstat*.nii.gz"))
-                + sorted(rand_dir.glob("randomise_fdr_corrp_tstat*.nii.gz"))
-            ) if rand_dir.exists() else []
+            for model_name in _seed_model_dirs(measure_dir):
+                model_path = measure_dir / model_name
+                is_delta = model_name == "delta" or model_name.startswith("delta_cov-")
+                prefix = "delta" if is_delta else "randomise"
+                rand_dir = model_path / "randomise_outputs"
+                tstats = sorted(rand_dir.glob(f"{prefix}_tstat*.nii.gz")) if rand_dir.exists() else []
+                tfce = (
+                    sorted(rand_dir.glob(f"{prefix}_tfce_corrp_tstat*.nii.gz"))
+                    + sorted(rand_dir.glob(f"{prefix}_clustere_corrp_tstat*.nii.gz"))
+                    + sorted(rand_dir.glob(f"{prefix}_fdr_corrp_tstat*.nii.gz"))
+                ) if rand_dir.exists() else []
 
-            # lmm (parametric) outputs
-            lmm_dir = measure_dir / "2x2_mixed" / "lmm_outputs"
-            lmm_tstats = sorted(lmm_dir.glob("lmm_tstat*.nii.gz")) if lmm_dir.exists() else []
+                lmm_dir = model_path / "lmm_outputs"
+                lmm_tstats = sorted(lmm_dir.glob("lmm_tstat*.nii.gz")) if lmm_dir.exists() else []
+                summary = (model_path / "metadata.json") if is_delta else (measure_dir / "stats_summary.json")
+                has_tstat = len(tstats) > 0 or len(lmm_tstats) > 0
+                n_contrasts = max(len(tstats), len(lmm_tstats))
+                rows.append({
+                    "seed_dir": seed_dir.name,
+                    "measure": measure,
+                    "model_dir": model_name,
+                    "has_tstat": has_tstat,
+                    "has_tfce": len(tfce) > 0,
+                    "has_summary": summary.exists(),
+                    "n_contrasts": n_contrasts,
+                    "has_lmm": len(lmm_tstats) > 0,
+                })
 
-            summary = measure_dir / "stats_summary.json"
-            has_tstat = len(tstats) > 0 or len(lmm_tstats) > 0
-            n_contrasts = max(len(tstats), len(lmm_tstats))
-            rows.append({
-                "seed_dir": seed_dir.name,
-                "measure": measure,
-                "has_tstat": has_tstat,
-                "has_tfce": len(tfce) > 0,
-                "has_summary": summary.exists(),
-                "n_contrasts": n_contrasts,
-                "has_lmm": len(lmm_tstats) > 0,
-            })
-
-    return pd.DataFrame(rows) if rows else pd.DataFrame(
-        columns=["seed_dir", "measure", "has_tstat", "has_tfce", "has_summary", "n_contrasts", "has_lmm"]
-    )
+    return pd.DataFrame(rows) if rows else pd.DataFrame(columns=cols)
 
 
 def _group_base_alff_reho(bids_root: Path, pipeline: str, stat: str) -> Path:
@@ -178,18 +196,20 @@ def _list_contrasts_alff_reho(bids_root: Path, pipeline: str, stat: str, source:
 
 
 def _list_contrasts(bids_root: Path, pipeline: str, seed_dir: str, measure: str,
-                    source: str = "randomise") -> list[int]:
+                    source: str = "randomise", model_dir: str = "2x2_mixed") -> list[int]:
     """Return list of contrast indices (1-based) that have tstat files."""
     import re
     measure_dir = _group_base(bids_root, pipeline) / seed_dir / f"measure-{measure}"
+    is_delta = model_dir == "delta" or model_dir.startswith("delta_cov-")
     if source == "lmm":
-        out_dir = measure_dir / "2x2_mixed" / "lmm_outputs"
+        out_dir = measure_dir / model_dir / "lmm_outputs"
         pattern = r"lmm_tstat(\d+)\.nii\.gz$"
         glob_pat = "lmm_tstat*.nii.gz"
     else:
-        out_dir = measure_dir / "2x2_mixed" / "randomise_outputs"
-        pattern = r"randomise_tstat(\d+)\.nii\.gz$"
-        glob_pat = "randomise_tstat*.nii.gz"
+        prefix = "delta" if is_delta else "randomise"
+        out_dir = measure_dir / model_dir / "randomise_outputs"
+        pattern = rf"{prefix}_tstat(\d+)\.nii\.gz$"
+        glob_pat = f"{prefix}_tstat*.nii.gz"
 
     if not out_dir.exists():
         return []
@@ -352,9 +372,9 @@ def _render_dashboard(bids_root: Path, pipeline: str, map_type: str = "Seed FC")
                    else ("LMM" if r.get("has_lmm", False) else "randomise")),
         axis=1,
     )
-    display = display.rename(columns={"seed_dir": "Seed directory", "measure": "Measure"})
+    display = display.rename(columns={"seed_dir": "Seed directory", "measure": "Measure", "model_dir": "Model"})
     st.dataframe(
-        display[["Seed directory", "Measure", "Source", "Status", "Contrasts"]],
+        display[["Seed directory", "Measure", "Model", "Source", "Status", "Contrasts"]],
         use_container_width=True,
         hide_index=True,
     )
@@ -406,13 +426,29 @@ def _render_viewer(bids_root: Path, pipeline: str, map_type: str = "Seed FC") ->
         measures = sorted(completed.loc[completed["seed_dir"] == seed_dir, "measure"].unique())
         measure = st.selectbox("Measure", measures, key=f"{PAGE_KEY}_viewer_measure", help=ui_help.resolve_tooltip("control.select_analysis_item"))
 
+    model_options = sorted(
+        completed.loc[
+            (completed["seed_dir"] == seed_dir) & (completed["measure"] == measure),
+            "model_dir",
+        ].unique()
+    )
+    model_dir = st.selectbox(
+        "Model",
+        model_options,
+        key=f"{PAGE_KEY}_viewer_model",
+        help=ui_help.resolve_tooltip("control.select_analysis_item"),
+    )
+    is_delta_model = model_dir == "delta" or model_dir.startswith("delta_cov-")
+    rand_prefix = "delta" if is_delta_model else "randomise"
+
     # ── Source selector (randomise vs LMM) ────────────────────────────────
     measure_dir = _group_base(bids_root, pipeline) / seed_dir / f"measure-{measure}"
-    has_rand = (measure_dir / "2x2_mixed" / "randomise_outputs").exists() and bool(
-        list((measure_dir / "2x2_mixed" / "randomise_outputs").glob("randomise_tstat*.nii.gz"))
+    model_path = measure_dir / model_dir
+    has_rand = (model_path / "randomise_outputs").exists() and bool(
+        list((model_path / "randomise_outputs").glob(f"{rand_prefix}_tstat*.nii.gz"))
     )
-    has_lmm = (measure_dir / "2x2_mixed" / "lmm_outputs").exists() and bool(
-        list((measure_dir / "2x2_mixed" / "lmm_outputs").glob("lmm_tstat*.nii.gz"))
+    has_lmm = (model_path / "lmm_outputs").exists() and bool(
+        list((model_path / "lmm_outputs").glob("lmm_tstat*.nii.gz"))
     )
 
     if has_rand and has_lmm:
@@ -431,8 +467,11 @@ def _render_viewer(bids_root: Path, pipeline: str, map_type: str = "Seed FC") ->
         source = "randomise"
 
     with col_contrast:
-        contrast_indices = _list_contrasts(bids_root, pipeline, seed_dir, measure, source)
-        contrast_opts = {i: _CONTRAST_LABELS.get(i, f"Contrast {i}") for i in contrast_indices}
+        contrast_indices = _list_contrasts(
+            bids_root, pipeline, seed_dir, measure, source, model_dir=model_dir
+        )
+        label_map = _DELTA_CONTRAST_LABELS if is_delta_model else _CONTRAST_LABELS
+        contrast_opts = {i: label_map.get(i, f"Contrast {i}") for i in contrast_indices}
         if not contrast_opts:
             st.warning("No contrast files found.")
             return
@@ -447,7 +486,7 @@ def _render_viewer(bids_root: Path, pipeline: str, map_type: str = "Seed FC") ->
     # ── Resolve paths based on source ─────────────────────────────────────
     corrp_is_zthresh = False  # True when corrp_path is a z-stat, not a 0-1 corrp image
     if source == "lmm":
-        out_dir = measure_dir / "2x2_mixed" / "lmm_outputs"
+        out_dir = model_path / "lmm_outputs"
         tstat_path = out_dir / f"lmm_tstat{contrast_idx}.nii.gz"
         corrp_cand = out_dir / f"lmm_cluster_corrp_tstat{contrast_idx}.nii.gz"
         zthresh_cand = out_dir / f"c{contrast_idx}_zthresh.nii.gz"
@@ -460,11 +499,11 @@ def _render_viewer(bids_root: Path, pipeline: str, map_type: str = "Seed FC") ->
             corrp_path, corrp_label = None, ""
         summary_json = out_dir / "lmm_summary.json"
     else:
-        out_dir = measure_dir / "2x2_mixed" / "randomise_outputs"
-        tstat_path = out_dir / f"randomise_tstat{contrast_idx}.nii.gz"
-        tfce_path = out_dir / f"randomise_tfce_corrp_tstat{contrast_idx}.nii.gz"
-        grf_path = out_dir / f"randomise_clustere_corrp_tstat{contrast_idx}.nii.gz"
-        fdr_path = out_dir / f"randomise_fdr_corrp_tstat{contrast_idx}.nii.gz"
+        out_dir = model_path / "randomise_outputs"
+        tstat_path = out_dir / f"{rand_prefix}_tstat{contrast_idx}.nii.gz"
+        tfce_path = out_dir / f"{rand_prefix}_tfce_corrp_tstat{contrast_idx}.nii.gz"
+        grf_path = out_dir / f"{rand_prefix}_clustere_corrp_tstat{contrast_idx}.nii.gz"
+        fdr_path = out_dir / f"{rand_prefix}_fdr_corrp_tstat{contrast_idx}.nii.gz"
         if tfce_path.exists():
             corrp_path, corrp_label = tfce_path, "TFCE"
         elif grf_path.exists():
@@ -473,7 +512,21 @@ def _render_viewer(bids_root: Path, pipeline: str, map_type: str = "Seed FC") ->
             corrp_path, corrp_label = fdr_path, "FDR (BH)"
         else:
             corrp_path, corrp_label = None, ""
-        summary_json = measure_dir / "stats_summary.json"
+        summary_json = (model_path / "metadata.json") if is_delta_model else (measure_dir / "stats_summary.json")
+
+    if summary_json.exists() and is_delta_model:
+        try:
+            _dmeta = json.loads(summary_json.read_text(encoding="utf-8"))
+            _covs = _dmeta.get("covariates") or []
+            st.caption(
+                f"Model: `{model_dir}` · Walking={_dmeta.get('n_walking', '—')}, "
+                f"Control={_dmeta.get('n_control', '—')}, "
+                f"df={_dmeta.get('residual_df', '—')} · "
+                f"Covariates: {', '.join(_covs) if _covs else 'none (unadjusted)'} · "
+                f"Permutations: {_dmeta.get('n_permutations', '—')}"
+            )
+        except Exception:
+            pass
 
     if not tstat_path.exists():
         st.error(f"T-stat file not found: `{tstat_path}`")
@@ -539,7 +592,7 @@ def _render_viewer(bids_root: Path, pipeline: str, map_type: str = "Seed FC") ->
             "TFCE", "GRF cluster (parametric)", "GRF cluster (z-threshold)"
         ) and corrp_path is not None
         cluster_key = (
-            f"{PAGE_KEY}_cluster_result_{source}_{seed_dir}_{measure}_{contrast_idx}"
+            f"{PAGE_KEY}_cluster_result_{source}_{model_dir}_{seed_dir}_{measure}_{contrast_idx}"
         )
 
         if use_tfce_controls:

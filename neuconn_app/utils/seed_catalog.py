@@ -65,6 +65,7 @@ def _infer_network(atlas: str, label: str) -> str | None:
                   <Struct>_Region<n>       →  <Struct>
     Gordon:       {L|R}_{Network}_{n}     →  <Network>
     Tian:         <Structure>-{...}        →  <Structure>  (first dash-segment)
+    Shen268:      Shen268_<Network>_<idx>  →  <Network>
     Glasser:      no network in label     →  None
     """
     if atlas.startswith("4S") and atlas.endswith("Parcels"):
@@ -87,6 +88,9 @@ def _infer_network(atlas: str, label: str) -> str | None:
     if atlas == "Tian":
         parts = label.split("-")
         return parts[0] if parts else None
+    if atlas == "Shen268":
+        m = re.match(r"^Shen268_([A-Za-z0-9]+)_\d+$", label)
+        return m.group(1) if m else None
     # Glasser and unrecognised atlases: no reliable network mapping
     return None
 

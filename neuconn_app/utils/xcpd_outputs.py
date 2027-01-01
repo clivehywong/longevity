@@ -291,11 +291,42 @@ class XcpdDiscovery:
         return df.set_index(["subject", "session"])
 
 
+def discover_custom_volumetric_atlases(
+    bids_root: Path,
+) -> dict[str, tuple[Path, Path]]:
+    """Discover staged 2 mm ``MNI152NLin6Asym`` volumetric dseg atlases.
+
+    Looks under ``<bids_root>/atlases/*/`` for paired files matching::
+
+        <Atlas>_MNI152NLin6Asym_2mm.nii.gz
+        <Atlas>_labels.tsv
+
+    Returns ``{atlas_name: (dseg_nifti_path, labels_tsv_path)}``.  Returns an
+    empty dict when ``<bids_root>/atlases`` does not exist.
+    """
+    atlases_root = Path(bids_root) / "atlases"
+    if not atlases_root.is_dir():
+        return {}
+    suffix = f"_{XCPD_SPACE}_2mm.nii.gz"
+    found: dict[str, tuple[Path, Path]] = {}
+    for dseg_path in sorted(atlases_root.glob(f"*/*{suffix}")):
+        if not dseg_path.is_file():
+            continue
+        atlas_name = dseg_path.name[: -len(suffix)]
+        if not atlas_name:
+            continue
+        labels_path = dseg_path.parent / f"{atlas_name}_labels.tsv"
+        if labels_path.is_file():
+            found[atlas_name] = (dseg_path, labels_path)
+    return found
+
+
 def discover_atlas_ids(
     bids_root: Path,
     pipeline: str = "fc",
     *,
     discovery: "XcpdDiscovery | None" = None,
+    include_custom_volumetric: bool = False,
 ) -> list[str]:
     """Atlas IDs actually present in XCP-D outputs for *pipeline*.
 
@@ -304,12 +335,24 @@ def discover_atlas_ids(
     exist: it never falls back to a hardcoded atlas list, because that would
     claim outputs that are not on disk.
 
+    When ``include_custom_volumetric=True`` and at least one session in
+    *pipeline* provides unsmoothed ``denoised_bold`` in ``MNI152NLin6Asym``,
+    staged volumetric atlases from :func:`discover_custom_volumetric_atlases`
+    (such as ``Shen268``) are merged into the returned list.
+
     Ambiguous duplicates still raise :class:`AmbiguousXcpdAtlasOutputError`;
     the fail-loud behaviour is not relaxed here.
     """
-    disc = discovery or XcpdDiscovery(Path(bids_root), pipeline=pipeline)
+    root = Path(bids_root)
+    disc = discovery or XcpdDiscovery(root, pipeline=pipeline)
     found: set[str] = set()
+    has_denoised_bold = False
     for sub in disc.list_subjects(pipeline):
         for ses in disc.list_sessions(sub, pipeline):
-            found.update(disc.get(sub, ses, pipeline).list_atlases())
+            out = disc.get(sub, ses, pipeline)
+            found.update(out.list_atlases())
+            if include_custom_volumetric and out.denoised_bold is not None:
+                has_denoised_bold = True
+    if include_custom_volumetric and has_denoised_bold:
+        found.update(discover_custom_volumetric_atlases(root).keys())
     return sorted(found)

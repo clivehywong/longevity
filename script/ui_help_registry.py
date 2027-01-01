@@ -597,6 +597,7 @@ RISK_PATTERNS: dict[str, tuple[str, ...]] = {
         # phrase, so that control keeps its existing classification (verified
         # by the registry check).
         r"(?<![\w-])run locally\b",
+        r"^start local\b",
         # --- HPC resource discovery registration -------------------------
         # The Settings "Discover Partitions" button performs a read-only remote
         # scheduler query, so it is an external side effect. Deliberately
@@ -742,6 +743,7 @@ KEY_RULES: tuple[tuple[str, str], ...] = (
     # control whose evidence merely mentions the phrase.
     (r"^replace an existing run\b", "destructive.replace_existing_run"),
     (r"^run locally\b", "side_effect.run_local_voxel_model"),
+    (r"^start local\b", "side_effect.run_local_analysis"),
     # Panel-close must win over the "uncommit" keyword in its label.
     (r"\bclose\b.*\bpanel\b", "control.close_panel"),
     # --- destructive, most specific first ----------------------------------
@@ -1217,10 +1219,13 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
         "documentation_key": "page.analysis",
     },
     "custom/fmri-analysis/subject-level/submit-network-connectivity": {
-        "purpose": "Build, preview and submit network connectivity jobs.",
-        "inputs": ["XCP-D outputs", "atlas selection", "HPC configuration"],
-        "outputs": ["command preview", "scheduler jobs"],
-        "side_effects": ["submits scheduler jobs"],
+        "purpose": "Build, preview and run network connectivity jobs locally or on the cluster.",
+        "inputs": ["XCP-D outputs", "staged volumetric atlases", "atlas selection", "HPC configuration"],
+        "outputs": ["command preview", "local connectivity matrices", "scheduler jobs"],
+        "side_effects": [
+            "runs local network connectivity computation",
+            "submits scheduler jobs",
+        ],
         "documentation_key": "page.analysis",
     },
     "custom/fmri-analysis/subject-level/effective-connectivity": {
@@ -1239,10 +1244,11 @@ PAGE_METADATA: dict[str, dict[str, Any]] = {
     },
     # --- fMRI group level -------------------------------------------------
     "custom/fmri-analysis/group-level/submit-group-statistics": {
-        "purpose": "Build, validate, submit and retrieve group statistics.",
-        "inputs": ["subject-level outputs", "design matrices", "HPC configuration"],
-        "outputs": ["command preview", "scheduler jobs", "downloaded results"],
+        "purpose": "Build, validate, run locally or submit, and retrieve group statistics.",
+        "inputs": ["subject-level outputs", "design matrices", "participant covariates", "HPC configuration"],
+        "outputs": ["command preview", "local group statistics", "scheduler jobs", "downloaded results"],
         "side_effects": [
+            "runs local group statistics",
             "submits scheduler jobs",
             "removes remote files",
             "downloads results",

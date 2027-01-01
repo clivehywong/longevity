@@ -144,6 +144,55 @@ class LocalConnectivityRunner:
             cmd.append("--force")
         return cmd
 
+    @staticmethod
+    def plan_network(
+        subjects_sessions: Dict[str, List[str]],
+        atlases: Sequence[str],
+        measures: Sequence[str],
+        bids_root: str,
+        out_root: str,
+        pipeline: str = "fc",
+        tr: float = 0.8,
+        force: bool = False,
+    ) -> List[Dict[str, Any]]:
+        """Build a flat list of (subject, session) work items for network connectivity."""
+        items: List[Dict[str, Any]] = []
+        for sub, sessions in subjects_sessions.items():
+            for ses in sessions:
+                items.append({
+                    "subject": sub,
+                    "session": ses,
+                    "atlases": list(atlases),
+                    "measures": list(measures),
+                    "bids_root": bids_root,
+                    "out_root": out_root,
+                    "pipeline": pipeline,
+                    "tr": tr,
+                    "force": force,
+                    "status": "pending",
+                    "duration_sec": None,
+                    "error": None,
+                })
+        return items
+
+    @staticmethod
+    def build_network_command(item: Dict[str, Any]) -> List[str]:
+        cmd = [
+            sys.executable, str(NETWORK_SCRIPT),
+            "--bids-root", str(item["bids_root"]),
+            "--subject", item["subject"],
+            "--session", item["session"],
+            "--pipeline", item["pipeline"],
+            "--measures", ",".join(item["measures"]),
+            "--out-root", item["out_root"],
+            "--tr", str(item["tr"]),
+        ]
+        for atlas in item["atlases"]:
+            cmd.extend(["--atlas", atlas])
+        if item.get("force"):
+            cmd.append("--force")
+        return cmd
+
     # ---- execution ------------------------------------------------------- #
 
     def start_run(
@@ -195,6 +244,8 @@ class LocalConnectivityRunner:
 
         if state["analysis"] == "seed_connectivity":
             cmd = self.build_seed_command(item)
+        elif state["analysis"] == "network_connectivity":
+            cmd = self.build_network_command(item)
         else:
             raise ValueError(f"Unsupported analysis: {state['analysis']}")
 

@@ -29,6 +29,13 @@ from utils.seed_catalog import SeedCatalog, Seed
 from utils.seed_viz import make_seed_preview_png, cli_token_to_seed_dir_name
 from utils.group_stats_design import MixedDesignBuilder
 from utils.group_stats_validation import SubjectDataValidator
+from utils.group_covariates import (
+    COVARIATE_LABELS as _COVARIATE_LABELS,
+    SUPPORTED_COVARIATES as _SUPPORTED_COVARIATES,
+    build_delta_ancova_design as _build_delta_ancova_design,
+    canonical_covariate_slug as _canonical_covariate_slug,
+    parse_covariates as _parse_covariates,
+)
 from utils.group_matrix_results import (
     SUPPORTED_CONTRASTS as _MATRIX_SUPPORTED_CONTRASTS,
     canonical_run_relpath as _canonical_matrix_run_relpath,
@@ -53,11 +60,26 @@ def _default_participants_path(bids_root: str) -> str:
 
 
 def _read_subject_table(csv_path: str) -> Any:
+    import csv as _csv
     import pandas as pd
 
     path = Path(csv_path)
     sep = "\t" if path.suffix.lower() == ".tsv" else ","
-    df = pd.read_csv(path, sep=sep)
+    with path.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+        header = next(_csv.reader(fh, delimiter=sep), [])
+    safe_cols = {
+        "row_index",
+        "subject",
+        "subject_id",
+        "participant_id",
+        "session",
+        "group",
+        "age",
+        "gender",
+        "sex",
+    }
+    usecols = [c for c in header if c.strip().lower() in safe_cols]
+    df = pd.read_csv(path, sep=sep, usecols=usecols) if usecols else pd.DataFrame()
 
     if "subject_id" in df.columns and "participant_id" not in df.columns:
         df = df.rename(columns={"subject_id": "participant_id"})
@@ -90,12 +112,15 @@ def _scan_seed_ids(bids_root: str, pipeline: str) -> list[str]:
 
 @st.cache_data(ttl=60, show_spinner=False)
 def _discover_atlas_ids(bids_root: str, pipeline: str) -> list[str]:
-    """Atlas IDs actually present in XCP-D outputs for *pipeline*.
+    """Atlas IDs available for *pipeline*.
 
-    Empty when no outputs exist; no hardcoded atlas list is substituted, so the
-    page never offers an atlas that has no data behind it.
+    Includes XCP-D ``mean_timeseries`` atlases plus staged 2 mm
+    ``MNI152NLin6Asym`` volumetric atlases (e.g., ``Shen268``) when denoised
+    BOLD outputs exist.  Empty when nothing is on disk.
     """
-    return discover_atlas_ids(Path(bids_root), pipeline)
+    return discover_atlas_ids(
+        Path(bids_root), pipeline, include_custom_volumetric=True
+    )
 
 
 def _read_group_csv_columns(csv_path: str) -> list[str]:
@@ -215,7 +240,16 @@ def _build_subject_selection_df(validation_df: pd.DataFrame, fd_cutoff: float = 
     return pd.DataFrame(rows)
 
 
-def _preview_design(control: list[str], walking: list[str]) -> None:
+def _preview_design(
+    control: list[str],
+    walking: list[str],
+    *,
+    is_delta: bool = False,
+    covariates: list[str] | tuple[str, ...] = (),
+    bids_root: str | None = None,
+    pipeline: str = "fc",
+    participants_tsv: str | None = None,
+) -> None:
     """Display design matrix preview for the given subject lists."""
     if not control and not walking:
         st.warning("No subjects selected.")
@@ -225,6 +259,41 @@ def _preview_design(control: list[str], walking: list[str]) -> None:
         return
     if not walking:
         st.error("No walking subjects selected.")
+        return
+    if is_delta:
+        all_subs = sorted(walking) + sorted(control)
+        all_grps = ["walking"] * len(walking) + ["control"] * len(control)
+        design = _build_delta_ancova_design(
+            subjects=all_subs,
+            groups=all_grps,
+            covariates=covariates,
+            bids_root=Path(bids_root or "."),
+            pipeline=pipeline,
+            participants_tsv=Path(participants_tsv) if participants_tsv else None,
+            two_group=True,
+        )
+        cov_txt = ", ".join(design.covariates) if design.covariates else "none (unadjusted)"
+        st.info(
+            f"**Delta ANCOVA Design Matrix:** shape {design.design_matrix.shape}, "
+            f"rank {int(np.linalg.matrix_rank(design.design_matrix))}, "
+            f"residual df = {design.residual_df}  \n"
+            f"Subjects: {design.n_walking} walking, {design.n_control} control · "
+            f"Covariates (demeaned): {cov_txt}  \n"
+            f"Contrasts: #1 Walking > Control `[1, -1, ...]` · #2 Control > Walking `[-1, 1, ...]`"
+        )
+        if design.excluded_missing_covariates:
+            st.warning(
+                f"{len(design.excluded_missing_covariates)} subject(s) excluded for missing covariate(s): "
+                + ", ".join(
+                    f"{row['subject_id']} ({'/'.join(row['missing'])})"
+                    for row in design.excluded_missing_covariates
+                )
+            )
+        with st.expander("View sample rows (first 6)"):
+            st.dataframe(
+                pd.DataFrame(design.design_matrix[:6], columns=design.design_columns),
+                use_container_width=True,
+            )
         return
     builder = MixedDesignBuilder.from_paired_two_group(control, walking)
     design_mat, _, _, _ = builder.build()
@@ -501,13 +570,35 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
         )
         st.session_state[f"{STATE_PREFIX}mixed_correction"] = correction
 
+    mixed_covariates: list[str] = []
     if correction == "Delta":
         st.info(
             "⚡ **Delta (Post−Pre)** approach selected.  \n"
-            "Computes δᵢ = z_ses02 − z_ses01 per subject, then runs a two-sample t-test "
+            "Computes δᵢ = z_ses02 − z_ses01 per subject, then runs a two-sample t-test / ANCOVA "
             "(walking vs control) with FSL randomise + TFCE.  \n"
             "This **IS** the Group×Time interaction, and is ~20× faster than the full mixed ANOVA."
         )
+        _valid_mixed_cov_default = [
+            c for c in (st.session_state.get(f"{STATE_PREFIX}mixed_covariates") or [])
+            if c in _SUPPORTED_COVARIATES
+        ]
+        mixed_covariates = st.multiselect(
+            "Covariates (optional ANCOVA adjustment)",
+            options=list(_SUPPORTED_COVARIATES),
+            default=_valid_mixed_cov_default,
+            format_func=lambda c: _COVARIATE_LABELS.get(c, c),
+            key=f"{STATE_PREFIX}mixed_covariates_widget",
+            help=ui_help.resolve_tooltip("control.set_analysis_option"),
+        )
+        st.session_state[f"{STATE_PREFIX}mixed_covariates"] = mixed_covariates
+        if mixed_covariates:
+            _slug = _canonical_covariate_slug(mixed_covariates)
+            st.caption(
+                f"Demeaned nuisance covariates: `{', '.join(sorted(mixed_covariates))}` · "
+                f"Output folder: `delta_{_slug}/` (preserves unadjusted `delta/`)."
+            )
+    else:
+        st.session_state[f"{STATE_PREFIX}mixed_covariates"] = []
 
     with col1:
         if correction == "Parametric":
@@ -680,7 +771,18 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                         included = sel_df_cur[sel_df_cur["include"]]
                         control = sorted(included[included["group"] == "control"]["subject"].tolist())
                         walking = sorted(included[included["group"] == "walking"]["subject"].tolist())
-                        _preview_design(control, walking)
+                        _preview_design(
+                            control,
+                            walking,
+                            is_delta=(correction == "Delta"),
+                            covariates=mixed_covariates,
+                            bids_root=str(bids_root),
+                            pipeline=pipeline,
+                            participants_tsv=st.session_state.get(
+                                f"{STATE_PREFIX}mixed_canonical_csv",
+                                _default_participants_path(str(bids_root)),
+                            ),
+                        )
                     except Exception as e:
                         st.error(f"Preview failed: {e}")
 
@@ -870,6 +972,12 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
         except Exception:
             pass
     effective_preview_n_perm = 100 if (use_test_perms and execution == "Local") else n_perm
+    delta_model_subdir = (
+        f"delta_{_canonical_covariate_slug(mixed_covariates)}"
+        if mixed_covariates
+        else "delta"
+    )
+    delta_cov_csv = ",".join(sorted(set(mixed_covariates))) if mixed_covariates else ""
     if correction == "Delta":
         if map_type == "Seed FC" and seed_input_ref:
             preview_cmd = _build_delta_cmd(
@@ -883,12 +991,14 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 mask=mask_input or None,
                 execution=execution,
                 hpc_remote_base=_hpc_remote_base,
+                covariates=delta_cov_csv,
+                participants_tsv=canonical_csv_preview,
             )
             extra_seeds = f" (+{len(seed_inputs)-1} more)" if len(seed_inputs) > 1 else ""
             with st.expander(f"📋 Script preview — Delta (first seed{extra_seeds})", expanded=False):
                 st.code(preview_cmd, language="bash")
                 delta_out = (
-                    expected_output / "delta" if expected_output else None
+                    expected_output / delta_model_subdir if expected_output else None
                 )
                 st.caption(
                     f"Output directory: `{delta_out}`  \n"
@@ -906,11 +1016,13 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                 mask=mask_input or None,
                 execution=execution,
                 hpc_remote_base=_hpc_remote_base,
+                covariates=delta_cov_csv,
+                participants_tsv=canonical_csv_preview,
             )
             with st.expander(f"📋 Script preview — Delta ({map_type})", expanded=False):
                 st.code(preview_cmd, language="bash")
                 st.caption(
-                    f"Output directory: `{expected_output / 'delta' if expected_output else '(unknown)'}`  \n"
+                    f"Output directory: `{expected_output / delta_model_subdir if expected_output else '(unknown)'}`  \n"
                     + (f"HPC remote base: `{_hpc_remote_base}`" if _hpc_remote_base else "Local execution")
                 )
     elif map_type == "Seed FC" and seed_input_ref:
@@ -1023,6 +1135,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                                                 pipeline=pipeline, measure=measure,
                                                 canonical_csv=effective_csv,
                                                 n_perm=effective_n_perm, mask=mask_input or None,
+                                                covariates=delta_cov_csv,
+                                                participants_tsv=canonical_csv,
                                             )
                                         else:
                                             _submit_delta_hpc(
@@ -1030,6 +1144,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                                                 pipeline=pipeline, measure=measure,
                                                 canonical_csv=effective_csv, n_perm=n_perm,
                                                 mask=mask_input or None,
+                                                covariates=delta_cov_csv,
+                                                participants_tsv=canonical_csv,
                                                 _tsv_already_synced=(i > 0),
                                             )
                                         results.append((seed_token, "✅"))
@@ -1055,6 +1171,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                                             pipeline=pipeline, measure=measure,
                                             canonical_csv=effective_csv,
                                             n_perm=effective_n_perm, mask=mask_input or None,
+                                            covariates=delta_cov_csv,
+                                            participants_tsv=canonical_csv,
                                         )
                                     else:
                                         _submit_delta_hpc(
@@ -1062,6 +1180,8 @@ def _render_mixed_design_section(config: dict, bids_root: str) -> None:
                                             pipeline=pipeline, measure=measure,
                                             canonical_csv=effective_csv, n_perm=n_perm,
                                             mask=mask_input or None,
+                                            covariates=delta_cov_csv,
+                                            participants_tsv=canonical_csv,
                                         )
                                     st.success(f"✅ {map_type} delta analysis submitted!")
                                 except Exception as e:
@@ -1489,6 +1609,8 @@ def _build_delta_cmd(
     mask: str | None,
     execution: str,
     hpc_remote_base: str | None = None,
+    covariates: str = "",
+    participants_tsv: str | None = None,
 ) -> str:
     """Build delta analysis command string for script preview."""
     effective_bids = hpc_remote_base if execution == "HPC" and hpc_remote_base else str(bids_root)
@@ -1503,21 +1625,32 @@ def _build_delta_cmd(
         else mask
     )
 
+    import shlex as _shlex
+
     parts = [
         "python neuconn_app/scripts/group_delta_stats.py",
-        f"  --bids-root {effective_bids}",
-        f"  --pipeline {pipeline}",
+        f"  --bids-root {_shlex.quote(effective_bids)}",
+        f"  --pipeline {_shlex.quote(pipeline)}",
         f"  --n-perms {n_perm}",
-        f"  --correction TFCE",
-        f"  --canonical-csv {effective_csv}",
+        "  --correction TFCE",
+        f"  --canonical-csv {_shlex.quote(effective_csv)}",
     ]
     if seed is not None:
-        parts.insert(2, f"  --seed {seed}")
-        parts.insert(3, f"  --measure {measure}")
+        parts.insert(2, f"  --seed {_shlex.quote(seed)}")
+        parts.insert(3, f"  --measure {_shlex.quote(measure)}")
     elif stat_map is not None:
-        parts.insert(2, f"  --stat-map {stat_map}")
+        parts.insert(2, f"  --stat-map {_shlex.quote(stat_map)}")
     if effective_mask:
-        parts.append(f"  --mask {effective_mask}")
+        parts.append(f"  --mask {_shlex.quote(effective_mask)}")
+    if covariates:
+        parts.append(f"  --covariates {_shlex.quote(covariates)}")
+    if participants_tsv:
+        eff_demo = (
+            participants_tsv.replace(str(bids_root), hpc_remote_base, 1)
+            if execution == "HPC" and hpc_remote_base and participants_tsv.startswith(str(bids_root))
+            else participants_tsv
+        )
+        parts.append(f"  --participants-tsv {_shlex.quote(eff_demo)}")
     return " \\\n".join(parts)
 
 
@@ -1530,6 +1663,8 @@ def _submit_delta_local(
     canonical_csv: str,
     n_perm: int,
     mask: str | None = None,
+    covariates: str = "",
+    participants_tsv: str | None = None,
 ) -> None:
     """Submit delta (Post−Pre) analysis locally."""
     _this_dir = Path(__file__).resolve().parent
@@ -1537,7 +1672,7 @@ def _submit_delta_local(
 
     script = str(_app_dir / "scripts" / "group_delta_stats.py")
     cmd = [
-        "python", script,
+        sys.executable, script,
         "--bids-root", str(bids_root),
         "--pipeline", pipeline,
         "--n-perms", str(n_perm),
@@ -1550,7 +1685,13 @@ def _submit_delta_local(
         cmd.extend(["--stat-map", stat_map])
     if mask:
         cmd.extend(["--mask", mask])
+    if covariates:
+        cmd.extend(["--covariates", covariates])
+    if participants_tsv:
+        cmd.extend(["--participants-tsv", participants_tsv])
 
+    cov_slug = _canonical_covariate_slug(covariates) if covariates else ""
+    model_subdir = f"delta_{cov_slug}" if cov_slug else "delta"
     st.code(" ".join(cmd), language="bash")
     with st.spinner("Running delta analysis… (typically <30 minutes)"):
         try:
@@ -1558,7 +1699,7 @@ def _submit_delta_local(
             if result.returncode == 0:
                 st.success("✅ Delta analysis completed!")
                 label = seed or stat_map or ""
-                st.info(f"Results saved to delta/ subdirectory for: `{label}`")
+                st.info(f"Results saved to `{model_subdir}/` subdirectory for: `{label}`")
             else:
                 st.error(f"Analysis failed (exit {result.returncode}):\n```\n{result.stderr[-2000:]}\n```")
         except subprocess.TimeoutExpired:
@@ -1577,6 +1718,8 @@ def _submit_delta_hpc(
     canonical_csv: str,
     n_perm: int,
     mask: str | None = None,
+    covariates: str = "",
+    participants_tsv: str | None = None,
     _tsv_already_synced: bool = False,
 ) -> None:
     """Submit delta (Post−Pre) analysis to HPC via ConnectivityWorkflowManager."""
@@ -1591,22 +1734,45 @@ def _submit_delta_hpc(
 
     remote_mask = _remap(mask)
     remote_csv = _remap(canonical_csv)
+    remote_demo = _remap(participants_tsv)
     remote_log_dir = f"{remote_bids_root}/logs"
+    remote_tsv_dir = f"{remote_bids_root}/tmp/group_stats_subsets"
 
-    # Rsync filtered canonical TSV to HPC
+    # Rsync filtered canonical TSV (and any custom participants TSV outside bids/) to HPC
     if not _tsv_already_synced and canonical_csv and Path(canonical_csv).exists():
-        remote_tsv_dir = f"{remote_bids_root}/tmp/group_stats_subsets"
+        if not str(canonical_csv).startswith(str(bids_root)):
+            remote_csv = f"{remote_tsv_dir}/{Path(canonical_csv).name}"
         try:
             result = subprocess.run(
                 ["rsync", "-a", "--mkpath", canonical_csv,
                  "-e", f"ssh -p {hpc_cfg.port or 22}",
                  f"{hpc_cfg.user}@{hpc_cfg.host}:{remote_tsv_dir}/"],
-                capture_output=True, timeout=30,
+                capture_output=True, text=True, timeout=30,
             )
             if result.returncode != 0:
-                st.warning(f"⚠️ Could not rsync subset TSV to HPC: {result.stderr[:200]}")
+                st.error(f"❌ Could not rsync subset TSV to HPC (aborting submit): {result.stderr[:200]}")
+                return
         except Exception as _e:
-            st.warning(f"⚠️ rsync failed: {_e}")
+            st.error(f"❌ rsync of subset TSV failed (aborting submit): {_e}")
+            return
+    default_demo = str(Path(bids_root) / "bids" / "participants.tsv")
+    if participants_tsv and participants_tsv == canonical_csv and not str(participants_tsv).startswith(str(bids_root)):
+        remote_demo = remote_csv
+    elif participants_tsv and participants_tsv != canonical_csv and participants_tsv != default_demo and Path(participants_tsv).exists():
+        remote_demo = f"{remote_tsv_dir}/{Path(participants_tsv).name}"
+        try:
+            res_d = subprocess.run(
+                ["rsync", "-a", "--mkpath", participants_tsv,
+                 "-e", f"ssh -p {hpc_cfg.port or 22}",
+                 f"{hpc_cfg.user}@{hpc_cfg.host}:{remote_tsv_dir}/"],
+                capture_output=True, text=True, timeout=30,
+            )
+            if res_d.returncode != 0:
+                st.error(f"❌ Could not rsync participants TSV to HPC (aborting submit): {res_d.stderr[:200]}")
+                return
+        except Exception as _e:
+            st.error(f"❌ rsync of participants TSV failed (aborting submit): {_e}")
+            return
 
     manager = ConnectivityWorkflowManager(config)
     opts: dict = {
@@ -1628,6 +1794,10 @@ def _submit_delta_hpc(
         opts["stat_map"] = stat_map
     if remote_mask:
         opts["mask_path"] = remote_mask
+    if covariates:
+        opts["covariates"] = covariates
+    if remote_demo:
+        opts["participants_tsv"] = remote_demo
 
     label = seed or stat_map or "delta"
     with st.spinner(f"Submitting delta analysis to HPC: {label}…"):
@@ -2354,9 +2524,6 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 )
         st.session_state[f"{STATE_PREFIX}matrix_measure"] = matrix_measure
 
-        # The group_matrix_stats.py backend only implements the paired
-        # within-subject contrast for matrix inputs, so the matrix branch
-        # offers exactly that.  The voxel branch is unchanged.
         matrix_contrast_opts = list(_MATRIX_SUPPORTED_CONTRASTS)
         stored_mat_contrast = st.session_state.get(f"{STATE_PREFIX}mat_contrast")
         mat_contrast = st.selectbox(
@@ -2367,10 +2534,43 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 if stored_mat_contrast in matrix_contrast_opts
                 else 0
             ),
+            format_func=lambda c: (
+                "Post−Pre: Walking − Control (Group×Time ANCOVA)"
+                if c == "walking_minus_control_delta"
+                else "Post−Pre: ses-02 − ses-01 (paired within-subject)"
+            ),
             key=f"{STATE_PREFIX}mat_contrast_widget",
             help=ui_help.resolve_tooltip("control.select_subject_session"),
-)
+        )
         st.session_state[f"{STATE_PREFIX}mat_contrast"] = mat_contrast
+
+        _valid_mat_cov_default = [
+            c for c in (st.session_state.get(f"{STATE_PREFIX}mat_covariates") or [])
+            if c in _SUPPORTED_COVARIATES
+        ]
+        mat_covariates = st.multiselect(
+            "Covariates (optional ANCOVA adjustment)",
+            options=list(_SUPPORTED_COVARIATES),
+            default=_valid_mat_cov_default,
+            format_func=lambda c: _COVARIATE_LABELS.get(c, c),
+            key=f"{STATE_PREFIX}mat_covariates_widget",
+            help=ui_help.resolve_tooltip("control.set_analysis_option"),
+        )
+        st.session_state[f"{STATE_PREFIX}mat_covariates"] = mat_covariates
+        mat_cov_tuple = _parse_covariates(mat_covariates)
+        mat_cov_csv = ",".join(mat_cov_tuple)
+
+        mat_execution = st.radio(
+            "Execution location",
+            ["Local", "HPC"],
+            index=["Local", "HPC"].index(
+                st.session_state.get(f"{STATE_PREFIX}mat_execution", "Local")
+            ),
+            horizontal=True,
+            key=f"{STATE_PREFIX}mat_execution_widget",
+            help=ui_help.resolve_tooltip("control.select_execution_target"),
+        )
+        st.session_state[f"{STATE_PREFIX}mat_execution"] = mat_execution
 
         mat_method = st.selectbox(
             "Statistical method",
@@ -2436,6 +2636,9 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             group_opts["seed_id"] = seed_id_val
         if threshold_val is not None:
             group_opts["threshold"] = threshold_val
+        if mat_cov_csv:
+            group_opts["covariates"] = mat_cov_csv
+            group_opts["participants_tsv"] = group_csv
 
         # Network matrix runs ALWAYS land in the canonical run directory beneath
         # the project, regardless of the generic "Output root" value, so the
@@ -2450,6 +2653,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                     matrix_measure,
                     mat_contrast,
                     mat_method,
+                    covariates=mat_cov_tuple,
                 )
             except ValueError as exc:
                 st.error(f"Cannot resolve the canonical matrix output directory: {exc}")
@@ -2493,9 +2697,46 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
             st.warning("⚠️ No matrix files found. Verify subject-level outputs exist.")
 
     # --- Command preview ---
+    _is_local_matrix = (
+        kind != "Voxel"
+        and st.session_state.get(f"{STATE_PREFIX}mat_execution", "Local") == "Local"
+    )
+
+    def _build_local_matrix_argv() -> list[str]:
+        script_path = Path(__file__).resolve().parents[2] / "script" / "group_matrix_stats.py"
+        argv = [
+            sys.executable,
+            str(script_path),
+            "--bids-root", str(bids_root),
+            "--pipeline", pipeline,
+            "--kind", group_opts["matrix_kind"],
+            "--measure", group_opts["measure"],
+            "--contrast", group_opts["contrast"],
+            "--method", group_opts["method"],
+            "--n-permutations", str(group_opts["n_permutations"]),
+            "--alpha", str(group_opts["alpha"]),
+            "--group-csv", str(group_opts["group_csv"]),
+            "--out", str(group_opts["out"]),
+        ]
+        if group_opts.get("atlas"):
+            argv.extend(["--atlas", str(group_opts["atlas"])])
+        if group_opts.get("seed_id"):
+            argv.extend(["--seed-id", str(group_opts["seed_id"])])
+        if group_opts.get("threshold") is not None:
+            argv.extend(["--threshold", str(group_opts["threshold"])])
+        if group_opts.get("covariates"):
+            argv.extend(["--covariates", str(group_opts["covariates"])])
+        if group_opts.get("participants_tsv"):
+            argv.extend(["--participants-tsv", str(group_opts["participants_tsv"])])
+        return argv
+
     if st.button("🔍 Build command preview", key=f"{STATE_PREFIX}preview_btn", help=ui_help.resolve_tooltip("control.preview")):
         try:
-            cmd = manager.build_group_level_command(group_opts)
+            if _is_local_matrix:
+                import shlex as _shlex
+                cmd = " ".join(_shlex.quote(x) for x in _build_local_matrix_argv())
+            else:
+                cmd = manager.build_group_level_command(group_opts)
             st.session_state[f"{STATE_PREFIX}last_command"] = cmd
         except Exception as exc:
             st.error(f"Command build failed: {exc}")
@@ -2507,9 +2748,13 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
     col_dry, col_sub = st.columns(2)
     with col_dry:
         if st.button("🏃 Dry-run", key=f"{STATE_PREFIX}dryrun_btn", help=ui_help.resolve_tooltip("control.preview")):
-            dry_opts = dict(group_opts, dry_run=True)
             try:
-                cmd = manager.build_group_level_command(dry_opts)
+                if _is_local_matrix:
+                    import shlex as _shlex
+                    cmd = " ".join(_shlex.quote(x) for x in _build_local_matrix_argv())
+                else:
+                    dry_opts = dict(group_opts, dry_run=True)
+                    cmd = manager.build_group_level_command(dry_opts)
                 st.session_state[f"{STATE_PREFIX}last_command"] = cmd
                 st.success("Dry-run command built (not submitted).")
                 st.code(cmd, language="bash")
@@ -2517,10 +2762,78 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 st.error(f"Dry-run failed: {exc}")
 
     with col_sub:
-        st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
-        if st.button("🚀 Submit", key=f"{STATE_PREFIX}submit_btn", type="primary", help=ui_help.resolve_tooltip("side_effect.submit_hpc_job")):
+        if _is_local_matrix:
+            st.caption(ui_help.inline_guidance("side_effect.run_local_analysis"))
+            clicked_local_mat = st.button(
+                "Start local matrix analysis",
+                key=f"{STATE_PREFIX}mat_run_local_btn",
+                type="primary",
+                help=ui_help.resolve_tooltip("side_effect.run_local_analysis"),
+            )
+            clicked_hpc_submit = False
+        else:
+            st.caption(ui_help.inline_guidance("side_effect.submit_hpc_job"))
+            clicked_hpc_submit = st.button(
+                "🚀 Submit",
+                key=f"{STATE_PREFIX}submit_btn",
+                type="primary",
+                help=ui_help.resolve_tooltip("side_effect.submit_hpc_job"),
+            )
+            clicked_local_mat = False
+
+        if clicked_local_mat:
+            import json as _json
+            argv = _build_local_matrix_argv()
+            with st.spinner("Running group matrix statistics locally…"):
+                try:
+                    proc = subprocess.run(argv, capture_output=True, text=True, timeout=3600)
+                except Exception as exc:
+                    st.error(f"Local execution failed: {exc}")
+                else:
+                    if proc.returncode != 0:
+                        st.error(
+                            f"Group matrix stats failed (exit {proc.returncode}):\n```\n"
+                            f"{(proc.stderr or proc.stdout)[-2000:]}\n```"
+                        )
+                    else:
+                        out_path = Path(group_opts["out"])
+                        if not out_path.is_absolute():
+                            out_path = Path(str(bids_root)) / out_path
+                        report_file = out_path / "report.json"
+                        st.success(f"✅ Matrix group analysis completed! Output: `{group_opts['out']}`")
+                        if report_file.is_file():
+                            rpt = _json.loads(report_file.read_text(encoding="utf-8"))
+                            m1, m2, m3, m4 = st.columns(4)
+                            m1.metric("Subjects", rpt.get("n_subjects", "—"))
+                            m2.metric("Residual df", rpt.get("df", "—"))
+                            m3.metric("Significant edges", rpt.get("n_significant", "—"))
+                            m4.metric("Runtime (s)", rpt.get("runtime_s", "—"))
+        elif clicked_hpc_submit:
             try:
-                sub_obj = manager.submit("group_stats", group_opts, [], dry_run=False)
+                hpc_opts = dict(group_opts)
+                if kind != "Voxel":
+                    from utils.hpc import HPCConfig as _HPCCfgMat
+                    hpc_cfg_mat = _HPCCfgMat.from_config(config)
+                    remote_base = hpc_cfg_mat.remote_base
+                    if remote_base:
+                        hpc_opts["bids_root"] = remote_base
+                        local_root_str = str(bids_root)
+                        for pkey in ("group_csv", "participants_tsv"):
+                            pval = hpc_opts.get(pkey)
+                            if pval and str(pval).startswith(local_root_str):
+                                hpc_opts[pkey] = str(pval).replace(local_root_str, remote_base, 1)
+                            elif pval and Path(str(pval)).is_absolute() and Path(str(pval)).is_file():
+                                remote_tsv_dir = f"{remote_base}/tmp/group_stats_subsets"
+                                subprocess.run(
+                                    [
+                                        "rsync", "-a", "--mkpath", str(pval),
+                                        "-e", f"ssh -p {hpc_cfg_mat.port or 22}",
+                                        f"{hpc_cfg_mat.user}@{hpc_cfg_mat.host}:{remote_tsv_dir}/",
+                                    ],
+                                    capture_output=True, text=True, timeout=30, check=True,
+                                )
+                                hpc_opts[pkey] = f"{remote_tsv_dir}/{Path(str(pval)).name}"
+                sub_obj = manager.submit("group_stats", hpc_opts, [], dry_run=False)
                 job_id = sub_obj.job_id if sub_obj else "unknown"
                 st.success(f"✅ Submitted! Job ID: **{job_id}**")
                 if st.button("📡 Track on HPC monitor", key=f"{STATE_PREFIX}track_btn", help=ui_help.resolve_tooltip("control.track_job")):
