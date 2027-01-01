@@ -184,7 +184,7 @@ def render() -> None:
     st.subheader("⚙️ Execution target")
     run_target = st.radio(
         "Run on",
-        ["Local (serial, this workstation)", "HPC (SLURM batch)"],
+        ["HPC (SLURM batch)", "Local (serial, this workstation)"],
         horizontal=True,
         key=f"{STATE_PREFIX}run_target_widget",
         help=ui_help.resolve_tooltip("control.select_view"),
