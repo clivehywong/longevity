@@ -635,3 +635,61 @@ def test_rendered_slurm_bootstrap_survives_unbound_profile_and_enforces_strict_m
         res_miss = subprocess.run(["bash", str(p_miss)], env=env, capture_output=True, text=True)
         assert res_miss.returncode != 0, f"{name} did not fail closed for missing explicit conda_env!"
         assert "SHOULD_NOT_REACH" not in res_miss.stdout
+
+
+def test_refresh_status_aggregates_all_slurm_array_tasks(tmp_path: Path) -> None:
+    from neuconn_app.utils.connectivity_workflow import (
+        ConnectivitySubmission,
+        ConnectivityWorkflowState,
+    )
+
+    class _StubConn:
+        def __init__(self, responses: list[tuple[str, str, int]]) -> None:
+            self._responses = list(responses)
+            self.commands: list[str] = []
+
+        def execute(self, command: str, timeout: int = 30) -> tuple[str, str, int]:
+            self.commands.append(command)
+            return self._responses.pop(0)
+
+    def _run(responses: list[tuple[str, str, int]]) -> tuple[str, list[str]]:
+        conn = _StubConn(responses)
+        mgr = ConnectivityWorkflowManager(
+            {
+                "paths": {"project_root": str(tmp_path), "bids_dir": str(tmp_path / "bids")},
+                "hpc": {"remote_paths": {"base": "/remote/proj"}, "host": "example.invalid", "user": "alice"},
+            },
+            connection=conn,
+        )
+        st = ConnectivityWorkflowState()
+        st.add(
+            ConnectivitySubmission(
+                submission_id="subm-arr",
+                analysis_type="network_connectivity",
+                status="submitted",
+                submitted_at="2027-01-01T00:00:00",
+                job_id="62609",
+                subjects=["sub-901"],
+                options={"pipeline": "fc", "atlases": ["DiFuMo19"]},
+                output_dir=None,
+                execution_mode="hpc",
+            )
+        )
+        mgr.save_state(st)
+        return mgr.refresh_status("subm-arr"), conn.commands
+
+    status, cmds = _run([("COMPLETED\nRUNNING\nPENDING\n", "", 0)])
+    assert status == "running"
+    assert cmds[0] == "sacct -j 62609 -X --noheader --format=State --parsable2"
+    assert "head -n 1" not in cmds[0]
+
+    assert _run([("COMPLETED\nPENDING\n", "", 0)])[0] == "running"
+    assert _run([("PENDING\nPENDING\n", "", 0)])[0] == "submitted"
+    assert _run([("COMPLETED\nFAILED\nCOMPLETED\n", "", 0)])[0] == "failed"
+    assert _run([("COMPLETED\nCANCELLED by 1002\n", "", 0)])[0] == "cancelled"
+    assert _run([("COMPLETED\nCOMPLETED\nCOMPLETED\n", "", 0)])[0] == "completed"
+
+    fb_status, fb_cmds = _run([("", "sacct unavailable", 1), ("PENDING\nRUNNING\n", "", 0)])
+    assert fb_status == "running"
+    assert fb_cmds[1] == "squeue -h -j 62609 -o %T"
+    assert "head -n 1" not in fb_cmds[1]
