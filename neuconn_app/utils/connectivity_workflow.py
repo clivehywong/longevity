@@ -771,16 +771,16 @@ class ConnectivityWorkflowManager:
             return submission.status
 
         job_id = shlex.quote(str(submission.job_id))
-        sacct_cmd = f"sacct -j {job_id} --noheader --format=State --parsable2 | head -n 1"
+        sacct_cmd = f"sacct -j {job_id} -X --noheader --format=State --parsable2"
         stdout, _, exit_code = self._execute(sacct_cmd, timeout=30)
-        slurm_state = stdout.strip().splitlines()[0].strip() if stdout.strip() else ""
+        raw_lines = [ln.strip() for ln in stdout.splitlines() if ln.strip()]
 
-        if exit_code != 0 or not slurm_state:
-            squeue_cmd = f"squeue -h -j {job_id} -o %T | head -n 1"
+        if exit_code != 0 or not raw_lines:
+            squeue_cmd = f"squeue -h -j {job_id} -o %T"
             stdout, _, _ = self._execute(squeue_cmd, timeout=30)
-            slurm_state = stdout.strip().splitlines()[0].strip() if stdout.strip() else ""
+            raw_lines = [ln.strip() for ln in stdout.splitlines() if ln.strip()]
 
-        normalized = self._normalize_slurm_state(slurm_state)
+        normalized = self._aggregate_slurm_states(raw_lines)
         state.update_status(submission_id, normalized)
         self.save_state(state)
         return normalized
@@ -894,13 +894,30 @@ class ConnectivityWorkflowManager:
             return "completed"
         if state in {"RUNNING", "COMPLETING", "CONFIGURING", "RESIZING"}:
             return "running"
-        if state in {"PENDING", "SUSPENDED"}:
+        if state in {"PENDING", "SUSPENDED", "REQUEUED"}:
             return "submitted"
         if state in {"CANCELLED", "CANCELLED+"}:
             return "cancelled"
-        if state in {"FAILED", "TIMEOUT", "NODE_FAIL", "OUT_OF_MEMORY", "PREEMPTED", "BOOT_FAIL"}:
+        if state in {"FAILED", "TIMEOUT", "NODE_FAIL", "OUT_OF_MEMORY", "PREEMPTED", "BOOT_FAIL", "DEADLINE"}:
             return "failed"
         return "failed" if state else "submitted"
+
+    @classmethod
+    def _aggregate_slurm_states(cls, raw_lines: List[str]) -> str:
+        """Aggregate per-task SLURM states across an entire job or job array."""
+        states = [cls._normalize_slurm_state(ln) for ln in raw_lines if ln and ln.strip()]
+        if not states:
+            return "submitted"
+        if "running" in states:
+            return "running"
+        if "submitted" in states:
+            # Mid-flight throttled array: some tasks finished/failed while others wait.
+            return "running" if any(s != "submitted" for s in states) else "submitted"
+        if "failed" in states:
+            return "failed"
+        if "cancelled" in states:
+            return "cancelled"
+        return "completed"
 
     def _output_dir(self, analysis_type: AnalysisType, options: Dict) -> Optional[str]:
         if options.get("output_dir"):
