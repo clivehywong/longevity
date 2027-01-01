@@ -2534,15 +2534,14 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                 if stored_mat_contrast in matrix_contrast_opts
                 else 0
             ),
-            format_func=lambda c: (
-                "Post−Pre: Walking − Control (Group×Time ANCOVA)"
-                if c == "walking_minus_control_delta"
-                else "Post−Pre: ses-02 − ses-01 (paired within-subject)"
-            ),
             key=f"{STATE_PREFIX}mat_contrast_widget",
             help=ui_help.resolve_tooltip("control.select_subject_session"),
         )
         st.session_state[f"{STATE_PREFIX}mat_contrast"] = mat_contrast
+        if mat_contrast == "walking_minus_control_delta":
+            st.caption("Post−Pre change: Walking − Control (Group×Time ANCOVA).")
+        else:
+            st.caption("Post−Pre change: ses-02 − ses-01 (paired within-subject).")
 
         _valid_mat_cov_default = [
             c for c in (st.session_state.get(f"{STATE_PREFIX}mat_covariates") or [])
@@ -2562,9 +2561,9 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 
         mat_execution = st.radio(
             "Execution location",
-            ["Local", "HPC"],
-            index=["Local", "HPC"].index(
-                st.session_state.get(f"{STATE_PREFIX}mat_execution", "Local")
+            ["HPC", "Local"],
+            index=["HPC", "Local"].index(
+                st.session_state.get(f"{STATE_PREFIX}mat_execution", "HPC")
             ),
             horizontal=True,
             key=f"{STATE_PREFIX}mat_execution_widget",
@@ -2699,10 +2698,12 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
     # --- Command preview ---
     _is_local_matrix = (
         kind != "Voxel"
-        and st.session_state.get(f"{STATE_PREFIX}mat_execution", "Local") == "Local"
+        and st.session_state.get(f"{STATE_PREFIX}mat_execution", "HPC") == "Local"
     )
 
     def _build_local_matrix_argv() -> list[str]:
+        manager._require_explicit_matrix_kind(group_opts)
+        manager._require_network_matrix_atlas(group_opts)
         script_path = Path(__file__).resolve().parents[2] / "script" / "group_matrix_stats.py"
         argv = [
             sys.executable,
@@ -2783,7 +2784,11 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
 
         if clicked_local_mat:
             import json as _json
-            argv = _build_local_matrix_argv()
+            try:
+                argv = _build_local_matrix_argv()
+            except Exception as exc:
+                st.error(f"Local matrix validation failed: {exc}")
+                return
             with st.spinner("Running group matrix statistics locally…"):
                 try:
                     proc = subprocess.run(argv, capture_output=True, text=True, timeout=3600)

@@ -66,7 +66,7 @@
     },
     {
       "path": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-      "sha256": "92039bf907990f6591a81feea296d289817fcc485fa369d808b560c84b3b0349"
+      "sha256": "3becb2ded7112bb3c73d79d154e5923f2dc5cc7d37a6236d2efe510a0c2372fc"
     },
     {
       "path": "neuconn_app/pages_fastsurfer/00_fastsurfer_dashboard.py",
@@ -1412,7 +1412,7 @@
     "problems": [],
     "valid": true
   },
-  "payload_sha256": "c791d024bdecbdad5d71306ade22c9115b952f8c2749747e7283c200a1e34dea",
+  "payload_sha256": "7941da6204015986e95b4ffaf200c7fee4d0c6b7e778ea82555f0e028d7e1715",
   "schema_version": "1.0.0",
   "stage": "A1"
 }

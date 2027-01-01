@@ -1214,24 +1214,6 @@
     },
     {
       "anchor": {
-        "key": "mat_run_local_btn",
-        "label": "Start local matrix analysis",
-        "line": 2767,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.run_local_analysis",
-      "control_id": "ctl_632f5055cb4979a7",
-      "required_consequence_key": "side_effect.run_local_analysis",
-      "required_documentation_key": "side_effect.run_local_analysis",
-      "required_recovery_key": "side_effect.run_local_analysis",
-      "risk_families": [
-        "external_side_effect"
-      ]
-    },
-    {
-      "anchor": {
         "key": "upload_fmriprep_",
         "label": "📤 Upload fMRIPrep to HPC",
         "line": 1093,
@@ -1792,6 +1774,24 @@
     },
     {
       "anchor": {
+        "key": "submit_btn",
+        "label": "🚀 Submit",
+        "line": 2777,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.submit_hpc_job",
+      "control_id": "ctl_84d9c4acf93dcfe6",
+      "required_consequence_key": "side_effect.submit_hpc_job",
+      "required_documentation_key": "side_effect.submit_hpc_job",
+      "required_recovery_key": "side_effect.submit_hpc_job",
+      "risk_families": [
+        "external_side_effect"
+      ]
+    },
+    {
+      "anchor": {
         "key": "cancel_",
         "label": "🚫 Cancel",
         "line": 818,
@@ -2148,24 +2148,6 @@
       "required_recovery_key": "gating.provide_decision_reason",
       "risk_families": [
         "gating"
-      ]
-    },
-    {
-      "anchor": {
-        "key": "submit_btn",
-        "label": "🚀 Submit",
-        "line": 2776,
-        "occurrence": 1,
-        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
-        "widget": "button"
-      },
-      "canonical_help_key": "side_effect.submit_hpc_job",
-      "control_id": "ctl_a0ece77d05f24f60",
-      "required_consequence_key": "side_effect.submit_hpc_job",
-      "required_documentation_key": "side_effect.submit_hpc_job",
-      "required_recovery_key": "side_effect.submit_hpc_job",
-      "risk_families": [
-        "external_side_effect"
       ]
     },
     {
@@ -3124,6 +3106,24 @@
       "required_recovery_key": "destructive.replace_existing_run",
       "risk_families": [
         "destructive"
+      ]
+    },
+    {
+      "anchor": {
+        "key": "mat_run_local_btn",
+        "label": "Start local matrix analysis",
+        "line": 2768,
+        "occurrence": 1,
+        "source": "neuconn_app/pages_connectivity_submit/04_submit_group_stats.py",
+        "widget": "button"
+      },
+      "canonical_help_key": "side_effect.run_local_analysis",
+      "control_id": "ctl_ddd3aac412860216",
+      "required_consequence_key": "side_effect.run_local_analysis",
+      "required_documentation_key": "side_effect.run_local_analysis",
+      "required_recovery_key": "side_effect.run_local_analysis",
+      "risk_families": [
+        "external_side_effect"
       ]
     },
     {
