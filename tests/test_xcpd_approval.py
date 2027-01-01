@@ -760,9 +760,6 @@ def test_a_wrong_shaped_section_stops_the_page_without_a_traceback(tmp_path):
         def __getattr__(self, name):
             return self[name]
 
-    class _Stop(Exception):
-        pass
-
     class _StubStreamlit:
         def __init__(self):
             self.session_state = _SessionState({"config": document.hydrated})
@@ -782,13 +779,16 @@ def test_a_wrong_shaped_section_stops_the_page_without_a_traceback(tmp_path):
         def error(self, text):
             self.errors.append(text)
 
-        def stop(self):
-            raise _Stop()
-
+    before = state_path.read_bytes()
     page.st = _StubStreamlit()
-    with pytest.raises(_Stop):
-        page.render()
 
+    def _forbid_refresh(*args, **kwargs):
+        raise AssertionError("refresh_xcpd_run must not be called on corrupt state")
+
+    page.refresh_xcpd_run = _forbid_refresh
+    assert page.render() is None
+
+    assert state_path.read_bytes() == before
     assert page.st.errors
     assert "could not be read" in page.st.errors[0]
     assert "Repair or remove" in page.st.errors[0]

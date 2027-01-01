@@ -1539,7 +1539,7 @@ def _render_submit_tab(config: dict, bids_root: Any) -> None:
                             res = _sp.run(cmd, capture_output=True, text=True, timeout=7200)
                             if res.returncode != 0:
                                 st.error(f"Re-upload failed: {res.stderr[-500:]}")
-                                st.stop()
+                                return
                             st.success(f"Re-uploaded {len(subjects_for_upload)} subjects.")
 
                     subjects_for_submit = sel_subjects or all_subjects

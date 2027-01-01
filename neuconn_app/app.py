@@ -134,7 +134,7 @@ def _bootstrap():
     sidebar.caption(f"📁 {project.label}")
     if project.id == "longevity":
         render_pipeline_gate_summary(st.session_state.config)
-    render_logout_button(registry_auth)
+    _sync_session_project_cookie(registry_auth)
     return project, user
 
 
@@ -705,6 +705,46 @@ def _sync_query_param(key: str) -> None:
     from utils.ingest_navigation import sync_query_param_from_state
 
     sync_query_param_from_state(key)
+
+
+def _sync_session_project_cookie(auth_cfg) -> None:
+    from utils.auth import _sync_remembered_project_cookie
+
+    _sync_remembered_project_cookie(auth_cfg)
+
+
+def _sidebar_account_footer() -> None:
+    if not current_user():
+        return
+    render_logout_button(auth_settings())
+
+
+def _with_sidebar_account_footer(fn):
+    import functools
+    from streamlit.runtime.scriptrunner_utils.exceptions import (
+        RerunException,
+        StopException,
+    )
+
+    @functools.wraps(fn)
+    def _wrapped():
+        try:
+            result = fn()
+        except (RerunException, StopException):
+            raise
+        except Exception:
+            try:
+                _sidebar_account_footer()
+            except Exception:
+                pass
+            raise
+        _sidebar_account_footer()
+        return result
+
+    return _wrapped
+
+
+main = _with_sidebar_account_footer(main)
 
 
 if __name__ == "__main__":

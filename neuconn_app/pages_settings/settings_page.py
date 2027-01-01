@@ -14,7 +14,7 @@ Implementation: Phase 1
 
 import streamlit as st
 from pathlib import Path
-from typing import Dict, Any, Tuple, List
+from typing import Dict, Any, Tuple, List, Optional
 import json
 import matplotlib.pyplot as plt
 import yaml
@@ -1240,14 +1240,14 @@ def test_hpc_connection(hpc_config: Dict) -> None:
         st.error(f"Connection failed: {e}")
 
 
-def _validate_auto_or_int(value: str, field_name: str) -> str:
+def _validate_auto_or_int(value: str, field_name: str) -> Optional[str]:
     """Validate that value is either 'auto' or a valid integer string."""
     if value != "auto":
         try:
             int(value)
         except ValueError:
             st.error(f"{field_name} must be 'auto' or an integer, got: {value!r}")
-            st.stop()
+            return None
     return value
 
 
@@ -1534,33 +1534,34 @@ def render_analysis_settings(config: Dict) -> bool:
                 if st.form_submit_button(f"Apply {label} XCP-D Settings", help=ui_help.resolve_tooltip("admin.apply_section_settings")):
                     new_dummy = _validate_auto_or_int(new_dummy, "Dummy scans")
                     new_head_radius = _validate_auto_or_int(new_head_radius, "Head radius")
-                    updates = {
-                        'mode': new_mode,
-                        'nuisance_regressors': new_nuisance,
-                        'fd_thresh': new_fd,
-                        'motion_filter_type': new_filter_type,
-                        'band_stop_min': new_band_min,
-                        'band_stop_max': new_band_max,
-                        'dummy_scans': new_dummy,
-                        'despike': new_despike,
-                        'smoothing': new_smoothing,
-                        'bandpass_filter': new_bpf,
-                        'high_pass': new_high_pass,
-                        'low_pass': new_low_pass,
-                        'head_radius': new_head_radius,
-                        'min_coverage': new_min_coverage,
-                        'min_time': new_min_time,
-                        'output_type': new_output_type,
-                        'file_format': new_file_format,
-                        'atlases': normalize_xcpd_atlas_selection(new_atlases),
-                    }
-                    for key, value in updates.items():
-                        if value != pipeline.get(key):
-                            pipeline[key] = value
-                            changes = True
-                    if changes:
-                        st.warning("Changing this parameter will require re-running XCP-D. Proceed?")
-                        st.success(f"{label} XCP-D settings updated")
+                    if new_dummy is not None and new_head_radius is not None:
+                        updates = {
+                            'mode': new_mode,
+                            'nuisance_regressors': new_nuisance,
+                            'fd_thresh': new_fd,
+                            'motion_filter_type': new_filter_type,
+                            'band_stop_min': new_band_min,
+                            'band_stop_max': new_band_max,
+                            'dummy_scans': new_dummy,
+                            'despike': new_despike,
+                            'smoothing': new_smoothing,
+                            'bandpass_filter': new_bpf,
+                            'high_pass': new_high_pass,
+                            'low_pass': new_low_pass,
+                            'head_radius': new_head_radius,
+                            'min_coverage': new_min_coverage,
+                            'min_time': new_min_time,
+                            'output_type': new_output_type,
+                            'file_format': new_file_format,
+                            'atlases': normalize_xcpd_atlas_selection(new_atlases),
+                        }
+                        for key, value in updates.items():
+                            if value != pipeline.get(key):
+                                pipeline[key] = value
+                                changes = True
+                        if changes:
+                            st.warning("Changing this parameter will require re-running XCP-D. Proceed?")
+                            st.success(f"{label} XCP-D settings updated")
 
     # Connectivity settings
     with st.expander("Connectivity Analysis Settings"):

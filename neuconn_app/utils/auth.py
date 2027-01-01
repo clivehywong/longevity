@@ -735,10 +735,19 @@ def render_logout_button(auth: Dict[str, Any]) -> None:
     if not user:
         return
     _sync_remembered_project_cookie(auth)
+    st.sidebar.markdown("---")
     st.sidebar.caption(
         f"Signed in as **{user['display_name']}** "
         f"(`{user['username']}`, {user['role']})"
     )
+    st.sidebar.caption(ui_help.inline_guidance("admin.sign_out"))
+    if st.sidebar.button(
+        "Sign out",
+        use_container_width=True,
+        help=ui_help.resolve_tooltip("admin.sign_out"),
+    ):
+        logout()
+        st.rerun()
     with st.sidebar.expander("Change password", expanded=False):
         with st.form("neuconn_change_password", clear_on_submit=True):
             current_pw = st.text_input(
@@ -811,14 +820,6 @@ def render_logout_button(auth: Dict[str, Any]) -> None:
                             "Password updated, but writing the audit log failed: "
                             + "; ".join(audit_errors)
                         )
-    st.sidebar.caption(ui_help.inline_guidance("admin.sign_out"))
-    if st.sidebar.button(
-        "Sign out",
-        use_container_width=True,
-        help=ui_help.resolve_tooltip("admin.sign_out"),
-    ):
-        logout()
-        st.rerun()
 
 
 # ---------------------------------------------------------------------------
